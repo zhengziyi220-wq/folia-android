@@ -24,6 +24,7 @@ import { requestYtmOnAndroid } from '../ytm/android/ytmAndroidBridge';
 import { androidBridgeBase, installAndroidBridgeFetch } from './androidBridgeFetch';
 import { registerFoliumWebSource, unregisterFoliumWebSource } from './foliumWebSource';
 import { registerLxMusic, unregisterLxMusic } from './androidLx';
+import { registerNeteaseAndroid } from './androidNetease';
 import builtinModPackages from 'virtual:folia-builtin-mods';
 import { readBuiltinModEnabled } from '../../../mods/android/androidModPrefs';
 
@@ -32,7 +33,7 @@ import { readBuiltinModEnabled } from '../../../mods/android/androidModPrefs';
 // 桌面版由主进程的模组运行时把模组的 client 交给 folium.rpc；安卓没有主进程，走的是网页版那条通道：
 // createSource(env, web) 自己注册（web/<id>.ts 的同一套），请求经 androidBridgeFetch 交给原生内置桥。
 // 两家用 apiBase 通道（酷狗、QQ）：请求走 androidBridgeFetch → 原生内置桥。
-// 网易云不再内置：上游已把它移出安装包，由用户导入 folium-netease（main 入口走内置 Node）。
+// 网易云上游已移出内置音源；安卓这边原生桥里整套路由还在，由 androidNetease.ts 直接注册 provider 接回。
 // 其余五个（Apple Music、Spotify、YouTube Music、波点、飞牛）在桌面上是「client 经 folium.rpc 问 main」，
 // 安卓没有 main：这些模组的 transport 换成原生插件（window.foliaAppleMusicRequest / FoliaFnMusic /
 // requestYtmOnAndroid / requestFoliaExtension），音源定义仍用模组自己的 create…Source。
@@ -207,6 +208,7 @@ const registerYtm = (): string[] => {
  * 目录名同时是 `virtual:folia-builtin-mods` 里那个 `id`，模组开关按它找注册函数。
  */
 const ANDROID_SOURCE_REGISTRARS: ReadonlyArray<readonly [string, () => string[]]> = [
+    ['netease', registerNeteaseAndroid],
     ['kugou', registerKugou],
     ['qq', registerQq],
     ['bodian', registerBodian],
