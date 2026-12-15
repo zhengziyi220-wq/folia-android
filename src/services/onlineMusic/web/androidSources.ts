@@ -1,7 +1,6 @@
 import md5 from 'blueimp-md5';
 import appleMusicPackage from 'virtual:folia-source/appleMusic';
 import bodianPackage from 'virtual:folia-source/bodian';
-import fnmusicPackage from 'virtual:folia-source/fnmusic';
 import kugouPackage from 'virtual:folia-source/kugou';
 import qqPackage from 'virtual:folia-source/qq';
 import spotifyPackage from 'virtual:folia-source/spotify';
@@ -13,8 +12,6 @@ import { connectAppleMusicLibraryName } from '../../../../sources/appleMusic/cli
 import { createAppleMusicSource } from '../../../../sources/appleMusic/client/appleMusicProvider';
 import { connectBodianTransport } from '../../../../sources/bodian/client/bodianTransport';
 import { createBodianSource } from '../../../../sources/bodian/client/bodianProvider';
-import { connectFnMusicTransport } from '../../../../sources/fnmusic/client/fnmusicTransport';
-import { createFnMusicSource } from '../../../../sources/fnmusic/client/fnmusicProvider';
 import { connectSpotifyTransport } from '../../../../sources/spotify/client/spotifyTransport';
 import { createSpotifySource } from '../../../../sources/spotify/client/spotifyProvider';
 import { connectYtmTransport } from '../../../../sources/ytm/client/ytmTransport';
@@ -23,7 +20,6 @@ import { requestFoliaExtension, type FoliaBridgeProvider } from '../../foliaExte
 import { requestYtmOnAndroid } from '../ytm/android/ytmAndroidBridge';
 import { androidBridgeBase, installAndroidBridgeFetch } from './androidBridgeFetch';
 import { registerFoliumWebSource, unregisterFoliumWebSource } from './foliumWebSource';
-import { registerLxMusic, unregisterLxMusic } from './androidLx';
 import { registerNeteaseAndroid } from './androidNetease';
 import builtinModPackages from 'virtual:folia-builtin-mods';
 import { readBuiltinModEnabled } from '../../../mods/android/androidModPrefs';
@@ -34,9 +30,10 @@ import { readBuiltinModEnabled } from '../../../mods/android/androidModPrefs';
 // createSource(env, web) 自己注册（web/<id>.ts 的同一套），请求经 androidBridgeFetch 交给原生内置桥。
 // 两家用 apiBase 通道（酷狗、QQ）：请求走 androidBridgeFetch → 原生内置桥。
 // 网易云上游已移出内置音源；安卓这边原生桥里整套路由还在，由 androidNetease.ts 直接注册 provider 接回。
-// 其余五个（Apple Music、Spotify、YouTube Music、波点、飞牛）在桌面上是「client 经 folium.rpc 问 main」，
-// 安卓没有 main：这些模组的 transport 换成原生插件（window.foliaAppleMusicRequest / FoliaFnMusic /
+// 其余四个（Apple Music、Spotify、YouTube Music、波点）在桌面上是「client 经 folium.rpc 问 main」，
+// 安卓没有 main：这些模组的 transport 换成原生插件（window.foliaAppleMusicRequest /
 // requestYtmOnAndroid / requestFoliaExtension），音源定义仍用模组自己的 create…Source。
+// 飞牛与 LX 已于 0.8.4-android.533 精简移除。
 
 /** 宿主侧的 call：安卓的「main 入口」就是原生桥，名字与参数跟桌面 rpc 一样（`request`, operation, params）。 */
 type HostCall = <T>(name: string, ...args: unknown[]) => Promise<T>;
@@ -103,7 +100,6 @@ const pluginCall = (provider: string, run: () => ((operation: string, params: Re
 
 type NativeWindow = Window & {
     foliaAppleMusicRequest?: (operation: string, params?: Record<string, unknown>) => Promise<unknown>;
-    foliaFnMusicRequest?: (operation: string, params?: Record<string, unknown>) => Promise<unknown>;
 };
 
 const nativeWindow = (): NativeWindow | null => (typeof window === 'undefined' ? null : window as NativeWindow);
@@ -155,19 +151,6 @@ const registerBodian = (): string[] => {
     });
 };
 
-/** 飞牛音乐：原生插件 FoliaFnMusic（Cookie、自签名证书、回环代理都在原生侧）。 */
-const registerFnMusic = (): string[] => {
-    const call = pluginCall('fnmusic', () => nativeWindow()?.foliaFnMusicRequest ?? null);
-    return registerFoliumWebSource({
-        package: fnmusicPackage,
-        call,
-        create: env => {
-            connectFnMusicTransport({ call, error: env.error });
-            return createFnMusicSource({ text: key => env.text(key) });
-        },
-    });
-};
-
 /** Spotify：内置桥（nativeBridge/api/spotify.js），登录另走原生 SpotifyAuth。 */
 const registerSpotify = (): string[] => {
     const call = extensionCall('spotify');
@@ -215,8 +198,6 @@ const ANDROID_SOURCE_REGISTRARS: ReadonlyArray<readonly [string, () => string[]]
     ['ytm', registerYtm],
     ['spotify', registerSpotify],
     ['appleMusic', registerAppleMusic],
-    ['fnmusic', registerFnMusic],
-    ['lxmusic', registerLxMusic],
 ];
 
 /** 目录名（音源短 id）→ 模组 id。Apple Music 的目录叫 appleMusic、模组 id 是 apple-music。 */
@@ -253,8 +234,7 @@ export const applyAndroidBuiltinSourceEnabled = (modId: string, enabled: boolean
     if (entry === undefined) return false;
     const [sourceId, register] = entry;
     if (!enabled) {
-        if (sourceId === 'lxmusic') unregisterLxMusic();
-        else unregisterFoliumWebSource(modId);
+        unregisterFoliumWebSource(modId);
         return true;
     }
     try {

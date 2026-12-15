@@ -11,7 +11,6 @@ import { installNativeAndroidBridge } from './services/nativeAndroidBridge';
 import { installAndroidDisplayFrameRate } from './services/androidDisplayFrameRate';
 import { installAppUpdateSchedule } from './stores/useAppUpdateStore';
 import { installAppleMusicAndroidBridge } from './services/onlineMusic/appleMusic/appleMusicAndroidBridge';
-import { installFnMusicAndroidBridge } from './services/onlineMusic/fnmusic/fnmusicAndroidBridge';
 import { installAndroidPhoneFitPreference } from './services/androidPhoneLayout';
 import { installKeepScreenOnPreference } from './services/androidKeepScreenOn';
 import { setAndroidModsEnabledProbe } from './mods/android/androidModsBridge';
@@ -57,7 +56,6 @@ setAndroidModsEnabledProbe(() => useDesktopSettingsStore.getState().modSystemEna
 // 原生桥：替换 fetch / 模拟扩展的 chrome.cookies / chrome.storage，所有在线请求走它。
 void installNativeAndroidBridge();
 installAppleMusicAndroidBridge();
-installFnMusicAndroidBridge();
 
 void import('./bootstrap');
 // window.__foliaDev and the ?skipStartup / ?mockSong launch flags (src/dev/devLaunchFlags.ts).

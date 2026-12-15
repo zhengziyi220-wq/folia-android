@@ -19,8 +19,7 @@ import java.util.concurrent.Callable;
  *   - {@link StreamRegistry} + 30 秒读超时 + 单流字节上限：音频转发那三件（最久没人读的流被新的顶掉、
  *     一条流最多 4 GiB、上游 30 秒不来数据就断）。
  *
- * 为什么在 Java 里另写一份而不是直接用 rateLimit.ts：安卓的出口在原生（{@link LxSandboxServer} 收 POST、
- * OkHttp 发请求、{@link LocalAudioServer} 转发音频），页面里没有出口可管。数值必须和上游一致，改一处要改两处。
+ * 为什么在 Java 里另写一份而不是直接用 rateLimit.ts：安卓的出口在原生（OkHttp 发请求、{@link LocalAudioServer} 转发音频；LX 沙箱已于 0.8.4-android.533 移除，本类保留给音频转发限流），页面里没有出口可管。数值必须和上游一致，改一处要改两处。
  */
 final class LxLimits {
     private static final String TAG = "LxLimits";

@@ -121,6 +121,8 @@ const BUILTIN_SOURCE_TABLE = Object.freeze({
         // Answered by this built-in mod only: a third-party mod that takes the short id over (takeover) does not get it,
         // and the saved addresses of the old scheme answer 404 while it holds the id. Its routes need not mean the same thing.
         legacyMediaSchemes: ['folia-fnmusic'],
+        // Retired 2026-12 (Android slimming): no longer shipped; row kept for old data/scheme.
+        retired: true,
     }),
     // The tenth, added after the nine platforms moved (2026-11-21): it runs LX Music "custom source" scripts the
     // listener imports. No sign-in and nothing from before it was a mod, so no keys or folders; the partition is the
@@ -131,6 +133,8 @@ const BUILTIN_SOURCE_TABLE = Object.freeze({
         partitions: ['folia-lxmusic-sandbox'],
         userDataDirs: [],
         native: [],
+        // Retired 2026-12 (Android slimming): no longer shipped; row kept for old data.
+        retired: true,
     }),
 });
 

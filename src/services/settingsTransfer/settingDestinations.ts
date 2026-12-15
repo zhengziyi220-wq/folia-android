@@ -532,7 +532,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_android_keep_screen_on': local('这台安卓设备是否保持屏幕常亮'),
     'folia_android_phone_fit': local('这台安卓设备的手机适配布局'),
     'folia_android_phone_fit_orientation': local('这台安卓设备的手机适配横竖屏'),
-    'folia:lxmusic:*': local('导入到这台安卓设备的洛雪音源脚本，属于用户数据而不是设置'),
     // 安卓版平台会话、模组运行态与诊断缓存：都只描述这台设备上的登录、安装和运行情况。
     'bodianSessionV1': local('这台设备上的波点登录会话'),
     'foliaCrashDiagnosticsV1': local('这台设备的崩溃诊断记录'),
