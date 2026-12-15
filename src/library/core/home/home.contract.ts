@@ -84,7 +84,7 @@ export interface LibraryHomeData {
     stageIsActive?: boolean;
     onOpenStagePlayer?: () => void;
     theme: Theme;
-    onOpenSettings?: (initialTab?: 'help' | 'options') => void;
+    onOpenSettings?: (initialTab?: 'options') => void;
     /** `source`: what the wall shows (the app's LatticeSource in stores/useAppViewStore); the play queue when left out. */
     onOpenLattice?: (source?: 'queue' | 'explore') => void;
     navidromeEnabled?: boolean;

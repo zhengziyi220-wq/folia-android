@@ -31,7 +31,7 @@ export const getAvailableSettingsSectionIds = ({ isElectron, isAndroid = IS_ANDR
         .flatMap(group => group.sections)
         .filter(section => !section.electronOnly
             || isElectron
-            || ((section.id === 'mods' || section.id === 'sources') && isAndroid))
+            || (section.id === 'mods' && isAndroid))
         .map(section => section.id)
 );
 
@@ -45,7 +45,7 @@ export const sectionForSettingsSubview = (subview: SettingsSubviewId | null | un
         return null;
     }
     if (subview === 'globalLyricOffset' || subview === 'lyricFilter') {
-        return 'lyrics';
+        return 'playback';
     }
     // The mods window opens from the mods page, and that page is what lies behind it.
     if (subview === 'modsWindow') {

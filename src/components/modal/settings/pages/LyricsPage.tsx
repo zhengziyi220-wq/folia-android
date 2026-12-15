@@ -97,7 +97,7 @@ const LyricsPage: React.FC = () => {
                         {' '}
                         <button
                             type="button"
-                            onClick={() => openSettings('options', 'sources', null, 'sourceList')}
+                            onClick={() => openSettings('options', 'localLibrary', null, 'sourceList')}
                             className="st-t-fast rounded-[3px] underline decoration-[var(--st-line2)] underline-offset-2 transition-colors hover:text-[color:var(--st-t1)] hover:decoration-current"
                         >
                             {t('sourcesSettings.openFromLyrics')}

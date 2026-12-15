@@ -37,7 +37,7 @@ const ModImportHint: React.FC<{ count: number }> = ({ count }) => {
                     className="scratchpad-comments-modhint-go"
                     onClick={() => {
                         markMusicNotesModHintDone();
-                        openSettings('options', 'storage', null, 'importExportTitle', 'songNotesTransfer');
+                        openSettings('options', 'general', null, 'importExportTitle', 'songNotesTransfer');
                     }}
                 >
                     {t('songNotes.modHintImport')}

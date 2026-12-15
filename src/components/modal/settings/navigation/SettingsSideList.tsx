@@ -1,20 +1,18 @@
 import React from 'react';
-import { CircleHelp, type LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SettingsSearchField from './SettingsSearchField';
 import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
 // src/components/modal/settings/navigation/SettingsSideList.tsx
-// The settings' side list: a search field, then the categories under their group names, and Help at
-// the foot. It lists categories only; what a page holds is in that page's header. The compact
+// The settings' side list: a search field, then the categories under their group names. It lists categories only; what a page holds is in that page's header. The compact
 // window opens this same list from its menu button, without the search field - the top bar keeps
 // that one, so the list there starts straight at the categories.
 
 type SettingsSideListProps = {
     groups: SettingsNavGroup[];
-    /** The category on screen, 'help', or null while search results are shown. */
-    activeId: SettingsSectionId | 'help' | null;
+    /** The category on screen, or null while search results are shown. */
+    activeId: SettingsSectionId | null;
     onSelectSection: (sectionId: SettingsSectionId) => void;
-    onSelectHelp: () => void;
     query: string;
     onQueryChange: (query: string) => void;
     /** Enter in the search field. */
@@ -27,7 +25,6 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
     groups,
     activeId,
     onSelectSection,
-    onSelectHelp,
     query,
     onQueryChange,
     onSubmitQuery,
@@ -35,7 +32,7 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
 }) => {
     const { t } = useTranslation();
 
-    const renderItem = (id: SettingsSectionId | 'help', Icon: LucideIcon, label: string, onSelect: () => void) => {
+    const renderItem = (id: SettingsSectionId, Icon: LucideIcon, label: string, onSelect: () => void) => {
         const isActive = activeId === id;
         return (
             <button
@@ -70,9 +67,6 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
                         {group.items.map(section => renderItem(section.id, section.icon, section.label, () => onSelectSection(section.id)))}
                     </div>
                 ))}
-                <div className="mt-auto block pt-3">
-                    {renderItem('help', CircleHelp, t('help.title'), onSelectHelp)}
-                </div>
             </nav>
         </aside>
     );

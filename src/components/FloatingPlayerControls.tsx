@@ -922,7 +922,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                     }}
                     onOpenSettings={() => {
                         closeSlotPicker();
-                        openSettings('options', 'player', null, 'bottomUiSettings', 'playerControlSlots');
+                        openSettings('options', 'appearance', null, 'bottomUiSettings', 'playerControlSlots');
                     }}
                     onClose={closeSlotPicker}
                     isDaylight={isDaylight}

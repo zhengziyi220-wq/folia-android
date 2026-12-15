@@ -1,4 +1,4 @@
-import { Boxes, Cable, Contrast, Database, FolderOpen, Gauge, Monitor, MonitorPlay, PictureInPicture2, PlayCircle, SlidersHorizontal, TextAlignStart, type LucideIcon } from 'lucide-react';
+import { Boxes, Contrast, FolderOpen, Monitor, PictureInPicture2, PlayCircle, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 // src/components/modal/settings/navigation/settingsNavModel.ts
 // Single source of truth for the settings categories: their order in the side list, their grouping,
 // icons and names. A category is cut by what the listener is looking at or doing, so each page holds
@@ -6,14 +6,9 @@ import { Boxes, Cable, Contrast, Database, FolderOpen, Gauge, Monitor, MonitorPl
 
 export type SettingsSectionId =
     | 'appearance'
-    | 'player'
-    | 'graphics'
     | 'playback'
-    | 'lyrics'
     | 'localLibrary'
-    | 'sources'
     | 'general'
-    | 'storage'
     | 'desktop'
     | 'remote'
     | 'mods';
@@ -52,8 +47,6 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         labelKey: 'options.settingsGroupInterface',
         sections: [
             { id: 'appearance', icon: Contrast, labelKey: 'options.settingsPageAppearance' },
-            { id: 'player', icon: MonitorPlay, labelKey: 'options.settingsPagePlayer' },
-            { id: 'graphics', icon: Gauge, labelKey: 'options.settingsPageGraphics' },
         ],
     },
     {
@@ -61,13 +54,11 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         labelKey: 'options.settingsGroupMusic',
         sections: [
             { id: 'playback', icon: PlayCircle, labelKey: 'options.settingsPagePlayback' },
-            { id: 'lyrics', icon: TextAlignStart, labelKey: 'options.settingsPageLyrics' },
             // Folium 2.0 (plan §5.3): every online source's state. The desktop main process keeps the states;
             // Android keeps the same table in its local bridge (androidSourceStates.ts).
             { id: 'localLibrary', icon: FolderOpen, labelKey: 'options.settingsPageLocalLibrary' },
             // Folium 2.0 (plan §5.3): every online source's state. The desktop main process keeps the states;
             // Android keeps the same table in its local bridge (androidSourceStates.ts).
-            { id: 'sources', icon: Cable, labelKey: 'options.settingsPageSources', electronOnly: true },
         ],
     },
     {
@@ -75,7 +66,6 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         labelKey: 'options.settingsGroupApp',
         sections: [
             { id: 'general', icon: SlidersHorizontal, labelKey: 'options.settingsPageGeneral' },
-            { id: 'storage', icon: Database, labelKey: 'options.settingsPageStorage' },
             { id: 'desktop', icon: Monitor, labelKey: 'options.settingsPageDesktop', electronOnly: true },
             // The Remote Control window is a desktop-app window; its settings key opens this page.
             { id: 'remote', icon: PictureInPicture2, labelKey: 'options.settingsPageRemote', electronOnly: true },
@@ -104,10 +94,10 @@ export const buildSettingsNavGroups = (
             id: group.id,
             label: t(group.labelKey),
             items: group.sections
-                // mods 与音源表在安卓壳里也有（同一个 bundle，能力探测决定）：安卓用本地音源表，桌面走主进程。
+                // mods 在安卓壳里也有（同一个 bundle，能力探测决定）。
                 .filter(section => !section.electronOnly
                     || options.isElectron
-                    || ((section.id === 'mods' || section.id === 'sources') && isAndroid))
+                    || (section.id === 'mods' && isAndroid))
                 .map(section => ({
                     id: section.id,
                     icon: section.icon,

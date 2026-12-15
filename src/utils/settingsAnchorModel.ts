@@ -15,16 +15,16 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
 
 
     // pages/PlayerPage
-    playbackEntryView: { section: 'player' },
-    latticeSettings: { section: 'player' },
-    bottomUiSettings: { section: 'player' },
-    stageTrackPill: { section: 'player' },
-    videoLayerSettings: { section: 'player' },
-    labPlayerUi: { section: 'player' },
+    playbackEntryView: { section: 'appearance' },
+    latticeSettings: { section: 'appearance' },
+    bottomUiSettings: { section: 'appearance' },
+    stageTrackPill: { section: 'appearance' },
+    videoLayerSettings: { section: 'appearance' },
+    labPlayerUi: { section: 'appearance' },
 
 
     // pages/LyricsPage
-    localLyricFormatOrder: { section: 'lyrics' },
+    localLyricFormatOrder: { section: 'playback' },
 
     // pages/LocalLibraryPage; the folder watch group only where the browser can watch a folder.
     localLibraryOnlineFill: { section: 'localLibrary' },
@@ -36,7 +36,7 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     transitionSettings: { section: 'playback' },
     replayGainSettings: { section: 'playback' },
     audioOutputSettings: { section: 'playback' },
-    lyrics: { section: 'lyrics' },
+    lyrics: { section: 'playback' },
 
     // pages/hifi/ on pages/PlaybackPage (desktop app only); the mpv output group only while mpv is the engine.
     hifiEngine: { section: 'playback' },
@@ -52,12 +52,12 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
 
 
     // pages/StoragePage
-    cacheDetails: { section: 'storage' },
-    mediaCache: { section: 'storage' },
+    cacheDetails: { section: 'general' },
+    mediaCache: { section: 'general' },
 
     // pages/StoragePage (backup and import)
-    importExportTitle: { section: 'storage' },
-    allSettingsTitle: { section: 'storage' },
+    importExportTitle: { section: 'general' },
+    allSettingsTitle: { section: 'general' },
 
     // pages/DesktopPage, and the update check on pages/GeneralPage
     desktopTrayBehavior: { section: 'desktop' },
@@ -72,15 +72,15 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
 
 
     // pages/GraphicsPage; the render GPU row only in the Windows desktop app.
-    graphicsPerformance: { section: 'graphics' },
-    graphicsMotion: { section: 'graphics' },
-    gpuPreference: { section: 'graphics' },
-    lyricRenderScale: { section: 'graphics' },
+    graphicsPerformance: { section: 'appearance' },
+    graphicsMotion: { section: 'appearance' },
+    gpuPreference: { section: 'appearance' },
+    lyricRenderScale: { section: 'appearance' },
 
     // pages/SourcesPage (desktop app only)
-    sourceList: { section: 'sources' },
-    sourceInstall: { section: 'sources' },
-    sourceOther: { section: 'sources' },
+    sourceList: { section: 'localLibrary' },
+    sourceInstall: { section: 'localLibrary' },
+    sourceOther: { section: 'localLibrary' },
 
     // pages/ModsPage
     modSystem: { section: 'mods' },

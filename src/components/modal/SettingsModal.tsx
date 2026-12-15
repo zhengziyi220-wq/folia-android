@@ -24,11 +24,7 @@ import { SettingsKitThemeContext, settingsTokens } from './settings/kit/kitTheme
 import { kitMotionTokens, useKitReducedMotion } from './settings/kit/motion';
 import { parseNumberText } from './settings/kit/numberText';
 import { SETTINGS_PAGES, SETTINGS_PAGE_OPTIONS } from './settings/pages';
-import HelpPage from './settings/pages/HelpPage';
 import { SettingsPageContext, type CacheCategory, type SettingsPageContextValue } from './settings/pages/settingsPageContext';
-import { AiHelpPromptModal } from './AiHelpPromptModal';
-import ReleaseNotesDialog from './ReleaseNotesDialog';
-import meowImageUrl from '../../../build/miao.png';
 import type { LyricData } from '../../types';
 import { type SettingsModalState, type SettingsSubviewId, type VisualizerSettingsSection } from '../../stores/useSettingsModalStore';
 import { SettingsAnchorProvider, useSettingsAnchorList, useSettingsAnchorStore } from './settings/navigation/SettingsAnchorContext';
@@ -69,7 +65,7 @@ const DEFAULT_OPENAI_TEMPERATURE = '0.7';
 
 interface SettingsModalProps {
     onClose: () => void;
-    initialTab?: 'help' | 'options';
+    initialTab?: 'options';
     initialSubview?: SettingsSubviewId | null;
     initialVisualizerSection?: VisualizerSettingsSection | null;
     /** A section inside the subview to land on, rather than its top. */
@@ -134,7 +130,6 @@ const hasElectronBridge = () => typeof window !== 'undefined' && Boolean((window
 
 const SettingsModal: React.FC<SettingsModalProps> = ({
     onClose,
-    initialTab = 'help',
     initialSubview = null,
     initialVisualizerSection = null,
     initialAnchor = null,
@@ -289,8 +284,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     } = useVisualizerAssetStore(useShallow(selectVisualizerAssetSnapshot));
     const resolvedToggleTransparentPlayerBackground = onToggleTransparentPlayerBackground ?? onToggleTransparentPlayerBackgroundFromStore;
     const setIsSubSettingsViewOpen = useSettingsModalStore(state => state.setIsSubSettingsViewOpen);
-    // Help is a page of the same window, reached from the foot of the side list.
-    const [activeTab, setActiveTab] = useState<'help' | 'options'>(initialTab);
     // A bare open (no subview, no anchor) restores the last section the user entered; any named target wins.
     const [activeSettingsSection, setActiveSettingsSection] = useState<SettingsSectionId>(() => resolveInitialSettingsSection({
         initialSubview,
@@ -307,16 +300,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         setLandingTarget({ id, groupId, seq: landingSeqRef.current });
     };
     const handleSelectSettingsSection = (section: SettingsSectionId) => {
-        setActiveTab('options');
         setSearchQuery('');
         setLandingTarget(null);
         setActiveSettingsSection(section);
         writeLastSettingsSection(section, { isElectron: hasElectronBridge() });
-    };
-    const handleSelectHelp = () => {
-        setActiveTab('help');
-        setSearchQuery('');
-        setLandingTarget(null);
     };
     const handleSearchQueryChange = (query: string) => {
         setSearchQuery(query);
@@ -349,14 +336,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     const [showModsWindow, setShowModsWindow] = useState(false);
     const [showLyricFilterSettings, setShowLyricFilterSettings] = useState(false);
     const [showGlobalLyricOffset, setShowGlobalLyricOffset] = useState(false);
-    const [showAiHelpPrompt, setShowAiHelpPrompt] = useState(false);
-    const [showReleaseNotes, setShowReleaseNotes] = useState(false);
-    const [, setAuthorClickCount] = useState(0);
-    const [meowEasterEgg, setMeowEasterEgg] = useState<{ id: number; } | null>(null);
     const shouldCloseModalOnSubviewBack = initialSubview !== null;
 
     useEffect(() => {
-        setActiveTab(initialTab);
         setShowVisPlayground(initialSubview === 'visualizer');
         setVisPlaygroundSection(null);
         setShowThemePark(initialSubview === 'themePark');
@@ -377,7 +359,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             setActiveSettingsSection(prev => prev || 'appearance');
         }
         // requestSeq: a repeated request for the same subview is applied again (see useSettingsModalStore).
-    }, [initialSubview, initialTab, requestSeq]);
+    }, [initialSubview, requestSeq]);
 
     // A request for one place in the settings: show the page settingsAnchorModel puts it on, then
     // land on it. Each request has its own seq, so naming the same place again lands again.
@@ -558,23 +540,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             // Seeing the settings panel should never fail the panel itself.
         });
     }, [updateStatus?.availableVersion, updateStatus?.updateSeen]);
-
-    const handleAuthorLabelClick = () => {
-        setAuthorClickCount((prev) => {
-            const nextCount = prev + 1;
-
-            if (nextCount >= 7) {
-                const id = Date.now();
-                setMeowEasterEgg({ id });
-                window.setTimeout(() => {
-                    setMeowEasterEgg((current) => (current?.id === id ? null : current));
-                }, 2200);
-                return 0;
-            }
-
-            return nextCount;
-        });
-    };
 
     const saveElectronSettings = async () => {
         if ((window as any).electron) {
@@ -914,11 +879,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     };
 
     useEffect(() => {
-        if (activeTab === 'options') {
-            // Like the answers above, it lands while the window is opening.
-            void getCacheUsageByCategory().then(usage => startTransition(() => applyCacheUsage(usage)));
-        }
-    }, [activeTab]);
+        // Like the answers above, it lands while the window is opening.
+        void getCacheUsageByCategory().then(usage => startTransition(() => applyCacheUsage(usage)));
+    }, []);
 
     const handleClear = async (category: CacheCategory) => {
         setIsCleaning(category);
@@ -989,9 +952,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         || showSceneWindow
         || showModsWindow
         || showLyricFilterSettings
-        || showGlobalLyricOffset
-        || showAiHelpPrompt
-        || showReleaseNotes;
+        || showGlobalLyricOffset;
 
     // Escape reaches this window only with none of its four dialogs open: they are sheets, and an
     // open sheet takes the key on the document and stops it (shared/Sheet.tsx). A menu or a pick
@@ -1107,7 +1068,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     const { activeAnchorId, scrollToAnchor } = useSettingsScrollSpy({
         containerRef: contentScrollRef,
         anchors: settingsAnchors,
-        enabled: activeTab === 'options' && !isSearching,
+        enabled: !isSearching,
         reducedMotion: prefersReducedMotion,
     });
 
@@ -1117,7 +1078,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         if (contentScrollRef.current) {
             contentScrollRef.current.scrollTop = 0;
         }
-    }, [activeSettingsSection, activeTab, isSearching]);
+    }, [activeSettingsSection, isSearching]);
 
     // It runs after the reset above on purpose — that reset fires on the same commit the page
     // changes on, and a scrollTop write would abort the smooth scroll a landing starts.
@@ -1272,7 +1233,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             transition={shellTransition}
             data-folia-keyboard-window="true"
             data-folia-settings-overlay="true"
-            data-ponder-page-scope={activeTab === 'help' ? 'help-page' : 'settings-page'}
+            data-ponder-page-scope="settings-page"
             className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-8 sm:px-5 sm:py-12"
             style={{ backgroundColor: overlayBackground }}
             onMouseDown={handleOverlayMouseDown}
@@ -1295,9 +1256,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     {isWideSettingsLayout ? (
                         <SettingsSideList
                             groups={settingsNavGroups}
-                            activeId={isSearching ? null : activeTab === 'help' ? 'help' : activeSettingsSection}
+                            activeId={isSearching ? null : activeSettingsSection}
                             onSelectSection={handleSelectSettingsSection}
-                            onSelectHelp={handleSelectHelp}
                             query={searchQuery}
                             onQueryChange={handleSearchQueryChange}
                             onSubmitQuery={() => {
@@ -1307,9 +1267,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     ) : (
                         <SettingsCompactNav
                             groups={settingsNavGroups}
-                            activeId={isSearching ? null : activeTab === 'help' ? 'help' : activeSettingsSection}
+                            activeId={isSearching ? null : activeSettingsSection}
                             onSelectSection={handleSelectSettingsSection}
-                            onSelectHelp={handleSelectHelp}
                             query={searchQuery}
                             onQueryChange={handleSearchQueryChange}
                             onSubmitQuery={() => {
@@ -1324,7 +1283,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                         <PageHeader
                             title={isSearching
                                 ? t('options.settingsSearchTitle')
-                                : activeTab === 'help' ? t('help.title') : activeSettingsNavItem?.label ?? ''}
+                                : activeSettingsNavItem?.label ?? ''}
                             contents={settingsAnchors}
                             activeId={activeAnchorId}
                             onSelect={landOnGroup}
@@ -1342,16 +1301,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                         >
                             {isSearching ? (
                                 <SettingsSearchResults hits={searchHits} onSelect={handleSelectSearchHit} />
-                            ) : activeTab === 'help' ? (
-                                <SettingsPageContext.Provider value={pageContext}>
-                                    <div className="st-page-in">
-                                        <HelpPage
-                                            onOpenReleaseNotes={() => setShowReleaseNotes(true)}
-                                            onOpenAiHelp={() => setShowAiHelpPrompt(true)}
-                                            onProjectLabelClick={handleAuthorLabelClick}
-                                        />
-                                    </div>
-                                </SettingsPageContext.Provider>
                             ) : ActivePage ? (
                                 <SettingsAnchorProvider store={settingsAnchorStore} section={activeSettingsSection}>
                                     <SettingsPageContext.Provider value={pageContext}>
@@ -1366,24 +1315,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                 </SettingsKitThemeContext.Provider>
 
-                <AnimatePresence>
-                    {meowEasterEgg && (
-                        <motion.img
-                            key={meowEasterEgg.id}
-                            src={meowImageUrl}
-                            alt=""
-                            aria-hidden="true"
-                            className="pointer-events-none absolute bottom-5 left-1/2 z-20 w-28 -translate-x-1/2 drop-shadow-[0_18px_32px_rgba(0,0,0,0.4)] select-none sm:w-32"
-                            initial={{ opacity: 0, y: 140, scale: 0.92 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 120, scale: 0.96 }}
-                            transition={{
-                                duration: 0.6,
-                                ease: [0.22, 1, 0.36, 1],
-                            }}
-                        />
-                    )}
-                </AnimatePresence>
             </motion.div>
             <AnimatePresence>
                 {showVisPlayground && (
@@ -1564,16 +1495,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 lyrics={currentLyrics}
                 lyricCurrentTime={lyricCurrentTime}
                 onClose={() => closeSubviewOrModal(() => setShowGlobalLyricOffset(false))}
-            />
-            <AiHelpPromptModal
-                isOpen={showAiHelpPrompt}
-                isDaylight={isDaylight}
-                onClose={() => setShowAiHelpPrompt(false)}
-            />
-            <ReleaseNotesDialog
-                isOpen={showReleaseNotes}
-                isDaylight={isDaylight}
-                onClose={() => setShowReleaseNotes(false)}
             />
         </motion.div>
     );

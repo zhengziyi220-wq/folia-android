@@ -84,7 +84,7 @@ interface Grid3DProps {
     setNavidromeFocusedAlbumIndex?: (index: number) => void;
     onSearchCommitted: (query: string, sourceTab: any, replace?: boolean) => void;
     theme: Theme;
-    onOpenSettings?: (initialTab?: 'help' | 'options') => void;
+    onOpenSettings?: (initialTab?: 'options') => void;
     /** `source`: what the wall shows; the play queue when left out. */
     onOpenLattice?: (source?: LatticeSource) => void;
     navidromeEnabled?: boolean;
@@ -389,7 +389,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         if (group.target) selectHomeTab(group.target);
     };
     // 「设置 → 音源」只在桌面版有。
-    const openSourceSettings = window.electron ? () => openSettings('options', 'sources', null, 'sourceList') : undefined;
+    const openSourceSettings = window.electron ? () => openSettings('options', 'localLibrary', null, 'sourceList') : undefined;
     // 一个音源都没启用时没有二级页签可言（页都是空的），只留「去启用音源」那块提示。
     const onlineTabs = noOnlineSources ? [] : buildOnlineGridTabs(onlineGroup, homeViewTab, selectHomeTab);
     const onlineTabsLabel = t('home.onlineTabsLabel', { source: onlineGroup?.label ?? '' });

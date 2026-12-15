@@ -126,7 +126,7 @@ export const useBravaisHomeChrome = ({
 
     // 「设置 → 音源」只在桌面版有。
     const openSourceSettings = useMemo(
-        () => (typeof window !== 'undefined' && window.electron ? () => openSettings('options', 'sources', null, 'sourceList') : undefined),
+        () => (typeof window !== 'undefined' && window.electron ? () => openSettings('options', 'localLibrary', null, 'sourceList') : undefined),
         [],
     );
     // 与网格首页同一条路：先 submitSearch 发请求（搜索页随它打开并显示加载中），完成后再 onSearchCommitted 压历史。

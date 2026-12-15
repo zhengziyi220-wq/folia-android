@@ -16,10 +16,9 @@ import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
 
 type SettingsCompactNavProps = {
     groups: SettingsNavGroup[];
-    /** The category on screen, 'help', or null while search results are shown. */
-    activeId: SettingsSectionId | 'help' | null;
+    /** The category on screen, or null while search results are shown. */
+    activeId: SettingsSectionId | null;
     onSelectSection: (sectionId: SettingsSectionId) => void;
-    onSelectHelp: () => void;
     query: string;
     onQueryChange: (query: string) => void;
     /** Enter in the search field. */
@@ -39,7 +38,6 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
     groups,
     activeId,
     onSelectSection,
-    onSelectHelp,
     query,
     onQueryChange,
     onSubmitQuery,
@@ -164,10 +162,6 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
                                 onSelectSection={sectionId => {
                                     close();
                                     onSelectSection(sectionId);
-                                }}
-                                onSelectHelp={() => {
-                                    close();
-                                    onSelectHelp();
                                 }}
                                 query={query}
                                 onQueryChange={onQueryChange}

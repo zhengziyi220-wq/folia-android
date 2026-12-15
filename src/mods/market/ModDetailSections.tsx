@@ -179,7 +179,7 @@ export const ModRuntimeSection: React.FC<{
                     {' '}
                     <button
                         type="button"
-                        onClick={() => openSettings('options', 'sources', null, 'sourceList')}
+                        onClick={() => openSettings('options', 'localLibrary', null, 'sourceList')}
                         className="underline underline-offset-2 hover:opacity-80"
                     >
                         {t('mods.sourceSwitchOpen')}

@@ -45,7 +45,7 @@ export const createSettingsCommand = (
     title: string,
     description: string,
     keywords: string[],
-    initialTab: 'help' | 'options',
+    initialTab: 'options',
     initialSubview: Parameters<CommandPaletteContext['settings']['openSettings']>[1] = null,
     options: Pick<CommandPaletteCommand, 'platform' | 'isAvailable' | 'executeShortcut'> = {},
 ): CommandPaletteCommand => ({

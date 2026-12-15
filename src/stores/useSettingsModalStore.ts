@@ -13,9 +13,9 @@ import { applyAppLanguagePreference, readStoredAppLanguagePreference, type AppLa
 import { setStatusMessage } from './useStatusMessageStore';
 import type { SettingsAnchorId } from '../utils/settingsAnchorModel';
 
-export type SettingsModalInitialTab = 'help' | 'options';
+export type SettingsModalInitialTab = 'options';
 
-export type SettingsSubviewId = 'appearance' | 'player' | 'playback' | 'lyrics' | 'localLibrary' | 'sources' | 'general' | 'storage' | 'desktop' | 'remote' | 'graphics' | 'mods' | 'visualizer' | 'themePark' | 'scene' | 'modsWindow' | 'lyricFilter' | 'globalLyricOffset';
+export type SettingsSubviewId = 'appearance' | 'playback' | 'localLibrary' | 'general' | 'desktop' | 'remote' | 'mods' | 'visualizer' | 'themePark' | 'scene' | 'modsWindow' | 'lyricFilter' | 'globalLyricOffset';
 
 /** 歌词动画调参台的五页。列成数组是为了让「思索」的设置直达在单测里能核对 section 真实存在。 */
 export const VISUALIZER_SETTINGS_SECTIONS = ['common', 'background', 'visualizer', 'subtitle', 'global'] as const;
@@ -74,7 +74,7 @@ export const useSettingsModalStore = create<SettingsModalUiState>((set, get) => 
     isSubSettingsViewOpen: false,
     settingsModalState: {
         isOpen: false,
-        initialTab: 'help',
+        initialTab: 'options',
         initialSubview: null,
         initialVisualizerSection: null,
         initialAnchor: null,
@@ -89,7 +89,7 @@ export const useSettingsModalStore = create<SettingsModalUiState>((set, get) => 
     },
     setIsUserGuideModalOpen: (isOpen) => set({ isUserGuideModalOpen: isOpen }),
     setIsSubSettingsViewOpen: (open) => set({ isSubSettingsViewOpen: open }),
-    openSettings: (initialTab = 'help', initialSubview = null, initialVisualizerSection = null, initialAnchorId = null, initialRowId = null) => set({
+    openSettings: (initialTab = 'options', initialSubview = null, initialVisualizerSection = null, initialAnchorId = null, initialRowId = null) => set({
         settingsModalState: {
             isOpen: true,
             initialTab,
