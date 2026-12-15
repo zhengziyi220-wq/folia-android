@@ -6,22 +6,19 @@ import type { CommandPaletteSurface, CommandSurfaceArgs, CommandSurfaceRenderArg
 // src/components/command-palette/surfaces/lyricSegmentationSurface.ts
 // Declares the lyric segmentation command's panel takeover, and makes the palette's own input do
 // the work that would otherwise need extra controls: paste a segmentation into it to import, or
-// type `--ai` / `--copy-prompt` / `--copy-seg` and press Enter.
+// type `--copy-seg` and press Enter.
 
 /**
  * The live surface's actions, published by its view while mounted.
  *
- * The flags are handled in `onSubmit`, which runs in the palette hook and cannot reach the view's
- * internals — and the AI run in particular is not reachable any other way, since it owns progress,
- * cancellation and error state as component state. Rather than implement each action twice, the
- * view registers one handle and both the buttons and the flags go through it.
+ * The flag is handled in `onSubmit`, which runs in the palette hook and cannot reach the view's
+ * internals. Rather than implement each action twice, the view registers one handle and both
+ * the buttons and the flag go through it.
  *
  * Ownership follows registerCommandFilter in useAppViewStore: registering replaces whoever held it,
  * and a late teardown from a handle that has already been replaced must not clear the new one.
  */
 export type LyricSegmentationHandle = {
-    runAi: () => void;
-    copyPrompt: () => void;
     copySegmentation: () => void;
     importText: (text: string) => void;
 };
@@ -38,11 +35,9 @@ export const registerLyricSegmentationHandle = (handle: LyricSegmentationHandle)
 };
 
 /** Only the argument-less actions; importing arrives by paste, not by flag. */
-type FlagAction = 'runAi' | 'copyPrompt' | 'copySegmentation';
+type FlagAction = 'copySegmentation';
 
 const ACTIONS: Record<LyricSegmentationAction, FlagAction> = {
-    ai: 'runAi',
-    'copy-prompt': 'copyPrompt',
     'copy-seg': 'copySegmentation',
 };
 
@@ -56,8 +51,7 @@ const runFlag = ({ query, setQuery }: CommandSurfaceArgs): boolean | null => {
 
     activeHandle[method]();
     setQuery('');
-    // Kept open: every one of these leaves something to look at — the progress counter, the
-    // refreshed preview, or an error.
+    // Kept open: the refreshed preview is what the user came to look at.
     return false;
 };
 
@@ -68,7 +62,6 @@ const buildViewProps = ({ context, query, isDaylight, theme, close }: CommandSur
     lyrics: context.shared.lyrics,
     setStatusMsg: context.shared.setStatusMsg,
     record: context.visualizer.lyricSegmentation.record,
-    isAiAvailable: context.visualizer.lyricSegmentation.isAiAvailable,
     onSave: context.visualizer.lyricSegmentation.save,
     onReset: context.visualizer.lyricSegmentation.reset,
     // Lets the surface highlight the action the half-typed flag is heading towards.

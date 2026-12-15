@@ -6,15 +6,8 @@ import {
     SegmentationImportError,
     buildSegmentationExportText,
     countAppliedSegmentationLines,
-    getLyricLineSegmentationKey,
     parseSegmentationImport,
 } from '../../../utils/lyrics/lyricSegmentationRecord';
-import {
-    SEGMENTATION_BATCH_SIZE,
-    buildLyricSegmentationPrompt,
-    segmentLyricsWithAi,
-    type SegmentationProgress,
-} from '../../../services/lyricSegmentationAi';
 import { copyText } from '../../../utils/system/clipboard';
 import LyricSegmentationActionBar from './LyricSegmentationActionBar';
 import { registerLyricSegmentationHandle } from './lyricSegmentationSurface';
@@ -22,9 +15,9 @@ import type { LyricSegmentationAction } from '../lyricSegmentationQuery';
 import LyricSegmentationLineList from './LyricSegmentationLineList';
 
 // src/components/command-palette/surfaces/LyricSegmentationSurfaceView.tsx
-// The lyric segmentation editor. Two ways in — run the configured model, or paste a result back
-// from one the user ran themselves — plus a reset to the default split (icu-folia, see
-// utils/lyrics/icuFolia; plain Intl.Segmenter until its engines have loaded).
+// The lyric segmentation editor: paste a segmentation result to import it by hand, copy the
+// current split, or reset to the default split (icu-folia, see utils/lyrics/icuFolia; plain
+// Intl.Segmenter until its engines have loaded).
 //
 // Height is CSS-resolved throughout: the palette body is a fixed box and nothing here measures it.
 
@@ -35,7 +28,6 @@ type LyricSegmentationSurfaceViewProps = {
     lyrics: LyricData | null;
     setStatusMsg: React.Dispatch<React.SetStateAction<StatusMessage | null>>;
     record: LyricSegmentationRecord | null;
-    isAiAvailable: boolean;
     onSave: (lines: Record<string, string[]>, source: LyricSegmentationSource) => Promise<void>;
     onReset: () => Promise<void>;
     /** The flag the user is part-way through typing, so the matching button can be highlighted. */
@@ -43,7 +35,7 @@ type LyricSegmentationSurfaceViewProps = {
     refocusInput?: () => void;
 };
 
-/** Lines the model is asked about. Blank lines are skipped so they cannot shift the row mapping. */
+/** Lines that carry text. Blank lines are skipped so they cannot shift the row mapping. */
 const readSegmentableLines = (lyrics: LyricData) => lyrics.lines.filter(line => Boolean(line.fullText));
 
 const LyricSegmentationSurfaceView: React.FC<LyricSegmentationSurfaceViewProps> = ({
@@ -53,123 +45,32 @@ const LyricSegmentationSurfaceView: React.FC<LyricSegmentationSurfaceViewProps> 
     lyrics,
     setStatusMsg,
     record,
-    isAiAvailable,
     onSave,
     onReset,
     pendingAction,
 }) => {
-    const [isRunningAi, setIsRunningAi] = useState(false);
-    const [progress, setProgress] = useState<SegmentationProgress | null>(null);
-    // The batch counter only moves when a batch comes back. A song short enough to fit one batch
-    // would therefore sit on "0 / 12" for the whole run and read as frozen, so the elapsed second
-    // count is what actually shows the request is alive.
-    const [elapsedSec, setElapsedSec] = useState(0);
-    // Batches run in sequence, so leaving the surface has to stop the ones not sent yet.
-    const abortRef = useRef<AbortController | null>(null);
     const [isImporting, setIsImporting] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    // An in-flight request must not write a record after the surface is gone or the song changed.
-    //
-    // The setup line is load-bearing, not decoration. The app renders under React.StrictMode
-    // (src/bootstrap.tsx), so in dev every effect runs mount → cleanup → mount on the same
-    // instance. Without re-arming here the cleanup's `false` stuck for the component's whole life,
-    // which silently disabled every guard below: progress never advanced, the result was never
-    // saved, and `finally` never cleared the spinner.
     const isMountedRef = useRef(true);
     useEffect(() => {
         isMountedRef.current = true;
         return () => {
             isMountedRef.current = false;
-            abortRef.current?.abort();
         };
     }, []);
-
-    useEffect(() => {
-        if (!isRunningAi) {
-            return;
-        }
-        const timer = window.setInterval(() => setElapsedSec(seconds => seconds + 1), 1000);
-        return () => window.clearInterval(timer);
-    }, [isRunningAi]);
 
     const segmentableLines = useMemo(() => (lyrics ? readSegmentableLines(lyrics) : []), [lyrics]);
     const appliedCount = countAppliedSegmentationLines(lyrics, record);
 
-    const copy = async (text: string, successKey: string, fallback: string) => {
+    const copySegmentation = async () => {
+        if (!lyrics) return;
         try {
-            await copyText(text);
-            setStatusMsg({ type: 'success', text: t(successKey, fallback) });
+            await copyText(buildSegmentationExportText(lyrics));
+            setStatusMsg({ type: 'success', text: t('lyricSegmentation.currentCopied', 'Current segmentation copied') });
         } catch {
             setError(t('lyricSegmentation.copyFailed', 'Could not write to the clipboard'));
         }
     };
-
-    const runAi = async () => {
-        if (!lyrics || segmentableLines.length === 0) return;
-        const controller = new AbortController();
-        abortRef.current = controller;
-        setError(null);
-        setProgress({ done: 0, total: segmentableLines.length });
-        setElapsedSec(0);
-        setIsRunningAi(true);
-        try {
-            const texts = segmentableLines.map(line => line.fullText);
-            const { boundaries, failures } = await segmentLyricsWithAi(texts, {
-                signal: controller.signal,
-                onProgress: next => { if (isMountedRef.current) setProgress(next); },
-            });
-            // The batch in flight when Cancel was pressed still resolves — an ipcRenderer.invoke
-            // cannot be called off — so its result is dropped here rather than saved.
-            if (!isMountedRef.current || controller.signal.aborted) return;
-
-            const lines: Record<string, string[]> = {};
-            segmentableLines.forEach((line, index) => {
-                const row = boundaries[index];
-                // A null row is a batch that failed; that line stays on the default split rather
-                // than being written with a guess.
-                if (row) {
-                    lines[getLyricLineSegmentationKey(line)] = row;
-                }
-            });
-            await onSave(lines, 'ai');
-            if (!isMountedRef.current) return;
-
-            // Two different partial outcomes, both non-fatal: a whole batch that errored, and
-            // individual lines the model mangled. Either way those lines keep the default split,
-            // so say how many rather than presenting it as a success or a failure.
-            const skipped = segmentableLines.length - Object.keys(lines).length;
-            if (failures.length > 0) {
-                setError(t('lyricSegmentation.partialFailure', '{{count}} batches failed')
-                    .replace('{{count}}', String(failures.length)) + ` — ${failures[0]}`);
-            } else if (skipped > 0) {
-                setError(t('lyricSegmentation.skippedLines', '{{count}} lines kept the default split')
-                    .replace('{{count}}', String(skipped)));
-            }
-        } catch (aiError) {
-            if (!isMountedRef.current || (aiError instanceof DOMException && aiError.name === 'AbortError')) return;
-            setError(aiError instanceof Error ? aiError.message : String(aiError));
-        } finally {
-            if (isMountedRef.current) {
-                setIsRunningAi(false);
-                setProgress(null);
-            }
-            abortRef.current = null;
-        }
-    };
-
-    const cancelAi = () => {
-        abortRef.current?.abort();
-        setIsRunningAi(false);
-        setProgress(null);
-    };
-
-    // Elapsed seconds always; the line counter only once there is more than one batch to count.
-    const aiRunningLabel = (() => {
-        const elapsed = `${elapsedSec}s`;
-        return progress && progress.total > SEGMENTATION_BATCH_SIZE
-            ? `${t('lyricSegmentation.cancel', 'Cancel')} · ${progress.done}/${progress.total} · ${elapsed}`
-            : `${t('lyricSegmentation.cancel', 'Cancel')} · ${elapsed}`;
-    })();
 
     const runImport = async (text: string) => {
         if (!lyrics) return;
@@ -191,28 +92,15 @@ const LyricSegmentationSurfaceView: React.FC<LyricSegmentationSurfaceViewProps> 
         }
     };
 
-    // One implementation behind both the buttons here and the palette input's flags/paste. Kept in
-    // a ref-free effect so a re-render never leaves a stale closure registered.
-    const copyPrompt = () => copy(
-        buildLyricSegmentationPrompt(segmentableLines.map(line => line.fullText)),
-        'lyricSegmentation.promptCopied',
-        'Prompt and lyrics copied',
-    );
-    const copySegmentation = () => (lyrics ? copy(
-        buildSegmentationExportText(lyrics),
-        'lyricSegmentation.currentCopied',
-        'Current segmentation copied',
-    ) : undefined);
-
-    const handleRef = useRef({ runAi, copyPrompt, copySegmentation, importText: runImport });
-    handleRef.current = { runAi, copyPrompt, copySegmentation, importText: runImport };
+    // One implementation behind both the button here and the palette input's flag/paste. Kept in
+    // a ref so a re-render never leaves a stale closure registered.
+    const handleRef = useRef({ copySegmentation, importText: runImport });
+    handleRef.current = { copySegmentation, importText: runImport };
     const hasSegmentableLyrics = segmentableLines.length > 0;
     useEffect(() => {
         // Before lyrics arrive, leave paste events to the input so their content is not swallowed.
         if (!hasSegmentableLyrics) return;
         return registerLyricSegmentationHandle({
-            runAi: () => handleRef.current.runAi(),
-            copyPrompt: () => { void handleRef.current.copyPrompt(); },
             copySegmentation: () => { void handleRef.current.copySegmentation(); },
             importText: (text: string) => { void handleRef.current.importText(text); },
         });
@@ -241,15 +129,9 @@ const LyricSegmentationSurfaceView: React.FC<LyricSegmentationSurfaceViewProps> 
                 isDaylight={isDaylight}
                 t={t}
                 statusText={statusText}
-                isAiAvailable={isAiAvailable}
-                isRunningAi={isRunningAi}
-                aiRunningLabel={aiRunningLabel}
                 isImporting={isImporting}
                 hasRecord={Boolean(record)}
                 pendingAction={pendingAction ?? null}
-                onRunAi={runAi}
-                onCancelAi={cancelAi}
-                onCopyPrompt={copyPrompt}
                 onCopyCurrent={() => { void copySegmentation(); }}
                 onReset={() => { setError(null); void onReset(); }}
             />

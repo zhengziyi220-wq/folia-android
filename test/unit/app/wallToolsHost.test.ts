@@ -73,7 +73,7 @@ describe('createWallToolsHostStore', () => {
         const deps = makeDeps();
         const { host } = createWallToolsHostStore({ current: deps });
         host.shuffleQueue();
-        host.generateTheme();
+        host.generateSongTheme();
         expect(deps.invokeCommandById).toHaveBeenNthCalledWith(1, WALL_TOOLS_SHUFFLE_COMMAND);
         expect(deps.invokeCommandById).toHaveBeenNthCalledWith(2, WALL_TOOLS_THEME_COMMAND);
         host.previewVolume(0.3);

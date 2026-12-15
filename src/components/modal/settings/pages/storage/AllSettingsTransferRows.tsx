@@ -44,7 +44,7 @@ export const AllSettingsTransferRows: React.FC = () => {
     const theme = viewProps.appearance;
     // The theme a copied appearance carries: follow what is on screen, as the config-code row does.
     const exportThemeType: ExportThemeChoice = theme.bgMode === 'ai' && theme.aiTheme
-        ? 'ai'
+        ? 'song'
         : theme.customTheme ? 'custom' : 'none';
     const [importText, setImportText] = useState('');
     const [pendingPlan, setPendingPlan] = useState<SettingsImportPlan | null>(null);

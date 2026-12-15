@@ -35,7 +35,6 @@ exports[`store contract > keeps every localStorage key the stores read or write 
   "enable_now_playing_stage",
   "enable_player_page_native_blur",
   "enable_playercap_stage",
-  "folia.aiClientSettings.v1",
   "folia.dailyRecommendations.mode",
   "folia.personalFm.providerSelections",
   "folia.personalFm.selection",

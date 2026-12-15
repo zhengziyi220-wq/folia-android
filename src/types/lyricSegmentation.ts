@@ -1,11 +1,10 @@
 // src/types/lyricSegmentation.ts
 // Cross-layer contract for the per-song word segmentation a user saves for their lyrics.
 //
-// Lives in types/ rather than next to the service because four layers read it: the service that
-// persists it, the util that bakes it onto Line objects, the command surface that edits it, and
-// the AI client that produces it.
+// Lives in types/ rather than next to the service because three layers read it: the service that
+// persists it, the util that bakes it onto Line objects, and the command surface that edits it.
 
-/** How a saved segmentation was produced. Shown in the surface so users can tell them apart. */
+/** How a saved segmentation was produced ('ai' only on records saved before AI removal). */
 export type LyricSegmentationSource = 'ai' | 'manual';
 
 export interface LyricSegmentationRecord {

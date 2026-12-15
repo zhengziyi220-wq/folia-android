@@ -62,7 +62,7 @@ import { beatImpact, downbeatImpact } from '../../../stores/motionSignals';
 // flow while treble increases curl disturbance and sparkle. Particle clouds AND text live a
 // distance-based LIFECYCLE: born
 // from the far haze (no pop-in) and dissolving gracefully when the camera closes in. Theme colours
-// are DAMPED per-frame (fog, lights, materials), so theme/AI theme changes and song switches glide
+// are DAMPED per-frame (fog, lights, materials), so theme/song theme changes and song switches glide
 // instead of snapping. All per-frame values are refs inside useFrame - never React state.
 //
 // 结构推导在 dioramaSceneLayout（纯函数），邻行栅格缓存在 dioramaLineRasterCache，每帧的写入在

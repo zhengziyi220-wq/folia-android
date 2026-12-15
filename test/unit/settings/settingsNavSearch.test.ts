@@ -17,15 +17,14 @@ const translate = (key: string): string => {
 
 // A page built with the kit declares its options; this stands in for one.
 const GRID: SettingsGroupDef = { id: 'gridViewCardSettings', titleKey: 'options.gridViewCardSettings' };
-const AI: SettingsGroupDef = { id: 'electronSettings', titleKey: 'options.aiServiceProviders', electronOnly: true };
+const DESKTOP: SettingsGroupDef = { id: 'electronSettings', titleKey: 'options.desktopTrayBehavior', electronOnly: true };
 // A group the web has too, with one row only the desktop app draws.
 const MEDIA: SettingsGroupDef = { id: 'mediaCache', titleKey: 'options.mediaCache' };
 // A group whose id is a place a command names (settingsAnchorModel).
 const TRANSITION: SettingsGroupDef = { id: 'transitionSettings', titleKey: 'options.transitionSettings' };
 const PAGE_OPTIONS = {
     home: [option(GRID, 'gridViewSquareCard', 'options.gridViewSquareCard')],
-    // The AI connection has a page of its own now.
-    ai: [option(AI, 'aiProvider', 'options.aiProvider')],
+    desktop: [option(DESKTOP, 'desktopTrayBehavior', 'options.desktopTrayBehavior')],
     playback: [option(TRANSITION, 'transitionEnable', 'options.transitionEnable')],
     storage: [
         option(MEDIA, 'enableMediaCache', 'options.enableMediaCache'),
@@ -84,8 +83,8 @@ describe('searchSettings', () => {
         expect(hitsFor('模组').map(hit => hit.sectionId)).toContain('mods');
         expect(hitsFor('模组', webEntries).map(hit => hit.sectionId)).not.toContain('mods');
 
-        expect(hitsFor('AI 供应商').map(hit => hit.targetId)).toContain('aiProvider');
-        expect(hitsFor('AI 供应商', webEntries)).toEqual([]);
+        expect(hitsFor('桌面窗口').map(hit => hit.targetId)).toContain('desktopTrayBehavior');
+        expect(hitsFor('桌面窗口', webEntries)).toEqual([]);
     });
 
     it('leaves a row only the desktop app draws out on the web, and keeps its group and the rows beside it', () => {

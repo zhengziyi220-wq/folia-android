@@ -56,7 +56,6 @@ exports[`config surface contract > keeps every field of the exportable visual co
   "subtitleOverlayOpacity",
   "subtitleUpcomingLyricsBlur",
   "temperaTuning",
-  "themeGenerationSource",
   "tiltTuning",
   "urlBackgroundList",
   "urlBackgroundSelectedId",

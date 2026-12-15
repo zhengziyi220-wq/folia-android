@@ -199,7 +199,7 @@ const VisualizerDiorama: React.FC<VisualizerDioramaProps> = (props) => {
     const activeLineWidthRef = useRef(0);
 
     // Tuning + theme -> one motion scale bundle. The camera STYLE follows theme.animationIntensity
-    // (the same single state as the player panel's intensity chip and AI themes - like every other
+    // (the same single state as the player panel's intensity chip and song themes - like every other
     // visualizer style); the tuning sliders multiply on top. Named motionParams (not `motion`) so it
     // cannot shadow framer-motion's `motion` import above.
     const motionParams = useMemo(

@@ -77,9 +77,6 @@ useThemeQuickEditorStore.getState().setContext({
     song: null,
     songKey: 'probe-song',
     isDaylight: false,
-    promptSourceText: 'probe lyrics snippet',
-    isPureMusic: false,
-    songTitle: 'Probe Song',
 });
 
 const ThemeParkProbe: React.FC = () => {
@@ -105,7 +102,7 @@ const ThemeParkProbe: React.FC = () => {
                     setSavedTarget('custom');
                     setSavedName(dualTheme.dark.name);
                 }}
-                onSaveAiTheme={(dualTheme) => {
+                onSaveSongTheme={(dualTheme) => {
                     setSavedTarget('ai');
                     setSavedName(dualTheme.dark.name);
                 }}
@@ -117,7 +114,7 @@ const ThemeParkProbe: React.FC = () => {
 const definition: ProbeDefinition = {
     id: 'themePark',
     title: 'Theme Park · 完整主题编辑器',
-    description: '四个编辑 tab、AI / 自定义目标切换、词语配色与歌词图标编辑，以及实时可视化预览。',
+    description: '三个编辑 tab、歌曲 / 自定义目标切换、词语配色与歌词图标编辑，以及实时可视化预览。',
     Component: ThemeParkProbe,
 };
 

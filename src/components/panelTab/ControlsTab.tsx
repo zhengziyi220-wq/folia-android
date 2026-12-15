@@ -15,9 +15,9 @@ import { GroupLine } from './shell/GroupLine';
 interface ControlsTabProps {
     loopMode: 'off' | 'all' | 'one';
     onToggleLoop: () => void;
-    onGenerateAITheme: () => void;
+    onGenerateSongTheme: () => void;
     isGeneratingTheme: boolean;
-    canGenerateAITheme: boolean;
+    canGenerateSongTheme: boolean;
     theme: Theme;
     onThemeChange: (theme: Theme) => void;
     onBgModeChange: (mode: ThemeMode) => void;
@@ -45,9 +45,9 @@ interface ControlsTabProps {
 const ControlsTab: React.FC<ControlsTabProps> = ({
     loopMode,
     onToggleLoop,
-    onGenerateAITheme,
+    onGenerateSongTheme,
     isGeneratingTheme,
-    canGenerateAITheme,
+    canGenerateSongTheme,
     theme,
     onThemeChange,
     onBgModeChange,
@@ -115,9 +115,9 @@ const ControlsTab: React.FC<ControlsTabProps> = ({
             themeSourceModel={themeSourceModel}
             defaultTheme={defaultTheme}
             daylightTheme={daylightTheme}
-            onGenerateAITheme={onGenerateAITheme}
+            onGenerateSongTheme={onGenerateSongTheme}
             isGeneratingTheme={isGeneratingTheme}
-            canGenerateAITheme={canGenerateAITheme}
+            canGenerateSongTheme={canGenerateSongTheme}
             isDaylight={isDaylight}
             onToggleDaylight={onToggleDaylight}
         />

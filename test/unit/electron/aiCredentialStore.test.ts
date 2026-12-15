@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { openAIEndpointOf as rendererOpenAIEndpointOf } from '../../../src/utils/openAIEndpoint';
 
 // test/unit/electron/aiCredentialStore.test.ts
 
@@ -362,14 +361,4 @@ describe('OpenAI-compatible key endpoint binding', () => {
         expect(JSON.stringify(settings)).not.toContain('sk-saved');
     });
 
-    it('matches the renderer copy used for the settings warning', () => {
-        const urls = [
-            undefined, '', '  ', 'https://api.openai.com/v1', 'https://api.deepseek.com', 'https://api.deepseek.com/',
-            'http://localhost:11434/v1', 'https://API.Example.com:443/v1/', 'http://[::1]:8080', 'api.example.com/v1/',
-            'not a url', 'https://user:pass@api.example.com/v1',
-        ];
-        for (const url of urls) {
-            expect(rendererOpenAIEndpointOf(url)).toBe(openAIEndpointOf(url));
-        }
-    });
 });

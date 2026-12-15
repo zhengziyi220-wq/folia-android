@@ -2,7 +2,7 @@ import type { CoverPalette } from './coverPaletteAnalysis';
 
 // src/utils/builtinTheme/themeDescriptionTable.ts
 // Atmosphere one-liners for built-in themes, bucketed by color family and light/dark. Style and
-// length follow the AI theme contract's description rule (first-person, 15-30 Chinese chars) so a
+// length follow the song theme contract's description rule (first-person, 15-30 Chinese chars) so a
 // generated theme reads the same as an AI one inside Theme Park.
 
 type DescriptionFamily = 'warm' | 'gold' | 'green' | 'blue' | 'purple' | 'neutral';

@@ -10,9 +10,6 @@ import { useThemeQuickEditorStore } from '../stores/useThemeQuickEditorStore';
 // Keeps the quick editor pointed at whatever the listener is looking at, and re-applies a cached
 // theme when a sync brings one in for the current song.
 //
-// The prompt source is the lyrics, except for a pure-music track where there are none and the title
-// is all there is to go on - and it still falls back to the lyrics if that track turns out to have
-// some, because a wrong `isPureMusic` should not leave the generator with nothing.
 
 type ThemeQuickEditorContextParams = {
     aiTheme: DualTheme | null;
@@ -33,7 +30,6 @@ export const useThemeQuickEditorContext = ({
     restoreCachedThemeForSong,
 }: ThemeQuickEditorContextParams) => {
     const currentSong = usePlaybackStore(state => state.currentSong);
-    const lyrics = usePlaybackStore(state => state.lyrics);
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
     const setThemeQuickEditorContext = useThemeQuickEditorStore(state => state.setContext);
 
@@ -49,11 +45,6 @@ export const useThemeQuickEditorContext = ({
     }, [currentSong, restoreCachedThemeForSong]);
 
     useEffect(() => {
-        const isPureMusic = Boolean(currentSong?.isPureMusic);
-        const songTitle = currentSong?.name;
-        const allText = lyrics?.lines.map(line => line.fullText).join('\n') || null;
-        const promptSourceText = (isPureMusic ? songTitle : allText) || allText;
-
         setThemeQuickEditorContext({
             aiTheme,
             customTheme,
@@ -62,9 +53,6 @@ export const useThemeQuickEditorContext = ({
             song: currentSong,
             songKey: currentSong?.id ?? null,
             isDaylight,
-            promptSourceText,
-            isPureMusic,
-            songTitle,
         });
-    }, [aiTheme, bgMode, coverUrl, currentSong, customTheme, isDaylight, lyrics, setThemeQuickEditorContext]);
+    }, [aiTheme, bgMode, coverUrl, currentSong, customTheme, isDaylight, setThemeQuickEditorContext]);
 };

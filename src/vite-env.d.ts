@@ -26,49 +26,11 @@ declare global {
 
   interface Window {
     __FOLIA_RUNTIME_CONFIG__?: {
-      aiProvider?: 'gemini' | 'openai';
       /** Docker gateway 注入 'docker'；其他部署不带这个字段。 */
       deployment?: 'docker';
       /** 部署者配置的外部网页音源（gateway 按 FOLIA_EXTRA_SOURCES 生成）；读法见 services/onlineMusic/web/externalWebSourceConfig.ts。 */
       webSources?: Array<{ module: string; apiBase: string }>;
     };
-  }
-
-  /** Unsaved AI settings sent by the "test connection" button. */
-  interface AiConnectionTestPayload {
-    provider: 'gemini' | 'openai';
-    /**
-     * The form's preset (shared/ai/providerRegistry.mjs). 'custom' requires apiUrl: a custom
-     * connection must never fall back to a built-in endpoint. Requests follow apiUrl's host.
-     */
-    presetId?: string;
-    /** Typed key; empty means "use the saved key", which only the main process can read. */
-    apiKey: string;
-    apiUrl?: string;
-    model?: string;
-    stream?: boolean;
-    useSystemProxy?: boolean;
-  }
-
-  interface AiModelListResult {
-    ok: boolean;
-    models?: { id: string; name: string }[];
-    status?: number;
-    errorKind?: 'invalid' | 'config' | 'auth' | 'http' | 'network' | 'timeout' | 'empty';
-    /** On a failure: model ids the provider suggests instead (shared/ai adapters' suggestedModels). */
-    suggestedModels?: string[];
-  }
-
-  interface AiConnectionTestResult {
-    ok: boolean;
-    status?: number;
-    durationMs: number;
-    model?: string;
-    text?: string;
-    /** Set when the connection worked but no text came back. */
-    emptyReason?: 'reasoning' | 'empty';
-    error?: string;
-    errorKind?: 'invalid' | 'config' | 'timeout' | 'network' | 'http';
   }
 
   interface ElectronCacheDirectoryResult {
@@ -912,12 +874,6 @@ declare global {
       saveLocalCoverAsset: (assetId: string, data: ArrayBuffer, mimeType: string) => Promise<boolean>;
       removeLocalCoverAsset: (assetId: string) => Promise<boolean>;
       clearLocalCoverAssets: () => Promise<boolean>;
-      generateTheme: (lyricsText: string, options?: { isPureMusic?: boolean; songTitle?: string }) => Promise<any>;
-      /** Word-segments lyric lines with the user's configured model. Resolves to one boundary array per line. */
-      segmentLyrics: (lines: string[]) => Promise<string[][]>;
-      /** Sends "hello" with the unsaved AI settings from the form and reports the reply. Never rejects on connection failures. */
-      testAiConnection: (settings: AiConnectionTestPayload) => Promise<AiConnectionTestResult>;
-      listAiModels: (settings: AiConnectionTestPayload) => Promise<AiModelListResult>;
       fetchLyricProxy: (
         url: string,
         init?: {

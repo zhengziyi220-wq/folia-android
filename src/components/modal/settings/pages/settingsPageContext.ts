@@ -1,11 +1,9 @@
 import { createContext, useContext } from 'react';
-import type React from 'react';
 import type { NowPlayingConnectionStatus, ReplayGainMode, StageSource, StageStatus, ThemeMode } from '../../../../types';
 import type { LyricApiStatus } from '../../../../types/lyricApi';
 import type { NavidromeServerProfile } from '../../../../types/navidrome';
 import type { ObsBrowserSourceStatus } from '../../../../types/obsBrowserSource';
 import type { PlayerCapConnectionStatus } from '../../../../types/playerCap';
-import type { ThemeGenerationSource } from '../../../../services/themePreferences';
 import type { ConfigThemeControls } from './storage/visualConfigTransfer';
 
 // src/components/modal/settings/pages/settingsPageContext.ts
@@ -15,26 +13,6 @@ import type { ConfigThemeControls } from './storage/visualConfigTransfer';
 
 /** The kinds of data the app keeps on disk, each of which can be cleared on its own. */
 export type CacheCategory = 'playlist' | 'lyrics' | 'cover' | 'media' | 'analysis' | 'volumeBalance';
-
-/** A provider key the desktop app keeps in its main process. */
-export type AiApiKeyName = 'GEMINI_API_KEY' | 'OPENAI_API_KEY';
-
-/** The desktop app's settings file, as far as the settings dialog reads and writes it. */
-export type ElectronSettingsState = {
-    /** Drafts of a replacement key: a saved key never reaches the renderer. */
-    GEMINI_API_KEY: string;
-    GEMINI_API_MODEL: string;
-    AI_PROVIDER_PRESET: string;
-    OPENAI_API_KEY: string;
-    OPENAI_API_URL: string;
-    OPENAI_API_MODEL: string;
-    OPENAI_API_TEMPERATURE: string;
-    OPENAI_API_STREAM: boolean;
-    AI_PROVIDER: string;
-    USE_SYSTEM_PROXY_FOR_AI: boolean;
-    STAGE_MODE_SOURCE: string;
-    DISCORD_RICH_PRESENCE_ENABLED: boolean;
-};
 
 export type SettingsPageContextValue = {
     /** Running in the desktop app. */
@@ -46,15 +24,11 @@ export type SettingsPageContextValue = {
         isCustomThemePreferred: boolean;
         songThemeAutoSwitchEnabled: boolean;
         songThemeAutoGenerateEnabled: boolean;
-        themeGenerationSource: ThemeGenerationSource;
-        /** Whether the AI provider has a saved key; without one the AI source cannot be chosen. */
-        aiApiKeyStatus: 'loading' | 'configured' | 'missing';
         onApplyDefaultTheme: () => void;
         onApplyCustomTheme: () => void;
         onToggleCustomThemePreferred: (enabled: boolean) => void;
         onToggleSongThemeAutoSwitch: (enabled: boolean) => void;
         onToggleSongThemeAutoGenerate: (enabled: boolean) => void;
-        onChangeThemeGenerationSource: (source: ThemeGenerationSource) => void;
     };
     /** Opens the lyric animation workbench over the dialog. */
     onOpenVisPlayground: () => void;
@@ -66,7 +40,7 @@ export type SettingsPageContextValue = {
     onOpenModsWindow: () => void;
     onToggleTransparentPlayerBackground: (enabled: boolean) => void;
     /**
-     * State the dialog itself holds (the desktop app's settings file, the Navidrome form, cache
+     * State the dialog itself holds (the desktop update state, the Navidrome form, cache
      * sizes) and what the app shell hands it, grouped by the page that first read it. It holds
      * only keys a page reads.
      */
@@ -141,24 +115,14 @@ export type SettingsPageContextValue = {
             onClear: (category: CacheCategory) => void;
         };
         desktop: {
-            /** The desktop app's settings file and its update state, as the dialog holds them while it is open. */
+            /** The desktop app's update state, as the dialog holds it while it is open. */
             model: {
                 canDownloadUpdate: boolean;
-                electronSaveStatus: 'idle' | 'saving' | 'saved';
-                electronSettings: ElectronSettingsState;
                 onCheckForUpdates: () => Promise<void> | void;
-                /** Removes a saved key from the main process at once. */
-                onClearAiApiKey: (key: AiApiKeyName) => Promise<void> | void;
                 onDownloadUpdate: () => Promise<void> | void;
                 onInstallUpdate: () => Promise<void> | void;
                 onOpenBaiduDownload: () => Promise<void> | void;
                 onOpenChinaDownload: () => Promise<void> | void;
-                onSaveElectronSettings: () => Promise<void> | void;
-                /** Which provider keys the main process has saved. */
-                savedAiApiKeys: Record<AiApiKeyName, boolean>;
-                /** The endpoint the saved OpenAI-compatible key is sent to, and only to. */
-                savedOpenAIKeyEndpoint: string | null;
-                setElectronSettings: React.Dispatch<React.SetStateAction<ElectronSettingsState>>;
                 /** The update state in a few words, for the button that checks again. */
                 updateBadgeLabel: string;
                 updateStatus: ElectronUpdateStatus | null;

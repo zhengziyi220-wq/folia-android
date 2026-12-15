@@ -60,7 +60,7 @@ export const THEME_LIGHT_KEY = 'themeLight';
 export const THEME_DARK_KEY = 'themeDark';
 
 // Switching to the custom theme is its own change: a config carries a theme, but taking it says
-// nothing about whether the app should stop showing the default or AI theme and display it. Offered
+// nothing about whether the app should stop showing the default or song theme and display it. Offered
 // whenever the config has a theme and custom is not already the active mode, so importing a theme
 // that happens to match the saved one still has a way to activate it.
 export const ACTIVATE_CUSTOM_THEME_KEY = 'activateCustomTheme';
@@ -133,7 +133,6 @@ const FIELD_GROUPS: Record<string, ImportGroup> = {
 
     songThemeAutoSwitchEnabled: 'songTheme',
     songThemeAutoGenerateEnabled: 'songTheme',
-    themeGenerationSource: 'songTheme',
     followSystemTheme: 'theme',
 
     // The bravais wall's collection stack edges. Its own group: it styles the library wall, not the

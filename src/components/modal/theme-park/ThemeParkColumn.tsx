@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Tabs, useSettingsKitTheme } from '../settings/kit';
 import { settingsTokens } from '../settings/kit/kitTheme';
 import { kitMotionTokens } from '../settings/kit/motion';
-import type { AiThemePromptSource } from './aiThemeTransfer';
-import ThemeParkAiPanel from './ThemeParkAiPanel';
 import ThemeParkColorPanel from './ThemeParkColorPanel';
 import ThemeParkContentPanel from './ThemeParkContentPanel';
 import ThemeParkDetailsPanel from './ThemeParkDetailsPanel';
@@ -12,7 +10,7 @@ import { isDualThemeNameValid, type ThemeParkTab } from './themeParkDraft';
 import type { ThemeParkEditor } from './useThemeParkDraft';
 
 // src/components/modal/theme-park/ThemeParkColumn.tsx
-// The editing column of Theme Park: four tabs (colours, details, content, AI) and the pane of the
+// The editing column of Theme Park: three tabs (colours, details, content) and the pane of the
 // chosen one, which scrolls inside the column. It fills the place it is put in and carries its own
 // padding. It is a root of the settings kit (the kit's variables and the class st-window), so the
 // kit's parts work in it and a layer one of them opens is drawn inside it. A missing theme name is
@@ -22,23 +20,21 @@ const TABS: Array<{ id: ThemeParkTab; labelKey: string; }> = [
     { id: 'colors', labelKey: 'theme.tabColors' },
     { id: 'details', labelKey: 'theme.tabDetails' },
     { id: 'content', labelKey: 'theme.tabContent' },
-    { id: 'ai', labelKey: 'theme.tabAi' },
 ];
 
 type ThemeParkColumnProps = {
     /** The editing session: the drafts and everything that writes to them. */
     editor: ThemeParkEditor;
     recommendedColors: ReadonlyArray<string>;
-    promptSource: AiThemePromptSource;
 };
 
-const ThemeParkColumn: React.FC<ThemeParkColumnProps> = ({ editor, recommendedColors, promptSource }) => {
+const ThemeParkColumn: React.FC<ThemeParkColumnProps> = ({ editor, recommendedColors }) => {
     const { t } = useTranslation();
     const { isDaylight, theme } = useSettingsKitTheme();
     const [activeTab, setActiveTab] = useState<ThemeParkTab>('colors');
     // The first pane is there with the column; a pane chosen later comes in.
     const tabChangedRef = useRef(false);
-    const { draft, safeDraft, mode, baseTheme, updateModeField, updateSharedField, replaceDraft, buildFinalTheme } = editor;
+    const { draft, safeDraft, mode, baseTheme, updateModeField, updateSharedField } = editor;
 
     return (
         <div
@@ -85,14 +81,6 @@ const ThemeParkColumn: React.FC<ThemeParkColumnProps> = ({ editor, recommendedCo
                     />
                 )}
 
-                {activeTab === 'ai' && (
-                    <ThemeParkAiPanel
-                        promptSource={promptSource}
-                        buildFinalTheme={buildFinalTheme}
-                        fallbackTheme={baseTheme}
-                        onImportTheme={replaceDraft}
-                    />
-                )}
             </div>
         </div>
     );

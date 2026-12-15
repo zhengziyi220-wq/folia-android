@@ -28,7 +28,7 @@ import { type DampedThemeColors, type LyricUnit, type VisibleLineEntry } from '.
 // 邻行按英雄距离定尺寸并按距离 / 偏移定透明度与颜色，当前行逐单元的显现与三种跟唱效果。
 
 // Gradient colour temporaries (no per-frame alloc), all derived live from the theme's damped colours
-// so a manual/AI theme switch re-colours the gradient automatically. _sungTint = the theme accent,
+// so a manual/song theme switch re-colours the gradient automatically. _sungTint = the theme accent,
 // made hue-safe when the palette is degenerate (see useFrame); _gradDeep = a darker, HUE-PRESERVING
 // version the sung glyphs are dyed toward; _neutral = scratch for building a neutral grey.
 const _sungTint = new THREE.Color();

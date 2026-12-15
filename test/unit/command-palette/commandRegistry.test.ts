@@ -179,13 +179,11 @@ const createContext = (overrides: CommandPaletteContextOverrides = {}): CommandP
             sleepTimerMinutes: 0,
             setSleepTimerMinutes: vi.fn(),
             sleepTimerDeadlineMs: null,
-            canGenerateAITheme: true,
+            canGenerateSongTheme: true,
             isGeneratingTheme: false,
-            generateAITheme: vi.fn(),
+            generateSongTheme: vi.fn(),
             openThemeQuickEditor: vi.fn(),
             canOpenThemeQuickEditor: true,
-            themeGenerationSource: 'ai',
-            setThemeGenerationSource: vi.fn(),
             automixEnabled: false,
             transitionMode: 'crossfade',
             transitionPerformance: false,
@@ -226,7 +224,6 @@ const createContext = (overrides: CommandPaletteContextOverrides = {}): CommandP
             usesWordSegmentation: true,
             lyricSegmentation: {
                 record: null,
-                isAiAvailable: true,
                 save: vi.fn(async () => {}),
                 reset: vi.fn(async () => {}),
             },
@@ -575,22 +572,22 @@ describe('command palette registry', () => {
         expect(context.settings.toggleSubtitleOverlayBackground).toHaveBeenCalled();
     });
 
-    it('executes the current song AI theme generation command', () => {
+    it('executes the current song theme generation command', () => {
         const context = createContext();
 
-        const [match] = getCommandPaletteMatches('生成AI主题', context);
+        const [match] = getCommandPaletteMatches('生成歌曲主题', context);
         expect(match.command.id).toBe('theme-generate-current');
 
         match.command.execute(match.input, context);
-        expect(context.settings.generateAITheme).toHaveBeenCalled();
+        expect(context.settings.generateSongTheme).toHaveBeenCalled();
     });
 
-    it('hides the AI theme generation command when unavailable or already running', () => {
-        expect(getCommandPaletteMatches('生成AI主题', createContext({
-            settings: { canGenerateAITheme: false },
+    it('hides the song theme generation command when unavailable or already running', () => {
+        expect(getCommandPaletteMatches('生成歌曲主题', createContext({
+            settings: { canGenerateSongTheme: false },
         })).some(match => match.command.id === 'theme-generate-current')).toBe(false);
 
-        expect(getCommandPaletteMatches('生成AI主题', createContext({
+        expect(getCommandPaletteMatches('生成歌曲主题', createContext({
             settings: { isGeneratingTheme: true },
         })).some(match => match.command.id === 'theme-generate-current')).toBe(false);
     });
@@ -1120,34 +1117,6 @@ describe('personal FM withdraws the queue commands', () => {
         expect(ids).toContain('playback-fm-mode');
         expect(ids).toContain('playback-next');
         expect(ids).toContain('navigate-lattice');
-    });
-});
-
-describe('theme generation source commands', () => {
-    it('offers only the source that is not already active', () => {
-        const aiContext = createContext({ settings: { themeGenerationSource: 'ai' } });
-        const aiIds = getCommandPaletteMatches('theme source', aiContext).map(match => match.command.id);
-        expect(aiIds).toContain('theme-source-cover');
-        expect(aiIds).not.toContain('theme-source-ai');
-
-        const coverContext = createContext({ settings: { themeGenerationSource: 'cover' } });
-        const coverIds = getCommandPaletteMatches('theme source', coverContext).map(match => match.command.id);
-        expect(coverIds).toContain('theme-source-ai');
-        expect(coverIds).not.toContain('theme-source-cover');
-    });
-
-    it('switches the source when executed', () => {
-        const context = createContext({ settings: { themeGenerationSource: 'ai' } });
-        const command = COMMAND_PALETTE_COMMANDS.find(entry => entry.id === 'theme-source-cover');
-
-        expect(command?.execute('', context)).toBe(true);
-        expect(context.settings.setThemeGenerationSource).toHaveBeenCalledWith('cover');
-    });
-
-    it('is findable by its Chinese name', () => {
-        const ids = getCommandPaletteMatches('封面取色', createContext({ settings: { themeGenerationSource: 'ai' } }))
-            .map(match => match.command.id);
-        expect(ids).toContain('theme-source-cover');
     });
 });
 

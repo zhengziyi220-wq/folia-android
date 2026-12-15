@@ -263,11 +263,9 @@ describeWithLintRuntime('dedicatus project rules (ESLint)', async () => {
     const jsxSyntax = { languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } };
     tester.run('dedicatus/restricted-apis (moved from source-text tests)', plugin.rules['restricted-apis'], {
         valid: [
-            // D112：门面本身；登记的例外；只是名字相近的标识符
-            { code: "const answer = await fetch('/api/generate-theme'); window.electron.segmentLyrics(lines); read('GEMINI_API_KEY');", filename: inRepo('src/services/aiText.ts'), options },
-            { code: 'window.electron.generateTheme(request);', filename: inRepo('src/components/wall/wallToolsHost.ts'), options },
-            { code: 'const provider = import.meta.env.VITE_AI_PROVIDER;', filename: inRepo('src/services/runtimeConfig.ts'), options },
-            { code: "const theme = generateThemeFromCover(cover); const route = '/api/lyric-proxy';", filename: inRepo('src/services/x.ts'), options },
+            // D112：只是名字相近的标识符
+            { code: 'window.electron.generateSongTheme(request);', filename: inRepo('src/components/wall/wallToolsHost.ts'), options },
+            { code: "const theme = generateSongThemeFromCover(cover); const route = '/api/lyric-proxy';", filename: inRepo('src/services/x.ts'), options },
             // D112 主进程：读选了哪家、读用户填的地址不算服务细节；别的主进程文件不查
             { code: "const provider = store.get('AI_PROVIDER'); const url = store.get('OPENAI_API_URL');", filename: inRepo('electron/main.cjs'), options },
             { code: "const host = 'api.openai.com'; headers['x-goog-api-key'] = key;", filename: inRepo('electron/aiTextClient.cjs'), options },

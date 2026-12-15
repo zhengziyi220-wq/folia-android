@@ -83,7 +83,7 @@ const PROBE_HOST: WallToolsHost = {
         return () => snapshotListeners.delete(listener);
     },
     shuffleQueue: () => record({ kind: 'shuffleQueue' }),
-    generateTheme: () => record({ kind: 'generateTheme' }),
+    generateSongTheme: () => record({ kind: 'generateSongTheme' }),
     previewVolume: () => record({ kind: 'previewVolume' }),
     openPlayer: () => record({ kind: 'openPlayer' }),
     openSettings: () => record({ kind: 'openSettings' }),

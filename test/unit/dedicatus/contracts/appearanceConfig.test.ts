@@ -64,7 +64,6 @@ const CONFIG_KEYS_OUTSIDE_VISUAL_STORES = [
     'custom_dual_theme',
     'theme_auto_switch_enabled',
     'theme_auto_generate_enabled',
-    'theme_generation_source',
     'folia_folium_params_v1',
     'url_background_list',
     'url_background_selected_id',

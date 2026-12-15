@@ -4,7 +4,7 @@ import { adjustOklchLightnessForContrast, hexToOklch } from '../../../utils/them
 import { buildWordColorRangesFromMatchers, prepareWordColorMatchers, type WordColorRange } from '../wordColoring';
 import type { Banner } from './lyrics';
 
-// Theme keyword colours (wordColors, an AI theme's keywords) on the pixel lyrics, matched as the other styles match
+// Theme keyword colours (wordColors, an song theme's keywords) on the pixel lyrics, matched as the other styles match
 // them (wordColoring.ts): CJK phrases anywhere in the line, other words whole. A colour too close to the paper is
 // walked in OKLCH lightness away from the paper until it reads, keeping its hue and strength, so a pale keyword on
 // light paper or a dark one at night stays legible without sliding into olive or grey.

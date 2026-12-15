@@ -12,10 +12,6 @@ import { SEGMENTATION_DELIMITER } from '../../../src/utils/lyrics/lyricSegmentat
 
 describe('parseLyricSegmentationQuery', () => {
     it.each([
-        ['--ai', 'ai'],
-        ['--segment', 'ai'],
-        ['--copy-prompt', 'copy-prompt'],
-        ['--prompt', 'copy-prompt'],
         ['--copy-seg', 'copy-seg'],
         ['--copy-current', 'copy-seg'],
         ['--copy-segmentation', 'copy-seg'],
@@ -36,7 +32,7 @@ describe('parseLyricSegmentationQuery', () => {
 
     it('declares every flag it resolves', () => {
         const names = LYRIC_SEGMENTATION_SYNTAX_SPEC.flags.map(flag => flag.name);
-        expect(names).toEqual(['ai', 'copy-seg', 'copy-prompt']);
+        expect(names).toEqual(['copy-seg']);
         expect(LYRIC_SEGMENTATION_SYNTAX_SPEC.facets).toEqual([]);
     });
 });
@@ -49,15 +45,14 @@ describe('looksLikeSegmentationPaste', () => {
         expect(looks('我/想要/说')).toBe(true);                 // delimiter, single line
         expect(looks('[["我","想要"]]')).toBe(true);            // JSON
         expect(looks('  \n [["a"]] ')).toBe(true);              // JSON with surrounding space
-        expect(looks('{"lines":[["我","想要"]]}')).toBe(true); // prompt's single-line object
+        expect(looks('{"lines":[["我","想要"]]}')).toBe(true); // single-line object form
         expect(looks('```json\n{"lines":[["我"]]}\n```')).toBe(true);
         expect(looks('{"lines":')).toBe(true);                // malformed responses need feedback
-        expect(looks('some words')).toBe(true);                // unrecognised model response
+        expect(looks('some words')).toBe(true);                // unrecognised pasted response
     });
 
     it('leaves flags and empty pastes alone, so command shortcuts still behave normally', () => {
-        expect(looks('--ai')).toBe(false);
-        expect(looks('--copy-prompt')).toBe(false);
+        expect(looks('--copy-seg')).toBe(false);
         expect(looks('--co')).toBe(false);
         expect(looks('   ')).toBe(false);
         expect(looks('')).toBe(false);

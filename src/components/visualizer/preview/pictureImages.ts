@@ -36,7 +36,7 @@ export const keepImage = (key: string, image: Image) => {
 
 /**
  * A theme as a picture is drawn in and filed under: its colours, its font and its motion. Not its
- * name, description or provider: with AI themes those are new with every song, and in a picture
+ * name, description or provider: with song themes those are new with every song, and in a picture
  * they are a few letters at most.
  */
 export const themeForPictures = (theme: Theme): Theme => ({ ...theme, name: '', description: undefined, provider: undefined });

@@ -17,18 +17,17 @@ export const lyricSegmentationCommand: CommandPaletteCommand = defineCommand({
     id: LYRIC_SEGMENTATION_COMMAND_ID,
     group: 'visualizer',
     title: 'Adjust lyric word segmentation',
-    description: 'Fix how this song’s lyrics are split into words, with AI or by hand',
+    description: 'Fix how this song’s lyrics are split into words by hand',
     // No pinyin here: the build-time index derives it from the Chinese title in zh-CN.ts. No
     // keyword may be a space-separated prefix of another the user might type in full, since this
     // command takes no input of its own.
     keywords: ['word segmentation', 'lyric segmentation', 'segment lyrics', 'word split', '歌词分词', '分词调整', '分词', '词边界', '重新分词'],
     icon: WholeWord,
     surface: lyricSegmentationSurface,
-    // The input doubles as the import box and as a command line for the surface's actions, so the
-    // palette parses `--ai` / `--copy-prompt` / `--copy-seg` and offers them as completions.
+    // The input doubles as the import box and as a command line for the surface's action, so the
+    // palette parses `--copy-seg` and offers it as a completion.
     syntax: LYRIC_SEGMENTATION_SYNTAX_SPEC,
     requiresInput: true,
-    // No executeShortcut: the AI action costs money, so this must not be one keystroke away.
     // Deliberately not gated on lyrics being loaded: they arrive a beat after the song, and a
     // command that appears and disappears while a track settles is worse than one that opens onto
     // "no lyrics to segment". The mode gate is the one that matters, since the saved split would
@@ -50,7 +49,7 @@ export const lyricSegmentationCommand: CommandPaletteCommand = defineCommand({
     },
     placeholder: context => context.shared.t(
         'lyricSegmentation.inputPlaceholder',
-        'Paste a segmentation to import, or type --ai / --copy-prompt / --copy-seg',
+        'Paste a segmentation to import, or type --copy-seg',
     ),
     execute: () => false,
 });

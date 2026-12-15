@@ -38,7 +38,7 @@ export type ProbeCallKind =
     // bravais 右下角工具面板：前往 Lattice（宿主的 onOpenLattice）、队列洗牌 / 生成主题 / 音量预览（墙面工具宿主 wallToolsHost）。
     | 'openLattice'
     | 'shuffleQueue'
-    | 'generateTheme'
+    | 'generateSongTheme'
     | 'previewVolume'
     // 墙面工具宿主的其余动作：前往播放页、打开设置与队列编辑（队列浮岛用；ids 是歌的 playback key，detail 是下标 / 歌单名）。
     | 'openPlayer'

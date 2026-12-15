@@ -5,7 +5,7 @@ import type { SyncedThemeSource } from './syncTypes';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 
 // src/services/sync/themeSyncRegistry.ts
-// Tracks local AI theme cache entries that can be safely mapped to remote sync fingerprints.
+// Tracks local song theme cache entries that can be safely mapped to remote sync fingerprints.
 
 const THEME_SYNC_REGISTRY_KEY = 'folia_sync_theme_registry_v1';
 const DUAL_THEME_CACHE_PREFIX = 'dual_theme_';

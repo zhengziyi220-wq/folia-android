@@ -76,7 +76,7 @@ export const ThemeColorPickerCard: React.FC<ThemeColorPickerCardProps> = ({ them
                 onDrag={onDrag}
                 onChange={onChange}
                 swatches={recommendedColors}
-                swatchesLabel={t('options.aiThemeQuickEditRecommendedColors')}
+                swatchesLabel={t('options.songThemeQuickEditRecommendedColors')}
                 label={t(field.labelKey)}
                 areaHeight={areaHeight}
             />

@@ -303,7 +303,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         id: 'sync-now',
         group: 'settings',
         title: 'Sync now',
-        description: 'Sync AI themes',
+        description: 'Sync song themes',
         keywords: ['d1 sync now', 'cloud sync now', '立即同步', '马上同步', 'd1同步'],
         execute: async (_input, context) => {
             if (!isSyncConfigured()) {
@@ -528,46 +528,16 @@ export const settingsCommands: CommandPaletteCommand[] = [
     },
     {
         id: 'theme-generate-current',
-        isAvailable: context => (context ? context.settings.canGenerateAITheme && !context.settings.isGeneratingTheme : true),
+        isAvailable: context => (context ? context.settings.canGenerateSongTheme && !context.settings.isGeneratingTheme : true),
         group: 'settings',
-        title: 'Generate AI theme',
-        description: 'Generate an AI theme for the current song',
-        keywords: ['ai theme', 'theme generation', 'generate theme', '生成AI主题', '生成主题', '主题生成', 'aizhuti', 'aizt'],
+        title: 'Generate song theme',
+        description: 'Generate a song theme from the current song cover',
+        keywords: ['song theme', 'cover theme', 'theme generation', 'generate theme', '生成歌曲主题', '封面取色', '生成主题', '主题生成'],
         execute: (_input, context) => {
-            if (!context.settings.canGenerateAITheme || context.settings.isGeneratingTheme) {
+            if (!context.settings.canGenerateSongTheme || context.settings.isGeneratingTheme) {
                 return false;
             }
-            context.settings.generateAITheme();
-            return true;
-        },
-    },
-    {
-        id: 'theme-source-ai',
-        isAvailable: context => (context ? context.settings.themeGenerationSource !== 'ai' : true),
-        group: 'settings',
-        title: 'Theme source: AI inference',
-        description: 'Generate song themes by having AI read the lyrics',
-        keywords: ['theme source ai', 'ai theme source', 'theme generation source', '主题来源AI', '主题生成来源', 'AI推断', 'aituiduan', 'ztsclly', 'aitd'],
-        execute: (_input, context) => {
-            if (context.settings.themeGenerationSource === 'ai') {
-                return false;
-            }
-            context.settings.setThemeGenerationSource('ai');
-            return true;
-        },
-    },
-    {
-        id: 'theme-source-cover',
-        isAvailable: context => (context ? context.settings.themeGenerationSource !== 'cover' : true),
-        group: 'settings',
-        title: 'Theme source: cover colors',
-        description: 'Generate song themes from the cover artwork palette',
-        keywords: ['theme source cover', 'cover theme source', 'cover colors', 'theme generation source', '主题来源封面', '封面取色', '主题生成来源', 'fengmianqvse', 'zhutilaiyuan'],
-        execute: (_input, context) => {
-            if (context.settings.themeGenerationSource === 'cover') {
-                return false;
-            }
-            context.settings.setThemeGenerationSource('cover');
+            context.settings.generateSongTheme();
             return true;
         },
     },
@@ -576,8 +546,8 @@ export const settingsCommands: CommandPaletteCommand[] = [
         isAvailable: context => context?.settings.canOpenThemeQuickEditor ?? true,
         group: 'settings',
         title: 'Quick theme editor',
-        description: 'Quickly edit the current AI or custom theme',
-        keywords: ['theme editor', 'ai theme editor', 'custom theme editor', '快速主题编辑器', '主题编辑器', '自定义主题编辑器'],
+        description: 'Quickly edit the current song or custom theme',
+        keywords: ['theme editor', 'song theme editor', 'custom theme editor', '快速主题编辑器', '主题编辑器', '自定义主题编辑器'],
         execute: (_input, context) => {
             if (!context.settings.canOpenThemeQuickEditor) {
                 return false;

@@ -59,7 +59,7 @@ Folia 的架构检查和 lint。检查发现的每个问题都带一个代码，
 | D306 | 首屏闭包不静态引入重型包（three、pixi.js、animejs…）；放行的轻子路径登记在 `LIGHT_SUBPATHS`（现在只有 `opencc-js/t2cn`） | `checks/startupWeight.mjs`（模块图，进基线） |
 | D307 | 应用代码只在登记的接入点引用 `src/mods/**` | `modIntegrationPoints.mjs` |
 | D310 | 当前歌曲只在 `currentSong.ts` 改：键的赋值、拿歌或 null 调 `setCurrentSong`、`usePlaybackStore.setState`；`askForSong` / `showSong` 分两步只在登记的函数里 | `registeredSites.mjs` |
-| D112 | AI 文本服务的路由、桥方法、服务地址、设置名只在门面 `src/services/aiText.ts` 写；主进程转交请求的两个文件不写服务细节 | `restrictedApis.mjs` |
+| D112 | 渲染进程不写 AI 文本服务的路由、桥方法、服务地址、设置名；主进程转交请求的两个文件不写服务细节 | `restrictedApis.mjs` |
 | D124 | 登录窗口和共用的登录文件不点名平台（id 和名字读配置时从 `sources/*/mod.json` 取） | `restrictedApis.mjs`（`eslint/sourcePlatforms.mjs`） |
 | D131 | 主进程不 `require()` `sources/` 里的文件（import 由 `rules.mjs` 管） | `restrictedApis.mjs` |
 | D446、D447 | store 里不建 MotionValue；`textShadow` 关键帧数组只在 `wordGlow.ts` | `restrictedApis.mjs` |

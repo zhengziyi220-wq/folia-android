@@ -12,8 +12,7 @@ import { useSettingsPage } from './settingsPageContext';
 // src/components/modal/settings/pages/AppearancePage.tsx
 // The 外观 page: which lyric animation the player uses, which scene (its window holds each scene's
 // settings and sound tracing), light or dark, the colour theme, and how a
-// song's own theme is made and applied. The AI provider those themes are generated with is not
-// here: it is one connection shared by every AI feature, on the AI service page (pages/AiServicePage).
+// song's own theme is made from its cover and applied.
 // The lyric animation workbench and the theme colour editor are the existing overlays; their rows
 // here only open them.
 
@@ -31,7 +30,6 @@ const O = {
     themePark: option(THEME, 'openThemePark', 'options.openThemePark'),
     autoSwitch: option(SONG_THEME, 'autoSwitchSongTheme', 'options.autoSwitchSongTheme'),
     autoGenerate: option(SONG_THEME, 'autoGenerateSongTheme', 'options.autoGenerateSongTheme'),
-    source: option(SONG_THEME, 'themeGenerationSource', 'options.themeGenerationSource'),
     preferCustom: option(SONG_THEME, 'preferCustomTheme', 'options.preferCustomTheme'),
 
 };
@@ -105,24 +103,11 @@ const AppearancePage: React.FC = () => {
                     <Row
                         sub
                         option={O.autoGenerate}
-                        note={t(themeControls.themeGenerationSource === 'cover' ? 'options.autoGenerateSongThemeCoverDesc' : 'options.autoGenerateSongThemeDesc')}
+                        note={t('options.autoGenerateSongThemeCoverDesc')}
                     >
                         <Toggle checked={themeControls.songThemeAutoGenerateEnabled} onChange={themeControls.onToggleSongThemeAutoGenerate} />
                     </Row>
                 </Reveal>
-                <Row
-                    option={O.source}
-                    note={t(themeControls.themeGenerationSource === 'cover' ? 'options.themeGenerationSourceCoverDesc' : 'options.themeGenerationSourceAiDesc')}
-                >
-                    <Segmented
-                        value={themeControls.themeGenerationSource}
-                        options={[
-                            { value: 'ai', label: t('options.themeGenerationSourceAi'), disabled: themeControls.aiApiKeyStatus !== 'configured' },
-                            { value: 'cover', label: t('options.themeGenerationSourceCover') },
-                        ]}
-                        onChange={themeControls.onChangeThemeGenerationSource}
-                    />
-                </Row>
                 <Row option={O.preferCustom} hint={t('options.preferCustomThemeDesc')}>
                     <Toggle
                         checked={themeControls.isCustomThemePreferred}

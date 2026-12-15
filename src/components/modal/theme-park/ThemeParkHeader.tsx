@@ -5,11 +5,11 @@ import type { ThemeEditTarget } from './themeParkDraft';
 
 // src/components/modal/theme-park/ThemeParkHeader.tsx
 // What Theme Park puts into its window's title bar, beside the back button and the title the
-// window shell draws: which theme the session is editing (AI or custom) with a line that says so,
+// window shell draws: which theme the session is editing (song or custom) with a line that says so,
 // and at the bar's end the session reset and the save action, whose label follows the chosen target.
 
 const TARGETS: Array<{ id: ThemeEditTarget; labelKey: string; }> = [
-    { id: 'ai', labelKey: 'theme.targetAiTheme' },
+    { id: 'ai', labelKey: 'theme.targetSongTheme' },
     { id: 'custom', labelKey: 'theme.targetCustomTheme' },
 ];
 
@@ -50,7 +50,7 @@ export const ThemeParkHeaderActions: React.FC<ThemeParkHeaderActionsProps> = ({ 
         <>
             <Button onClick={onReset}>{t('ui.resetToDefaultTheme')}</Button>
             <Button variant="primary" onClick={onSave} disabled={!canSave}>
-                {t(target === 'custom' ? 'options.saveAndApplyCustomTheme' : 'options.aiThemeQuickEditSave')}
+                {t(target === 'custom' ? 'options.saveAndApplyCustomTheme' : 'options.songThemeQuickEditSave')}
             </Button>
         </>
     );

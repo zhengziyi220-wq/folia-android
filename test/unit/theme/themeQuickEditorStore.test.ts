@@ -49,7 +49,6 @@ describe('useThemeQuickEditorStore', () => {
             song: null,
             songKey: null,
             isDaylight: false,
-            promptSourceText: null,
             isPureMusic: false,
             songTitle: undefined,
             isOpen: false,
@@ -67,7 +66,6 @@ describe('useThemeQuickEditorStore', () => {
             song: null,
             songKey: 42,
             isDaylight: true,
-            promptSourceText: null,
             isPureMusic: false,
             songTitle: undefined,
         });
@@ -93,7 +91,6 @@ describe('useThemeQuickEditorStore', () => {
             song: null,
             songKey: null,
             isDaylight: false,
-            promptSourceText: null,
             isPureMusic: false,
             songTitle: undefined,
         });
@@ -114,7 +111,6 @@ describe('useThemeQuickEditorStore', () => {
             song: null,
             songKey: null,
             isDaylight: false,
-            promptSourceText: null,
             isPureMusic: false,
             songTitle: undefined,
         });
@@ -135,7 +131,6 @@ describe('useThemeQuickEditorStore', () => {
             song: null,
             songKey: null,
             isDaylight: false,
-            promptSourceText: null,
             isPureMusic: false,
             songTitle: undefined,
         });
@@ -151,7 +146,6 @@ describe('useThemeQuickEditorStore', () => {
             song: null,
             songKey: null,
             isDaylight: false,
-            promptSourceText: null,
             isPureMusic: false,
             songTitle: undefined,
         });
@@ -168,7 +162,6 @@ describe('useThemeQuickEditorStore', () => {
             song: null,
             songKey: null,
             isDaylight: false,
-            promptSourceText: null,
             isPureMusic: false,
             songTitle: undefined,
         });
@@ -190,7 +183,6 @@ describe('useThemeQuickEditorStore', () => {
             song: null,
             songKey: null,
             isDaylight: false,
-            promptSourceText: null,
             isPureMusic: false,
             songTitle: undefined,
         });

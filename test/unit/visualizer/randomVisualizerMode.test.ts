@@ -40,7 +40,6 @@ const controls: ConfigThemeControls = {
     onApplyCustomTheme: () => {},
     onToggleSongThemeAutoSwitch: () => {},
     onToggleSongThemeAutoGenerate: () => {},
-    onChangeThemeGenerationSource: () => {},
 };
 const song = (id: number, providerId: 'netease' | 'qq' = 'netease') => ({
     id, sourceRef: { kind: 'online', providerId, mediaId: String(id) },

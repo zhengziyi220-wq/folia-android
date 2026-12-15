@@ -261,7 +261,6 @@ export const APPEARANCE_SHORT_KEYS = [
     'config.subtitleOverlayOpacity=soo',
     'config.subtitleUpcomingLyricsBlur=sulb',
     'config.temperaTuning=tmp',
-    'config.themeGenerationSource=tgs',
     'config.tiltTuning=tt',
     'config.urlBackgroundList=ubl',
     'config.urlBackgroundSelectedId=ubid',

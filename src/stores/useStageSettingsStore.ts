@@ -15,11 +15,11 @@ import i18n from '../i18n/config';
 // OBS overlay theme mode for the copied web OBS URL (default 'builtin' — per-song follow):
 //   'static'  – bake the current theme into cfg (the original behavior; frozen in OBS).
 //   'builtin' – bake no theme; the overlay derives a per-song builtin palette from the cover.
-//   'ai'      – like 'builtin', plus the overlay regenerates an AI theme per song (opt-in).
-const readStoredWebObsThemeMode = (): 'static' | 'builtin' | 'ai' => {
+// A stored legacy 'ai' (per-song AI theme, since removed) reads as 'builtin'.
+const readStoredWebObsThemeMode = (): 'static' | 'builtin' => {
     if (typeof window === 'undefined') return 'builtin';
     const value = localStorage.getItem('web_obs_theme_mode') || 'builtin';
-    return value === 'static' || value === 'ai' ? value : 'builtin';
+    return value === 'static' ? value : 'builtin';
 };
 
 export type StageSettingsState = {
@@ -31,7 +31,7 @@ export type StageSettingsState = {
     playerCapTimeBasis: 'timestamp' | 'play_time';
     playerCapSticky: boolean;
     // Theme mode baked into the copied web OBS URL (static burn-in vs per-song dynamic; see readStoredWebObsThemeMode).
-    webObsThemeMode: 'static' | 'builtin' | 'ai';
+    webObsThemeMode: 'static' | 'builtin';
     /** OBS 浏览器源有客户端连接时，主窗口是否继续渲染重动画（默认 false = 主窗口切到 still） */
     obsKeepMainWindowAnimation: boolean;
     // Web stage-source tri-state mutually-exclusive selection: null disables, else one of 'now-playing' or 'playercap'. Electron uses stageStatus.source.
@@ -40,7 +40,7 @@ export type StageSettingsState = {
     setPlayerCapPlayer: (player: string) => void;
     setPlayerCapTimeBasis: (basis: 'timestamp' | 'play_time') => void;
     setPlayerCapSticky: (sticky: boolean) => void;
-    setWebObsThemeMode: (mode: 'static' | 'builtin' | 'ai') => void;
+    setWebObsThemeMode: (mode: 'static' | 'builtin') => void;
     handleToggleObsKeepMainWindowAnimation: (enable: boolean) => void;
 };
 

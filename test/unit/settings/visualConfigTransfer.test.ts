@@ -25,7 +25,6 @@ const controls = (over: Partial<ConfigThemeControls> = {}): ConfigThemeControls 
     onApplyCustomTheme: vi.fn(),
     onToggleSongThemeAutoSwitch: vi.fn(),
     onToggleSongThemeAutoGenerate: vi.fn(),
-    onChangeThemeGenerationSource: vi.fn(),
     ...over,
 });
 
@@ -80,21 +79,17 @@ describe('applyImportedConfig', () => {
         expect(theme.onSaveCustomTheme).not.toHaveBeenCalled();
     });
 
-    it('hands the song theme switches to the app shell, and no source it does not know', () => {
+    it('hands the song theme switches to the app shell, and ignores a legacy generation source', () => {
         const theme = controls();
 
         applyImportedConfig(
-            { songThemeAutoSwitchEnabled: false, songThemeAutoGenerateEnabled: true, themeGenerationSource: 'somewhere' },
+            { songThemeAutoSwitchEnabled: false, songThemeAutoGenerateEnabled: true, themeGenerationSource: 'ai' },
             ['songThemeAutoSwitchEnabled', 'songThemeAutoGenerateEnabled', 'themeGenerationSource'],
             theme,
         );
 
         expect(theme.onToggleSongThemeAutoSwitch).toHaveBeenCalledWith(false);
         expect(theme.onToggleSongThemeAutoGenerate).toHaveBeenCalledWith(true);
-        expect(theme.onChangeThemeGenerationSource).not.toHaveBeenCalled();
-
-        applyImportedConfig({ themeGenerationSource: 'cover' }, ['themeGenerationSource'], theme);
-        expect(theme.onChangeThemeGenerationSource).toHaveBeenCalledWith('cover');
     });
 });
 
@@ -102,7 +97,7 @@ describe('buildCurrentConfig', () => {
     it('carries the chosen theme, or none, and the two song theme switches', () => {
         const theme = controls({ aiTheme: dual('ai'), customTheme: dual('custom'), songThemeAutoGenerateEnabled: true });
 
-        expect(buildCurrentConfig(theme, 'ai').theme).toBe(theme.aiTheme);
+        expect(buildCurrentConfig(theme, 'song').theme).toBe(theme.aiTheme);
         expect(buildCurrentConfig(theme, 'custom').theme).toBe(theme.customTheme);
         const bare = buildCurrentConfig(theme, 'none');
         expect(bare.theme).toBeNull();

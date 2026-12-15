@@ -170,7 +170,7 @@ const DIORAMA_SUB_MODE_PRESETS = {
 /**
  * Resolve tuning + theme into the motion scale bundle every diorama component consumes. The camera
  * STYLE always follows the theme's animationIntensity - the same single state the player panel's
- * intensity chip cycles and AI themes set - exactly like every other visualizer style. Sliders
+ * intensity chip cycles and song themes set - exactly like every other visualizer style. Sliders
  * (cameraSpeed / motionAmount / audioReactivity) multiply on top.
  */
 export const resolveDioramaMotionParams = (

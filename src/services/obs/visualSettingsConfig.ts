@@ -1,5 +1,5 @@
 import { collectVisualizerTunings } from '../../components/visualizer/tuningRegistry';
-import { readStoredThemeAutoGenerateEnabled, readStoredThemeAutoSwitchEnabled, readStoredThemeGenerationSource } from '../themePreferences';
+import { readStoredThemeAutoGenerateEnabled, readStoredThemeAutoSwitchEnabled } from '../themePreferences';
 import type { CappellaAvatarImage, CappellaEmojiImage, CappellaTuning, MonetBackgroundImage, MonetBackgroundTuning, MonetPortraitImage, MonetTuning, NomandBackgroundTuning } from '../../types';
 import { useVisualizerSettingsStore } from '../../stores/useVisualizerSettingsStore';
 import { toStoredSmartBeat } from '../../stores/visualizerSettingsPersistence';
@@ -26,7 +26,6 @@ export function buildVisualSettingsConfig(): Record<string, unknown> {
   return {
     songThemeAutoSwitchEnabled,
     songThemeAutoGenerateEnabled,
-    themeGenerationSource: readStoredThemeGenerationSource(),
     followSystemTheme: storeThemeSettings.followSystemTheme,
     visualizerMode: storeVisualizer.visualizerMode,
     randomVisualizerModePerSong: storeVisualizer.randomVisualizerModePerSong,

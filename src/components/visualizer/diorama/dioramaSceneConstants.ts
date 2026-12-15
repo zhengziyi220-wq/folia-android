@@ -76,7 +76,7 @@ export const TEXT_FADE_IN_END = 40;
 // How quickly the damped theme colours chase their targets (per-second rate for the exp smoothing).
 // Deliberately gentle (~1.5s to settle) so on a song change the palette eases over roughly the same span
 // the outgoing scene takes to recede into the fog - the departing elements don't visibly snap to the new
-// song's theme mid-flight, and manual/AI theme changes glide instead of stepping.
+// song's theme mid-flight, and manual/song theme changes glide instead of stepping.
 export const COLOR_DAMP_RATE = 1.2;
 // Per-unit sung-state rendering, copying the project's classic-visualizer reveal model: a unit that
 // has not been sung yet sits dim; the unit being sung RIGHT NOW turns accent-coloured and glows; a

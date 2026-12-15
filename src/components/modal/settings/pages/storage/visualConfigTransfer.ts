@@ -1,7 +1,6 @@
 import { applyVisualizerTuningsToSettings } from '../../../../visualizer/tuningRegistry';
 import { importFoliumParams, snapshotFoliumParams } from '../../../../../mods/params/paramStore';
 import { buildVisualSettingsConfig } from '../../../../../services/obs/visualSettingsConfig';
-import { isThemeGenerationSource, type ThemeGenerationSource } from '../../../../../services/themePreferences';
 import { useLibraryWallLookStore } from '../../../../../stores/useLibraryWallLookStore';
 import { useThemeSettingsStore } from '../../../../../stores/useThemeSettingsStore';
 import { normalizeLyricRenderQuality } from '../../../../../utils/lyricRenderQuality';
@@ -38,18 +37,17 @@ export type ConfigThemeControls = {
     onApplyCustomTheme: () => void;
     onToggleSongThemeAutoSwitch: (enabled: boolean) => void;
     onToggleSongThemeAutoGenerate: (enabled: boolean) => void;
-    onChangeThemeGenerationSource: (source: ThemeGenerationSource) => void;
 };
 
 /** Which theme a copied config carries. */
-export type ExportThemeChoice = 'custom' | 'ai' | 'none';
+export type ExportThemeChoice = 'custom' | 'song' | 'none';
 
 /** The visual settings as they are now, with the chosen theme, in the shape a config code carries. */
 export const buildCurrentConfig = (theme: ConfigThemeControls, exportThemeType: ExportThemeChoice) => {
     let exportTheme: DualTheme | null = null;
     if (exportThemeType === 'custom') {
         exportTheme = theme.customTheme || readSavedCustomTheme() || null;
-    } else if (exportThemeType === 'ai') {
+    } else if (exportThemeType === 'song') {
         exportTheme = theme.aiTheme || null;
     }
     const foliumParams = snapshotFoliumParams();
@@ -297,9 +295,6 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
     }
     if (has('songThemeAutoGenerateEnabled')) {
         theme.onToggleSongThemeAutoGenerate(Boolean(config.songThemeAutoGenerateEnabled));
-    }
-    if (has('themeGenerationSource') && isThemeGenerationSource(config.themeGenerationSource)) {
-        theme.onChangeThemeGenerationSource(config.themeGenerationSource);
     }
     if (has('followSystemTheme')) {
         storeThemeSettings.setFollowSystemTheme(Boolean(config.followSystemTheme));

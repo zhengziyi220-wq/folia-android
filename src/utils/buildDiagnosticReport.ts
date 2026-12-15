@@ -19,7 +19,6 @@ import {
     readLastDisplayFrameRateRequest,
     sampleAndroidDisplayFrameRate,
 } from '../services/androidDisplayFrameRate';
-import { readLastAiThemeAttempt, readAiThemeAttempts, readFailedAiThemeAttempts } from './aiThemeDiagnostics';
 import { isNeutralAudioEffects } from './audioEffects';
 import { getCollectionOrderDiagnosticLines } from './collectionOrderDiagnostics';
 import { getOnlineMutationDiagnosticLines } from './onlineMutationDiagnostics';
@@ -652,60 +651,6 @@ const readBottomBarGeometry = (): string[] => {
     }
 };
 
-/**
- * AI 主题生成现场：provider、模型、触发方式、请求状态、原始错误与耗时。
- *
- * 「偶尔报错」最难查的是它不可复现，所以这里把最近几次调用（含成功的）都留一份，
- * 失败时还能看到失败前一次是否成功、耗时是否异常。只导出错误原文，不导出提示词或 Key。
- */
-const readAiThemeGenerationLines = (): string[] => {
-    const attempts = readAiThemeAttempts();
-    const last = readLastAiThemeAttempt();
-    // 未走到请求就被跳过的那几条（封面取色源 / 没有歌词 / 正在生成中）单独列，
-    // 免得和真正的模型失败混在一起 —— 「按了按钮什么都没发生」以前在报告里是空白。
-    const skips = attempts.filter(entry => entry.stage === 'skipped');
-    const failed = readFailedAiThemeAttempts().filter(entry => entry.stage !== 'skipped');
-    const lines: string[] = [
-        `  attempts: total=${attempts.length} failed=${failed.length} skipped=${skips.length}`,
-        `  last: ${last ? formatAiThemeAttempt(last) : '(no AI theme generation recorded)'}`,
-    ];
-    if (skips.length) {
-        lines.push('  skipped before the request:');
-        skips.slice(-5).forEach((entry, index) => {
-            lines.push(`    [${index + 1}] ${formatAiThemeAttempt(entry)}`);
-        });
-    }
-    if (failed.length) {
-        lines.push('  failed attempts:');
-        failed.slice(-5).forEach((entry, index) => {
-            lines.push(`    [${index + 1}] ${formatAiThemeAttempt(entry)}`);
-        });
-    }
-    return lines;
-};
-
-const formatAiThemeAttempt = (entry: {
-    at: number;
-    provider: string;
-    model: string;
-    trigger: string;
-    stage: string;
-    ok: boolean;
-    status?: number;
-    error?: string;
-    durationMs: number;
-}): string => (
-    `at=${new Date(entry.at).toISOString()}`
-    + ` provider=${entry.provider}`
-    + ` model=${entry.model}`
-    + ` trigger=${entry.trigger}`
-    + ` ok=${entry.ok ? 'yes' : 'no'}`
-    + ` stage=${entry.stage}`
-    + (entry.status ? ` status=${entry.status}` : '')
-    + ` duration=${entry.durationMs}ms`
-    + (entry.error ? ` error=${entry.error}` : '')
-);
-
 const formatByteSize = (value: number): string => {
     if (!Number.isFinite(value) || value <= 0) return '0B';
     if (value >= 1024 * 1024 * 1024) return `${(value / (1024 * 1024 * 1024)).toFixed(2)}GB`;
@@ -828,9 +773,6 @@ export const buildDiagnosticReport = async (): Promise<string> => {
         '',
         'bottom bar geometry:',
         ...readBottomBarGeometry(),
-        '',
-        'ai theme generation:',
-        ...readAiThemeGenerationLines(),
         '',
         'library request trace:',
     ];

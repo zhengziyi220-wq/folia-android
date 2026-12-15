@@ -17,7 +17,6 @@ import { type SettingsModalInitialTab, type SettingsSubviewId, type VisualizerSe
 import type { SettingsAnchorId } from '../../utils/settingsAnchorModel';
 import type { LyricStaffAbsorbMode, LyricStaffPolicy } from '../../utils/lyrics/staffCreditsPolicy';
 import type { AudioEqualizerModeId } from '../../utils/audioEqualizer';
-import type { ThemeGenerationSource } from '../../services/themePreferences';
 import type { TransitionMode } from '../../services/automix/transitionStrategy';
 import type { PersonalFmCatalog } from '../../types/personalFm';
 import type { PersonalFmSelection } from '../../services/onlineMusic/fmModes';
@@ -427,13 +426,11 @@ export type CommandPaletteSettingsContext = {
     sleepTimerMinutes: number;
     setSleepTimerMinutes: (minutes: number) => void;
     sleepTimerDeadlineMs: number | null;
-    canGenerateAITheme: boolean;
+    canGenerateSongTheme: boolean;
     isGeneratingTheme: boolean;
-    generateAITheme: () => void;
+    generateSongTheme: () => void;
     openThemeQuickEditor: () => void;
     canOpenThemeQuickEditor: boolean;
-    themeGenerationSource: ThemeGenerationSource;
-    setThemeGenerationSource: (source: ThemeGenerationSource) => void;
     /** 开头制作人员信息的处理策略；命令只负责在三态之间轮换。 */
     lyricStaffPolicy: LyricStaffPolicy;
     cycleLyricStaffPolicy: () => void;
@@ -503,8 +500,6 @@ export type CommandPaletteSettingsContext = {
  */
 export type CommandPaletteLyricSegmentationContext = {
     record: LyricSegmentationRecord | null;
-    /** True when this build can reach a model at all; false hides the AI action. */
-    isAiAvailable: boolean;
     save: (lines: Record<string, string[]>, source: LyricSegmentationSource) => Promise<void>;
     reset: () => Promise<void>;
 };

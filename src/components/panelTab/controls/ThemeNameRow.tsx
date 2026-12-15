@@ -10,7 +10,7 @@ import { Segments } from '../shell/Segments';
 
 // src/components/panelTab/controls/ThemeNameRow.tsx
 // The line under the theme source: the name of the theme in use, light or dark, the button that has
-// an AI theme made for the playing song, and the button that syncs themes now (there for an AI or a
+// a song theme made from the playing song's cover, and the button that syncs themes now (there for a song or a
 // custom theme; it comes last, so opening it moves nothing but itself).
 
 interface ThemeNameRowProps {
@@ -18,9 +18,9 @@ interface ThemeNameRowProps {
     themeSourceModel: ThemeSourceModel;
     defaultTheme: Theme;
     daylightTheme: Theme;
-    onGenerateAITheme: () => void;
+    onGenerateSongTheme: () => void;
     isGeneratingTheme: boolean;
-    canGenerateAITheme: boolean;
+    canGenerateSongTheme: boolean;
     isDaylight: boolean;
     onToggleDaylight: () => void;
 }
@@ -30,9 +30,9 @@ const ThemeNameRow: React.FC<ThemeNameRowProps> = ({
     themeSourceModel,
     defaultTheme,
     daylightTheme,
-    onGenerateAITheme,
+    onGenerateSongTheme,
     isGeneratingTheme,
-    canGenerateAITheme,
+    canGenerateSongTheme,
     isDaylight,
     onToggleDaylight,
 }) => {
@@ -66,11 +66,11 @@ const ThemeNameRow: React.FC<ThemeNameRowProps> = ({
                     ]}
                 />
                 <Button
-                    icon={themeSourceModel.hasLocalAiTheme && !isGeneratingTheme ? Sparkles : Sparkle}
-                    onClick={onGenerateAITheme}
-                    disabled={isGeneratingTheme || !canGenerateAITheme}
+                    icon={themeSourceModel.hasLocalSongTheme && !isGeneratingTheme ? Sparkles : Sparkle}
+                    onClick={onGenerateSongTheme}
+                    disabled={isGeneratingTheme || !canGenerateSongTheme}
                 >
-                    {isGeneratingTheme ? t('ui.generatingTheme') : t('ui.generateAITheme')}
+                    {isGeneratingTheme ? t('ui.generatingTheme') : t('ui.generateSongTheme')}
                 </Button>
                 {/* Opens its width at the row's end when there is a theme to sync. */}
                 <span

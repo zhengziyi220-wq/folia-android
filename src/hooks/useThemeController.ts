@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { generateThemeFromLyrics, isMissingAiApiKeyError } from '../services/aiText';
 import { saveToCache } from '../services/db';
-import { DualTheme, LyricData, SongResult, StatusMessage, Theme, ThemeMode } from '../types';
+import { DualTheme, SongResult, StatusMessage, Theme, ThemeMode } from '../types';
 import { getCachedThemeState, getCachedThemeStateForSong, getLastDualTheme, getLastLegacyTheme, type ThemeCacheSongKey } from '../services/themeCache';
 import { saveSyncedThemeForSong } from '../services/sync/syncRepository';
 import {
@@ -11,7 +10,6 @@ import {
     readStoredLastAppliedThemePointer,
     readStoredThemeAutoGenerateEnabled,
     readStoredThemeAutoSwitchEnabled,
-    readStoredThemeGenerationSource,
     resolveCustomThemePreferenceChange,
     resolveSongThemeAutoGenerateChange,
     resolveSongThemeAutoSwitchChange,
@@ -19,13 +17,10 @@ import {
     saveStoredLastAppliedThemePointer,
     saveStoredThemeAutoGenerateEnabled,
     saveStoredThemeAutoSwitchEnabled,
-    saveStoredThemeGenerationSource,
-    type ThemeGenerationSource,
     type ThemePreferenceSwitchState,
 } from '../services/themePreferences';
 import { FALLBACK_AI_DUAL_THEME, sanitizeDualTheme, sanitizeTheme } from '../services/themeSanitizer';
 import { extractColors } from '../utils/colorExtractor';
-import { isPureMusicLyricText } from '../utils/lyrics/pureMusic';
 import {
     buildThemeSourceModel,
     buildBuiltinDualTheme,
@@ -40,14 +35,14 @@ import { endThemeOverrideForUserChoice, useThemeOverrideStore } from '../stores/
 import { useStableCallbacks } from './useStableCallbacks';
 
 type StatusSetter = Dispatch<SetStateAction<StatusMessage | null>>;
-export type GenerateAIThemeOptions = {
+export type GenerateSongThemeOptions = {
     source?: 'manual' | 'auto';
     shouldApply?: () => boolean;
 };
 
-export type GenerateAIThemeResult =
+export type GenerateSongThemeResult =
     | { status: 'generated'; applied: boolean }
-    | { status: 'skipped'; reason: 'in-flight' | 'empty-prompt' }
+    | { status: 'skipped'; reason: 'in-flight' }
     | { status: 'failed' };
 
 const CUSTOM_DUAL_THEME_KEY = 'custom_dual_theme';
@@ -163,7 +158,7 @@ export const resolveControllerTheme = ({
         return normalizeTheme(getSelectedDualTheme(overrideTheme, isDaylight));
     }
 
-    // The AI fallback below keeps the previous theme's keyword colors and icons; a mod's theme that was just
+    // The song-theme fallback below keeps the previous theme's keyword colors and icons; a mod's theme that was just
     // taken off (its provider is `mod:<id>`, hostTheme.ts) lends it none.
     const carriedTheme = previousTheme.provider?.startsWith('mod:')
         ? { ...previousTheme, wordColors: [], lyricsIcons: [] }
@@ -183,7 +178,7 @@ export const resolveControllerTheme = ({
         }
     }
 
-    // The default source is the built-in theme itself: an AI or legacy theme stays loaded so the
+    // The default source is the built-in theme itself: a song or legacy theme stays loaded so the
     // user can switch back to it, but lends none of its colors here (#947).
     return normalizeTheme(resolveBgModeTheme({
         mode: bgMode === 'custom' ? 'default' : bgMode,
@@ -240,11 +235,10 @@ export function useThemeController({
     const [isCustomThemePreferred, setIsCustomThemePreferred] = useState(initialThemePreferenceState.isCustomThemePreferred);
     const [songThemeAutoSwitchEnabled, setSongThemeAutoSwitchEnabled] = useState(initialThemePreferenceState.songThemeAutoSwitchEnabled);
     const [songThemeAutoGenerateEnabled, setSongThemeAutoGenerateEnabled] = useState(initialThemePreferenceState.songThemeAutoGenerateEnabled);
-    const [themeGenerationSource, setThemeGenerationSource] = useState<ThemeGenerationSource>(() => readStoredThemeGenerationSource());
     const [bgMode, setBgMode] = useState<ThemeMode>(() => (
         initialCustomTheme && initialThemePreferenceState.isCustomThemePreferred ? 'custom' : 'default'
     ));
-    const [currentSongHasLocalAiTheme, setCurrentSongHasLocalAiTheme] = useState(false);
+    const [currentSongHasLocalSongTheme, setCurrentSongHasLocalSongTheme] = useState(false);
     const [isGeneratingTheme, setIsGeneratingTheme] = useState(false);
     const themeOverride = useThemeOverrideStore(state => state.override);
     const overrideTheme = themeOverride?.theme ?? null;
@@ -260,8 +254,8 @@ export function useThemeController({
         isDaylight,
         defaultTheme,
         daylightTheme,
-        currentSongHasLocalAiTheme,
-    }), [aiTheme, bgMode, customTheme, daylightTheme, defaultTheme, isDaylight, legacyTheme, currentSongHasLocalAiTheme]);
+        currentSongHasLocalSongTheme,
+    }), [aiTheme, bgMode, customTheme, daylightTheme, defaultTheme, isDaylight, legacyTheme, currentSongHasLocalSongTheme]);
 
     // The three switches are mutually constrained by the resolvers, so they are only ever written
     // together through applyPreferenceSwitchState -- which lets a ref mirror them exactly. Reading the
@@ -312,10 +306,6 @@ export function useThemeController({
     useEffect(() => {
         saveStoredThemeAutoGenerateEnabled(songThemeAutoGenerateEnabled);
     }, [songThemeAutoGenerateEnabled]);
-
-    useEffect(() => {
-        saveStoredThemeGenerationSource(themeGenerationSource);
-    }, [themeGenerationSource]);
 
     useEffect(() => {
         const pointer = bgMode === 'custom' && customTheme
@@ -477,7 +467,7 @@ export function useThemeController({
         return sanitized;
     };
 
-    const saveEditedAiDualTheme = (
+    const saveEditedSongDualTheme = (
         dualTheme: DualTheme,
         songOrKey?: SongResult | ThemeCacheSongKey | null,
     ) => {
@@ -497,7 +487,7 @@ export function useThemeController({
         }
         setStatusMsg({
             type: 'success',
-            text: t('status.aiThemeUpdated', { themeName: getSelectedDualTheme(sanitized, isDaylight).name }),
+            text: t('status.songThemeUpdated', { themeName: getSelectedDualTheme(sanitized, isDaylight).name }),
         });
         return sanitized;
     };
@@ -559,16 +549,6 @@ export function useThemeController({
         });
     };
 
-    const handleThemeGenerationSourceChange = (source: ThemeGenerationSource) => {
-        setThemeGenerationSource(source);
-        setStatusMsg({
-            type: 'info',
-            text: t('notifications.themeTitle'),
-            subtitle: t(source === 'cover' ? 'notifications.themeSourceCover' : 'notifications.themeSourceAi'),
-            channel: 'setting:theme_generation_source',
-        });
-    };
-
     const restoreThemeFromLastAppliedPointer = async () => {
         const pointer = readStoredLastAppliedThemePointer();
 
@@ -613,18 +593,18 @@ export function useThemeController({
             : await getCachedThemeState(songOrId);
 
         if (cachedTheme.kind === 'dual') {
-            setCurrentSongHasLocalAiTheme(true);
+            setCurrentSongHasLocalSongTheme(true);
             applyDualTheme(cachedTheme.theme, { respectCustomPreference: false });
             return 'dual' as const;
         }
 
         if (cachedTheme.kind === 'legacy') {
-            setCurrentSongHasLocalAiTheme(true);
+            setCurrentSongHasLocalSongTheme(true);
             applyLegacyTheme(cachedTheme.theme, { respectCustomPreference: false });
             return 'legacy' as const;
         }
 
-        setCurrentSongHasLocalAiTheme(false);
+        setCurrentSongHasLocalSongTheme(false);
 
         if (options?.allowLastUsedFallback) {
             const lastDualTheme = await getLastDualTheme();
@@ -648,59 +628,12 @@ export function useThemeController({
         return 'none' as const;
     };
 
-    // Cover-derived theme: the no-AI path. Shared by the "cover" generation source the user can
-    // pick and by the fallback taken when the AI call fails for a missing API key.
-    const applyCoverDerivedTheme = async (
+    // Song theme generation is cover-derived only: the artwork's palette becomes the song's
+    // dual theme, cached per song and synced like any other song theme.
+    const generateSongTheme = async (
         currentSong: SongResult | null,
-        shouldApply: () => boolean,
-        origin: 'chosen' | 'fallback',
-        manual: boolean,
-    ): Promise<GenerateAIThemeResult> => {
-        const coverColors = coverUrl ? await extractColors(coverUrl, 5) : [];
-        const coverTheme = applyStoredAnimationIntensityToDualTheme(buildBuiltinDualTheme({ coverColors }));
-
-        if (currentSong) {
-            await saveToCache(`dual_theme_${getPlaybackSongKey(currentSong)}`, coverTheme);
-            saveSyncedThemeWithoutBlocking(currentSong, coverTheme, 'fallback');
-        }
-
-        if (!shouldApply()) {
-            return { status: 'generated', applied: false };
-        }
-
-        if (currentSong) {
-            setCurrentSongHasLocalAiTheme(true);
-        }
-        // A theme the user asked for themselves ends a mod's theme; an automatic one stays under it.
-        if (manual) endThemeOverrideForUserChoice();
-        applyDualTheme(coverTheme);
-        const customPreferred = bgMode === 'custom' && customTheme;
-        setStatusMsg(origin === 'fallback'
-            ? {
-                channel: 'song-theme',
-                type: 'info',
-                text: customPreferred ? t('notifications.themeTitle') : t('status.aiFallbackThemeUsed'),
-                ...(customPreferred ? { subtitle: t('notifications.aiThemeGeneratedCustomPreferred') } : {}),
-            }
-            : {
-                channel: 'song-theme',
-                type: 'success',
-                text: customPreferred
-                    ? t('notifications.themeTitle')
-                    : t('status.coverThemeApplied', {
-                        themeName: getSelectedDualTheme(coverTheme, isDaylight).name,
-                    }),
-                ...(customPreferred ? { subtitle: t('notifications.aiThemeUpdatedCustomPreferred') } : {}),
-            });
-
-        return { status: 'generated', applied: true };
-    };
-
-    const generateAITheme = async (
-        lyrics: LyricData | null,
-        currentSong: SongResult | null,
-        options: GenerateAIThemeOptions = {},
-    ): Promise<GenerateAIThemeResult> => {
+        options: GenerateSongThemeOptions = {},
+    ): Promise<GenerateSongThemeResult> => {
         const source = options.source ?? 'manual';
         const songKey = currentSong ? getPlaybackSongKey(currentSong) : '__no_song__';
         // Read playback at completion time, even before React has rendered the next song.
@@ -718,37 +651,12 @@ export function useThemeController({
         beginThemeGeneration();
         setStatusMsg({ type: 'info', text: t('status.generatingTheme'), channel: 'song-theme' });
         try {
-            // The cover source never touches the model, so it also never needs a lyric prompt:
-            // an instrumental with no title still gets a theme from its artwork.
-            if (themeGenerationSource === 'cover') {
-                return await applyCoverDerivedTheme(
-                    currentSong,
-                    shouldApply,
-                    'chosen',
-                    source === 'manual',
-                );
-            }
+            const coverColors = coverUrl ? await extractColors(coverUrl, 5) : [];
+            const coverTheme = applyStoredAnimationIntensityToDualTheme(buildBuiltinDualTheme({ coverColors }));
 
-            const allText = lyrics?.lines.map(line => line.fullText).join('\n').trim() || '';
-            const songTitle = currentSong?.name?.trim() || lyrics?.title?.trim() || '';
-            const isPureMusic = Boolean(currentSong?.isPureMusic) || isPureMusicLyricText(allText);
-            const promptText = (isPureMusic ? songTitle : allText) || allText;
-
-            if (!promptText) {
-                if (source === 'manual') {
-                    setStatusMsg({ type: 'error', text: t('status.themeGenerationFailed'), channel: 'song-theme' });
-                }
-                return { status: 'skipped', reason: 'empty-prompt' };
-            }
-
-            const dualTheme = await generateThemeFromLyrics(promptText, {
-                isPureMusic,
-                songTitle: songTitle || undefined,
-            });
-            const normalizedDualTheme = applyStoredAnimationIntensityToDualTheme(sanitizeDualTheme(dualTheme));
             if (currentSong) {
-                await saveToCache(`dual_theme_${getPlaybackSongKey(currentSong)}`, normalizedDualTheme);
-                saveSyncedThemeWithoutBlocking(currentSong, normalizedDualTheme, source === 'auto' ? 'auto' : 'manual');
+                await saveToCache(`dual_theme_${getPlaybackSongKey(currentSong)}`, coverTheme);
+                saveSyncedThemeWithoutBlocking(currentSong, coverTheme, source === 'auto' ? 'auto' : 'manual');
             }
 
             if (!shouldApply()) {
@@ -756,32 +664,26 @@ export function useThemeController({
             }
 
             if (currentSong) {
-                setCurrentSongHasLocalAiTheme(true);
+                setCurrentSongHasLocalSongTheme(true);
             }
+            // A theme the user asked for themselves ends a mod's theme; an automatic one stays under it.
             if (source === 'manual') endThemeOverrideForUserChoice();
-            applyDualTheme(normalizedDualTheme);
-
-            const selectedTheme = getSelectedDualTheme(normalizedDualTheme, isDaylight);
+            applyDualTheme(coverTheme);
             const customPreferred = bgMode === 'custom' && customTheme;
             setStatusMsg({
                 channel: 'song-theme',
                 type: 'success',
-                text: customPreferred ? t('notifications.themeTitle') : t('status.themeApplied', { themeName: selectedTheme.name }),
-                ...(customPreferred ? { subtitle: t('notifications.aiThemeUpdatedCustomPreferred') } : {}),
+                text: customPreferred
+                    ? t('notifications.themeTitle')
+                    : t('status.coverThemeApplied', {
+                        themeName: getSelectedDualTheme(coverTheme, isDaylight).name,
+                    }),
+                ...(customPreferred ? { subtitle: t('notifications.songThemeUpdatedCustomPreferred') } : {}),
             });
 
             return { status: 'generated', applied: true };
         } catch (error: unknown) {
             console.error(error);
-            if (isMissingAiApiKeyError(error)) {
-                return await applyCoverDerivedTheme(
-                    currentSong,
-                    shouldApply,
-                    'fallback',
-                    source === 'manual',
-                );
-            }
-
             if (shouldApply()) {
                 setStatusMsg({ type: 'error', text: t('status.themeGenerationFailed'), channel: 'song-theme' });
             }
@@ -815,15 +717,14 @@ export function useThemeController({
         applyLegacyTheme,
         applyThemeFallback,
         restoreCachedThemeForSong,
-        generateAITheme,
+        generateSongTheme,
         getThemeParkSeedTheme,
         saveCustomDualTheme,
-        saveEditedAiDualTheme,
+        saveEditedSongDualTheme,
         applyCustomTheme,
         handleCustomThemePreferenceChange,
         handleSongThemeAutoSwitchChange,
         handleSongThemeAutoGenerateChange,
-        handleThemeGenerationSourceChange,
     });
 
     return {
@@ -836,7 +737,6 @@ export function useThemeController({
         isCustomThemePreferred,
         songThemeAutoSwitchEnabled,
         songThemeAutoGenerateEnabled,
-        themeGenerationSource,
         bgMode,
         isGeneratingTheme,
         /** A mod's theme shown over the song's theme (Folium 1.10 `folium.theme.apply`), or null. */

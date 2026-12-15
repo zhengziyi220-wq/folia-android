@@ -19,7 +19,7 @@ export const PROBE_WALL_TOOLS_HOST: WallToolsHost = {
         listeners.add(listener);
         return () => listeners.delete(listener);
     },
-    generateTheme: () => recordProbeCall({ kind: 'generateTheme', ids: [] }),
+    generateSongTheme: () => recordProbeCall({ kind: 'generateSongTheme', ids: [] }),
     shuffleQueue: () => recordProbeCall({ kind: 'shuffleQueue', ids: [] }),
     previewVolume: volume => recordProbeCall({ kind: 'previewVolume', ids: [], detail: volume }),
     openPlayer: () => recordProbeCall({ kind: 'openPlayer', ids: [] }),

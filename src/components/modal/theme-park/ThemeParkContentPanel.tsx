@@ -7,7 +7,7 @@ import { Button, ColorField, FIELD_CLASS, Group, Row, type SettingsGroupDef } fr
 import { LYRICS_ICON_LIMIT, WORD_COLOR_LIMIT, type WordColorEntry } from './themeParkDraft';
 
 // src/components/modal/theme-park/ThemeParkContentPanel.tsx
-// Content tab: the emotion word colors and the lucide lyric icons an AI theme carries. Both
+// Content tab: the emotion word colors and the lucide lyric icons an song theme carries. Both
 // describe the song rather than the light/dark surface, so edits here apply to both sides.
 // A word's colour opens the app's colour picker beside its swatch.
 
@@ -97,7 +97,7 @@ const ThemeParkContentPanel: React.FC<ThemeParkContentPanelProps> = ({
                             onChange={color => updateWordColor(index, { color })}
                             label={t('theme.wordColorSwatch')}
                             swatches={recommendedColors}
-                            swatchesLabel={t('options.aiThemeQuickEditRecommendedColors')}
+                            swatchesLabel={t('options.songThemeQuickEditRecommendedColors')}
                         />
                         <input
                             type="text"

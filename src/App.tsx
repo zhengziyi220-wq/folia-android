@@ -635,7 +635,7 @@ export default function App() {
     }, [coverUrl]);
 
     // Theme Controller
-    // manages current theme, daylight mode, and related actions like generating AI themes 
+    // manages current theme, daylight mode, and related actions like generating song themes from cover artwork
     // and restoring cached themes for songs
     const themeController = useThemeController({
         defaultTheme: DEFAULT_THEME,
@@ -656,7 +656,6 @@ export default function App() {
         isCustomThemePreferred,
         songThemeAutoSwitchEnabled,
         songThemeAutoGenerateEnabled,
-        themeGenerationSource,
         bgMode,
         isGeneratingTheme,
         handleToggleDaylight,
@@ -664,15 +663,14 @@ export default function App() {
         handleResetTheme,
         applyDefaultTheme,
         restoreCachedThemeForSong,
-        generateAITheme,
+        generateSongTheme,
         getThemeParkSeedTheme,
         saveCustomDualTheme,
-        saveEditedAiDualTheme,
+        saveEditedSongDualTheme,
         applyCustomTheme,
         handleCustomThemePreferenceChange,
         handleSongThemeAutoSwitchChange,
         handleSongThemeAutoGenerateChange,
-        handleThemeGenerationSourceChange,
     } = themeController;
     // Folium: publish what is on screen to the main process (runtime snapshot
     // for main-side mods and the export service).
@@ -1580,10 +1578,10 @@ export default function App() {
         offset: effectiveLyricTimelineOffsetMs,
         audioSrc,
     });
-    const canGenerateAITheme = Boolean((lyrics?.lines.length ?? 0) > 0 || currentSong?.isPureMusic);
+    const canGenerateSongTheme = Boolean(currentSong);
     const generateCurrentSongTheme = useCallback(() => {
-        void generateAITheme(lyrics, currentSong);
-    }, [currentSong, generateAITheme, lyrics]);
+        void generateSongTheme(currentSong);
+    }, [currentSong, generateSongTheme]);
     const toggleDaylightMode = useCallback(() => {
         handleToggleDaylight(!isDaylight);
     }, [handleToggleDaylight, isDaylight]);
@@ -1701,11 +1699,9 @@ export default function App() {
             staffAbsorbMode: nextLyricStaffAbsorbMode(lyricStaffAbsorbMode),
             staffPattern: lyricStaffPattern,
         }),
-        canGenerateAITheme,
+        canGenerateSongTheme,
         isGeneratingTheme,
-        generateAITheme: generateCurrentSongTheme,
-        themeGenerationSource,
-        setThemeGenerationSource: handleThemeGenerationSourceChange,
+        generateSongTheme: generateCurrentSongTheme,
         canUseTransitionPerformance,
     }, lyricSegmentationActions);
     const commandPalette = useCommandPalette({
@@ -1801,9 +1797,7 @@ export default function App() {
     const themeParkSeedTheme = useMemo(() => getThemeParkSeedTheme(), [getThemeParkSeedTheme]);
     useSongThemeAutoGeneration({
         enabled: songThemeAutoSwitchEnabled && songThemeAutoGenerateEnabled,
-        isLyricsLoading,
-        themeGenerationSource,
-        generateAITheme,
+        generateSongTheme,
     });
     // Loads the playing song's saved word segmentation into the store the lyric setter reads.
     useLyricWordSegmentation();
@@ -2173,9 +2167,9 @@ export default function App() {
         effectiveLoopMode,
         toggleLoop,
         handleLike,
-        generateAITheme: generateCurrentSongTheme,
+        generateSongTheme: generateCurrentSongTheme,
         isGeneratingTheme,
-        canGenerateAITheme,
+        canGenerateSongTheme,
         theme,
         setTheme,
         handleBgModeChange,
@@ -2836,7 +2830,7 @@ export default function App() {
                 <PlayerPanel model={playerPanelModel} />
             )}
 
-            <ThemeQuickEditorHost onSaveAiTheme={saveEditedAiDualTheme} onSaveCustomTheme={saveCustomDualTheme} />
+            <ThemeQuickEditorHost onSaveSongTheme={saveEditedSongDualTheme} onSaveCustomTheme={saveCustomDualTheme} />
 
             {/* Mounted here rather than inside the panel that used to own it: the picker answers a
                 question about the current song, and a shortcut has to reach it with the panel shut. */}

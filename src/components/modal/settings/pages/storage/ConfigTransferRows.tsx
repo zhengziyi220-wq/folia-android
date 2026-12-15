@@ -29,7 +29,7 @@ export const ConfigTransferRows: React.FC = () => {
     // The parsed config, held back until the person confirms which groups to take.
     const [pendingImport, setPendingImport] = useState<{ config: unknown; plan: ImportPlan } | null>(null);
     const [exportThemeType, setExportThemeType] = useState<ExportThemeChoice>(() => {
-        if (theme.bgMode === 'ai' && aiTheme) return 'ai';
+        if (theme.bgMode === 'ai' && aiTheme) return 'song';
         if (customTheme) return 'custom';
         return 'none';
     });
@@ -41,17 +41,17 @@ export const ConfigTransferRows: React.FC = () => {
         setExportThemeType(value);
     };
 
-    // Until the person picks, track whichever theme is available (AI-preferred); after a pick,
+    // Until the person picks, track whichever theme is available (song-preferred); after a pick,
     // repair only: demote to 'none' when the picked option's theme disappears.
     useEffect(() => {
         setExportThemeType((previous) => {
-            if (!exportThemePickedRef.current) return aiTheme ? 'ai' : customTheme ? 'custom' : 'none';
-            return (previous === 'ai' && !aiTheme) || (previous === 'custom' && !customTheme) ? 'none' : previous;
+            if (!exportThemePickedRef.current) return aiTheme ? 'song' : customTheme ? 'custom' : 'none';
+            return (previous === 'song' && !aiTheme) || (previous === 'custom' && !customTheme) ? 'none' : previous;
         });
     }, [aiTheme, customTheme]);
 
     const exportThemeOptions: Array<{ value: ExportThemeChoice; label: string }> = [
-        ...(aiTheme ? [{ value: 'ai' as const, label: `${t('options.exportAiTheme')}: ${aiTheme.light.name || 'AI'}` }] : []),
+        ...(aiTheme ? [{ value: 'song' as const, label: `${t('options.exportSongTheme')}: ${aiTheme.light.name || t('ui.songTheme')}` }] : []),
         ...(customTheme ? [{ value: 'custom' as const, label: `${t('options.exportCustomTheme')}: ${customTheme.light.name || 'Custom'}` }] : []),
         { value: 'none', label: t('options.exportNoTheme') },
     ];

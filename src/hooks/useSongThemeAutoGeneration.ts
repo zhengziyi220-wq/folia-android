@@ -1,63 +1,49 @@
 import { useEffect, useRef } from 'react';
-import type { GenerateAIThemeOptions, GenerateAIThemeResult } from './useThemeController';
-import type { LyricData, SongResult } from '../types';
-import type { ThemeGenerationSource } from '../services/themePreferences';
+import type { GenerateSongThemeOptions, GenerateSongThemeResult } from './useThemeController';
+import type { SongResult } from '../types';
 import { getCachedThemeStateForSong } from '../services/themeCache';
 import {
     getSongThemeAutoGenerationKey,
-    hasSongThemePromptSource,
     isSongThemeGenerationStillCurrent,
     shouldRequestSongThemeAutoGeneration,
 } from '../utils/songThemeAutoGeneration';
 import { usePlaybackStore } from '../stores/usePlaybackStore';
 
 // src/hooks/useSongThemeAutoGeneration.ts
-// Coordinates delayed AI theme generation for the real current playback song.
+// Coordinates delayed cover-derived song-theme generation for the real current playback song.
 
-type GenerateAITheme = (
-    lyrics: LyricData | null,
+type GenerateSongTheme = (
     currentSong: SongResult | null,
-    options?: GenerateAIThemeOptions,
-) => Promise<GenerateAIThemeResult>;
+    options?: GenerateSongThemeOptions,
+) => Promise<GenerateSongThemeResult>;
 
 type UseSongThemeAutoGenerationParams = {
-
     enabled: boolean;
-    isLyricsLoading: boolean;
-    // 'cover' generates from the artwork alone, so it does not wait for a lyric prompt source.
-    themeGenerationSource: ThemeGenerationSource;
-    generateAITheme: GenerateAITheme;
+    generateSongTheme: GenerateSongTheme;
 };
 
 const AUTO_GENERATE_DELAY_MS = 650;
 
 export function useSongThemeAutoGeneration({
     enabled,
-    isLyricsLoading,
-    themeGenerationSource,
-    generateAITheme,
+    generateSongTheme,
 }: UseSongThemeAutoGenerationParams) {
     const currentSong = usePlaybackStore(state => state.currentSong);
-    const lyrics = usePlaybackStore(state => state.lyrics);
 
-    const requiresPromptSource = themeGenerationSource !== 'cover';
     const latestSongKeyRef = useRef<string | null>(null);
     const latestEnabledRef = useRef(enabled);
-    const latestGenerationInputRef = useRef({ currentSong, lyrics });
+    const latestSongRef = useRef(currentSong);
     const attemptedSongKeysRef = useRef(new Set<string>());
-    const generateAIThemeRef = useRef(generateAITheme);
+    const generateSongThemeRef = useRef(generateSongTheme);
     const songKey = getSongThemeAutoGenerationKey(currentSong);
-    const hasPromptSource = currentSong
-        ? hasSongThemePromptSource(currentSong, lyrics)
-        : false;
 
     useEffect(() => {
-        generateAIThemeRef.current = generateAITheme;
-    }, [generateAITheme]);
+        generateSongThemeRef.current = generateSongTheme;
+    }, [generateSongTheme]);
 
     useEffect(() => {
-        latestGenerationInputRef.current = { currentSong, lyrics };
-    }, [currentSong, lyrics]);
+        latestSongRef.current = currentSong;
+    }, [currentSong]);
 
     useEffect(() => {
         latestEnabledRef.current = enabled;
@@ -68,8 +54,7 @@ export function useSongThemeAutoGeneration({
     }, [songKey]);
 
     useEffect(() => {
-        const scheduledInput = latestGenerationInputRef.current;
-        const scheduledSong = scheduledInput.currentSong;
+        const scheduledSong = latestSongRef.current;
         if (!scheduledSong || !songKey) {
             return;
         }
@@ -77,11 +62,8 @@ export function useSongThemeAutoGeneration({
         if (!shouldRequestSongThemeAutoGeneration({
             enabled,
             currentSong: scheduledSong,
-            lyrics: scheduledInput.lyrics,
-            isLyricsLoading,
             hasAttempted: attemptedSongKeysRef.current.has(songKey),
             hasCachedTheme: false,
-            requiresPromptSource,
         })) {
             return;
         }
@@ -98,8 +80,7 @@ export function useSongThemeAutoGeneration({
                     return;
                 }
 
-                const latestInput = latestGenerationInputRef.current;
-                const latestSong = latestInput.currentSong;
+                const latestSong = latestSongRef.current;
                 if (!latestSong) {
                     return;
                 }
@@ -115,18 +96,15 @@ export function useSongThemeAutoGeneration({
                 if (!shouldRequestSongThemeAutoGeneration({
                     enabled: latestEnabledRef.current,
                     currentSong: latestSong,
-                    lyrics: latestInput.lyrics,
-                    isLyricsLoading: false,
                     hasAttempted: attemptedSongKeysRef.current.has(targetSongKey),
                     hasCachedTheme: cachedTheme.kind !== 'none',
-                    requiresPromptSource,
                 })) {
                     attemptedSongKeysRef.current.add(targetSongKey);
                     return;
                 }
 
                 attemptedSongKeysRef.current.add(targetSongKey);
-                await generateAIThemeRef.current(latestInput.lyrics, latestSong, {
+                await generateSongThemeRef.current(latestSong, {
                     source: 'auto',
                     shouldApply: () => isSongThemeGenerationStillCurrent({
                         latestSongKey: latestSongKeyRef.current,
@@ -141,5 +119,5 @@ export function useSongThemeAutoGeneration({
             cancelled = true;
             window.clearTimeout(timeoutId);
         };
-    }, [enabled, hasPromptSource, isLyricsLoading, requiresPromptSource, songKey]);
+    }, [enabled, songKey]);
 }

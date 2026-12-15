@@ -34,7 +34,7 @@ import type {
 } from './syncTypes';
 
 // src/services/sync/syncRepository.ts
-// High-level sync operations for settings and row-addressed AI theme records.
+// High-level sync operations for settings and row-addressed song theme records.
 
 const DUAL_THEME_CACHE_PREFIX = 'dual_theme_';
 const THEME_SYNC_WATERMARK_KEY = 'folia_sync_theme_watermark_v1';

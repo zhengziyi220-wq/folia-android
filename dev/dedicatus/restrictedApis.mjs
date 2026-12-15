@@ -15,9 +15,8 @@ const namedAnywhere = (pattern, flags = '') => [
     `JSXText[value=/${pattern}/${flags}]`,
 ];
 
-/** 渲染进程里 AI 文本服务的门面：四类名字都只有它认识（D112）。 */
-const AI_DOOR = { path: 'src/services/aiText.ts', why: 'AI 文本服务的门面本身' };
-const AI_DOOR_MESSAGE = '渲染进程经 src/services/aiText.ts 用 AI 文本服务，别处不写';
+/** 渲染进程不用 AI 文本服务：四类名字都不许写（D112）。 */
+const AI_DOOR_MESSAGE = '渲染进程不用 AI 文本服务，不写';
 
 /** 内置平台的 id 和名字，读配置时从 sources/<id>/mod.json 取（D124）。 */
 const PLATFORM_WORD = platformWordPattern(readSourcePlatforms());
@@ -120,44 +119,24 @@ export const RESTRICTED_APIS = [
         message: `${AI_DOOR_MESSAGE}我们的 AI 网页路由（/api/generate-theme、/api/segment-lyrics）。`,
         selectors: namedAnywhere('\\x2Fapi\\x2F(?:generate-theme|segment-lyrics)'),
         include: ['src/**'],
-        exclude: [AI_DOOR],
     },
     {
         code: 'D112',
         message: `${AI_DOOR_MESSAGE}桌面桥上的 AI 方法（generateTheme、segmentLyrics、testAiConnection、listAiModels）。`,
-        selectors: namedAnywhere('\\b(?:generateTheme|segmentLyrics|testAiConnection|listAiModels)\\b'),
+        selectors: namedAnywhere('\b(?:generateTheme|segmentLyrics|testAiConnection|listAiModels)\b'),
         include: ['src/**'],
-        exclude: [
-            AI_DOOR,
-            { path: 'src/vite-env.d.ts', why: '给 TypeScript 声明桥上的方法' },
-            { path: 'src/components/app/wall-tools/useAppWallToolsHost.ts', why: '上游的墙面工具直接向桥要主题；待挪到 services/aiText 后面' },
-            { path: 'src/components/wall/useWallToolsCommonActions.ts', why: '同上' },
-            { path: 'src/components/wall/wallToolsHost.ts', why: '同上' },
-        ],
     },
     {
         code: 'D112',
         message: `${AI_DOOR_MESSAGE} AI 服务的地址：各家的主机名写在 shared/ai/ 的适配器里。`,
         selectors: namedAnywhere('generativelanguage\\.googleapis\\.com|api\\.openai\\.com|api\\.deepseek\\.com|api\\.anthropic\\.com|moonshot\\.(?:cn|ai)|bigmodel\\.cn|api\\.z\\.ai|dashscope|tencent(?:cloud)?maas|xiaomimimo'),
         include: ['src/**'],
-        exclude: [
-            AI_DOOR,
-            { path: 'src/utils/openAIEndpoint.ts', why: '上游的端点核对：存着的 AI 密钥是不是还对着这个地址' },
-        ],
     },
     {
         code: 'D112',
         message: `${AI_DOOR_MESSAGE}存着的 AI 设置的名字（GEMINI_API_*、OPENAI_API_*、AI_PROVIDER）。`,
         selectors: namedAnywhere('\\b(?:GEMINI|OPENAI)_API_\\w+|\\b(?:VITE_)?AI_PROVIDER\\b', 'i'),
         include: ['src/**'],
-        exclude: [
-            AI_DOOR,
-            { path: 'src/services/runtimeConfig.ts', why: '读网页部署选了哪家服务（构建时的 VITE_AI_PROVIDER）' },
-            { path: 'src/components/modal/SettingsModal.tsx', why: '设置表单：按存储名显示和保存 AI 设置' },
-            { path: 'src/components/modal/settings/pages/settingsPageContext.ts', why: '表单状态的类型，对话框交给画表单的页面' },
-            { path: 'src/components/modal/settings/pages/ai/AiProviderSettings.tsx', why: '画 AI 设置表单的页面' },
-            { path: 'src/utils/openAIEndpoint.ts', why: '上游的端点核对：存着的 AI 密钥是不是还对着这个地址' },
-        ],
     },
     {
         code: 'D112',

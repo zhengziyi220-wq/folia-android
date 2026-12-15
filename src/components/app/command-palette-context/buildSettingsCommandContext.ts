@@ -1,6 +1,5 @@
 import type { CommandPaletteContext } from '../../command-palette/types';
 import type { LyricStaffPolicy } from '../../../utils/lyrics/staffCreditsPolicy';
-import type { ThemeGenerationSource } from '../../../services/themePreferences';
 import { useAudioSettingsStore, isPlaybackReportEnabled } from '../../../stores/useAudioSettingsStore';
 import { useAutomixSettingsStore } from '../../../stores/useAutomixSettingsStore';
 import { useStemMixerStore } from '../../../stores/useStemMixerStore';
@@ -52,11 +51,9 @@ export type SettingsCommandContextDeps = {
     /** Both compose handleSaveLyricFilterPattern; neither is a plain store setter. */
     cycleLyricStaffPolicy: () => void;
     cycleLyricStaffAbsorbMode: () => void;
-    canGenerateAITheme: boolean;
+    canGenerateSongTheme: boolean;
     isGeneratingTheme: boolean;
-    generateAITheme: () => void;
-    themeGenerationSource: ThemeGenerationSource;
-    setThemeGenerationSource: (source: ThemeGenerationSource) => void;
+    generateSongTheme: () => void;
     /** A getter: the answer changes when a model download finishes, with nothing re-rendering. */
     canUseTransitionPerformance: () => boolean;
 };
@@ -241,13 +238,11 @@ export const buildSettingsCommandContext = (
         sleepTimerMinutes: sleepTimer.sleepTimerMinutes,
         setSleepTimerMinutes: sleepTimer.handleSetSleepTimerMinutes,
         sleepTimerDeadlineMs: sleepTimer.sleepTimerDeadlineMs,
-        canGenerateAITheme: deps.canGenerateAITheme,
+        canGenerateSongTheme: deps.canGenerateSongTheme,
         isGeneratingTheme: deps.isGeneratingTheme,
-        generateAITheme: deps.generateAITheme,
+        generateSongTheme: deps.generateSongTheme,
         openThemeQuickEditor: themeQuickEditor.openEditor,
         canOpenThemeQuickEditor: themeQuickEditor.canOpenEditor,
-        themeGenerationSource: deps.themeGenerationSource,
-        setThemeGenerationSource: deps.setThemeGenerationSource,
         lyricStaffPolicy: useLyricSettingsStore.getState().lyricStaffPolicy,
         cycleLyricStaffPolicy: deps.cycleLyricStaffPolicy,
         lyricStaffAbsorbMode: useLyricSettingsStore.getState().lyricStaffAbsorbMode,

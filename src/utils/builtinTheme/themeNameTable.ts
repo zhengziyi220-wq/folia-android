@@ -1,7 +1,7 @@
 import type { CoverPalette } from './coverPaletteAnalysis';
 
 // src/utils/builtinTheme/themeNameTable.ts
-// The built-in theme naming table. Names mirror the AI theme contract's paired form
+// The built-in theme naming table. Names mirror the song theme contract's paired form
 // (e.g. 忧郁破晓 / 忧郁子夜): light and dark share the Chinese prefix and differ only in the suffix,
 // then both carry the English Built-in marker so a generated theme never reads as an AI one.
 

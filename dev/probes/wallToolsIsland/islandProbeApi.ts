@@ -13,7 +13,7 @@ export type IslandProbeCall = {
         | 'clearQueue'
         | 'saveQueueAsPlaylist'
         | 'shuffleQueue'
-        | 'generateTheme'
+        | 'generateSongTheme'
         | 'previewVolume'
         | 'openPlayer'
         | 'openSettings';

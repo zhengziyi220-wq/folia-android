@@ -9,7 +9,7 @@ import { PanelIconButton } from '../shell/PanelIconButton';
 import { Segments } from '../shell/Segments';
 
 // src/components/panelTab/controls/ThemeSourceRow.tsx
-// 主题来源选择（默认 / AI / 自定义），旁边是快速编辑当前主题的按钮。
+// 主题来源选择（默认 / 歌曲 / 自定义），旁边是快速编辑当前主题的按钮。
 // 自定义主题不可用时保留占位而不是整格消失，避免这一行的宽度跳变。
 // 模组经 folium.theme.apply 盖上主题时（Folium 1.10），下面多一行说明是哪个模组，并给一个撤下的键。
 
@@ -59,7 +59,7 @@ const ThemeSourceRow: React.FC<ThemeSourceRowProps> = ({
                     },
                     {
                         value: 'ai',
-                        label: t('ui.aiTheme'),
+                        label: t('ui.songTheme'),
                         icon: <SourceDot color={aiThemeSource.available ? aiThemeSource.theme?.backgroundColor ?? 'rgba(114,119,134,0.4)' : undefined} />,
                         disabled: !aiThemeSource.available,
                     },
@@ -78,7 +78,7 @@ const ThemeSourceRow: React.FC<ThemeSourceRowProps> = ({
                 label={editableSource === 'custom'
                     ? t('options.customThemeQuickEditTitle')
                     : editableSource === 'ai'
-                        ? t('options.aiThemeQuickEditTitle')
+                        ? t('options.songThemeQuickEditTitle')
                         : t('options.themeQuickEditUnavailable')}
                 disabled={!editableSource}
                 onClick={() => {

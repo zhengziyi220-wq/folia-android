@@ -8,11 +8,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/services/themePreferences', () => ({
     readStoredThemeAutoSwitchEnabled: vi.fn(),
     readStoredThemeAutoGenerateEnabled: vi.fn(),
-    readStoredThemeGenerationSource: vi.fn(),
 }));
 
 import { buildVisualSettingsConfig } from '@/services/obs/visualSettingsConfig';
-import { readStoredThemeAutoGenerateEnabled, readStoredThemeAutoSwitchEnabled, readStoredThemeGenerationSource } from '@/services/themePreferences';
+import { readStoredThemeAutoGenerateEnabled, readStoredThemeAutoSwitchEnabled } from '@/services/themePreferences';
 import { compressConfig, decompressConfig } from '@/utils/appearanceCodec';
 import { extractCfgFromInput } from '@/utils/obsUrl';
 import { DEFAULT_SONNET_TUNING } from '@/types';
@@ -23,7 +22,6 @@ import { useLibraryWallLookStore } from '@/stores/useLibraryWallLookStore';
 
 const switchMock = vi.mocked(readStoredThemeAutoSwitchEnabled);
 const generateMock = vi.mocked(readStoredThemeAutoGenerateEnabled);
-const generationSourceMock = vi.mocked(readStoredThemeGenerationSource);
 
 // A copied OBS URL, shaped as buildObsSourceUrl emits it (cfg rides in the fragment).
 const asObsUrl = (cfg: string) =>
@@ -32,7 +30,6 @@ const asObsUrl = (cfg: string) =>
 describe('buildVisualSettingsConfig', () => {
     beforeEach(() => {
         switchMock.mockReset().mockReturnValue(true);
-        generationSourceMock.mockReset().mockReturnValue('ai');
         generateMock.mockReset().mockReturnValue(false);
         useThemeSettingsStore.setState({ followSystemTheme: false, isDaylight: false });
     });
@@ -164,15 +161,6 @@ describe('buildVisualSettingsConfig', () => {
         expect(restored.sonnetTuning).toEqual(carried);
     });
 
-    it('carries the theme generation source through compress and decompress', () => {
-        generationSourceMock.mockReturnValue('cover');
-
-        const config = buildVisualSettingsConfig();
-        expect(config.themeGenerationSource).toBe('cover');
-
-        const restored = decompressConfig(compressConfig(config));
-        expect(restored.themeGenerationSource).toBe('cover');
-    });
 
 
 

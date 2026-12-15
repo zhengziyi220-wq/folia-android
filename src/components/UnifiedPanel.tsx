@@ -54,10 +54,10 @@ type UnifiedPanelPlaybackProps = {
     onToggleLoop: () => void;
     onLike: () => void;
     isLiked: boolean;
-    onGenerateAITheme: () => void;
+    onGenerateSongTheme: () => void;
     isGeneratingTheme: boolean;
     hasLyrics: boolean;
-    canGenerateAITheme: boolean;
+    canGenerateSongTheme: boolean;
     theme: Theme;
     onThemeChange: (theme: Theme) => void;
     onBgModeChange: (mode: ThemeMode) => void;
@@ -168,10 +168,10 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
         onToggleLoop,
         onLike,
         isLiked,
-        onGenerateAITheme,
+        onGenerateSongTheme,
         isGeneratingTheme,
         hasLyrics,
-        canGenerateAITheme,
+        canGenerateSongTheme,
         theme,
         onThemeChange,
         onBgModeChange,
@@ -374,9 +374,9 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
                 <ControlsTab
                     loopMode={loopMode}
                     onToggleLoop={onToggleLoop}
-                    onGenerateAITheme={onGenerateAITheme}
+                    onGenerateSongTheme={onGenerateSongTheme}
                     isGeneratingTheme={isGeneratingTheme}
-                    canGenerateAITheme={canGenerateAITheme}
+                    canGenerateSongTheme={canGenerateSongTheme}
                     theme={theme}
                     onThemeChange={onThemeChange}
                     onBgModeChange={onBgModeChange}

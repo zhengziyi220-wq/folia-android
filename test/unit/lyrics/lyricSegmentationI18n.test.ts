@@ -16,9 +16,9 @@ const LOCALES = { en, 'zh-CN': zhCN, in: id } as Record<string, Record<string, u
 /** Mirrors the t() calls in LyricSegmentationSurfaceView and lyricSegmentationCommand. */
 const REQUIRED_KEYS = [
     'statusDefault', 'sourceAi', 'sourceManual', 'appliedCount',
-    'runAi', 'cancel', 'copyPrompt', 'copyCurrent', 'reset',
+    'copyCurrent', 'reset',
     'inputPlaceholder', 'noLyrics', 'saved', 'restored',
-    'promptCopied', 'currentCopied', 'partialFailure', 'skippedLines', 'copyFailed',
+    'currentCopied', 'copyFailed',
 ];
 
 const REQUIRED_IMPORT_ERROR_KEYS = [
@@ -55,8 +55,6 @@ describe('placeholder interpolation', () => {
     it.each(Object.keys(LOCALES))('keeps the {{count}} token in %s', localeName => {
         const section = LOCALES[localeName].lyricSegmentation as Record<string, string>;
         expect(section.appliedCount).toContain('{{count}}');
-        expect(section.partialFailure).toContain('{{count}}');
-        expect(section.skippedLines).toContain('{{count}}');
         const errors = LOCALES[localeName].lyricSegmentation as { importError: Record<string, string> };
         expect(errors.importError['line-text-mismatch']).toContain('{{row}}');
     });

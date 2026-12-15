@@ -32,8 +32,8 @@ import { isDualThemeNameValid } from './theme-park/themeParkDraft';
 
 // src/components/modal/ThemePark.tsx
 // Full theme editor: live visualizer preview on the left, and a tabbed editor on the right that
-// covers every editable Theme field (colors, names/descriptions, word colors and lyric icons,
-// plus the manual AI JSON round trip). The edit target — the song's AI theme or the saved custom
+// covers every editable Theme field (colors, names/descriptions, word colors and lyric icons).
+// The edit target — the song's theme or the saved custom
 // theme — is chosen inside the editor; both drafts stay alive while the modal is open.
 //
 // The window itself is the shared work-window shell (StudioWindow): this file puts three pieces on
@@ -60,7 +60,7 @@ interface ThemeParkProps {
     lyricsCustomFontFamily?: string | null;
     onClose: () => void;
     onSaveCustomTheme: (dualTheme: DualTheme) => void;
-    onSaveAiTheme: (dualTheme: DualTheme, song: SongResult | null, songKey: ThemeCacheSongKey | null) => void;
+    onSaveSongTheme: (dualTheme: DualTheme, song: SongResult | null, songKey: ThemeCacheSongKey | null) => void;
 }
 
 const ThemePark: React.FC<ThemeParkProps> = ({
@@ -83,7 +83,7 @@ const ThemePark: React.FC<ThemeParkProps> = ({
     lyricsCustomFontFamily,
     onClose,
     onSaveCustomTheme,
-    onSaveAiTheme,
+    onSaveSongTheme,
 }) => {
     const { t } = useTranslation();
     // The app's own theme colours the window; the sample alone shows the theme being edited.
@@ -95,9 +95,9 @@ const ThemePark: React.FC<ThemeParkProps> = ({
     const livePreview = useLivePreviewFeed({ enabled: previewSource === 'live', paused: isPaused, stageRef: previewBoxRef });
     const liveContent = livePreview.content;
 
-    // Shared theme-editing context (also feeding the quick editor): the live AI / custom themes
-    // plus the current song, so a saved AI theme lands on the right cache entry.
-    const { aiTheme, customTheme, bgMode, coverUrl, song, songKey, promptSourceText, isPureMusic, songTitle } = useThemeQuickEditorStore(
+    // Shared theme-editing context (also feeding the quick editor): the live song / custom themes
+    // plus the current song, so a saved song theme lands on the right cache entry.
+    const { aiTheme, customTheme, bgMode, coverUrl, song, songKey } = useThemeQuickEditorStore(
         useShallow(state => ({
             aiTheme: state.aiTheme,
             customTheme: state.customTheme,
@@ -105,9 +105,6 @@ const ThemePark: React.FC<ThemeParkProps> = ({
             coverUrl: state.coverUrl,
             song: state.song,
             songKey: state.songKey,
-            promptSourceText: state.promptSourceText,
-            isPureMusic: state.isPureMusic,
-            songTitle: state.songTitle,
         })),
     );
 
@@ -156,13 +153,13 @@ const ThemePark: React.FC<ThemeParkProps> = ({
         if (target === 'custom') {
             onSaveCustomTheme(finalTheme);
         } else {
-            onSaveAiTheme(finalTheme, song, songKey);
+            onSaveSongTheme(finalTheme, song, songKey);
         }
     };
 
     const targetHint = target === 'custom'
         ? (customTheme ? t('theme.targetCustomHint') : t('theme.targetCustomNewHint'))
-        : (aiTheme ? t('theme.targetAiHint') : t('theme.targetAiNewHint'));
+        : (aiTheme ? t('theme.targetSongHint') : t('theme.targetSongNewHint'));
 
     return (
         <StudioWindow
@@ -208,7 +205,6 @@ const ThemePark: React.FC<ThemeParkProps> = ({
             <ThemeParkColumn
                 editor={editor}
                 recommendedColors={recommendedColors}
-                promptSource={{ promptSourceText, isPureMusic, songTitle }}
             />
         </StudioWindow>
     );

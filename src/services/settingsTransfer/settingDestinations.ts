@@ -328,7 +328,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'custom_dual_theme': config('theme'),
     'theme_auto_switch_enabled': config('songThemeAutoSwitchEnabled'),
     'theme_auto_generate_enabled': config('songThemeAutoGenerateEnabled'),
-    'theme_generation_source': config('themeGenerationSource'),
     'folia_folium_params_v1': config('foliumParams'),
     'url_background_list': config('urlBackgroundList'),
     'url_background_selected_id': config('urlBackgroundSelectedId'),
@@ -415,7 +414,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // Keys stored outside the stores. D507 reads every renderer key in use (its scan of the whole
     // renderer, not only the stores), so each of these is named here with why it stays.
     // 凭据与账户
-    'folia.aiClientSettings.v1': local('AI 服务商与 API 密钥只保存在这台设备上'),
     // 网易云更早的版本存登录 cookie / 匿名 cookie 的旧名（之后放在 online_provider:netease: 下）：宿主的页面存储在建网易云的
     // 那一份时搬一次（src/mods/folium/registries/sourcePageStore.ts）；迁成模组之前由宿主的 provider 当旧键读。
     'netease_cookie': local('a sign-in cookie (an older name, migrated under online_provider:netease:)'),

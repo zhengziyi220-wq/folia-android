@@ -28,8 +28,6 @@ export type LyricSegmentationSaveOptions = {
      * save is dropped: a background run that resolves after a skip must not land on the next song.
      */
     songKey?: string;
-    /** Saved by the automatic run rather than by the user, which the status line says. */
-    auto?: boolean;
 };
 
 export type LyricSegmentationActions = {
@@ -80,7 +78,7 @@ export const createLyricSegmentationActions = ({
             await relayoutCurrentLyrics(songKey);
             setStatusMsg({
                 type: 'success',
-                text: i18n.t(options.auto ? 'lyricSegmentation.autoSaved' : 'lyricSegmentation.saved'),
+                text: i18n.t('lyricSegmentation.saved'),
             });
         },
 

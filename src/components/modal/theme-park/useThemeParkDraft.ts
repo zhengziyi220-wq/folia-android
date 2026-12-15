@@ -10,7 +10,7 @@ import {
 } from './themeParkDraft';
 
 // src/components/modal/theme-park/useThemeParkDraft.ts
-// Owns the Theme Park editing session: one draft per edit target (AI / custom) so switching
+// Owns the Theme Park editing session: one draft per edit target (song / custom) so switching
 // targets never loses unsaved work, plus the throttled color writes the picker drags through.
 
 const COLOR_THROTTLE_MS = 33; // ~30fps
@@ -143,11 +143,6 @@ export const useThemeParkDraft = ({
         applyDraft(target, previous => patchDualThemeShared(previous, patch));
     }, [applyDraft, target]);
 
-    const replaceDraft = useCallback((nextTheme: DualTheme) => {
-        flushPendingColor();
-        applyDraft(target, () => normalizeThemeParkDualTheme(nextTheme, target, baseTheme));
-    }, [applyDraft, baseTheme, flushPendingColor, target]);
-
     const reset = useCallback(() => {
         flushPendingColor();
         if (target === 'custom' && defaultCustomTheme) {
@@ -167,7 +162,7 @@ export const useThemeParkDraft = ({
         applyDraft(target, () => baseTheme);
     }, [applyDraft, baseTheme, defaultCustomTheme, flushPendingColor, target]);
 
-    // Flushes any in-flight picker value, then hands back a sanitized theme fit to save or copy.
+    // Flushes any in-flight picker value, then hands back a sanitized theme fit to save.
     const buildFinalTheme = useCallback(() => {
         const pending = flushPendingColor();
         const pendingDraft = pending && pending.target === target
@@ -202,7 +197,6 @@ export const useThemeParkDraft = ({
         updateColorInstant,
         updateModeField,
         updateSharedField,
-        replaceDraft,
         reset,
         buildFinalTheme,
     };

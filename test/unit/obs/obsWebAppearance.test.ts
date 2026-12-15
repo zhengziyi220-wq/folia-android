@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compressConfig } from '@/utils/appearanceCodec';
-import { buildObsAppearanceFromShortcode, parseObsAiParams, parseObsWebParams } from '@/utils/obsWebAppearance';
+import { buildObsAppearanceFromShortcode, parseObsWebParams } from '@/utils/obsWebAppearance';
 import { buildObsSourceUrl, extractCfgFromInput } from '@/utils/obsUrl';
 
 // test/unit/obs/obsWebAppearance.test.ts
@@ -124,13 +124,11 @@ describe('buildObsAppearanceFromShortcode', () => {
         expect(buildObsAppearanceFromShortcode(shortcode, { isDaylight: true, transparent: true }).theme?.name).toBe('Light X');
     });
 
-    // obsTheme is authoritative: the dynamic modes resolve per song in the shell, so they must drop
+    // obsTheme is authoritative: the dynamic mode resolves per song in the shell, so it must drop
     // a baked theme rather than freeze on it. A missing marker means a link that predates it, and
     // has to keep inferring the mode from the payload.
-    it('drops a baked theme under the dynamic modes', () => {
-        for (const themeMode of ['builtin', 'ai'] as const) {
-            expect(buildObsAppearanceFromShortcode(shortcode, { isDaylight: false, transparent: true, themeMode }).theme).toBeNull();
-        }
+    it('drops a baked theme under the dynamic mode', () => {
+        expect(buildObsAppearanceFromShortcode(shortcode, { isDaylight: false, transparent: true, themeMode: 'builtin' }).theme).toBeNull();
     });
 
     it('keeps a baked theme under static, and infers the mode when unstated', () => {
@@ -203,7 +201,8 @@ describe('parseObsWebParams', () => {
     it('reads the obsTheme mode, treating absent and unknown values alike', () => {
         expect(parseObsWebParams('?obsTheme=static').themeMode).toBe('static');
         expect(parseObsWebParams('?obsTheme=builtin').themeMode).toBe('builtin');
-        expect(parseObsWebParams('?obsTheme=ai').themeMode).toBe('ai');
+        // A legacy AI-mode link reads as builtin: per-song cover palette, no AI.
+        expect(parseObsWebParams('?obsTheme=ai').themeMode).toBe('builtin');
         expect(parseObsWebParams('').themeMode).toBeNull();
         expect(parseObsWebParams('?obsTheme=nonsense').themeMode).toBeNull();
     });
@@ -232,23 +231,6 @@ describe('parseObsWebParams', () => {
         expect(p.transparent).toBe(false);
         expect(p.themeMode).toBeNull();
         expect(p.language).toBeNull();
-    });
-});
-
-describe('parseObsAiParams', () => {
-    it('returns the connection only under obsTheme=ai', () => {
-        expect(parseObsAiParams('?obsTheme=ai')).toEqual({ provider: 'gemini' });
-        expect(parseObsAiParams('?obsTheme=builtin')).toBeNull();
-        expect(parseObsAiParams('?obsTheme=static')).toBeNull();
-        expect(parseObsAiParams('')).toBeNull();
-    });
-
-    // The overlay is keyless: the provider is fixed at build time (VITE_AI_PROVIDER) and no AI secret
-    // is read from the URL, so stray ai* params (including the old aiFollow gate) are ignored.
-    it('ignores ai* params carried in the URL', () => {
-        expect(parseObsAiParams('?obsTheme=ai&aiKey=k&aiProvider=openai&aiUrl=https%3A%2F%2Fx.test&aiModel=m'))
-            .toEqual({ provider: 'gemini' });
-        expect(parseObsAiParams('?aiFollow=1&aiKey=k')).toBeNull();
     });
 });
 

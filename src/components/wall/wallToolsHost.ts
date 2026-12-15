@@ -24,7 +24,7 @@ export type WallToolsHost = {
     /** 把当前播放队列打乱一次（命令 playback-shuffle；正在播放的那首留在队首）。 */
     shuffleQueue: () => void;
     /** 为当前歌曲生成主题（命令 theme-generate-current；不可用时什么都不做）。 */
-    generateTheme: () => void;
+    generateSongTheme: () => void;
     /** 拖动音量时的输出预览（不写偏好、不重渲染应用）；松手时调用方再写音量 store。 */
     previewVolume: (volume: number) => void;
     /** 前往播放页。 */

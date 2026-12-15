@@ -12,7 +12,7 @@ import { getDioramaParticleContrastRatio as wcagContrastRatio } from './dioramaP
 
 // src/components/visualizer/diorama/dioramaKeywordColor.ts
 // 关键字着色 for the diorama, reusing the shared keyword system every other visualizer draws from:
-// the keywords and their colours are the theme's own `wordColors` - which the AI theme generates from
+// the keywords and their colours are the theme's own `wordColors` - which the song theme generates from
 // the song's own lyrics - matched by prepareWordColorMatchers.
 //
 // What this module returns is a follow-sing TARGET per unit, not a colour anything is painted with at

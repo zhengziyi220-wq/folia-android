@@ -1001,7 +1001,7 @@ export const DEFAULT_LUMIERE_TUNING: LumiereTuning = {
 };
 
 // Diorama's camera STYLE (calm/standard/chaotic) is not part of its tuning: like every other
-// visualizer it follows theme.animationIntensity (the player-panel intensity chip / AI themes), so
+// visualizer it follows theme.animationIntensity (the player-panel intensity chip / song themes), so
 // the theme system stays the single source of truth. The tuning only carries diorama-specific knobs.
 /** The two mutually-exclusive shapes the point-cloud layer can take. */
 export type DioramaGeometryMode = 'clouds' | 'corridor';
@@ -1092,7 +1092,7 @@ export interface DioramaTuning {
   /** 渐变跟唱: the line's fill progressively deepens with the sung progress. Independent toggle + strength. */
   gradientEnabled: boolean;
   gradientIntensity: number;
-  /** 关键字着色: the theme's `wordColors` keywords (written by the AI theme from the song's lyrics) become
+  /** 关键字着色: the theme's `wordColors` keywords (written by the song theme from the song's lyrics) become
    *  the follow-sing TARGET colour of the units they cover - hidden until the singing reaches them, never
    *  a resting colour. Same source and matcher as every other visualizer. */
   keywordColoringEnabled: boolean;

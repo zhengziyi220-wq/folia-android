@@ -192,7 +192,7 @@ export const UserGuidePageContent: React.FC<UserGuidePageContentProps> = ({
                     icon={Palette}
                     iconClassName={isDaylight ? 'text-rose-500' : 'text-rose-300'}
                     title={t('userGuide.theme.title', 'Color themes')}
-                    description={t('userGuide.theme.desc', 'Customize Folia with your own light and dark color themes, or generate an AI theme from the current song.')}
+                    description={t('userGuide.theme.desc', 'Customize Folia with your own light and dark color themes, or generate a song theme from the current song cover.')}
                 />
                 <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <UserGuideFeatureCard
@@ -206,8 +206,8 @@ export const UserGuidePageContent: React.FC<UserGuidePageContentProps> = ({
                         {...featureCardClasses}
                         icon={WandSparkles}
                         iconClassName={isDaylight ? 'text-purple-500' : 'text-purple-300'}
-                        title={t('ui.generateAITheme', 'Generate AI Theme')}
-                        description={t('userGuide.theme.aiDesc', 'When AI theme settings are configured, Folia can create song-aware colors and optionally auto-apply cached song themes.')}
+                        title={t('ui.generateSongTheme', 'Generate song theme')}
+                        description={t('userGuide.theme.coverDesc', 'Folia can create colors from the song cover and optionally auto-apply cached song themes.')}
                     />
                 </div>
             </>

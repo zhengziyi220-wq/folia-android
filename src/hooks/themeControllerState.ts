@@ -21,7 +21,7 @@ export type ThemeSourceModel = {
     options: Record<ThemeSourceKind, ThemeSourceOption>;
     editableSource: EditableThemeSourceKind | null;
     canOpenQuickEditor: boolean;
-    hasLocalAiTheme: boolean;
+    hasLocalSongTheme: boolean;
 };
 
 export const getBaseThemeForMode = ({
@@ -62,7 +62,7 @@ export const buildThemeSourceModel = ({
     isDaylight,
     defaultTheme,
     daylightTheme,
-    currentSongHasLocalAiTheme,
+    currentSongHasLocalSongTheme,
 }: {
     bgMode: ThemeSourceKind;
     aiTheme: DualTheme | null;
@@ -71,7 +71,7 @@ export const buildThemeSourceModel = ({
     isDaylight: boolean;
     defaultTheme: Theme;
     daylightTheme: Theme;
-    currentSongHasLocalAiTheme: boolean;
+    currentSongHasLocalSongTheme: boolean;
 }): ThemeSourceModel => {
     const defaultSourceTheme = getBaseThemeForMode({ defaultTheme, daylightTheme, isDaylight });
     const aiSourceTheme = aiTheme
@@ -98,7 +98,7 @@ export const buildThemeSourceModel = ({
         options,
         editableSource,
         canOpenQuickEditor: options.ai.editable || options.custom.editable,
-        hasLocalAiTheme: currentSongHasLocalAiTheme,
+        hasLocalSongTheme: currentSongHasLocalSongTheme,
     };
 };
 
@@ -138,8 +138,8 @@ export const resolveBgModeTheme = ({
     daylightTheme: Theme;
     previousTheme: Theme;
 }): Theme => {
-    // "default" once meant only the default background under the AI foreground; it is now a theme
-    // source of its own, so it returns the built-in theme whole even while an AI theme is loaded.
+    // "default" once meant only the default background under the song-theme foreground; it is now a
+    // theme source of its own, so it returns the built-in theme whole even while a song theme is loaded.
     if (mode === 'default') {
         return getBaseThemeForMode({ defaultTheme, daylightTheme, isDaylight });
     }
@@ -154,8 +154,8 @@ export const resolveBgModeTheme = ({
     };
 };
 
-// Cover-derived fallback theme used when no AI API key is configured; the color/name work lives
-// in utils/builtinTheme, this only keeps the stored animation intensity applied.
+// Cover-derived song theme; the color/name work lives in utils/builtinTheme, this only keeps
+// the stored animation intensity applied.
 export const buildBuiltinDualTheme = ({
     coverColors = [],
     random,

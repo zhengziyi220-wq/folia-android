@@ -63,7 +63,7 @@ export const createWallToolsHostStore = (latest: { current: WallToolsHostDeps })
                 return () => listeners.delete(listener);
             },
             shuffleQueue: () => latest.current.invokeCommandById(WALL_TOOLS_SHUFFLE_COMMAND),
-            generateTheme: () => latest.current.invokeCommandById(WALL_TOOLS_THEME_COMMAND),
+            generateSongTheme: () => latest.current.invokeCommandById(WALL_TOOLS_THEME_COMMAND),
             previewVolume: volume => latest.current.previewVolume(volume),
             openPlayer: () => latest.current.navigateToPlayer(),
             openSettings: () => openSettings('options'),

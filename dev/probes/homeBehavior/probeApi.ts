@@ -205,7 +205,7 @@ export type HomeProbeApi = {
     setEntryView: (view: 'player' | 'lattice' | 'stay') => void;
     /**
      * 墙面工具面板的假宿主（probeWallToolsHost）：摆可用性（合并；null 复位成「没有歌」）。生成主题、洗牌、音量预览、
-     * 前往播放页与队列编辑只记账（generateTheme / shuffleQueue / previewVolume / openPlayer / playQueueSong …）。
+     * 前往播放页与队列编辑只记账（generateSongTheme / shuffleQueue / previewVolume / openPlayer / playQueueSong …）。
      */
     setWallToolsHost: (snapshot: { themeGeneration?: 'ready' | 'busy' | 'unavailable'; canShuffleQueue?: boolean } | null) => void;
     /** 应用的音量 store（useAudioSettingsStore：播放条、播放页面板、工具面板读写的同一份）。 */

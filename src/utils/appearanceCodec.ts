@@ -657,7 +657,6 @@ export const compressConfig = (config: any): string => {
     if (config.urlBackgroundSelectedId) minified.ubid = config.urlBackgroundSelectedId;
     if (config.songThemeAutoSwitchEnabled !== undefined) minified.stas = config.songThemeAutoSwitchEnabled;
     if (config.songThemeAutoGenerateEnabled !== undefined) minified.stag = config.songThemeAutoGenerateEnabled;
-    if (config.themeGenerationSource !== undefined) minified.tgs = config.themeGenerationSource;
     if (config.followSystemTheme !== undefined) minified.fst = config.followSystemTheme;
     if (config.libraryWallStackEdges !== undefined) minified.lwse = config.libraryWallStackEdges;
     if (config.libraryWallSeamClear !== undefined) minified.lwsc = config.libraryWallSeamClear;
@@ -811,7 +810,7 @@ export const decompressConfig = (str: string): any => {
         if (parsed.ubid) decompressed.urlBackgroundSelectedId = parsed.ubid;
         if (parsed.stas !== undefined) decompressed.songThemeAutoSwitchEnabled = parsed.stas;
         if (parsed.stag !== undefined) decompressed.songThemeAutoGenerateEnabled = parsed.stag;
-        if (parsed.tgs !== undefined) decompressed.themeGenerationSource = parsed.tgs;
+        // A legacy shortcode's tgs (theme generation source, since removed) is dropped.
         if (parsed.fst !== undefined) decompressed.followSystemTheme = parsed.fst;
         if (parsed.lwse !== undefined) decompressed.libraryWallStackEdges = parsed.lwse;
         if (parsed.lwsc !== undefined) decompressed.libraryWallSeamClear = parsed.lwsc;
@@ -837,7 +836,7 @@ export const decompressConfig = (str: string): any => {
             'tiltTuning', 'dioramaTuning', 'monetBackgroundTuning', 'nomandBackgroundTuning', 'latentBackgroundTuning', 'soraBackgroundTuning', 'monetTuning',
             'pendoloTuning', 'sonnetTuning', 'smartBeat', 'temperaTuning', 'lumiereTuning', 'foliumParams',
             'urlBackgroundList', 'urlBackgroundSelectedId',
-            'songThemeAutoSwitchEnabled', 'songThemeAutoGenerateEnabled', 'themeGenerationSource', 'followSystemTheme',
+            'songThemeAutoSwitchEnabled', 'songThemeAutoGenerateEnabled', 'followSystemTheme',
             'lyricsCustomFontFamily',
             'libraryWallStackEdges',
             'libraryWallSeamClear', 'libraryWallSeamStyle', 'libraryWallBackdropLyrics', 'libraryWallBackdropBlur',
@@ -865,7 +864,7 @@ export const decompressConfig = (str: string): any => {
             'visualizerFrameRateValue', 'backgroundThrottling', 'gpuPreference',
             'alwaysShowMainWindowTitlebar', 'openPlayerOnLaunch', 'enableUpdateCheck',
             'enableAutoUpdate', 'updateChannel', 'audioOutputDevice', 'audioOutputDeviceId',
-            'autoAiLyricSegmentation', 'transcodeFallback', 'enableTranscodeFallback',
+            'autoAiLyricSegmentation', 'themeGenerationSource', 'transcodeFallback', 'enableTranscodeFallback',
             'preventDisplaySleepDuringPlayback', 'voiceInputPause', 'voiceInputPauseEnabled',
         ];
         let hadLegacyRemovedKey = false;

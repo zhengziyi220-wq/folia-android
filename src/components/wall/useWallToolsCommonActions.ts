@@ -77,7 +77,7 @@ export const useWallToolsCommonActions = ({ queueIslandId }: { queueIslandId: st
             : snapshot.themeGeneration === 'unavailable' ? t('wallTools.themeUnavailable') : undefined,
         // 不收起：让人看到「生成中」，生成完按钮恢复。
         keepOpen: true,
-        onSelect: host.generateTheme,
+        onSelect: host.generateSongTheme,
     } : null;
     // 私人 FM 没有可编辑的队列：禁用并写原因。其余时候这一格开合队列浮岛（aria-expanded / aria-controls），状态写下一步会怎样。
     const queueAvailable = host !== null && !isFmMode;

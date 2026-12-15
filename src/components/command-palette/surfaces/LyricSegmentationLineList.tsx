@@ -5,8 +5,8 @@ import { getLyricLineSegmentationKey } from '../../../utils/lyrics/lyricSegmenta
 import { segmentLyricWords } from '../../../utils/lyrics/wordSegmentation';
 
 // src/components/command-palette/surfaces/LyricSegmentationLineList.tsx
-// Read-only preview of how every lyric line is currently split into words, so the effect of an AI
-// run or an import is visible before the user leaves the palette. Lines carrying a saved split are
+// Read-only preview of how every lyric line is currently split into words, so the effect of an
+// import is visible before the user leaves the palette. Lines carrying a saved split are
 // marked, which is also how a stale record shows itself: it simply stops marking anything.
 
 type LyricSegmentationLineListProps = {

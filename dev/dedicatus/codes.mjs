@@ -26,7 +26,7 @@ export const CODES = {
     D104: { name: 'service 依赖组件', level: 'error' },
     D105: { name: 'wall 引擎依赖内容', level: 'error' },
     D110: { name: '绕过 omni', level: 'error' },
-    D112: { name: '绕过 AI 文本门面', level: 'error' },
+    D112: { name: '渲染进程写 AI 服务细节', level: 'error' },
     D113: { name: '歌词解析绕过 parserCore', level: 'error' },
     D114: { name: '导出窗口闭包拉进应用 store', level: 'error' },
     D115: { name: '失败分类依赖别的 service 或平台', level: 'error' },

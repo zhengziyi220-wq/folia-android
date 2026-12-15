@@ -20,7 +20,6 @@ import { CopyButton, Row, Segmented } from '../kit';
 const THEME_MODE_HINT = {
     static: 'options.obsThemeModeStaticHint',
     builtin: 'options.obsThemeModeBuiltinHint',
-    ai: 'options.obsThemeModeAiHint',
 } as const;
 
 type ObsLinkRowsProps = {
@@ -88,7 +87,6 @@ export const ObsLinkRows: React.FC<ObsLinkRowsProps> = ({ sub }) => {
                     options={[
                         { value: 'static', label: t('options.obsThemeModeStatic') },
                         { value: 'builtin', label: t('options.obsThemeModeBuiltin') },
-                        { value: 'ai', label: t('options.obsThemeModeAi') },
                     ]}
                     onChange={setThemeMode}
                 />

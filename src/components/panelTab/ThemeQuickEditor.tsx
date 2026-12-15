@@ -10,7 +10,6 @@ import { Button, CopyButton } from '../modal/settings/kit';
 import { ThemeColorPickerCard, ThemeColorWells, ThemeModeSwitch } from '../modal/theme-park/ThemeColorParts';
 import ThemeNameField from '../modal/theme-park/ThemeNameField';
 import { SAMPLE_COLOR_MOTION_CLASS, ThemeSampleButton, ThemeSampleCard, themeSampleVars } from '../modal/theme-park/ThemeSample';
-import { AiThemeJsonBox, buildAiThemePrompt, useAiThemeImport, type AiThemePromptSource } from '../modal/theme-park/aiThemeTransfer';
 import { isThemeNameValid, type EditableColorKey, type EditableMode } from '../modal/theme-park/themeParkDraft';
 import { useThemeRecommendedColors } from '../modal/theme-park/useThemeRecommendedColors';
 import { Sheet, SheetButton } from '../shared/Sheet';
@@ -20,8 +19,7 @@ import { VIS_PLAYGROUND_PREVIEW_LINES } from '../visualizer/PreviewPlaceholder';
 // src/components/panelTab/ThemeQuickEditor.tsx
 // The quick theme editor, opened from the control panel's theme row: a dialog with a sample strip,
 // the light and dark sides, the four colours and one picker, and the name of the side being edited.
-// It is the colour tab of Theme Park made small, built from the same parts. For an AI theme it can
-// also take a theme as JSON: that step comes in inside the same dialog.
+// It is the colour tab of Theme Park made small, built from the same parts.
 
 /** The line the sample strip shows: the lyric sample's line in Latin letters, with its translation. */
 const SAMPLE_LINE = VIS_PLAYGROUND_PREVIEW_LINES[1];
@@ -61,7 +59,6 @@ type ThemeQuickEditorProps = {
     initialTheme: DualTheme;
     coverUrl: string | null;
     isDaylight: boolean;
-    promptSource: AiThemePromptSource;
     onClose: () => void;
     onSave: (theme: DualTheme) => void;
 };
@@ -72,7 +69,6 @@ const ThemeQuickEditor: React.FC<ThemeQuickEditorProps> = ({
     initialTheme,
     coverUrl,
     isDaylight,
-    promptSource,
     onClose,
     onSave,
 }) => {
@@ -85,10 +81,6 @@ const ThemeQuickEditor: React.FC<ThemeQuickEditorProps> = ({
         light: normalizedInitialTheme.light.name || '',
         dark: normalizedInitialTheme.dark.name || '',
     }));
-    const [view, setView] = useState<'main' | 'import'>('main');
-    // Whether the view has changed since the dialog opened: the first view is there with the dialog,
-    // a later one comes in.
-    const viewChangedRef = useRef(false);
 
     useEffect(() => {
         setDraftTheme(normalizedInitialTheme);
@@ -135,14 +127,6 @@ const ThemeQuickEditor: React.FC<ThemeQuickEditorProps> = ({
         onSave(buildFinalTheme());
     };
 
-    // An imported theme is saved as it is read, as before.
-    const importer = useAiThemeImport(normalizedInitialTheme, onSave);
-
-    const showView = (next: 'main' | 'import') => {
-        viewChangedRef.current = true;
-        setView(next);
-    };
-
     const handleReset = () => {
         if (kind === 'custom') {
             setDraftTheme(previous => ({
@@ -171,99 +155,63 @@ const ThemeQuickEditor: React.FC<ThemeQuickEditorProps> = ({
         });
     };
 
-    // Both views lie in one place, so the dialog keeps its size; the one that is not shown is out of
-    // sight and out of reach.
-    const viewClass = (shown: boolean) => `col-start-1 row-start-1 min-w-0 ${shown ? (viewChangedRef.current ? 'st-page-in' : '') : 'invisible'}`;
-
     return (
         <Sheet
             isOpen={isOpen}
             onClose={onClose}
             size="m"
-            title={view === 'import'
-                ? t('options.manualImportAiTheme')
-                : t(kind === 'custom' ? 'options.customThemeQuickEditTitle' : 'options.aiThemeQuickEditTitle')}
-            headerActions={view === 'main' ? (
+            title={t(kind === 'custom' ? 'options.customThemeQuickEditTitle' : 'options.songThemeQuickEditTitle')}
+            headerActions={(
                 <Button variant="quiet" onClick={handleReset}>{t('ui.resetToDefaultTheme')}</Button>
-            ) : undefined}
-            footer={view === 'main' ? (
+            )}
+            footer={(
                 <>
                     <div className="mr-auto flex flex-wrap gap-2">
-                        {kind === 'ai' && (
-                            <SheetButton onClick={() => showView('import')}>{t('options.manualImportAiTheme')}</SheetButton>
-                        )}
                         <CopyButton text={() => JSON.stringify(buildFinalTheme(), null, 2)} disabled={!isNameValid}>
                             {t('options.copyThemeJson')}
                         </CopyButton>
                     </div>
                     <SheetButton variant="primary" disabled={!isNameValid} onClick={handleSave}>
-                        {t(kind === 'custom' ? 'options.customThemeQuickEditSave' : 'options.aiThemeQuickEditSave')}
-                    </SheetButton>
-                </>
-            ) : (
-                <>
-                    <SheetButton
-                        onClick={() => {
-                            importer.clear();
-                            showView('main');
-                        }}
-                    >
-                        {t('ui.cancel')}
-                    </SheetButton>
-                    <SheetButton variant="primary" disabled={!importer.canApply} onClick={importer.apply}>
-                        {t('ui.apply')}
+                        {t(kind === 'custom' ? 'options.customThemeQuickEditSave' : 'options.songThemeQuickEditSave')}
                     </SheetButton>
                 </>
             )}
         >
-            <div className="grid">
-                <div inert={view !== 'main'} className={viewClass(view === 'main')}>
-                    <ThemeQuickSample theme={activeTheme} />
-                    <div className="mt-4 grid gap-5 sm:grid-cols-[220px_minmax(0,1fr)]">
-                        <div className="flex min-w-0 flex-col gap-3">
-                            <ThemeModeSwitch mode={mode} onChange={setMode} />
-                            <ThemeColorWells theme={activeTheme} activeKey={activeKey} onChange={setActiveKey} stacked />
-                            <label className="block">
-                                <span className="mb-1.5 ml-0.5 block text-xs leading-[18px] text-[color:var(--st-t2)]">{t('options.themeName')}</span>
-                                <ThemeNameField
-                                    value={themeNames[mode]}
-                                    onChange={name => setThemeNames(previous => ({ ...previous, [mode]: name }))}
-                                />
-                            </label>
-                        </div>
-                        <ThemeColorPickerCard
-                            theme={activeTheme}
-                            activeKey={activeKey}
-                            recommendedColors={recommendedColors}
-                            onDrag={previewColor}
-                            onChange={chooseColor}
-                            areaHeight={150}
-                        />
+            <div>
+                <ThemeQuickSample theme={activeTheme} />
+                <div className="mt-4 grid gap-5 sm:grid-cols-[220px_minmax(0,1fr)]">
+                    <div className="flex min-w-0 flex-col gap-3">
+                        <ThemeModeSwitch mode={mode} onChange={setMode} />
+                        <ThemeColorWells theme={activeTheme} activeKey={activeKey} onChange={setActiveKey} stacked />
+                        <label className="block">
+                            <span className="mb-1.5 ml-0.5 block text-xs leading-[18px] text-[color:var(--st-t2)]">{t('options.themeName')}</span>
+                            <ThemeNameField
+                                value={themeNames[mode]}
+                                onChange={name => setThemeNames(previous => ({ ...previous, [mode]: name }))}
+                            />
+                        </label>
                     </div>
+                    <ThemeColorPickerCard
+                        theme={activeTheme}
+                        activeKey={activeKey}
+                        recommendedColors={recommendedColors}
+                        onDrag={previewColor}
+                        onChange={chooseColor}
+                        areaHeight={150}
+                    />
                 </div>
-
-                {kind === 'ai' && (
-                    <div inert={view !== 'import'} className={`${viewClass(view === 'import')} flex flex-col`}>
-                        <div className="flex items-center justify-between gap-3">
-                            <h3 className="text-sm leading-5">{t('aiHelp.copyPromptTitle')}</h3>
-                            <CopyButton text={() => buildAiThemePrompt(promptSource)}>{t('aiHelp.copyPrompt')}</CopyButton>
-                        </div>
-                        <h3 className="mb-3 mt-5 text-sm leading-5">{t('aiHelp.importJsonTitle')}</h3>
-                        <AiThemeJsonBox importer={importer} className="min-h-[132px] flex-1" />
-                    </div>
-                )}
             </div>
         </Sheet>
     );
 };
 
 type ThemeQuickEditorHostProps = {
-    onSaveAiTheme: (theme: DualTheme, song: SongResult | null, songKey: ThemeCacheSongKey | null) => void;
+    onSaveSongTheme: (theme: DualTheme, song: SongResult | null, songKey: ThemeCacheSongKey | null) => void;
     onSaveCustomTheme: (theme: DualTheme) => void;
 };
 
-const ThemeQuickEditorHost: React.FC<ThemeQuickEditorHostProps> = ({ onSaveAiTheme, onSaveCustomTheme }) => {
-    const { isOpen, editorKind, aiTheme, customTheme, coverUrl, isDaylight, song, songKey, closeEditor, promptSourceText, isPureMusic, songTitle } = useThemeQuickEditorStore(useShallow(state => ({
+const ThemeQuickEditorHost: React.FC<ThemeQuickEditorHostProps> = ({ onSaveSongTheme, onSaveCustomTheme }) => {
+    const { isOpen, editorKind, aiTheme, customTheme, coverUrl, isDaylight, song, songKey, closeEditor } = useThemeQuickEditorStore(useShallow(state => ({
         isOpen: state.isOpen,
         editorKind: state.editorKind,
         aiTheme: state.aiTheme,
@@ -272,9 +220,6 @@ const ThemeQuickEditorHost: React.FC<ThemeQuickEditorHostProps> = ({ onSaveAiThe
         isDaylight: state.isDaylight,
         song: state.song,
         songKey: state.songKey,
-        promptSourceText: state.promptSourceText,
-        isPureMusic: state.isPureMusic,
-        songTitle: state.songTitle,
         closeEditor: state.closeEditor,
     })));
     const initialTheme = editorKind === 'custom' ? customTheme : (aiTheme ?? FALLBACK_AI_DUAL_THEME);
@@ -304,13 +249,12 @@ const ThemeQuickEditorHost: React.FC<ThemeQuickEditorHostProps> = ({ onSaveAiThe
             initialTheme={held.initialTheme}
             coverUrl={held.coverUrl}
             isDaylight={isDaylight}
-            promptSource={{ promptSourceText, isPureMusic, songTitle }}
             onClose={closeEditor}
             onSave={(theme) => {
                 if (held.kind === 'custom') {
                     onSaveCustomTheme(theme);
                 } else {
-                    onSaveAiTheme(theme, song, songKey);
+                    onSaveSongTheme(theme, song, songKey);
                 }
                 closeEditor();
             }}

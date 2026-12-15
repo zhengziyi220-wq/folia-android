@@ -7,8 +7,6 @@ import { DEFAULT_VISUALIZER_MODE, isBuiltinVisualizerMode } from '../types/visua
 import { decompressConfig } from './appearanceCodec';
 import { parseSubtitleOverlayLayout } from './lyrics/subtitleOverlayLayout';
 import { normalizeLyricRenderQuality } from './lyricRenderQuality';
-import type { ObsAiConfig } from '../services/aiText';
-import { getWebAiProvider } from '../services/runtimeConfig';
 import { readCfgParam } from './obsUrl';
 
 // src/utils/obsWebAppearance.ts
@@ -18,14 +16,17 @@ import { readCfgParam } from './obsUrl';
 // cover-color theme. Note decompressConfig emits store field names, so this maps them to
 // VisualizerRenderer prop names (e.g. visualizerMode -> mode).
 
-// How the copied link asks the overlay to resolve its theme: burn in the cfg theme, derive a
-// builtin palette per song, or regenerate one per song with AI.
-export type ObsThemeMode = 'static' | 'builtin' | 'ai';
+// How the copied link asks the overlay to resolve its theme: burn in the cfg theme, or derive
+// a builtin palette per song from the cover.
+export type ObsThemeMode = 'static' | 'builtin';
 
-// Whitelist read: an absent or hand-mangled value is null, i.e. "no mode stated", never an error.
+// Whitelist read: an absent or hand-mangled value is null, i.e. "no mode stated", never an
+// error. A legacy 'ai' link (per-song AI theme, since removed) reads as 'builtin': the overlay
+// keeps resolving a per-song cover palette instead of freezing on a cfg theme it never carried.
 const readObsThemeMode = (params: URLSearchParams): ObsThemeMode | null => {
   const value = params.get('obsTheme');
-  return value === 'static' || value === 'builtin' || value === 'ai' ? value : null;
+  if (value === 'ai') return 'builtin';
+  return value === 'static' || value === 'builtin' ? value : null;
 };
 
 export interface ObsWebParams {
@@ -93,16 +94,6 @@ export function parseObsWebParams(search: string, hash = ''): ObsWebParams {
   };
 }
 
-// Dynamic AI overlay params: returns the AI connection under obsTheme=ai, else null. The overlay is
-// keyless — the provider comes from Docker runtime config or the Vite build fallback
-// key — so the URL carries only the mode marker, no AI secrets.
-export function parseObsAiParams(search: string): ObsAiConfig | null {
-  const params = new URLSearchParams(search);
-  if (readObsThemeMode(params) !== 'ai') return null;
-  const provider = getWebAiProvider();
-  return { provider };
-}
-
 interface BuildAppearanceOptions {
   isDaylight: boolean;
   transparent: boolean;
@@ -139,7 +130,7 @@ export function buildObsAppearanceFromShortcode(
   // so a cfg theme (a hand-edited link, or one whose mode was switched in place) must not freeze
   // them. With no mode stated the link predates the marker, so fall back to inferring it from the
   // payload — a baked theme meant static, none meant dynamic.
-  const isDynamicMode = themeMode === 'builtin' || themeMode === 'ai';
+  const isDynamicMode = themeMode === 'builtin';
   const theme: Theme | null = decoded?.theme && !isDynamicMode
     ? (isDaylight ? decoded.theme.light : decoded.theme.dark)
     : null;

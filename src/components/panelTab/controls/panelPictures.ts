@@ -4,7 +4,7 @@
 // measured on a production build with a song playing, one such copy of 绘光, 凝彩 or 商籁 is a long
 // task of 90 to 110 ms in the middle of the lyrics, and a song change under an open picker made
 // eleven of them again. So while a song plays, images are made only for a picker that is open, and
-// a new theme (with AI themes, every song has one) reaches the pictures only when a picker opens.
+// a new theme (with song themes, every song has one) reaches the pictures only when a picker opens.
 // Until a picture has an image it shows its glyph.
 
 type PanelState = {

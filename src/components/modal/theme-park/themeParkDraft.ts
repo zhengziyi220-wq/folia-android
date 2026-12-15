@@ -8,7 +8,7 @@ import { sanitizeDualTheme } from '../../../services/themeSanitizer';
 export type ThemeEditTarget = 'ai' | 'custom';
 export type EditableMode = 'light' | 'dark';
 export type EditableColorKey = 'backgroundColor' | 'primaryColor' | 'accentColor' | 'secondaryColor';
-export type ThemeParkTab = 'colors' | 'details' | 'content' | 'ai';
+export type ThemeParkTab = 'colors' | 'details' | 'content';
 
 export type WordColorEntry = { word: string; color: string; };
 
@@ -75,8 +75,8 @@ export const patchDualThemeMode = (
     [mode]: { ...dualTheme[mode], ...patch },
 });
 
-// wordColors and lyricsIcons describe the song, not the light/dark surface, so the AI contract
-// keeps them identical on both sides and so does the editor.
+// wordColors and lyricsIcons describe the song, not the light/dark surface, so the theme
+// contract keeps them identical on both sides and so does the editor.
 export const patchDualThemeShared = (dualTheme: DualTheme, patch: Partial<Theme>): DualTheme => ({
     light: { ...dualTheme.light, ...patch },
     dark: { ...dualTheme.dark, ...patch },

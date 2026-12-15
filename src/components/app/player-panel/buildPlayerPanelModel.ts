@@ -60,9 +60,9 @@ export type PlayerPanelDeps = {
     effectiveLoopMode: UnifiedPanelProps['playback']['loopMode'];
     toggleLoop: UnifiedPanelProps['playback']['onToggleLoop'];
     handleLike: UnifiedPanelProps['playback']['onLike'];
-    generateAITheme: () => void;
+    generateSongTheme: () => void;
     isGeneratingTheme: boolean;
-    canGenerateAITheme: boolean;
+    canGenerateSongTheme: boolean;
     theme: UnifiedPanelProps['playback']['theme'];
     setTheme: UnifiedPanelProps['playback']['onThemeChange'];
     handleBgModeChange: UnifiedPanelProps['playback']['onBgModeChange'];
@@ -119,10 +119,10 @@ export const buildPlayerPanelModel = ({
     toggleLoop,
     handleLike,
     isLiked,
-    generateAITheme,
+    generateSongTheme,
     isGeneratingTheme,
     hasLyrics,
-    canGenerateAITheme,
+    canGenerateSongTheme,
     theme,
     setTheme,
     handleBgModeChange,
@@ -200,10 +200,10 @@ export const buildPlayerPanelModel = ({
             onToggleLoop: toggleLoop,
             onLike: handleLike,
             isLiked,
-            onGenerateAITheme: generateAITheme,
+            onGenerateSongTheme: generateSongTheme,
             isGeneratingTheme,
             hasLyrics,
-            canGenerateAITheme,
+            canGenerateSongTheme,
             theme,
             onThemeChange: setTheme,
             onBgModeChange: handleBgModeChange,
