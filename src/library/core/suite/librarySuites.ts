@@ -56,8 +56,6 @@ export const LIBRARY_ACTION_IDS: readonly LibraryActionId[] = [
     'play-scope',
     'shuffle-scope',
     'enqueue-scope',
-    'collect',
-    'collect-scope',
     'save-to-playlist',
     'filter',
     'sort',
@@ -101,7 +99,6 @@ export const LIBRARY_HOME_ACTION_IDS: readonly LibraryHomeActionId[] = [
     'home-refresh-folders',
     'home-import-playlist',
     'home-refresh-navidrome',
-    'explore-collect',
     'explore-save-to-playlist',
 ];
 

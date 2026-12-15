@@ -67,7 +67,7 @@ describe('track source state', () => {
         sources({ alpha: 'on' });
         expect(getTrackSourceLabel(online('alpha', '1'), t)).toBe('Label alpha');
         expect(getTrackSourceLabel(navidrome('n1'), t)).toBe('navidrome.title');
-        expect(getTrackSourceLabel(local('s1'), t)).toBe('scratchpad.sourceLocal');
+        expect(getTrackSourceLabel(local('s1'), t)).toBe('foliaPlaylist.sourceLocal');
         expect(getTrackSourceKey(online('alpha', '1'))).toBe('online:alpha');
         expect(getTrackSourceKey(local('s1'))).toBe('local');
         const hue = trackSourceHue('online:alpha');

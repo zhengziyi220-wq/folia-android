@@ -103,7 +103,7 @@ const SECTION_ICONS: Record<string, React.ComponentType<{ 'aria-hidden'?: boolea
     playlists: Library,
     'recently-added': CalendarPlus,
     'recently-played': History,
-    // 首页 Folia 的标签页签（速记簿「时刻」里打的标签）。
+    // 首页 Folia 的标签页签（歌曲标签）。
     tags: Hash,
 };
 

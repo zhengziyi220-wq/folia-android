@@ -79,10 +79,8 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     ), [localSongsById, sortDirection, sortField, supportsLocalTrackSorting]);
     const view = useCollectionView({ tracks, committedQuery: filter.committedQuery, localSort });
     const mutationSnapshot = useCollectionMutationSnapshot(mutations);
-    // 收进速记簿时记下的出处：改过名就用新名字（与缝里的标题一致）。
     const actions = useCollectionActions({
         resource, snapshot, view, port: playback, collectionType: collection.type,
-        collectionName: mutationSnapshot.renamedTo ?? collection.name,
     });
 
     // 入口：suite 声明了、控制器也说这个集合支持（声明 ∩ 能力）。
@@ -150,7 +148,6 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         playFiltered: actions.playScope,
         shufflePlayFiltered: declaredActions.actions.includes('shuffle-scope') ? actions.shuffleScope : undefined,
         enqueueFiltered: actions.enqueueScope,
-        collectFiltered: actions.capabilities.collect ? actions.collectScope : undefined,
         setSortField,
         setSortDirection,
         reloadOnlineCollection: actions.reload,
@@ -253,11 +250,6 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
             onEnqueueItem: (key: string) => {
                 const track = trackOf(key);
                 if (track && declared('enqueue')) latest.current.actions.enqueueTrack(track);
-            },
-            canCollectItem: (key: string) => Boolean(trackOf(key)) && declared('collect') && latest.current.actions.capabilities.collect,
-            onCollectItem: (key: string) => {
-                const track = trackOf(key);
-                if (track && declared('collect')) latest.current.actions.collectTrack(track);
             },
             canSaveItemToPlaylist: (key: string) => {
                 const track = trackOf(key);
@@ -367,8 +359,6 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
         queuedKeys,
         onPlayItem: callbacks.onPlayItem,
         onEnqueueItem: callbacks.onEnqueueItem,
-        canCollectItem: callbacks.canCollectItem,
-        onCollectItem: callbacks.onCollectItem,
         canSaveItemToPlaylist: callbacks.canSaveItemToPlaylist,
         onSaveItemToPlaylist: callbacks.onSaveItemToPlaylist,
         canOpenAlbum: callbacks.canOpenAlbum,

@@ -25,20 +25,15 @@ export type AddToPlaylistAvailability = {
     disabledReason?: string;
 };
 
-/** Where a request for the picker came from, when that changes what it says afterwards. */
-export type AddToPlaylistOrigin = 'scratchpad';
-
 const UNAVAILABLE: AddToPlaylistAvailability = { isApplicable: false, canAdd: false };
 
 type AddToPlaylistState = {
     isOpen: boolean;
-    /** The songs the picker was asked for, when they are not the shown one (a scratchpad row, group or whole
-     *  notebook, of any mix of sources); null means the shown song. */
+    /** The songs the picker was asked for, when they are not the shown one (a library card, of any
+     *  mix of sources); null means the shown song. */
     songs: SongResult[] | null;
-    /** Who asked: the scratchpad's requests get a "clear the scratchpad" button on the result toast. */
-    origin: AddToPlaylistOrigin | null;
     availability: AddToPlaylistAvailability;
-    open: (songs?: SongResult[], origin?: AddToPlaylistOrigin) => void;
+    open: (songs?: SongResult[]) => void;
     close: () => void;
     setAvailability: (availability: AddToPlaylistAvailability) => void;
 };
@@ -46,16 +41,15 @@ type AddToPlaylistState = {
 export const useAddToPlaylistStore = create<AddToPlaylistState>((set) => ({
     isOpen: false,
     songs: null,
-    origin: null,
     availability: UNAVAILABLE,
-    open: (songs, origin) => set({ isOpen: true, songs: songs?.length ? songs : null, origin: songs?.length ? origin ?? null : null }),
-    close: () => set({ isOpen: false, songs: null, origin: null }),
+    open: (songs) => set({ isOpen: true, songs: songs?.length ? songs : null }),
+    close: () => set({ isOpen: false, songs: null }),
     setAvailability: (availability) => set({ availability }),
 }));
 
 export const openAddToPlaylist = () => useAddToPlaylistStore.getState().open();
-/** The picker for songs other than the shown one (the scratchpad's rows, groups and whole notebook, a card on the library wall); they may be of several sources. */
-export const openAddSongsToPlaylist = (songs: SongResult[], origin?: AddToPlaylistOrigin) => useAddToPlaylistStore.getState().open(songs, origin);
+/** The picker for songs other than the shown one (a card on the library wall); they may be of several sources. */
+export const openAddSongsToPlaylist = (songs: SongResult[]) => useAddToPlaylistStore.getState().open(songs);
 
 /**
  * Whether the picker has anywhere to put this song. Its Folia pane takes a song of any source (a playlist can be made

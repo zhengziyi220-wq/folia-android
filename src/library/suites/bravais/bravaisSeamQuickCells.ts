@@ -60,14 +60,13 @@ export const quickSlotsForWidth = (width: number, cell: number, gap: number): nu
 );
 
 /**
- * 能提到格子里的项和它们的先后（用户在方案 C 的预览里看过的顺序）。集合页：加入歌单 > 收进速记簿 > 改名 > 设置封面 >
+ * 能提到格子里的项和它们的先后（用户在方案 C 的预览里看过的顺序）。集合页：加入歌单 > 改名 > 设置封面 >
  * 重新导入 / 重新拉取 > 实体信息 > 导出 > 整理歌曲信息（收藏、列表是固定格，不在这里）；首页：目录 > 导入文件夹 > 刷新 >
  * 导入歌单文件。不在表里的（删除、管理隐藏、过滤当前页、回到播放页）只在「⋯」里。
  */
 const QUICK_ORDER: Readonly<Record<string, number>> = {
     'add-to-playlist': 0,
-    'collect-scratchpad': 1,
-    // 平台歌单 / 专辑页的「存成 Folia 歌单」跟在速记簿后面；转存来的歌单的「从原歌单更新」同一个位置（两者不会同时出现）。
+    // 平台歌单 / 专辑页的「存成 Folia 歌单」跟在加入歌单后面；转存来的歌单的「从原歌单更新」同一个位置（两者不会同时出现）。
     'save-to-folia': 1.5,
     'refresh-from-origin': 1.5,
     rename: 2,
@@ -87,7 +86,6 @@ const QUICK_ORDER: Readonly<Record<string, number>> = {
     'home-folia-new-playlist': 1,
     'home-folia-reorder-playlists': 2,
     'home-folia-import-playlist': 3,
-    'home-folia-open-scratchpad': 4,
 };
 
 /** 一项在动作格里的优先级（不在表里的返回 undefined：只在「⋯」里）。 */

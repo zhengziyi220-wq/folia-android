@@ -8,13 +8,13 @@ import { pickQuickCells, planQuickCells, quickPriority, quickSlotsForWidth } fro
 const item = (id: string) => ({ id, priority: quickPriority(id) });
 
 describe('planQuickCells', () => {
-    const playlist = ['rename', 'add-to-playlist', 'collect-scratchpad', 'export-playlist', 'set-cover', 'delete-collection'].map(item);
+    const playlist = ['rename', 'add-to-playlist', 'export-playlist', 'set-cover', 'delete-collection'].map(item);
 
     it('fills the free cells by priority and keeps the rest in the menu, in their menu order', () => {
-        // 竖条 6 格：星标、列表两个固定格，「⋯」一格，剩三格给加入歌单、速记簿、改名。
+        // 竖条 6 格：星标、列表两个固定格，「⋯」一格，剩三格给加入歌单、改名、导出。
         const plan = planQuickCells(playlist, 6, 2, true);
-        expect(plan.promoted.map(entry => entry.id)).toEqual(['add-to-playlist', 'collect-scratchpad', 'rename']);
-        expect(plan.rest.map(entry => entry.id)).toEqual(['export-playlist', 'set-cover', 'delete-collection']);
+        expect(plan.promoted.map(entry => entry.id)).toEqual(['add-to-playlist', 'rename']);
+        expect(plan.rest.map(entry => entry.id)).toEqual(['set-cover', 'delete-collection']);
         expect(plan.more).toBe(true);
     });
 

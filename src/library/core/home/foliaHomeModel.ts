@@ -41,10 +41,10 @@ export const buildFoliaHomeGroups = (
 };
 
 /** Folia 页右上角的动作。 */
-export type FoliaHomeActionId = 'folia-new-playlist' | 'folia-reorder-playlists' | 'folia-import-playlist' | 'folia-open-scratchpad';
+export type FoliaHomeActionId = 'folia-new-playlist' | 'folia-reorder-playlists' | 'folia-import-playlist';
 
 /**
- * Folia 页的动作：新建歌单、调整歌单顺序（除「我喜欢的音乐」外至少两张才有意义）、导入 M3U、打开速记簿。
+ * Folia 页的动作：新建歌单、调整歌单顺序（除「我喜欢的音乐」外至少两张才有意义）、导入 M3U。
  * 导入进行中时导入那一项转圈并禁用。
  */
 export const resolveFoliaHomeActions = (
@@ -59,5 +59,4 @@ export const resolveFoliaHomeActions = (
         pending: state.importingPlaylist,
         disabled: state.importingPlaylist,
     },
-    { id: 'folia-open-scratchpad', labelKey: 'scratchpad.open', pending: false, disabled: false },
 ];

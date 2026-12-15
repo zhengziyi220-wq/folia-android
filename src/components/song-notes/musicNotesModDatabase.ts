@@ -2,7 +2,7 @@
 // 只读地看一眼 setobox 的「音乐笔记」模组（folium-compound#177）的库 FoliaMusicNotes（同源）：有几首歌，读出全部记录和标签的先后。
 // 本体从不写它。不带版本号打开（不触发模组的升级）；库不在时不为了看一眼去建一个空库：先问 indexedDB.databases()，
 // 万一还是走到了新建（onupgradeneeded），当场撤掉。模组要升级它的库时（versionchange）立刻让开。
-// 这里不引别的模块：「时刻」页的提示也用它，不把导入导出那一串拖进速记簿。
+// 这里不引别的模块：「时刻」页的提示也用它，不把导入导出那一串拖进来。
 
 export const MUSIC_NOTES_MOD_DATABASE = 'FoliaMusicNotes';
 

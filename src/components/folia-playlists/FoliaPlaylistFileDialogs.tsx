@@ -208,7 +208,7 @@ const UNAVAILABLE_KEYS = {
 } as const;
 
 const sourceName = (source: { key: string; sourceId?: string }, t: TFunction): string => (
-    source.sourceId ? getFoliaSourceLabel(source.sourceId, t) : source.key === 'navidrome' ? t('navidrome.title') : t('scratchpad.sourceLocal')
+    source.sourceId ? getFoliaSourceLabel(source.sourceId, t) : source.key === 'navidrome' ? t('navidrome.title') : t('foliaPlaylist.sourceLocal')
 );
 
 const nameFromFile = (fileName: string): string => fileName.replace(/(\.folia-playlist)?\.(json|m3u8?|txt)$/i, '').trim();

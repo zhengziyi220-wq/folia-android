@@ -16,7 +16,7 @@ import { Button, Row, useSettingsKitTheme } from '../../kit';
 import { O } from './options';
 
 // src/components/modal/settings/pages/storage/SongNotesTransferRows.tsx
-// 「备份与导入」里速记簿「时刻」的几行：导出成文件、导入文件（自己的格式，或「音乐笔记」模组导出的 JSON），
+// 「备份与导入」里歌曲评论与标签的几行：导出成文件、导入文件（自己的格式，或「音乐笔记」模组导出的 JSON），
 // 以及这台设备上有模组的库时「从模组导入」。导入先读、认歌，弹确认框写明有多少、哪些本地歌认不回来；确认之后才写。
 // 导入只添加缺少的（规则在 songNotesService.importSongNotes），所以确认框不用 danger。
 

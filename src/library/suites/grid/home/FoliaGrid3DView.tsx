@@ -1,13 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpDown, FileUp, Hash, ListMusic, ListPlus, Loader2, NotebookPen } from 'lucide-react';
+import { ArrowUpDown, FileUp, Hash, ListMusic, ListPlus, Loader2 } from 'lucide-react';
 import DesktopGrid3DSurface, { type DesktopGrid3DAction } from './DesktopGrid3DSurface';
 import type { LocalSong, Theme } from '../../../../types';
 import type { FoliaPlaylistSummary } from '../../../../types/foliaPlaylist';
 import type { GridViewCollectionDescriptor } from '../../../../components/app/home/gridViewCollectionAdapters';
 import { openFoliaPlaylistDialog } from '../../../../components/folia-playlists/foliaPlaylistDialogStore';
 import { useDebouncedFocusSync } from '../../../../hooks/useDebouncedFocusSync';
-import { useScratchpadStore } from '../../../../stores/useScratchpadStore';
 import type { LibraryHomeActionsController, LibraryHomeListState } from '../../../core/home/homeModel.contract';
 import type { LibraryDeclaredActions } from '../../../core/suite/suite.contract';
 import { resolveFoliaHomeActions, type FoliaHomeActionId } from '../../../core/home/foliaHomeModel';
@@ -15,14 +14,13 @@ import { useLibraryHomeFolia } from '../../../core/home/useLibraryHomeFolia';
 import { useLibraryHomeActions } from '../../../core/home/useLibraryHomeActions';
 import { useLibraryHomeListRegistration } from '../../../core/home/useLibraryHomeSurfaceRegistration';
 import { FOLIA_HOME_SECTIONS, isFoliaHomeSection, useFoliaHomeSectionStore, type FoliaHomeSection } from '../../../core/home/foliaHomeSection';
-import { openSongNoteTag } from '../../../../components/song-notes/songNoteNavigation';
-import { songNoteTagOfCard, useSongNoteTagCards } from '../../../../components/song-notes/useSongNoteTagCards';
+import { useSongNoteTagCards } from '../../../../components/song-notes/useSongNoteTagCards';
 
 // src/library/suites/grid/home/FoliaGrid3DView.tsx
 // 网格首页的 Folia 页，两个二级页签（core/home/foliaHomeSection，与 Bravais 共用一个选择）：
 // - 歌单：聚合歌单的卡片（「我喜欢的音乐」在最前），点开进集合页（和以前的本地歌单同一条路）。右上角的动作：新建歌单、
-//   调整歌单顺序、导入 M3U、打开速记簿；对话框由 FoliaPlaylistDialogsHost 画。
-// - 标签：速记簿「时刻」里打的标签，一个标签一张卡，点开去「时刻」展开整页的那一组；卡与卡之间的空隙更宽（用户定，和歌单区分开）。
+//   调整歌单顺序、导入 M3U；对话框由 FoliaPlaylistDialogsHost 画。
+// - 标签：歌曲标签，一个标签一张卡，只展示、点击无动作；卡与卡之间的空隙更宽（用户定，和歌单区分开）。
 // 分组、卡片、动作都来自 core/home 的 Folia 模型与 song-notes 的标签卡，这里只剩图标、焦点记忆、文件选择框。
 
 const SECTION_ICONS: Record<FoliaHomeSection, React.ReactNode> = {
@@ -37,7 +35,6 @@ const ACTION_ICONS: Record<FoliaHomeActionId, React.ReactNode> = {
     'folia-new-playlist': <ListPlus size={13} />,
     'folia-reorder-playlists': <ArrowUpDown size={13} />,
     'folia-import-playlist': <FileUp size={13} />,
-    'folia-open-scratchpad': <NotebookPen size={13} />,
 };
 
 interface FoliaGrid3DViewProps {
@@ -85,11 +82,9 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
         if (id === 'folia-new-playlist') openFoliaPlaylistDialog('create');
         else if (id === 'folia-reorder-playlists') openFoliaPlaylistDialog('reorder');
         else if (id === 'folia-import-playlist') playlistFileInputRef.current?.click();
-        else if (id === 'folia-open-scratchpad') useScratchpadStore.getState().setOpen(true);
     };
-    // 标签页签只留「打开速记簿」（新建、排序、导入是歌单的事）。
-    const foliaActions = resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist })
-        .filter(action => !onTags || action.id === 'folia-open-scratchpad');
+    // 标签页签没有动作（新建、排序、导入是歌单的事）。
+    const foliaActions = onTags ? [] : resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist });
     const tabs: DesktopGrid3DAction[] = FOLIA_HOME_SECTIONS.map(entry => ({
         id: entry.key,
         label: t(entry.labelKey),
@@ -154,11 +149,8 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
                 focusedIndex={onTags ? tagIndex : localIndex}
                 onFocusedIndexChange={onTags ? setTagIndex : setLocalIndex}
                 onSelect={(_, index) => {
-                    const tagKey = onTags ? songNoteTagOfCard(tagCards[index] ?? {}) : null;
-                    if (tagKey) {
-                        openSongNoteTag(tagKey);
-                        return;
-                    }
+                    // 标签卡只展示，点击无动作。
+                    if (onTags) return;
                     const group = folia.groups.at(index);
                     if (group) homeActions.openLocalGroup(group, collection => onOpenGridView?.(collection));
                 }}

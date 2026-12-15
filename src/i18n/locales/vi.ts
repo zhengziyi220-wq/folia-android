@@ -155,7 +155,7 @@ export default {
   },
   "songNotes": {
     "title": "Khoảnh khắc",
-    "hint": "Gắn thẻ bài hát, viết bình luận, đánh dấu trên dòng thời gian. Xóa bài khỏi sổ ghi nhanh vẫn giữ bình luận của bài.",
+    "hint": "Gắn thẻ bài hát, viết bình luận, đánh dấu trên dòng thời gian.",
     "idleHint": "Không có gì đang phát. Mở một bài bạn vừa bình luận, hoặc phát một bài để viết về nó.",
     "recent": "Bình luận gần đây",
     "empty": "Chưa có bình luận. Phát một bài rồi viết vài dòng, gắn thẻ, hoặc dùng \"Đánh dấu khoảnh khắc này\" trong bảng lệnh (cũng có thể đặt làm nút bên phải viên điều khiển phát) để đánh dấu một khoảnh khắc.",
@@ -206,7 +206,6 @@ export default {
     "searchPlaceholder": "Tìm tên bài, nghệ sĩ, thẻ, bình luận",
     "searchEmpty": "Không tìm thấy. Thử từ khác.",
     "playGroup": "Phát nhóm này",
-    "collectGroup": "Thêm nhóm này vào sổ ghi nhanh",
     "manageTag": "Sửa thẻ",
     "tagEditorTitle": "Sửa thẻ #{{tag}}",
     "renameTag": "Đổi tên",
@@ -239,8 +238,6 @@ export default {
     "alreadyTagged": "Các bài này đã có #{{tag}}",
     "removeFromTag": "Gỡ khỏi thẻ này",
     "openComments": "Bình luận và thẻ",
-    "tagCommandDescription_one": "Xem {{count}} bài có thẻ này trong Khoảnh khắc của sổ ghi nhanh",
-    "tagCommandDescription_other": "Xem {{count}} bài có thẻ này trong Khoảnh khắc của sổ ghi nhanh",
     "transferLabel": "Khoảnh khắc (bình luận và thẻ của bài hát)",
     "transferHint": "Xuất thành một tệp rồi nhập trên thiết bị khác. Khi nhập chỉ thêm những gì còn thiếu; bình luận và thẻ hiện có giữ nguyên. Tệp xuất từ mod Music Notes cũng dùng được.",
     "exportFile": "Xuất tệp",
@@ -283,212 +280,6 @@ export default {
     "importModUnreadable": "Không đọc được dữ liệu của mod Music Notes",
     "fileErrorModNewerVersion": "Tệp này từ phiên bản mới hơn của mod Music Notes, phiên bản Folia này chưa đọc được",
     "saveFailed": "Chưa lưu được bình luận (bộ nhớ cục bộ không dùng được hoặc đã đầy)"
-  },
-  "scratchpad": {
-    "saveAllToPlaylist": "Lưu cả sổ ghi nhanh thành danh sách phát…",
-    "title": "Sổ ghi nhanh",
-    "count_one": "{{count}} bài",
-    "count_other": "{{count}} bài",
-    "hint": "Bài để nghe hoặc sắp xếp sau. Hàng đợi không thay đổi.",
-    "history": "Lịch sử phát",
-    "historyTab": "Lịch sử",
-    "historyEmpty": "Chưa phát bài nào trong 7 ngày qua.",
-    "today": "Hôm nay",
-    "yesterday": "Hôm qua",
-    "originHistory": "Lịch sử phát",
-    "empty": "Chưa có gì. Chọn \"Thêm vào sổ ghi nhanh\" trên thẻ bài hát, dòng danh sách bài hoặc kết quả tìm kiếm, hoặc ghi bài đang phát từ bảng lệnh.",
-    "open": "Mở sổ ghi nhanh",
-    "close": "Đóng sổ ghi nhanh",
-    "openQueueCanvas": "Mở hàng đợi trong sổ ghi nhanh",
-    "play": "Phát trong hàng đợi",
-    "enqueue": "Thêm vào hàng đợi",
-    "addToPlaylist": "Thêm vào danh sách phát…",
-    "remove": "Bỏ khỏi sổ ghi nhanh",
-    "enqueueAll": "Thêm tất cả vào hàng đợi",
-    "replaceQueue": "Phát, thay hàng đợi",
-    "clear": "Xóa hết",
-    "confirmClear": "Bấm lần nữa để xóa hết",
-    "sourceLocal": "Cục bộ",
-    "collect": "Thêm vào sổ ghi nhanh",
-    "collectScope": "Thêm tất cả vào sổ ghi nhanh",
-    "originSearch": "Tìm kiếm \"{{query}}\"",
-    "originExploreSection": "Khám phá · {{section}}",
-    "collectFiltered_one": "Thêm {{count}} bài đã lọc vào sổ ghi nhanh",
-    "collectFiltered_other": "Thêm {{count}} bài đã lọc vào sổ ghi nhanh",
-    "addedOne": "Đã thêm vào sổ ghi nhanh",
-    "addedMany_one": "Đã thêm {{count}} bài vào sổ ghi nhanh",
-    "addedMany_other": "Đã thêm {{count}} bài vào sổ ghi nhanh",
-    "skippedDuplicates_one": "{{count}} bài đã có sẵn",
-    "skippedDuplicates_other": "{{count}} bài đã có sẵn",
-    "alreadyInOne": "Đã có trong sổ ghi nhanh",
-    "alreadyInAll": "Tất cả đã có trong sổ ghi nhanh",
-    "full": "Sổ ghi nhanh đã đầy (tối đa {{count}} bài). Hãy bớt vài bài trước.",
-    "saveFailed": "Không lưu được sổ ghi nhanh (bộ nhớ cục bộ đã đầy); thay đổi này sẽ mất khi khởi động lại",
-    "expandCanvas": "Mở rộng toàn trang",
-    "collapseCanvas": "Về bảng bên",
-    "selectGroup": "Chọn nhóm này",
-    "enqueueGroup": "Thêm nhóm này vào hàng đợi",
-    "addGroupToPlaylist": "Thêm nhóm này vào danh sách phát…",
-    "selectedCount_one": "Đã chọn {{count}} bài",
-    "selectedCount_other": "Đã chọn {{count}} bài",
-    "removeSelected": "Bỏ ra",
-    "clearSelection": "Bỏ chọn",
-    "queue": "Hàng đợi",
-    "queueHint": "Hàng đợi đang phát. Bấm một bài để phát; mở rộng để chọn nhiều và kéo để sắp xếp.",
-    "queueEmpty": "Hàng đợi đang trống.",
-    "historyHint": "Các bài đã phát trong 7 ngày qua, mỗi ngày một nhóm, mới nhất ở trên.",
-    "historyListHint": "Bấm một bài để chèn vào hàng đợi; mở rộng để khoanh chọn và xóa khỏi lịch sử.",
-    "shuffleQueue": "Trộn hàng đợi",
-    "nowPlaying": "Đang phát",
-    "playedHidden_one": "Đã phát {{count}} bài · đã ẩn, bấm để hiện",
-    "playedHidden_other": "Đã phát {{count}} bài · đã ẩn, bấm để hiện",
-    "playedShown_one": "Đã phát {{count}} bài · bấm để ẩn",
-    "playedShown_other": "Đã phát {{count}} bài · bấm để ẩn",
-    "historyBandHint": "Theo thời gian · không sắp xếp lại được · bấm đúp để phát",
-    "expandPage": "Toàn trang",
-    "crumb": "Mở rộng › {{page}}",
-    "jumpTo": "Nhảy tới",
-    "tipsTitle": "Thao tác",
-    "locateCurrent": "Tìm bài đang phát",
-    "tipMarqueeKey": "Kéo chỗ trống",
-    "tipMarquee": "khoanh chọn",
-    "tipAddKey": "{{mod}} + bấm",
-    "tipAdd": "chọn thêm",
-    "tipReorderKey": "Kéo thẻ",
-    "tipReorderGroup": "sắp xếp trong nhóm",
-    "tipReorder": "sắp xếp",
-    "tipPlayKey": "Bấm đúp",
-    "tipPlay": "phát",
-    "tipOpenKey": "Bấm thẻ bài",
-    "tipOpen": "xem bình luận",
-    "tipTagKey": "Đầu nhóm",
-    "tipTag": "sửa thẻ",
-    "tipDeleteKey": "Delete",
-    "tipDelete": "xóa bản ghi",
-    "tipEscKey": "Esc",
-    "tipEsc": "bỏ chọn",
-    "overview": "Bốn hàng",
-    "crumbOverview": "{{title}} › Mở rộng",
-    "overviewMore_one": "Còn {{count}} bài",
-    "overviewMore_other": "Còn {{count}} bài",
-    "overviewQueueMore_one": "Còn {{count}} bài tiếp theo",
-    "overviewQueueMore_other": "Còn {{count}} bài tiếp theo",
-    "overviewRemove": "Gỡ",
-    "overviewRemoveQueueHint": "Gỡ bài trong hàng đợi ở trang “Hàng đợi”",
-    "overviewHelpLabel": "Cách dùng",
-    "overviewHelp": "Kéo chỗ trống để khoanh chọn (qua nhiều hàng), giữ {{mod}} để chọn thêm; bấm đúp để phát; dùng “Toàn trang” trên dải để xem hết và sắp xếp",
-    "playFromQueue": "Phát bài này",
-    "playNext": "Phát tiếp theo",
-    "moveToEnd": "Chuyển xuống cuối",
-    "removeFromQueue": "Xóa khỏi hàng đợi",
-    "cannotRemoveCurrent": "Không thể xóa bài đang phát",
-    "originQueue": "Hàng đợi",
-    "deleteFromHistory": "Xóa khỏi lịch sử",
-    "historyDeleted_one": "Đã xóa {{count}} bài khỏi lịch sử phát",
-    "historyDeleted_other": "Đã xóa {{count}} bài khỏi lịch sử phát",
-    "greeting": {
-      "lateNight": {
-        "v1": "Vẫn còn thức à? Nhạc vẫn đang phát.",
-        "v2": "Muộn thế này rồi. Thêm một bài rồi ngủ nhé.",
-        "v3": "Đêm yên tĩnh, từng nốt nhạc nghe rõ hơn.",
-        "v4": "Người thức khuya nào cũng có danh sách phát riêng.",
-        "v5": "Mặt trăng vẫn chưa tan ca. Bạn cũng vậy.",
-        "v6": "Đài phát thanh đêm khuya, chỉ phát cho riêng bạn."
-      },
-      "dawn": {
-        "v1": "Chào buổi sáng. Ngày mới vừa bắt đầu.",
-        "v2": "Dậy sớm thật. Chim ngoài cửa sổ vẫn đang thử giọng.",
-        "v3": "Trời đang hửng sáng. Nghe gì nhẹ nhàng nhé?",
-        "v4": "Không khí sáng sớm, hợp với một bài hát mới.",
-        "v5": "Người dậy sớm được nghe trước.",
-        "v6": "Mặt trời vừa thức dậy, bạn đã nghe nhạc rồi."
-      },
-      "morning": {
-        "v1": "Chào buổi sáng. Hôm nay bắt đầu bằng bài nào?",
-        "v2": "Chào buổi sáng. Chọn giai điệu cho ngày hôm nay.",
-        "v3": "Một bài hát, một ly cà phê, bắt đầu thôi.",
-        "v4": "Để nhịp điệu dẫn dắt buổi sáng.",
-        "v5": "Chào buổi sáng! Lại một ngày đẹp để nghe nhạc.",
-        "v6": "Ngày mới. Thử một chút khác lạ?"
-      },
-      "noon": {
-        "v1": "Chào buổi trưa. Nghỉ ngơi một chút nhé.",
-        "v2": "Ăn trưa chưa? Vừa ăn vừa nghe nhé.",
-        "v3": "Giờ nghỉ trưa: nhắm mắt nghe một bài.",
-        "v4": "Trưa nắng đẹp, nhạc cũng đẹp.",
-        "v5": "Nửa ngày đã qua. Bật một bài bạn thích.",
-        "v6": "Một bài sau bữa trưa cho đỡ buồn ngủ."
-      },
-      "afternoon": {
-        "v1": "Chào buổi chiều. Một tách trà và một bài hát?",
-        "v2": "Chiều buồn ngủ? Đổi bài tỉnh táo hơn.",
-        "v3": "Chào buổi chiều. Sắp hết ngày rồi.",
-        "v4": "Nắng chiều xiên, nhạc cũng chậm lại.",
-        "v5": "Giờ trà chiều. Hôm nay nghe gì?",
-        "v6": "Cố lên. Vài bài nữa là đến chiều tối."
-      },
-      "evening": {
-        "v1": "Chào buổi tối. Một ngày dài nhỉ?",
-        "v2": "Chào buổi tối. Tai nghe giờ là của bạn.",
-        "v3": "Một ngày đã xong. Nghe gì bạn thích nhé.",
-        "v4": "Thời gian sau bữa tối dành cho âm nhạc.",
-        "v5": "Chào buổi tối. Hôm nay thế nào?",
-        "v6": "Đèn đã sáng. Đến lúc đổi bài rồi."
-      },
-      "night": {
-        "v1": "Sắp nghỉ rồi à? Một bài chậm hơn nhé.",
-        "v2": "Chuẩn bị ngủ? Một bài yên tĩnh nhé.",
-        "v3": "Đêm nay hợp để nghe lặp một bài.",
-        "v4": "Hôm nay đến đây thôi, nghe xong bài này đã.",
-        "v5": "Thêm một bài trước khi tắt đèn.",
-        "v6": "Trước khi chúc ngủ ngon, để dành một bài cho ngày mai."
-      }
-    },
-    "greetingShort": {
-      "lateNight": {
-        "v1": "Còn thức à?",
-        "v2": "Khuya rồi",
-        "v3": "Chào cú đêm",
-        "v4": "Thức khuya"
-      },
-      "dawn": {
-        "v1": "Chào buổi sáng",
-        "v2": "Dậy sớm thế",
-        "v3": "Bình minh",
-        "v4": "Sáng rồi"
-      },
-      "morning": {
-        "v1": "Chào buổi sáng",
-        "v2": "Ngày mới",
-        "v3": "Bắt đầu thôi",
-        "v4": "Sáng nay"
-      },
-      "noon": {
-        "v1": "Chào buổi trưa",
-        "v2": "Giờ ăn trưa",
-        "v3": "Nghỉ chút đi",
-        "v4": "Trưa rồi"
-      },
-      "afternoon": {
-        "v1": "Chào buổi chiều",
-        "v2": "Giờ trà chiều",
-        "v3": "Chiều rồi",
-        "v4": "Cố lên"
-      },
-      "evening": {
-        "v1": "Chào buổi tối",
-        "v2": "Ngày dài nhỉ?",
-        "v3": "Xong một ngày",
-        "v4": "Buổi tối"
-      },
-      "night": {
-        "v1": "Khuya rồi",
-        "v2": "Đi ngủ chưa?",
-        "v3": "Thư giãn",
-        "v4": "Giờ yên tĩnh"
-      }
-    },
-    "mixedSourcesHint": "Các bài đã chọn đến từ nhiều nguồn; một danh sách phát chỉ nhận một nguồn"
   },
   "libraryBravais": {
     "suiteName": "Không gian Bravais",
@@ -1776,10 +1567,6 @@ export default {
         "title": "Đăng ký hoặc hủy đăng ký",
         "description": "Lưu danh sách phát hoặc album trực tuyến này vào thư viện, hoặc xóa nếu đã có"
       },
-      "grid-collect-filtered": {
-        "title": "Thêm các bài này vào sổ ghi nhanh",
-        "description": "Đưa bộ sưu tập này (chỉ các bài đã lọc khi đang lọc) vào sổ ghi nhanh mà không đụng đến hàng đợi"
-      },
       "grid-shuffle-play-filtered": {
         "title": "Phát ngẫu nhiên các bài này",
         "description": "Đặt bộ sưu tập này (chỉ các bài đã lọc khi đang lọc) làm hàng đợi theo thứ tự trộn và bắt đầu từ một bài ngẫu nhiên"
@@ -2124,29 +1911,9 @@ export default {
         "title": "Thêm vào danh sách phát",
         "description": "Thêm bài hát hiện tại vào danh sách phát"
       },
-      "scratchpad-toggle": {
-        "title": "Mở hoặc đóng sổ ghi nhanh",
-        "description": "Kéo sổ ghi nhanh ra: những bài để nghe hoặc sắp xếp sau"
-      },
-      "scratchpad-collect-current": {
-        "title": "Ghi bài hiện tại vào sổ ghi nhanh",
-        "description": "Giữ bài này cho lúc khác mà không đụng đến hàng đợi"
-      },
-      "scratchpad-handle-toggle": {
-        "title": "Hiện hoặc ẩn thẻ bên của sổ ghi nhanh",
-        "description": "Thẻ ở mép trái dùng để mở sổ ghi nhanh"
-      },
-      "settings-scratchpad": {
-        "title": "Cài đặt sổ ghi nhanh",
-        "description": "Có hiện thẻ bên cạnh không, và đặt ở độ cao nào"
-      },
       "song-notes-mark-moment": {
         "title": "Đánh dấu khoảnh khắc này",
         "description": "Để lại một dấu trên dòng thời gian của bài đang phát tại vị trí này"
-      },
-      "song-notes-write": {
-        "title": "Viết bình luận",
-        "description": "Mở trang Khoảnh khắc trong sổ ghi nhanh cho bài đang phát"
       },
       "playback-mute": {
         "title": "Tắt tiếng",
@@ -3468,7 +3235,7 @@ export default {
     "foliaEmpty": "Chưa có danh sách phát. Hãy tạo mới, hoặc thêm bài hát từ bất kỳ nguồn nào bằng “Thêm vào danh sách phát”.",
     "foliaSectionPlaylists": "Danh sách phát",
     "foliaSectionTags": "Thẻ",
-    "foliaTagsEmpty": "Chưa có thẻ. Gắn thẻ cho bài ở trang Khoảnh khắc của sổ ghi nhanh, thẻ sẽ hiện ở đây.",
+    "foliaTagsEmpty": "Chưa có thẻ. Gắn thẻ cho bài hát, thẻ sẽ hiện ở đây.",
     "foliaTagDescription": "Thẻ",
     "foliaReorderPlaylists": "Sắp xếp danh sách phát",
     "foliaPlaylist": "Danh sách phát Folia",
@@ -3768,7 +3535,6 @@ export default {
     "quickActions": "Thao tác nhanh",
     "queueCollage": "Collage hàng đợi",
     "playQueue": "Hàng đợi phát",
-    "scratchpad": "Sổ ghi nhanh",
     "navigatePlaylists": "Chuyển danh sách phát",
     "playPause": "Phát / Tạm dừng",
     "playerControls": "Điều khiển trình phát",
@@ -4237,17 +4003,6 @@ export default {
     "rememberHomeCardPosition": "Nhớ vị trí thẻ trang chủ",
     "rememberHomeCardPositionDesc": "Quay lại thẻ cuối cùng trong từng phần khi chuyển tab hoặc rời trình phát. Vị trí được lưu cho đến khi đóng hoặc tải lại ứng dụng.",
     "homeTabsVisibilityDesc": "Tùy chỉnh các mục trên thanh điều hướng bo tròn (Capsule) ở đầu trang chủ",
-    "scratchpadSettings": "Sổ ghi nhanh",
-    "scratchpadShowHandle": "Hiện thẻ bên cạnh",
-    "scratchpadShowHandleDesc": "Thẻ ở mép trái cửa sổ. Khi ẩn, Ctrl / ⌘ + J hoặc bảng lệnh vẫn mở được sổ ghi nhanh.",
-    "scratchpadHandlePosition": "Độ cao thẻ bên cạnh",
-    "scratchpadHandlePositionDesc": "Vị trí của thẻ trên mép trái: 0% ở trên cùng, 100% gần đáy cửa sổ. Ở khoảng giữa, thẻ sẽ chồng lên thẻ seam Bravais khi thu gọn.",
-    "scratchpadHandleStyle": "Kiểu thẻ bên",
-    "scratchpadHandleStyleDesc": "Hình dạng của thẻ khi con trỏ ở xa: nhỏ và mờ để không làm phiền. Đưa con trỏ tới mép trái để thẻ mở ra đầy đủ.",
-    "scratchpadHandleStyleStrip": "Dải giấy",
-    "scratchpadHandleStyleLine": "Đường mảnh",
-    "scratchpadHandleStyleDot": "Chấm nhỏ",
-    "scratchpadHandleStyleShapes": "Hình khối",
     "showHomeTabPlaylist": "Hiện danh sách phát",
     "showHomeTabRadio": "Hiện Radio",
     "showHomeTabExplore": "Hiển thị Khám phá",
@@ -7046,8 +6801,8 @@ export default {
     "scanDeviceMusic": "Quét nhạc trong thiết bị"
   },
   "foliaPlaylist": {
+    "sourceLocal": "Cục bộ",
     "rejectedNote": "{{count}} bài không thêm được",
-    "clearScratchpad": "Xóa sổ ghi nhanh",
     "noneAdded": "Không bài nào có thể đưa vào danh sách phát",
     "allDuplicates": "Đã có trong “{{name}}” ({{duplicates}})",
     "addedSome": "Đã thêm {{added}} bài vào “{{name}}”; {{duplicates}} bài đã có sẵn",
@@ -7688,7 +7443,7 @@ export default {
     "description": "Từ phiên bản này Folia không còn đi kèm {{name}}. Tiếp theo:",
     "onboardingDescription": "{{name}} được chọn ở trang khởi đầu chưa được cài. Tiếp theo:",
     "removeTitle": "Gỡ {{name}}",
-    "removeBody": "Không dùng {{name}} nữa và xóa phiên đăng nhập cùng dữ liệu nó để lại trên máy này. Các bài của nó trong danh sách phát, hàng đợi và sổ ghi nhanh vẫn được giữ.",
+    "removeBody": "Không dùng {{name}} nữa và xóa phiên đăng nhập cùng dữ liệu nó để lại trên máy này. Các bài của nó trong danh sách phát và hàng đợi vẫn được giữ.",
     "removeAction": "Xóa và gỡ",
     "removing": "Đang xóa…",
     "removeFailed": "Chưa xóa được: {{reason}}",
@@ -7713,7 +7468,7 @@ export default {
   },
   "qishuiRetired": {
     "title": "Qishui Music tích hợp đã bị gỡ bỏ",
-    "description": "Thư viện bên thứ ba mà nguồn Qishui Music dựa vào đã bị tác giả xóa và chúng tôi không thể duy trì nguồn này nữa, nên phiên bản này gỡ bỏ nguồn Qishui Music tích hợp. Các bài Qishui trong danh sách phát, hàng đợi và sổ ghi nhanh vẫn được giữ lại. Tiếp theo:",
+    "description": "Thư viện bên thứ ba mà nguồn Qishui Music dựa vào đã bị tác giả xóa và chúng tôi không thể duy trì nguồn này nữa, nên phiên bản này gỡ bỏ nguồn Qishui Music tích hợp. Các bài Qishui trong danh sách phát và hàng đợi vẫn được giữ lại. Tiếp theo:",
     "keepTitle": "Giữ Qishui cũ (không còn được duy trì)",
     "keepBody": "Cài bản lưu trữ Qishui có chữ ký chính thức từ kho mod; bản này dùng tiếp thông tin đăng nhập Qishui đã lưu trên máy. Bản lưu trữ đã sửa lỗi gần đây khiến không bài nào phát được. Đây là lần cập nhật cuối cùng: nếu Qishui lại thay đổi dịch vụ và bản này hỏng, sẽ không được sửa nữa.",
     "keepAction": "Cài và bật",
@@ -7975,7 +7730,6 @@ export default {
       "theme_settings": "Bộ mẫu sẵn, nguồn bảng màu tùy chỉnh và khi nào màu tự thay đổi.",
       "sign_in": "Nút Đăng nhập trên trang chủ và biểu tượng ở góc dưới bên phải đều mở cùng một cửa sổ.",
       "lyric_match": "Tự chọn lời bài hát thủ công: đổi nguồn, tìm kiếm, xem trước rồi lưu lại.",
-      "scratchpad": "Sổ ghi nhanh ở mép trái: gom bài hát, xử lý theo nguồn, và chế độ toàn trang."
     },
     "categories": {
       "basics": "Bắt đầu",
@@ -8496,26 +8250,6 @@ export default {
         "switches": "Ảnh bìa, Siêu dữ liệu, Lời bài hát",
         "noMatch": "Không sử dụng dữ liệu trực tuyến"
       },
-      "scratchpad": {
-        "page": "Thư viện",
-        "handle": "Tay nắm sổ ghi nhanh",
-        "card": "Thẻ bài hát",
-        "collect": "Thêm vào sổ ghi nhanh",
-        "save": "Lưu vào danh sách phát",
-        "drawer": "Sổ ghi nhanh",
-        "group": "Nhóm theo nguồn",
-        "groupActions": "Thao tác cả nhóm",
-        "row": "Một bài hát",
-        "rowActions": "Nút trên dòng",
-        "footer": "Thao tác cho tất cả",
-        "historyTab": "Lịch sử phát",
-        "expand": "Mở rộng toàn trang",
-        "canvas": "Bảng",
-        "canvasGroup": "Một nhóm trên bảng",
-        "slot": "Vị trí bám",
-        "marquee": "Chọn bằng khung",
-        "selection": "Thao tác cho mục đã chọn"
-      }
     },
     "targets": {
       "bravaisSeam": "Thanh thông tin Bravais",
@@ -8573,7 +8307,6 @@ export default {
       "settingsPage": "Trang cài đặt",
       "signIn": "Đăng nhập vào nền tảng âm nhạc trực tuyến",
       "lyricMatch": "Cửa sổ khớp lời bài hát",
-      "scratchpad": "Sổ ghi nhanh"
     },
     "scenes": {
       "bravaisSeamLevels": "Ba kích cỡ: đầy đủ, cột hẹp, thu gọn",
@@ -8728,9 +8461,6 @@ export default {
       "lyricMatchSearch": "Đổi nguồn, tìm kiếm lại",
       "lyricMatchPick": "Chọn một mục, xem trước lời bài hát",
       "lyricMatchLocal": "Ba công tắc bổ sung cho bài hát cục bộ",
-      "scratchpadCollect": "Gom bài hát",
-      "scratchpadDrawer": "Mở sổ và các nhóm",
-      "scratchpadCanvas": "Toàn trang",
       "playerBarQuickActions": "Dừng lại để hiện thao tác nhanh"
     },
     "captions": {
@@ -9206,24 +8936,6 @@ export default {
         "switches": "Đối với tệp nhạc cục bộ, dưới ảnh bìa có ba công tắc: \"Ảnh bìa\", \"Siêu dữ liệu\" và \"Lời bài hát\". Công tắc bật sẽ lấy thông tin từ hàng được chọn; công tắc tắt sẽ giữ nguyên thông tin gốc của tệp.",
         "noMatch": "Tùy chọn \"Không sử dụng dữ liệu trực tuyến\" ở góc dưới bên trái sẽ giúp bài hát chỉ sử dụng dữ liệu gốc trong tệp."
       },
-      "scratchpad": {
-        "hover": "Rê chuột lên thẻ một bài hát, hai nút hiện ra ở góc trên bên phải; nút bên trái thêm bài vào sổ ghi nhanh. Thẻ ở Grid, ô và thẻ tiêu điểm ở Bravais, cùng mỗi dòng kết quả tìm kiếm đều có cặp nút này.",
-        "save": "Nút bên phải lưu bài vào danh sách phát. Với nguồn hỗ trợ thích, dòng đầu của cửa sổ chọn danh sách là Bài hát yêu thích; bạn cũng có thể tạo danh sách mới ngay tại đó rồi thêm bài vào.",
-        "notQueue": "Thêm vào sổ ghi nhanh không đụng đến hàng đợi phát; bài đang phát vẫn tiếp tục. Một dấu nhỏ, mờ luôn nằm ở phần trên mép trái; đưa chuột tới đó, nó mở ra thành nhãn giấy cho thấy số bài bên trong. Có thể đổi kiểu dấu trong Cài đặt.",
-        "otherWays": "Với bài đang phát, nhấn : để vào chế độ thực thi rồi nhấn S. Ở trang bộ sưu tập, “Thêm tất cả vào sổ ghi nhanh” lấy các bài của trang đó một lần, chỉ những bài đã lọc khi đang lọc: ở Grid nằm trong bảng thông tin, ở Bravais nằm trong “⋯ Thêm” của dải thông tin.",
-        "open": "Nhấn tay nắm, hoặc nhấn {{mod}} + J, để mở sổ ghi nhanh; trong chế độ thực thi là J. Nhấn lần nữa để đóng.",
-        "handleDrag": "Giữ tay nắm (hoặc giữ và kéo lên / xuống) để di chuyển; thả ở độ cao phù hợp thì lưu vào cài đặt “Độ cao thẻ bên cạnh”, lần sau vẫn ở đó.",
-        "groups": "Bài hát được nhóm theo nguồn: mỗi nền tảng trực tuyến một nhóm, tệp cục bộ một nhóm, Navidrome một nhóm. Bài được lấy từ đâu (danh sách nào, lần tìm kiếm nào) ghi sau tên nghệ sĩ.",
-        "groupActions": "Bên phải đầu nhóm: “Thêm nhóm này vào hàng đợi” và “Thêm nhóm này vào danh sách phát…”. Một danh sách phát chỉ nhận bài từ một nguồn; vì đã nhóm theo nguồn, cả nhóm vừa vặn một danh sách.",
-        "rowActions": "Rê chuột lên một dòng để thấy: phát trong hàng đợi, thêm vào hàng đợi, thêm vào danh sách phát, và bỏ ra khỏi sổ. Bài vẫn ở lại sau khi đã vào hàng đợi hay danh sách phát; không cần nữa thì tự bỏ ra.",
-        "footer": "Hàng phía trên các dải giấy: thêm tất cả vào hàng đợi, thay hàng đợi bằng sổ ghi nhanh, và xóa sạch. Xóa sạch cần nhấn hai lần.",
-        "history": "“Lịch sử phát” trên dải giấy ở dưới cùng là trang thứ hai (bấm vào thì nó lên đầu, sổ ghi nhanh xuống dưới cùng): các bài đã phát trên thiết bị này trong 7 ngày qua (nền tảng trực tuyến, tệp cục bộ, Navidrome), theo ngày, mới nhất ở trên, mỗi bài là một tấm ảnh nhỏ. Mỗi dòng có thể phát trong hàng đợi, thêm vào hàng đợi, thêm vào sổ ghi nhanh hoặc lưu vào danh sách phát.",
-        "tabCycle": "Có thể đổi trang mà không cần bấm thẻ: khi sổ ghi nhanh đang mở, Tab sang trang kế tiếp, Shift + Tab về trang trước, xoay vòng bốn trang Sổ ghi nhanh, Lịch sử phát, Hàng đợi và Khoảnh khắc.",
-        "expand": "Ô vuông tối ở đầu phải của dải: “Mở rộng toàn trang”.",
-        "canvas": "Khi mở rộng toàn trang, cả tờ giấy nghiêng: dải của trang này chạy ngang phía trên, mỗi bài là một thẻ sổ tay, vẫn nhóm theo nguồn, và đầu nhóm có thêm “Chọn nhóm này”; cột bên phải là danh sách nhảy tới và các thao tác, hai trang còn lại gấp thành dải mỏng ở góc dưới bên trái. Esc bỏ chọn trước, rồi quay lại bảng bên.",
-        "drag": "Kéo thẻ để sắp xếp lại. Thẻ chỉ di chuyển trong nhóm của nó, và bám vào vị trí gần nhất khi thả. Trên màn hình cảm ứng, nhấn giữ thẻ đến khi nó nhấc lên rồi kéo.",
-        "select": "Kéo một khung ở chỗ trống để chọn các thẻ bên trong; {{mod}}-nhấn một thẻ để thêm hoặc bỏ chọn. Một bảng nổi bên cạnh các thẻ đã chọn: thêm vào hàng đợi, thêm vào danh sách phát, bỏ ra, bỏ chọn. Khi mục chọn đến từ nhiều nguồn, thêm vào danh sách phát sẽ bị mờ."
-      }
     }
   },
   "appUpdate": {

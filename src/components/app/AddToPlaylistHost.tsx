@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
-import type { SongResult, StatusMessage, UnifiedSong } from '../../types';
+import type { SongResult, UnifiedSong } from '../../types';
 import type { FoliaPlaylistSummary } from '../../types/foliaPlaylist';
 import type { ProviderCollection } from '../../types/onlineMusic';
 import PlaylistSelectionDialog, { type PlaylistSelectionDialogItem, type PlaylistSelectionSubject } from '../shared/PlaylistSelectionDialog';
@@ -18,19 +18,17 @@ import {
     type AddToPlaylistPane,
 } from '../../stores/useAddToPlaylistStore';
 import { useFoliaPlaylistsStore } from '../../stores/useFoliaPlaylistsStore';
-import { useScratchpadStore } from '../../stores/useScratchpadStore';
 import { addPickedSongsToFoliaPlaylist, createFoliaPlaylistFromPickedSongs } from '../../services/foliaPlaylist/foliaPlaylistService';
 import { getTrackSourceKey } from '../../services/foliaPlaylist/trackSourceState';
-import { foliaPlaylistEntryKeyOf } from '../../library/core/collection/mutations/collectionMutationCapabilities';
 import { describeFoliaAddResult } from '../folia-playlists/foliaAddResult';
 import { useLibraryStore } from '../../stores/useLibraryStore';
 import { useOnlineProviderAccountStore } from '../../stores/useOnlineProviderAccountStore';
-import { dismissStatusMessage, setStatusMessage } from '../../stores/useStatusMessageStore';
+import { setStatusMessage } from '../../stores/useStatusMessageStore';
 import { onlineMutationFailureText } from '../../services/onlineMusic/failure/onlineMutationFailure';
 
 // src/components/app/AddToPlaylistHost.tsx
-// The playlist picker for the current song (and for the songs a scratchpad row or group, or a library
-// card, asks it for); "new playlist" is made right in it.
+// The playlist picker for the current song (and for the songs a library card asks it for);
+// "new playlist" is made right in it.
 //
 // Lifted out of UnifiedPanel so it is not tied to the player panel being on screen: it answers a
 // question about the song, not about the panel, and a command bound to a global shortcut has to be
@@ -101,15 +99,14 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
     // the star button answers for.
     const shownSong = usePlaybackStore(selectDisplaySong);
     const foliaPlaylists = useFoliaPlaylistsStore(state => state.playlists);
-    const { isOpen, requestedSongs, origin, close, setAvailability } = useAddToPlaylistStore(useShallow(state => ({
+    const { isOpen, requestedSongs, close, setAvailability } = useAddToPlaylistStore(useShallow(state => ({
         isOpen: state.isOpen,
         requestedSongs: state.songs,
-        origin: state.origin,
         close: state.close,
         setAvailability: state.setAvailability,
     })));
-    // The songs the picker is about: the ones it was asked for (a scratchpad row or group, a library
-    // card), else the one that was shown when it came up. The track can change under an open picker
+    // The songs the picker is about: the ones it was asked for (a library card), else the one
+    // that was shown when it came up. The track can change under an open picker
     // (a blend lands, the queue advances), and the picker does not say which song it is for; what it
     // adds is the song the listener asked about.
     const [askedSongs, setAskedSongs] = useState<SongResult[] | null>(null);
@@ -135,7 +132,7 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
     );
     const currentSong = targetSongs[0] ?? null;
     // Only the song's own platform's playlists take it (omni refuses the others): read for the song
-    // the picker is about, not for the one playing — a scratchpad group is often of another platform.
+    // the picker is about, not for the one playing — a requested group is often of another platform.
     // The accounts are read so that a refreshed or signed-out account's list shows here.
     const accounts = useOnlineProviderAccountStore(state => state.accounts);
     // 喜欢列表由「我喜欢」那一行代表（红心），不在歌单里再出现一次。
@@ -237,7 +234,7 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
     // 对话框顶上的「要放进去的歌」：一首写歌名与歌手 · 来源，一组写首数、前几首的名字与来源，封面最多叠三张。
     const subject = useMemo<PlaylistSelectionSubject | undefined>(() => {
         if (!currentSong) return undefined;
-        const source = isMultiSource ? '' : isLocal ? t('scratchpad.sourceLocal') : isNavidrome ? t('navidrome.title') : onlineProviderLabel;
+        const source = isMultiSource ? '' : isLocal ? t('foliaPlaylist.sourceLocal') : isNavidrome ? t('navidrome.title') : onlineProviderLabel;
         const coverUrls = targetSongs.slice(0, 3).map(song => getSongCoverUrl(song) ?? '').filter(Boolean);
         if (targetSongs.length === 1) {
             return {
@@ -272,32 +269,13 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
         { id: 'source', label: isNavidrome ? t('navidrome.title') : onlineProviderLabel },
     ] : undefined), [isNavidrome, onlineProviderLabel, showSourcePane, t]);
 
-    // 放进 Folia 歌单之后的提示：加了几首、几首已在里面；速记簿交来的那一批带一个「清空速记簿」按钮
-    // （保存是复制，速记簿不动；规格 §10）。
+    // 放进 Folia 歌单之后的提示：加了几首、几首已在里面。
     const reportFoliaResult = (playlist: FoliaPlaylistSummary, result: Parameters<typeof describeFoliaAddResult>[0]) => {
         rememberLastFoliaPlaylistId(playlist.id);
-        const message = describeFoliaAddResult(result, playlist.isFavorite ? t('localMusic.favoritePlaylist') : playlist.name, t);
-        // 按下去清的是整本：只在交来的这一批就是整本、而且没有一首没收进去时才给（存一行、一组、选中的几首不给）。
-        const batchKeys = new Set(targetSongs.map(foliaPlaylistEntryKeyOf));
-        const notebook = useScratchpadStore.getState().entries;
-        const offerClear = origin === 'scratchpad' && message.type !== 'error' && result.rejected === 0
-            && notebook.length > 0 && notebook.every(entry => batchKeys.has(foliaPlaylistEntryKeyOf(entry.song)));
-        const toast: StatusMessage = {
-            ...message,
-            ...(offerClear ? {
-                actionLabel: t('foliaPlaylist.clearScratchpad'),
-                // 按完提示就收起：留着的话按钮还在，像是没清掉。
-                onAction: () => {
-                    useScratchpadStore.getState().clear();
-                    dismissStatusMessage(toast);
-                },
-                durationMs: 8000,
-            } : {}),
-        };
-        setStatusMessage(toast);
+        setStatusMessage(describeFoliaAddResult(result, playlist.isFavorite ? t('localMusic.favoritePlaylist') : playlist.name, t));
     };
 
-    // The dialog only waits on the add; a failure is told here (a group of the scratchpad can be refused
+    // The dialog only waits on the add; a failure is told here (a requested group can be refused
     // by the platform, or lose a song from the library under it), and the dialog closes as on success.
     const reportFailure = (error: unknown, text = t('status.playlistUpdateFailed')) => {
         console.warn('[AddToPlaylist] add failed', { count: targetSongs.length }, error);

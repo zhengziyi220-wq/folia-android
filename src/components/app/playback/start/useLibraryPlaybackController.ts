@@ -551,7 +551,7 @@ export function useLibraryPlaybackController({
     }, [playQueue]);
 
     // The four below take the songs the picker was asked for: the shown song (which during a blend is
-    // not the store's current song), or the ones a scratchpad group or a library card asked for. They
+    // not the store's current song), or the ones a library card asked for. They
     // are the source pane's, so all of one source; the Folia pane writes through the playlist service itself.
     const addPickedSongsToOnlinePlaylist = useCallback(async (playlist: ProviderCollection, songs: SongResult[]) => {
         const refused = songs.find(song => !omni.canAddSongToPlaylist(song));

@@ -8,9 +8,8 @@ import { getPlaybackSongKey, getPlaybackSourceRef, normalizePlaybackSongSource }
 // each account of it, and they are what the explore page's own sections are made of
 // (ownSections.ts): the songs played lately, and the songs listened to more than once. Local
 // files, and the songs of a Navidrome server (for each user of each server: their ids are the
-// server's), are kept too, apart: the explore pages are a platform's and leave them out; the
-// scratchpad's play history lists them all. What an account played on a platform's own apps is no
-// part of it, and what is played here need not reach the platform (the YouTube Music sign-in
+// server's), are kept too, apart: the explore pages are a platform's and leave them out. What an
+// account played on a platform's own apps is no part of it, and what is played here need not reach the platform (the YouTube Music sign-in
 // reports no play).
 // Played and listened to are two things, reported apart (useRecentPlaysRecorder.ts): a song is
 // played once a few seconds of it have sounded, and listened to once half of it has. Only a
@@ -218,8 +217,8 @@ const NO_PLAYS: readonly RecentPlay[] = [];
 /**
  * The plays of the last seven days of a scope (an online platform under an account, local files,
  * a Navidrome user), newest first, each with when it was last played: for an online platform the
- * songs of `recentPlaysOf`, for a list that shows when (the scratchpad's play history). The same list until a play changes it or its oldest one has become
- * too old. (Playing the newest song again moves its time on in place and tells nobody: read later,
+ * songs of `recentPlaysOf`, for a list that shows when. The same list until a play changes it or
+ * its oldest one has become too old. (Playing the newest song again moves its time on in place and tells nobody: read later,
  * the newest one's time may be later than it was.)
  */
 export const recentPlayRecordsOf = (scope: PlayScope): readonly RecentPlay[] => {
@@ -234,9 +233,8 @@ export const recentPlayRecordsOf = (scope: PlayScope): readonly RecentPlay[] => 
 };
 
 /**
- * Forgets these songs (by playback key) in these scopes: the scratchpad's play history deletes
- * them there. Their plays and listenings go with them, so they leave the explore page's sections of
- * those accounts too. Says how many plays were forgotten; the watchers are told when there were any.
+ * Forgets these songs (by playback key) in these scopes. Their plays and listenings go with
+ * them, so they leave the explore page's sections of those accounts too. Says how many plays were forgotten; the watchers are told when there were any.
  */
 export const forgetPlays = (scopes: readonly PlayScope[], songKeys: readonly string[]): number => {
     const drop = new Set(songKeys);

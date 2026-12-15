@@ -1283,7 +1283,7 @@ export function usePlaybackQueueController({
         playOnlineQueueFromStart(shuffledSongs);
     }, [getPlayableOnlineQueue, playOnlineQueueFromStart]);
 
-    // 「插进队列播放」（速记簿的行、搜索结果的播放）：已在队列里的直接播，位置不动；不在的照设置里「加入播放队列」
+    // 「插进队列播放」（搜索结果的播放）：已在队列里的直接播，位置不动；不在的照设置里「加入播放队列」
     // 的位置（下一首 / 末尾）放进去再播，和别的加入队列的入口一致。
     const handleQueueAddAndPlay = useCallback((song: SongResult) => {
         const nextQueue = queueForPlayingNow({

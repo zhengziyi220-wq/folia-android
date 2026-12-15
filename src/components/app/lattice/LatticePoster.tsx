@@ -341,7 +341,7 @@ function LatticePoster({
                     ? String(tile.queueIndex + 1).padStart(2, '0')
                     : tile.kind === 'collection' && expanded && tile.heading ? `${tile.label} · ${tile.heading}` : tile.label}
             </span>
-            {/* 歌曲海报右上角悬停才出现的加入速记簿、收藏到歌单（显隐在 Lattice.css）。 */}
+            {/* 歌曲海报右上角悬停才出现的收藏到歌单（显隐在 Lattice.css）。 */}
             {tile.kind === 'song' && <LatticeQuickActions tile={tile} width={rect.width} expanded={expanded} />}
             {expanded && expansionSettled && isCurrent ? (
                 <Suspense fallback={<span className="lattice-poster-copy"><WallTitle title={tile.title} expanded={expanded} targetPosterWidth={rect.width} /><small>{tile.artist}</small></span>}>

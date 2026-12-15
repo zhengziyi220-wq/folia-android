@@ -8,7 +8,7 @@ import type { SongNoteComment, SongNoteRow, SongNoteTag } from './songNotesModel
 // - comments：一条评论一行，songKey 索引（读一首歌的评论），createdAt 索引；
 // - tags：一个标签一行，主键是规整后的小写，order 索引（标签之间的先后）。
 // 和 FoliaPlaylistsDB 一样不放进 KineticPlayerDB：给那个库加表要升它的版本号，旧版本的 Folia 打不开，用户一降级就坏；
-// 单独一个库，按类别清缓存也碰不到它。速记簿移除一首歌不碰这里：评论是歌自己的，长期留着。
+// 单独一个库，按类别清缓存也碰不到它。评论是歌自己的，长期留着。
 
 export const SONG_NOTES_DATABASE_NAME = 'FoliaSongNotesDB';
 

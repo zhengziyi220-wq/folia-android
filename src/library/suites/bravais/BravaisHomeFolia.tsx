@@ -1,11 +1,9 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpDown, FileMusic, ListPlus, NotebookPen, type LucideIcon } from 'lucide-react';
+import { ArrowUpDown, FileMusic, ListPlus, type LucideIcon } from 'lucide-react';
 import type { LocalLibraryGroup, LocalSong } from '../../../types';
 import type { FoliaPlaylistSummary } from '../../../types/foliaPlaylist';
 import { openFoliaPlaylistDialog } from '../../../components/folia-playlists/foliaPlaylistDialogStore';
-import { useScratchpadStore } from '../../../stores/useScratchpadStore';
-import { openSongNoteTag } from '../../../components/song-notes/songNoteNavigation';
 import { songNoteTagOfCard, useSongNoteTagCards } from '../../../components/song-notes/useSongNoteTagCards';
 import { FOLIA_HOME_SECTIONS, isFoliaHomeSection, useFoliaHomeSectionStore } from '../../core/home/foliaHomeSection';
 import type { LibraryHomeCard } from '../../core/home/homeModel.contract';
@@ -29,8 +27,8 @@ import { useBravaisHomeAccount } from './useBravaisHomeAccount';
 // src/library/suites/bravais/BravaisHomeFolia.tsx
 // 首页 Folia 组的墙，两个二级页签（core/home/foliaHomeSection，网格与 Bravais 共用一个选择）：
 // - 歌单：聚合歌单（「我喜欢的音乐」在最前，缝里有它的直达入口），点开进集合层（和以前的本地歌单同一条路）。
-//   缝的工具格里：新建歌单、调整歌单顺序、导入歌单文件、打开速记簿（放不下的进「⋯」）；两个对话框由 FoliaPlaylistDialogsHost 画。
-// - 标签：速记簿「时刻」里打的标签，一个标签一张卡，点开去「时刻」展开整页的那一组。和歌单墙区分开（用户定）：
+//   缝的工具格里：新建歌单、调整歌单顺序、导入歌单文件（放不下的进「⋯」）；两个对话框由 FoliaPlaylistDialogsHost 画。
+// - 标签：歌曲标签，一个标签一张卡，只展示、点击无动作。和歌单墙区分开（用户定）：
 //   一直是有限墙（不循环重复），卡与卡之间的空隙更宽（bravais.css 的 data-bravais-kind="tag"）。
 // 层的 key 都是 `home:folia`（换页签整面翻牌，同本地的几行）。
 // 首页宽信息条里这一页也有在线平台的账户入口（未登录时是「连接在线平台」腰封），窄缝里没有（BravaisHomeSeam.wideAccount）。
@@ -39,7 +37,6 @@ const ACTION_ICONS: Record<FoliaHomeActionId, LucideIcon> = {
     'folia-new-playlist': ListPlus,
     'folia-reorder-playlists': ArrowUpDown,
     'folia-import-playlist': FileMusic,
-    'folia-open-scratchpad': NotebookPen,
 };
 
 export const BravaisHomeFolia: React.FC<{
@@ -76,15 +73,13 @@ export const BravaisHomeFolia: React.FC<{
     }, [setSection]);
     const { snapshot: actionState } = useLibraryHomeActions(homeActions);
     const canImport = common.declaredActions.actions.includes('home-import-playlist');
-    // 标签页签只留「打开速记簿」（新建、排序、导入是歌单的事）。
-    const foliaActions = resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist })
-        .filter(action => action.id !== 'folia-import-playlist' || canImport)
-        .filter(action => !onTags || action.id === 'folia-open-scratchpad');
+    // 标签页签没有动作（新建、排序、导入是歌单的事）。
+    const foliaActions = onTags ? [] : resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist })
+        .filter(action => action.id !== 'folia-import-playlist' || canImport);
     const runAction = (id: string) => {
         if (id === 'folia-new-playlist') openFoliaPlaylistDialog('create');
         else if (id === 'folia-reorder-playlists') openFoliaPlaylistDialog('reorder');
         else if (id === 'folia-import-playlist') playlistFileInputRef.current?.click();
-        else if (id === 'folia-open-scratchpad') useScratchpadStore.getState().setOpen(true);
     };
     const runActionRef = useRef(runAction);
     runActionRef.current = runAction;
@@ -129,11 +124,8 @@ export const BravaisHomeFolia: React.FC<{
     const latest = useRef({ homeActions, onOpenGridView });
     latest.current = { homeActions, onOpenGridView };
     const onOpen = useMemo(() => (card: LibraryHomeCard) => {
-        const tagKey = songNoteTagOfCard(card);
-        if (tagKey) {
-            openSongNoteTag(tagKey);
-            return;
-        }
+        // 标签卡只展示，点击无动作。
+        if (songNoteTagOfCard(card)) return;
         latest.current.homeActions.openLocalGroup(card.raw as LocalLibraryGroup, latest.current.onOpenGridView);
     }, []);
 

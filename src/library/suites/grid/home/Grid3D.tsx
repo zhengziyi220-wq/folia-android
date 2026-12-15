@@ -831,7 +831,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                     <OnlineGridTabsRow tabs={onlineTabs} isDaylight={isDaylight} label={onlineTabsLabel} />
                 )}
                 {homeViewTab === 'folia' ? (
-                    // Folia 组：聚合歌单的卡片（不设二级页签）；新建、排序、导入、打开速记簿在右上角。
+                    // Folia 组：聚合歌单的卡片；新建、排序、导入在右上角。
                     <div className="w-full h-full flex-1" data-testid="home-folia">
                         <FoliaGrid3DView
                             playlists={localPlaylists}

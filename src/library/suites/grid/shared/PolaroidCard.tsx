@@ -39,8 +39,6 @@ export interface PolaroidCardProps {
     onSelect: () => void;
     onCenter: () => void;
     onAddQueue?: () => void;
-    /** 收进速记簿；悬浮按钮（指针在卡片上才出现）。 */
-    onCollect?: () => void;
     /** 收藏到歌单（应用的歌单选择器，含「我喜欢」）；悬浮按钮。 */
     onSaveToPlaylist?: () => void;
     mode: PolaroidCardMode;
@@ -82,7 +80,6 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
         onSelect,
         onCenter,
         onAddQueue,
-        onCollect,
         onSaveToPlaylist,
         mode,
         t,
@@ -184,9 +181,9 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
             }
         };
 
-        // 加入速记簿、收藏到歌单：悬浮才出现的两颗（编辑模式、不可播放的歌不给）。
+        // 收藏到歌单：悬浮才出现的一颗（编辑模式、不可播放的歌不给）。
         const quickActions = mode === 'tracks' && !isEditMode && !isUnavailable ? (
-            <PolaroidCardQuickActions onCollect={onCollect} onSaveToPlaylist={onSaveToPlaylist} isFocused={isFocused} t={t} />
+            <PolaroidCardQuickActions onSaveToPlaylist={onSaveToPlaylist} isFocused={isFocused} t={t} />
         ) : null;
 
         const editMetadataButton = isFocused && onEditLocalMetadata ? (
@@ -397,7 +394,6 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
             prev.fullBleedCover === next.fullBleedCover &&
             prev.openWhenFocusedOnCardClick === next.openWhenFocusedOnCardClick &&
             Boolean(prev.onEditLocalMetadata) === Boolean(next.onEditLocalMetadata) &&
-            Boolean(prev.onCollect) === Boolean(next.onCollect) &&
             Boolean(prev.onSaveToPlaylist) === Boolean(next.onSaveToPlaylist) &&
             prev.playbackMark === next.playbackMark &&
             prev.sourceLabel === next.sourceLabel &&

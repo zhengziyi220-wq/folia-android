@@ -105,7 +105,6 @@ const TITLEBAR_NOT_ON_OBS = `主窗口标题栏，OBS 页面没有${OBS_RULE}`;
 const INTEGRATION_SETTING_NOT_OBS_LOOK = `本机集成的设置，不是 OBS 页面的样子${OBS_RULE}`;
 const INTEGRATION_SWITCH_NOT_OBS_LOOK = `本机集成的开关，不是 OBS 页面的样子${OBS_RULE}`;
 const CURSOR_NOT_ON_OBS = `鼠标指针，OBS 页面没有${OBS_RULE}`;
-const SCRATCHPAD_HANDLE_NOT_ON_OBS = `速记簿把手，OBS 页面没有${OBS_RULE}`;
 const LIBRARY_WALL_LOOK_KEPT_OUT = '用户决定不进（2026-10-06，useLibraryWallLookStore.ts 的 @note）';
 
 export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> = {
@@ -199,10 +198,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // How the local library's track list is ordered.
     'local_track_sort_field': bundle('home', 'string'),
     'local_track_sort_direction': bundle('home', 'string'),
-    // The scratchpad's handle is a panel control, not the notes themselves (those are the user's
-    // own text and stay on the machine: local below).
-    'scratchpad_show_handle': bundle('home', 'boolean', { notInConfig: SCRATCHPAD_HANDLE_NOT_ON_OBS }),
-    'scratchpad_handle_position': bundle('home', 'number', { note: '0 to 1 down the left edge; a percentage, stored as its decimal', notInConfig: SCRATCHPAD_HANDLE_NOT_ON_OBS }),
     'remember_home_card_position': bundle('home', 'boolean'),
     // The lattice wall's shape and its radio card's question tiles: options of the queue collage,
     // which the web OBS page does not draw, so they are not in the visual config code either.
@@ -331,8 +326,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'library_wall_stack_edges': config('libraryWallStackEdges'),
     // src/stores/usePlayerChromeSettingsStore.ts
     'player_header_blur': config('playerHeaderBlur'),
-    // src/stores/useScratchpadSettingsStore.ts
-    'scratchpad_handle_style': config('scratchpadHandleStyle'),
     // src/stores/useStageSettingsStore.ts
     'stage_track_pill_in_obs': config('stageTrackPillInObs'),
     'stage_track_pill_mode': config('stageTrackPillMode'),

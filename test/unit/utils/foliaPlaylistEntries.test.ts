@@ -8,7 +8,6 @@ import {
     removeFoliaPlaylistEntries,
     reorderFoliaPlaylistEntries,
 } from '@/utils/foliaPlaylistEntries';
-import { appendScratchpadEntries } from '@/stores/useScratchpadStore';
 import type { SongResult } from '@/types';
 
 // test/unit/utils/foliaPlaylistEntries.test.ts
@@ -34,11 +33,9 @@ const local = (songId: string): SongResult => ({
 } as unknown as SongResult);
 
 describe('foliaPlaylistEntries', () => {
-    it('appends with the keys and snapshots the scratchpad would store', () => {
+    it('appends deduped entries with snapshots', () => {
         const songs = [online('netease', 1), local('a'), online('netease', 1)];
         const folia = appendFoliaPlaylistEntries([], songs, 5);
-        const scratchpad = appendScratchpadEntries([], songs, { now: 5 });
-        expect(folia.entries).toEqual(scratchpad.entries);
         expect(folia.result).toEqual({ added: 2, duplicates: 1, rejected: 0 });
         expect(folia.entries[1].song).not.toHaveProperty('localData');
     });

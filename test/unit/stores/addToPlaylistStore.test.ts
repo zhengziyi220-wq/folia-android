@@ -41,18 +41,6 @@ describe('useAddToPlaylistStore', () => {
         store.open([]);
         expect(useAddToPlaylistStore.getState().songs).toBeNull();
         store.close();
-    });
-
-    it('keeps who asked while it is open, and only with songs of its own', () => {
-        const store = useAddToPlaylistStore.getState();
-        store.open([local, online], 'scratchpad');
-        expect(useAddToPlaylistStore.getState().origin).toBe('scratchpad');
-        store.close();
-        expect(useAddToPlaylistStore.getState().origin).toBeNull();
-        store.open([], 'scratchpad');
-        expect(useAddToPlaylistStore.getState().origin).toBeNull();
-        store.close();
-    });
 });
 
 describe('what the picker remembers', () => {

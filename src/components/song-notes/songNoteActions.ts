@@ -18,7 +18,7 @@ import {
 } from './songNotesService';
 
 // src/components/song-notes/songNoteActions.ts
-// 界面上的写操作：调 songNotesService，写不成时报一句（上限、没存上）。速记簿「时刻」页、播放条图钉、命令、标签整理与批量打标签共用。
+// 界面上的写操作：调 songNotesService，写不成时报一句（上限、没存上）。播放条图钉、命令、标签整理与批量打标签共用。
 
 const report = (error: SongNoteWriteError): void => {
     if (error === 'empty' || error === 'notFound' || error === 'conflict') return;

@@ -82,8 +82,7 @@ export const applyQueueAddBehavior = ({
 };
 
 /**
- * The queue to play `song` in, for "play it in the queue" (the scratchpad's rows, a search result's
- * play): a song already in the queue is played where it stands, nothing moves; any other is put
+ * The queue to play `song` in, for "play it in the queue" (a search result's play): a song already in the queue is played where it stands, nothing moves; any other is put
  * where the user's "add to queue" setting puts songs (after the current one, or at the end), as
  * every other add does, and played there. A queue of nothing but the current song is that song.
  */

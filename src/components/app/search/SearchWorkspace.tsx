@@ -17,7 +17,6 @@ import SearchComposition from './SearchComposition';
 import SearchTabs, { useSearchSourceLabel } from './SearchTabs';
 import { useCollectionNavigationStore } from '../../../stores/useCollectionNavigationStore';
 import { useSearchSources } from './searchSources';
-import { collectToScratchpad } from '../../../stores/useScratchpadStore';
 import { canOpenPlaylistPickerFor, openAddSongsToPlaylist } from '../../../stores/useAddToPlaylistStore';
 import './search.css';
 
@@ -25,8 +24,7 @@ import './search.css';
 // 搜索页：搜索框、来源（当前在线平台、已登录与无需登录的在线平台、有歌时的本地、配好了的 Navidrome，见 searchSources）、
 // 种类（单曲 / 专辑 / 歌单，在线平台搜得到几种就有几种），结果是一张列表；底下压着一幅随种类换站位、换来源时整幅
 // 转一下的至上主义构图（SearchComposition）。选着的来源不再可用时回落到当前平台。
-// 单曲行尾悬停出现的「加入速记簿」「收藏到歌单」直接交给速记簿与应用的歌单选择器（与资料库卡片上的同一对），
-// 速记簿里这一组的出处是「搜索「词」」。
+// 单曲行尾悬停出现的「收藏到歌单」直接交给应用的歌单选择器（与资料库卡片上的同一颗）。
 
 type SearchWorkspaceProps = {
     theme: Theme;
@@ -115,9 +113,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
     const kinds = useMemo(() => getSearchKinds(searchSourceTab), [searchSourceTab]);
     const hasCollection = useCollectionNavigationStore(state => Boolean(state.snapshot?.stack.length));
     const getSourceLabel = useSearchSourceLabel();
-    const collectTrack = useCallback((track: UnifiedSong) => {
-        collectToScratchpad([track], submittedQuery.trim() ? { label: t('scratchpad.originSearch', { query: submittedQuery.trim() }) } : undefined);
-    }, [submittedQuery, t]);
     const saveTrackToPlaylist = useCallback((track: UnifiedSong) => {
         if (canOpenPlaylistPickerFor(track)) openAddSongsToPlaylist([track]);
     }, []);
@@ -255,7 +250,6 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                         onScrollTopChange={setSearchScrollTop}
                                         onPlayTrack={onPlayTrack}
                                         onAddTrackToQueue={onAddTrackToQueue}
-                                        onCollectTrack={collectTrack}
                                         canSaveTrackToPlaylist={canOpenPlaylistPickerFor}
                                         onSaveTrackToPlaylist={saveTrackToPlaylist}
                                         onOpenArtist={onOpenArtist}

@@ -23,9 +23,7 @@ import BravaisTileQuickActions from './BravaisTileQuickActions';
 export type BravaisFocusCardActions = {
     play: (slotKey: string) => void;
     enqueue: (slotKey: string) => void;
-    /** 歌曲卡片上悬浮的两颗（BravaisTileQuickActions）：能不能做、做。 */
-    canCollect: (itemKey: string) => boolean;
-    collect: (slotKey: string) => void;
+    /** 歌曲卡片上悬浮的一颗（BravaisTileQuickActions）：能不能做、做。 */
     canSaveToPlaylist: (itemKey: string) => boolean;
     saveToPlaylist: (slotKey: string) => void;
     canOpenAlbum: (itemKey: string) => boolean;

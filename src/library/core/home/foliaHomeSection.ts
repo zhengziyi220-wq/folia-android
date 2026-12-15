@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 // src/library/core/home/foliaHomeSection.ts
-// 首页 Folia 组的二级页签：歌单（聚合歌单）与标签（速记簿「时刻」里打的标签，一个标签一张卡）。
+// 首页 Folia 组的二级页签：歌单（聚合歌单）与标签（歌曲标签，一个标签一张卡）。
 // 网格与 Bravais 共用这一个选择（换样式不丢）；只在这次运行里记着，重开回到歌单。
 
 export type FoliaHomeSection = 'playlists' | 'tags';

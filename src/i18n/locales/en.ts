@@ -155,7 +155,7 @@ export default {
   },
   "songNotes": {
     "title": "Moments",
-    "hint": "Tag songs, write comments, leave marks on the timeline. Removing a song from the scratchpad keeps its comments.",
+    "hint": "Tag songs, write comments, leave marks on the timeline.",
     "idleHint": "Nothing is playing. Open a song you commented on recently, or play one to write about it.",
     "recent": "Recent comments",
     "empty": "No comments yet. Play a song and write a line, add a tag, or use \"Mark this moment\" in the command palette (it can also go in a button on the right of the player capsule) to mark a moment.",
@@ -206,7 +206,6 @@ export default {
     "searchPlaceholder": "Search titles, artists, tags, comments",
     "searchEmpty": "Nothing found. Try another word.",
     "playGroup": "Play this group",
-    "collectGroup": "Add this group to the scratchpad",
     "manageTag": "Edit tag",
     "tagEditorTitle": "Edit tag #{{tag}}",
     "renameTag": "Rename",
@@ -239,8 +238,6 @@ export default {
     "alreadyTagged": "These songs already have #{{tag}}",
     "removeFromTag": "Remove from this tag",
     "openComments": "Comments and tags",
-    "tagCommandDescription_one": "See the {{count}} song with this tag in the scratchpad’s Moments",
-    "tagCommandDescription_other": "See the {{count}} songs with this tag in the scratchpad’s Moments",
     "transferLabel": "Moments (song comments and tags)",
     "transferHint": "Export them as one file and import it on another device. Importing only adds what is missing; your comments and tags stay as they are. Files exported by the Music Notes mod work too.",
     "exportFile": "Export file",
@@ -283,212 +280,6 @@ export default {
     "importModUnreadable": "The Music Notes mod’s data could not be read",
     "fileErrorModNewerVersion": "This file comes from a newer version of the Music Notes mod, which this Folia cannot read yet",
     "saveFailed": "The comment wasn't saved (local storage is unavailable or full)"
-  },
-  "scratchpad": {
-    "saveAllToPlaylist": "Save the whole scratchpad as a playlist…",
-    "title": "Scratchpad",
-    "count_one": "{{count}} song",
-    "count_other": "{{count}} songs",
-    "hint": "Songs to hear or sort out later. The queue stays as it is.",
-    "history": "Play history",
-    "historyTab": "History",
-    "historyEmpty": "Nothing played in the last 7 days.",
-    "today": "Today",
-    "yesterday": "Yesterday",
-    "originHistory": "Play history",
-    "empty": "Nothing here yet. Choose \"Add to scratchpad\" on a song card, track row or search result, or jot down the playing song from the command palette.",
-    "open": "Open the scratchpad",
-    "close": "Close the scratchpad",
-    "openQueueCanvas": "Open the queue in the scratchpad",
-    "play": "Play it in the queue",
-    "enqueue": "Add to queue",
-    "addToPlaylist": "Add to a playlist…",
-    "remove": "Take out of the scratchpad",
-    "enqueueAll": "Queue all",
-    "replaceQueue": "Play, replacing the queue",
-    "clear": "Clear",
-    "confirmClear": "Click again to clear",
-    "sourceLocal": "Local",
-    "collect": "Add to scratchpad",
-    "collectScope": "Add all to scratchpad",
-    "originSearch": "Search \"{{query}}\"",
-    "originExploreSection": "Explore · {{section}}",
-    "collectFiltered_one": "Add {{count}} filtered song to scratchpad",
-    "collectFiltered_other": "Add {{count}} filtered songs to scratchpad",
-    "addedOne": "Added to scratchpad",
-    "addedMany_one": "Added {{count}} song to scratchpad",
-    "addedMany_other": "Added {{count}} songs to scratchpad",
-    "skippedDuplicates_one": "{{count}} was already there",
-    "skippedDuplicates_other": "{{count}} were already there",
-    "alreadyInOne": "Already in the scratchpad",
-    "alreadyInAll": "All already in the scratchpad",
-    "full": "Scratchpad full ({{count}} songs max). Clear some first.",
-    "saveFailed": "Scratchpad not saved (local storage is full); this change is lost on restart",
-    "expandCanvas": "Expand to full page",
-    "collapseCanvas": "Back to the side panel",
-    "selectGroup": "Select this group",
-    "enqueueGroup": "Queue this group",
-    "addGroupToPlaylist": "Add this group to a playlist…",
-    "selectedCount_one": "{{count}} selected",
-    "selectedCount_other": "{{count}} selected",
-    "removeSelected": "Take out",
-    "clearSelection": "Clear selection",
-    "queue": "Queue",
-    "queueHint": "The queue that is playing now. Click a song to play it; expand to select several and drag to reorder.",
-    "queueEmpty": "The queue is empty.",
-    "historyHint": "Songs played in the last 7 days, one group per day, newest first.",
-    "historyListHint": "Click a song to slot it into the queue; expand to box-select and delete from history.",
-    "shuffleQueue": "Shuffle queue",
-    "nowPlaying": "Now playing",
-    "playedHidden_one": "{{count}} played · hidden, click to show",
-    "playedHidden_other": "{{count}} played · hidden, click to show",
-    "playedShown_one": "{{count}} played · click to hide",
-    "playedShown_other": "{{count}} played · click to hide",
-    "historyBandHint": "In time order · can't be reordered · double-click to play",
-    "expandPage": "Full page",
-    "crumb": "Expanded › {{page}}",
-    "jumpTo": "Jump to",
-    "tipsTitle": "Controls",
-    "locateCurrent": "Find now playing",
-    "tipMarqueeKey": "Drag blank",
-    "tipMarquee": "box-select",
-    "tipAddKey": "{{mod}} + click",
-    "tipAdd": "add",
-    "tipReorderKey": "Drag card",
-    "tipReorderGroup": "reorder in group",
-    "tipReorder": "reorder",
-    "tipPlayKey": "Double-click",
-    "tipPlay": "play",
-    "tipOpenKey": "Click card",
-    "tipOpen": "see its comments",
-    "tipTagKey": "Group header",
-    "tipTag": "edit the tag",
-    "tipDeleteKey": "Delete",
-    "tipDelete": "delete record",
-    "tipEscKey": "Esc",
-    "tipEsc": "clear selection",
-    "overview": "Four rows",
-    "crumbOverview": "{{title}} › Expanded",
-    "overviewMore_one": "{{count}} more song",
-    "overviewMore_other": "{{count}} more songs",
-    "overviewQueueMore_one": "{{count}} more coming up",
-    "overviewQueueMore_other": "{{count}} more coming up",
-    "overviewRemove": "Remove",
-    "overviewRemoveQueueHint": "Remove queued songs on the “Queue” page",
-    "overviewHelpLabel": "How it works",
-    "overviewHelp": "Drag on blank space to box-select (across rows), hold {{mod}} to add; double-click to play; use “Full page” on a band to see everything and reorder",
-    "playFromQueue": "Play this song",
-    "playNext": "Play next",
-    "moveToEnd": "Move to end",
-    "removeFromQueue": "Remove from queue",
-    "cannotRemoveCurrent": "The song that is playing cannot be removed",
-    "originQueue": "Queue",
-    "deleteFromHistory": "Delete from history",
-    "historyDeleted_one": "Deleted {{count}} song from the play history",
-    "historyDeleted_other": "Deleted {{count}} songs from the play history",
-    "greeting": {
-      "lateNight": {
-        "v1": "Still up? The music is still on.",
-        "v2": "This late? One more, then sleep.",
-        "v3": "The night is quiet; every note carries.",
-        "v4": "Night owls always have their own playlists.",
-        "v5": "The moon is still on shift. So are you.",
-        "v6": "Late-night radio, on air just for you."
-      },
-      "dawn": {
-        "v1": "Good morning. The day has only just begun.",
-        "v2": "Up early. The birds are still tuning up.",
-        "v3": "The sky is turning pale. Something gentle?",
-        "v4": "Fresh morning air, fresh song.",
-        "v5": "Early riser, first listen.",
-        "v6": "The sun just woke up, and you are already listening."
-      },
-      "morning": {
-        "v1": "Good morning. What should today start with?",
-        "v2": "Good morning. Set the tone for the day.",
-        "v3": "One song, one coffee, let us begin.",
-        "v4": "Let the beat carry the morning.",
-        "v5": "Morning! Another good day for music.",
-        "v6": "New day. Try something different?"
-      },
-      "noon": {
-        "v1": "Midday already. Take a short break.",
-        "v2": "Had lunch yet? Eat and listen.",
-        "v3": "Lunch break: close your eyes for one song.",
-        "v4": "Bright noon, bright music.",
-        "v5": "Half the day done. Play one you love.",
-        "v6": "A song after lunch keeps the slump away."
-      },
-      "afternoon": {
-        "v1": "Good afternoon. Tea and a song?",
-        "v2": "Afternoon slump? Try something brighter.",
-        "v3": "Good afternoon. The day is winding toward its end.",
-        "v4": "Slanting light, slower songs.",
-        "v5": "Teatime. What is today’s soundtrack?",
-        "v6": "Hang in there. A few more songs till evening."
-      },
-      "evening": {
-        "v1": "Good evening. Long day?",
-        "v2": "Good evening. The headphones are yours now.",
-        "v3": "The day is done. Play what you like.",
-        "v4": "After dinner belongs to music.",
-        "v5": "Good evening. How was today?",
-        "v6": "The lights are on. Time for a new song."
-      },
-      "night": {
-        "v1": "Winding down? Something slower, maybe.",
-        "v2": "Heading to bed? Something quiet.",
-        "v3": "A good night for one song on repeat.",
-        "v4": "That is it for today, after this one.",
-        "v5": "One more before the lights go out.",
-        "v6": "Before goodnight, save one for tomorrow."
-      }
-    },
-    "greetingShort": {
-      "lateNight": {
-        "v1": "Still up?",
-        "v2": "Late night",
-        "v3": "Hi, night owl",
-        "v4": "Up late"
-      },
-      "dawn": {
-        "v1": "Good morning",
-        "v2": "Up early",
-        "v3": "First light",
-        "v4": "Rise and shine"
-      },
-      "morning": {
-        "v1": "Good morning",
-        "v2": "Morning!",
-        "v3": "New day",
-        "v4": "Let's begin"
-      },
-      "noon": {
-        "v1": "Midday",
-        "v2": "Lunchtime",
-        "v3": "Take a break",
-        "v4": "Noon break"
-      },
-      "afternoon": {
-        "v1": "Good afternoon",
-        "v2": "Teatime",
-        "v3": "Afternoon",
-        "v4": "Hang in there"
-      },
-      "evening": {
-        "v1": "Good evening",
-        "v2": "Long day?",
-        "v3": "Day's done",
-        "v4": "Evening"
-      },
-      "night": {
-        "v1": "Good night",
-        "v2": "Bedtime?",
-        "v3": "Winding down",
-        "v4": "Quiet hours"
-      }
-    },
-    "mixedSourcesHint": "These songs come from different sources; a playlist takes one source only"
   },
   "libraryBravais": {
     "suiteName": "Bravais wall",
@@ -1776,10 +1567,6 @@ export default {
         "title": "Subscribe or unsubscribe",
         "description": "Save this online playlist or album to your library, or remove it if it is already there"
       },
-      "grid-collect-filtered": {
-        "title": "Add these songs to the scratchpad",
-        "description": "Put this collection (only the filtered songs while filtering) in the scratchpad without touching the queue"
-      },
       "grid-shuffle-play-filtered": {
         "title": "Shuffle play these songs",
         "description": "Make this collection (only the filtered songs while filtering) the play queue in shuffled order and start from a random song"
@@ -2124,29 +1911,9 @@ export default {
         "title": "Add to a playlist",
         "description": "Put the current song in one of your playlists"
       },
-      "scratchpad-toggle": {
-        "title": "Open or close the scratchpad",
-        "description": "Slide out the scratchpad: songs to hear or sort out later"
-      },
-      "scratchpad-collect-current": {
-        "title": "Jot the current song into the scratchpad",
-        "description": "Keep this song for later without touching the queue"
-      },
-      "scratchpad-handle-toggle": {
-        "title": "Show or hide the scratchpad side tab",
-        "description": "The tab on the left edge that opens the scratchpad"
-      },
-      "settings-scratchpad": {
-        "title": "Scratchpad settings",
-        "description": "Whether the side tab shows, and how high it sits"
-      },
       "song-notes-mark-moment": {
         "title": "Mark this moment",
         "description": "Leave a timeline mark on the current song at this position"
-      },
-      "song-notes-write": {
-        "title": "Write a comment",
-        "description": "Open the Moments page of the scratchpad for the current song"
       },
       "playback-mute": {
         "title": "Mute",
@@ -3468,7 +3235,7 @@ export default {
     "foliaEmpty": "No playlists yet. Create one, or add songs from any source with “Add to playlist”.",
     "foliaSectionPlaylists": "Playlists",
     "foliaSectionTags": "Tags",
-    "foliaTagsEmpty": "No tags yet. Tag songs on the scratchpad’s Moments page and they show up here.",
+    "foliaTagsEmpty": "No tags yet. Tag songs and they show up here.",
     "foliaTagDescription": "Tag",
     "foliaReorderPlaylists": "Reorder playlists",
     "foliaPlaylist": "Folia playlist",
@@ -3768,7 +3535,6 @@ export default {
     "quickActions": "Quick actions",
     "queueCollage": "Queue collage",
     "playQueue": "Play queue",
-    "scratchpad": "Scratchpad",
     "navigatePlaylists": "Navigate Playlists",
     "playPause": "Play / Pause",
     "playerControls": "Player Page Controls",
@@ -4237,17 +4003,6 @@ export default {
     "rememberHomeCardPosition": "Remember home card position",
     "rememberHomeCardPositionDesc": "Return to the last card in each section when switching tabs or leaving the player. Positions are kept until you close or reload the app.",
     "homeTabsVisibilityDesc": "Customize the capsule entries shown at the top of the home page",
-    "scratchpadSettings": "Scratchpad",
-    "scratchpadShowHandle": "Show the side tab",
-    "scratchpadShowHandleDesc": "The tab on the left edge of the window. With it hidden, Ctrl / ⌘ + J or the command palette still opens the scratchpad.",
-    "scratchpadHandlePosition": "Side tab height",
-    "scratchpadHandlePositionDesc": "Where the tab sits on the left edge: 0% at the top, 100% near the bottom of the window. Around the middle it overlaps the folded Bravais seam tab.",
-    "scratchpadHandleStyle": "Side tab style",
-    "scratchpadHandleStyleDesc": "What the tab shows while the pointer is away: small and faint, so it stays out of the way. Move the pointer to the left edge and it opens into the full tab.",
-    "scratchpadHandleStyleStrip": "Paper strip",
-    "scratchpadHandleStyleLine": "Thin line",
-    "scratchpadHandleStyleDot": "Small dot",
-    "scratchpadHandleStyleShapes": "Shapes",
     "showHomeTabPlaylist": "Show Playlists",
     "showHomeTabRadio": "Show Radio",
     "showHomeTabExplore": "Show Explore",
@@ -7046,8 +6801,8 @@ export default {
     "scanDeviceMusic": "Scan device music"
   },
   "foliaPlaylist": {
+    "sourceLocal": "Local",
     "rejectedNote": "{{count}} could not be added",
-    "clearScratchpad": "Clear scratchpad",
     "noneAdded": "None of these songs can go into a playlist",
     "allDuplicates": "Already in “{{name}}” ({{duplicates}})",
     "addedSome": "Added {{added}} to “{{name}}”; {{duplicates}} already in it",
@@ -7688,7 +7443,7 @@ export default {
     "description": "From this version Folia no longer comes with {{name}}. What next:",
     "onboardingDescription": "{{name}}, ticked on the start page, was not installed. What next:",
     "removeTitle": "Remove {{name}}",
-    "removeBody": "Stop using {{name}} and clear the sign-in and data it left on this computer. Its songs in your playlists, queue and scratchpad are kept.",
+    "removeBody": "Stop using {{name}} and clear the sign-in and data it left on this computer. Its songs in your playlists and queue are kept.",
     "removeAction": "Clear and remove",
     "removing": "Clearing…",
     "removeFailed": "Not cleared: {{reason}}",
@@ -7713,7 +7468,7 @@ export default {
   },
   "qishuiRetired": {
     "title": "Built-in Qishui Music has been removed",
-    "description": "The third-party library the Qishui Music source relies on was deleted by its author, and we can't maintain the source any more, so this version removes the built-in Qishui Music source. Qishui songs in your playlists, queue and scratchpad are kept. What next:",
+    "description": "The third-party library the Qishui Music source relies on was deleted by its author, and we can't maintain the source any more, so this version removes the built-in Qishui Music source. Qishui songs in your playlists and queue are kept. What next:",
     "keepTitle": "Keep the old Qishui (no longer maintained)",
     "keepBody": "Install the officially signed archived Qishui from the mod market; it keeps the Qishui sign-in saved on this computer. The archived version fixes the recent problem where no song would play. This is its last update: if Qishui changes its service again and it breaks, it won't be fixed.",
     "keepAction": "Install and turn on",
@@ -7975,7 +7730,6 @@ export default {
       "theme_settings": "Presets, where a custom palette comes from, and when it changes by itself.",
       "sign_in": "The home page’s Login button and the pill at the bottom right open the same window.",
       "lyric_match": "Pick lyrics for a song by hand: change the source, search, look, then save.",
-      "scratchpad": "The scratchpad on the left edge: collecting songs, sorting them out by source, and the full page."
     },
     "categories": {
       "basics": "Getting started",
@@ -8496,26 +8250,6 @@ export default {
         "switches": "Cover, Metadata, Lyrics",
         "noMatch": "Don't use online metadata"
       },
-      "scratchpad": {
-        "page": "Library",
-        "handle": "Scratchpad handle",
-        "card": "Song card",
-        "collect": "Add to scratchpad",
-        "save": "Save to playlist",
-        "drawer": "Scratchpad",
-        "group": "Source group",
-        "groupActions": "Group actions",
-        "row": "A song",
-        "rowActions": "Row buttons",
-        "footer": "Actions on everything",
-        "historyTab": "Play history",
-        "expand": "Expand to full page",
-        "canvas": "Canvas",
-        "canvasGroup": "A group on the canvas",
-        "slot": "Where it snaps",
-        "marquee": "Box selection",
-        "selection": "Actions on the selection"
-      }
     },
     "targets": {
       "bravaisSeam": "Bravais info strip",
@@ -8573,7 +8307,6 @@ export default {
       "settingsPage": "Options page",
       "signIn": "Signing in to a music platform",
       "lyricMatch": "The Match Data window",
-      "scratchpad": "Scratchpad"
     },
     "scenes": {
       "bravaisSeamLevels": "Three widths: full, spine, folded",
@@ -8728,9 +8461,6 @@ export default {
       "lyricMatchSearch": "Change the source, search again",
       "lyricMatchPick": "Pick one and look at its lyrics first",
       "lyricMatchLocal": "Three extra switches for a local song",
-      "scratchpadCollect": "Collecting songs",
-      "scratchpadDrawer": "Opening it, and the groups",
-      "scratchpadCanvas": "The full page",
       "playerBarQuickActions": "Rest on it for quick actions"
     },
     "captions": {
@@ -9206,24 +8936,6 @@ export default {
         "switches": "For a local file there are three switches under the cover: “Cover”, “Metadata” and “Lyrics”. A lit one takes that part from the chosen row; an unlit one keeps what the file has.",
         "noMatch": "“Don't use online metadata” at the bottom left makes the song use only what the file has."
       },
-      "scratchpad": {
-        "hover": "Hover a song card and two buttons appear at its top right; the left one adds the song to the scratchpad. Grid cards, Bravais tiles and focus cards, and every search result row have this pair.",
-        "save": "The right one saves it to a playlist. For sources that take likes, the first row of the playlist picker is Liked Songs; you can also create a playlist right there and put the song in it.",
-        "notQueue": "Adding to the scratchpad leaves the play queue alone; what is playing keeps playing. A small, faint mark rests on the upper left edge; move the pointer there and it opens into the paper tab, showing how many songs are inside. You can change the mark in Settings.",
-        "otherWays": "For the song that is playing, press : for execute mode and then S. On a collection page, “Add all to scratchpad” takes the songs of that page at once, only the filtered ones when a filter is on: in Grid it is in the info panel, in Bravais under “⋯ More” in the info strip.",
-        "open": "Click the handle, or press {{mod}} + J, to open the scratchpad; in execute mode it is J. Press it again to close it.",
-        "handleDrag": "Press and hold the handle (or press and drag up / down) to move it; release at the height you like and it is saved as the “Side tab height” setting, where it stays next time.",
-        "groups": "Songs are grouped by source: one group per online platform, one for local files, one for Navidrome. Where each came from (which playlist, which search) is written after its artist.",
-        "groupActions": "At the right of a group header: “Queue this group” and “Add this group to a playlist…”. A playlist takes songs from one source only; grouped by source, a whole group fits one playlist.",
-        "rowActions": "Hover a row for: play it in the queue, add to queue, add to playlist, and take out of the scratchpad. A song stays after you queue it or save it to a playlist; take it out yourself when you are done with it.",
-        "footer": "The row above the strips: add all to queue, replace the queue with the scratchpad, and clear. Clearing takes two clicks.",
-        "history": "“Play history”, on a strip at the bottom, is the second page (click it and it rises to the top while the scratchpad drops to the bottom): songs played on this device in the last 7 days (online platforms, local files, Navidrome), by day, newest first, each one a small photo. Each row can be played in the queue, queued, added to the scratchpad or saved to a playlist.",
-        "tabCycle": "You can switch pages without clicking the tabs: with the scratchpad open, Tab goes to the next page and Shift + Tab to the previous one, round the four pages Scratchpad, Play history, Queue and Moments.",
-        "expand": "The dark square at the right end of the band: “Expand to full page”.",
-        "canvas": "Expanded to a full page, the whole sheet tilts: this page's band runs across the top, every song is a notebook card, still grouped by source, and each group header gains “Select this group”; the column on the right holds the jump list and the controls, and the other two pages fold into thin strips at the lower left. Esc first clears the selection, then goes back to the side panel.",
-        "drag": "Drag cards to reorder them. A card moves only within its own group, and snaps to the nearest place when you let go. On a touch screen, press and hold a card until it lifts, then drag.",
-        "select": "Drag a box on an empty spot to select the cards inside it; {{mod}}-click a card to add or remove it. A panel floats beside the selected cards: add to queue, add to playlist, take out, clear selection. When the selection mixes sources, add to playlist is greyed out."
-      }
     }
   },
   "appUpdate": {

@@ -73,14 +73,6 @@ export const setSourceSwitchCommands = (commands: readonly CommandPaletteCommand
     installSlice('source-switch', commands);
 };
 
-/**
- * Puts the #tag commands (one per song-note tag, songNoteTagCommandsInstaller.ts) into the list, replacing the ones an
- * earlier call put there. Installed again whenever the tags change, with the same checks.
- */
-export const setSongNoteTagCommands = (commands: readonly CommandPaletteCommand[]) => {
-    installSlice('song-note-tags', commands);
-};
-
 // Availability is declared on each command: `platform` gates the environment, `scope` gates the
 // surroundings, `isAvailable` gates the current state, and `hidden` keeps mode-carrier commands out
 // of every listing. `hidden` is about listing only, so key-driven entry points check enablement

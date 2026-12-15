@@ -18,7 +18,7 @@ import type { SongNoteRow, SongNoteSort, SongNoteTag } from './songNotesModel';
 // src/components/song-notes/useSongNotesStore.ts
 // 评论在界面上的状态：数据在库里（songNotesService），这里只放
 // - version：库里的东西变了就加一（本窗口写了、别的窗口写了），读数据的 hook 据此重读；
-// - viewing：速记簿「评论」页在看哪一首（null 是正在播放的那首；从别处点进来的是那一首，顶上出「回到正在播放」）；
+// - viewing：在看哪一首的评论（null 是正在播放的那首；从别处点进来的是那一首，顶上出「回到正在播放」）；
 // - drafts：每首歌没发出去的草稿（换歌时草稿留在原来那首上，不存盘）；
 // - sort：评论按写的时间还是按时间轴排（这次运行里记着）；
 // - composeNonce / composeRequestedAt：命令「写评论」要输入框接焦点（输入框可能还没挂上，挂上时看要求还新不新鲜；

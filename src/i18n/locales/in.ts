@@ -155,7 +155,7 @@ export default {
   },
   "songNotes": {
     "title": "Momen",
-    "hint": "Beri tag lagu, tulis komentar, tinggalkan tanda di linimasa. Menghapus lagu dari buku catatan tidak menghapus komentarnya.",
+    "hint": "Beri tag lagu, tulis komentar, tinggalkan tanda di linimasa.",
     "idleHint": "Tidak ada yang diputar. Buka lagu yang baru kamu komentari, atau putar lagu untuk menulis tentangnya.",
     "recent": "Komentar terbaru",
     "empty": "Belum ada komentar. Putar lagu lalu tulis sesuatu, tambahkan tag, atau gunakan \"Tandai momen ini\" di palet perintah (bisa juga dipasang sebagai tombol di kanan kapsul pemutar) untuk menandai momen.",
@@ -206,7 +206,6 @@ export default {
     "searchPlaceholder": "Cari judul, artis, tag, komentar",
     "searchEmpty": "Tidak ada hasil. Coba kata lain.",
     "playGroup": "Putar grup ini",
-    "collectGroup": "Tambahkan grup ini ke buku catatan",
     "manageTag": "Atur tag",
     "tagEditorTitle": "Atur tag #{{tag}}",
     "renameTag": "Ganti nama",
@@ -239,8 +238,6 @@ export default {
     "alreadyTagged": "Lagu-lagu ini sudah punya #{{tag}}",
     "removeFromTag": "Keluarkan dari tag ini",
     "openComments": "Komentar dan tag",
-    "tagCommandDescription_one": "Lihat {{count}} lagu dengan tag ini di Momen buku catatan",
-    "tagCommandDescription_other": "Lihat {{count}} lagu dengan tag ini di Momen buku catatan",
     "transferLabel": "Momen (komentar dan tag lagu)",
     "transferHint": "Ekspor menjadi satu file, lalu impor di perangkat lain. Impor hanya menambahkan yang belum ada; komentar dan tag yang sudah ada tidak diubah. File ekspor mod Music Notes juga bisa.",
     "exportFile": "Ekspor file",
@@ -283,212 +280,6 @@ export default {
     "importModUnreadable": "Data mod Music Notes tidak bisa dibaca",
     "fileErrorModNewerVersion": "File ini dari versi mod Music Notes yang lebih baru dan belum bisa dibaca oleh Folia ini",
     "saveFailed": "Komentar tidak tersimpan (penyimpanan lokal tidak tersedia atau penuh)"
-  },
-  "scratchpad": {
-    "saveAllToPlaylist": "Simpan seluruh buku catatan sebagai playlist…",
-    "title": "Buku catatan",
-    "count_one": "{{count}} lagu",
-    "count_other": "{{count}} lagu",
-    "hint": "Lagu untuk didengar atau dirapikan nanti. Antrean tidak berubah.",
-    "history": "Riwayat putar",
-    "historyTab": "Riwayat",
-    "historyEmpty": "Belum ada yang diputar dalam 7 hari terakhir.",
-    "today": "Hari ini",
-    "yesterday": "Kemarin",
-    "originHistory": "Riwayat putar",
-    "empty": "Masih kosong. Pilih \"Tambahkan ke buku catatan\" pada kartu lagu, baris daftar lagu, atau hasil pencarian, atau catat lagu yang sedang diputar dari palet perintah.",
-    "open": "Buka buku catatan",
-    "close": "Tutup buku catatan",
-    "openQueueCanvas": "Buka antrean di buku catatan",
-    "play": "Putar di antrean",
-    "enqueue": "Tambahkan ke antrean",
-    "addToPlaylist": "Tambahkan ke daftar putar…",
-    "remove": "Keluarkan dari buku catatan",
-    "enqueueAll": "Antrekan semua",
-    "replaceQueue": "Putar, ganti antrean",
-    "clear": "Kosongkan",
-    "confirmClear": "Klik lagi untuk mengosongkan",
-    "sourceLocal": "Lokal",
-    "collect": "Tambahkan ke buku catatan",
-    "collectScope": "Tambahkan semua ke buku catatan",
-    "originSearch": "Pencarian \"{{query}}\"",
-    "originExploreSection": "Jelajahi · {{section}}",
-    "collectFiltered_one": "Tambahkan {{count}} lagu tersaring ke buku catatan",
-    "collectFiltered_other": "Tambahkan {{count}} lagu tersaring ke buku catatan",
-    "addedOne": "Ditambahkan ke buku catatan",
-    "addedMany_one": "{{count}} lagu ditambahkan ke buku catatan",
-    "addedMany_other": "{{count}} lagu ditambahkan ke buku catatan",
-    "skippedDuplicates_one": "{{count}} sudah ada",
-    "skippedDuplicates_other": "{{count}} sudah ada",
-    "alreadyInOne": "Sudah ada di buku catatan",
-    "alreadyInAll": "Semuanya sudah ada di buku catatan",
-    "full": "Buku catatan penuh (maks. {{count}} lagu). Kosongkan sebagian dulu.",
-    "saveFailed": "Buku catatan gagal disimpan (penyimpanan lokal penuh); perubahan ini hilang saat dimulai ulang",
-    "expandCanvas": "Bentangkan satu halaman",
-    "collapseCanvas": "Kembali ke panel samping",
-    "selectGroup": "Pilih grup ini",
-    "enqueueGroup": "Antrekan grup ini",
-    "addGroupToPlaylist": "Tambahkan grup ini ke daftar putar…",
-    "selectedCount_one": "{{count}} dipilih",
-    "selectedCount_other": "{{count}} dipilih",
-    "removeSelected": "Keluarkan",
-    "clearSelection": "Batalkan pilihan",
-    "queue": "Antrean",
-    "queueHint": "Antrean yang sedang diputar. Klik lagu untuk memutarnya; bentangkan untuk memilih beberapa dan menyeret untuk mengurutkan.",
-    "queueEmpty": "Antrean kosong.",
-    "historyHint": "Lagu yang diputar dalam 7 hari terakhir, satu grup per hari, terbaru di atas.",
-    "historyListHint": "Klik lagu untuk menyisipkannya ke antrean; bentangkan untuk memilih dengan kotak dan menghapus dari riwayat.",
-    "shuffleQueue": "Acak antrean",
-    "nowPlaying": "Sedang diputar",
-    "playedHidden_one": "{{count}} sudah diputar · disembunyikan, klik untuk menampilkan",
-    "playedHidden_other": "{{count}} sudah diputar · disembunyikan, klik untuk menampilkan",
-    "playedShown_one": "{{count}} sudah diputar · klik untuk menyembunyikan",
-    "playedShown_other": "{{count}} sudah diputar · klik untuk menyembunyikan",
-    "historyBandHint": "Urut waktu · tidak bisa diurutkan ulang · klik dua kali untuk memutar",
-    "expandPage": "Satu halaman",
-    "crumb": "Dibentangkan › {{page}}",
-    "jumpTo": "Lompat ke",
-    "tipsTitle": "Kontrol",
-    "locateCurrent": "Cari yang sedang diputar",
-    "tipMarqueeKey": "Seret area kosong",
-    "tipMarquee": "pilih kotak",
-    "tipAddKey": "{{mod}} + klik",
-    "tipAdd": "tambah",
-    "tipReorderKey": "Seret kartu",
-    "tipReorderGroup": "urutkan di grup",
-    "tipReorder": "urutkan",
-    "tipPlayKey": "Klik dua kali",
-    "tipPlay": "putar",
-    "tipOpenKey": "Klik kartu",
-    "tipOpen": "lihat komentarnya",
-    "tipTagKey": "Kepala grup",
-    "tipTag": "atur tag",
-    "tipDeleteKey": "Delete",
-    "tipDelete": "hapus catatan",
-    "tipEscKey": "Esc",
-    "tipEsc": "batalkan pilihan",
-    "overview": "Empat baris",
-    "crumbOverview": "{{title}} › Dibentangkan",
-    "overviewMore_one": "{{count}} lagu lagi",
-    "overviewMore_other": "{{count}} lagu lagi",
-    "overviewQueueMore_one": "{{count}} lagu lagi berikutnya",
-    "overviewQueueMore_other": "{{count}} lagu lagi berikutnya",
-    "overviewRemove": "Hapus",
-    "overviewRemoveQueueHint": "Hapus lagu antrean di halaman “Antrean”",
-    "overviewHelpLabel": "Cara pakai",
-    "overviewHelp": "Seret area kosong untuk memilih kotak (lintas baris), tahan {{mod}} untuk menambah; klik dua kali untuk memutar; pakai “Satu halaman” di pita untuk melihat semua dan mengurutkan",
-    "playFromQueue": "Putar lagu ini",
-    "playNext": "Putar berikutnya",
-    "moveToEnd": "Pindah ke akhir",
-    "removeFromQueue": "Hapus dari antrean",
-    "cannotRemoveCurrent": "Lagu yang sedang diputar tidak bisa dihapus",
-    "originQueue": "Antrean",
-    "deleteFromHistory": "Hapus dari riwayat",
-    "historyDeleted_one": "{{count}} lagu dihapus dari riwayat putar",
-    "historyDeleted_other": "{{count}} lagu dihapus dari riwayat putar",
-    "greeting": {
-      "lateNight": {
-        "v1": "Masih terjaga? Musiknya masih menyala.",
-        "v2": "Sudah larut. Satu lagu lagi, lalu tidur.",
-        "v3": "Malam sunyi, setiap nada terdengar jelas.",
-        "v4": "Yang begadang selalu punya playlist sendiri.",
-        "v5": "Bulan masih bertugas. Kamu juga.",
-        "v6": "Radio tengah malam, mengudara hanya untukmu."
-      },
-      "dawn": {
-        "v1": "Selamat pagi. Hari baru saja dimulai.",
-        "v2": "Bangun pagi sekali. Burung-burung masih pemanasan.",
-        "v3": "Langit mulai terang. Yang lembut dulu?",
-        "v4": "Udara pagi yang segar, lagu yang segar.",
-        "v5": "Yang bangun pagi, dengar duluan.",
-        "v6": "Matahari baru bangun, kamu sudah mendengarkan musik."
-      },
-      "morning": {
-        "v1": "Selamat pagi. Mau mulai hari ini dengan lagu apa?",
-        "v2": "Selamat pagi. Tentukan nada hari ini.",
-        "v3": "Satu lagu, satu kopi, ayo mulai.",
-        "v4": "Biar irama yang membawa pagi ini.",
-        "v5": "Pagi! Hari yang baik lagi untuk musik.",
-        "v6": "Hari baru. Coba sesuatu yang berbeda?"
-      },
-      "noon": {
-        "v1": "Selamat siang. Istirahat sebentar.",
-        "v2": "Sudah makan siang? Makan sambil dengar.",
-        "v3": "Istirahat siang: pejamkan mata untuk satu lagu.",
-        "v4": "Siang yang cerah, musik yang cerah.",
-        "v5": "Setengah hari berlalu. Putar lagu favoritmu.",
-        "v6": "Satu lagu setelah makan siang supaya tidak mengantuk."
-      },
-      "afternoon": {
-        "v1": "Selamat sore. Teh dan sebuah lagu?",
-        "v2": "Mengantuk sore ini? Coba yang lebih segar.",
-        "v3": "Selamat sore. Hari mulai mendekati akhir.",
-        "v4": "Cahaya miring, lagu yang lebih pelan.",
-        "v5": "Waktunya minum teh. Lagu apa hari ini?",
-        "v6": "Bertahanlah. Beberapa lagu lagi sampai petang."
-      },
-      "evening": {
-        "v1": "Selamat malam. Hari yang panjang?",
-        "v2": "Selamat malam. Headphone-nya untukmu sekarang.",
-        "v3": "Hari sudah selesai. Putar yang kamu suka.",
-        "v4": "Waktu setelah makan malam milik musik.",
-        "v5": "Selamat malam. Bagaimana hari ini?",
-        "v6": "Lampu sudah menyala. Saatnya lagu baru."
-      },
-      "night": {
-        "v1": "Bersiap istirahat? Mungkin yang lebih pelan.",
-        "v2": "Mau tidur? Yang tenang saja.",
-        "v3": "Malam yang pas untuk memutar satu lagu berulang.",
-        "v4": "Cukup untuk hari ini, setelah lagu ini.",
-        "v5": "Satu lagi sebelum lampu dimatikan.",
-        "v6": "Sebelum selamat tidur, simpan satu untuk besok."
-      }
-    },
-    "greetingShort": {
-      "lateNight": {
-        "v1": "Masih terjaga?",
-        "v2": "Larut malam",
-        "v3": "Hai, begadang",
-        "v4": "Belum tidur?"
-      },
-      "dawn": {
-        "v1": "Selamat pagi",
-        "v2": "Bangun pagi",
-        "v3": "Fajar tiba",
-        "v4": "Pagi cerah"
-      },
-      "morning": {
-        "v1": "Selamat pagi",
-        "v2": "Pagi!",
-        "v3": "Hari baru",
-        "v4": "Ayo mulai"
-      },
-      "noon": {
-        "v1": "Selamat siang",
-        "v2": "Makan siang",
-        "v3": "Istirahat dulu",
-        "v4": "Siang hari"
-      },
-      "afternoon": {
-        "v1": "Selamat sore",
-        "v2": "Waktu teh",
-        "v3": "Sore hari",
-        "v4": "Bertahanlah"
-      },
-      "evening": {
-        "v1": "Selamat malam",
-        "v2": "Hari panjang?",
-        "v3": "Hari selesai",
-        "v4": "Malam hari"
-      },
-      "night": {
-        "v1": "Malam",
-        "v2": "Mau tidur?",
-        "v3": "Bersantai",
-        "v4": "Jam tenang"
-      }
-    },
-    "mixedSourcesHint": "Lagu terpilih berasal dari sumber berbeda; daftar putar hanya menerima satu sumber"
   },
   "libraryBravais": {
     "suiteName": "Dinding Bravais",
@@ -1776,10 +1567,6 @@ export default {
         "title": "Berlangganan atau berhenti berlangganan",
         "description": "Simpan playlist atau album online ini ke koleksimu, atau hapus jika sudah tersimpan"
       },
-      "grid-collect-filtered": {
-        "title": "Tambahkan lagu-lagu ini ke buku catatan",
-        "description": "Simpan koleksi ini (hanya lagu yang tersaring saat menyaring) ke buku catatan tanpa mengubah antrean"
-      },
       "grid-shuffle-play-filtered": {
         "title": "Putar acak lagu-lagu ini",
         "description": "Jadikan koleksi ini (hanya lagu yang tersaring saat menyaring) antrean putar dengan urutan acak dan mulai dari lagu acak"
@@ -2124,29 +1911,9 @@ export default {
         "title": "Tambahkan ke daftar putar",
         "description": "Masukkan lagu ini ke salah satu daftar putar Anda"
       },
-      "scratchpad-toggle": {
-        "title": "Buka atau tutup buku catatan",
-        "description": "Tarik keluar buku catatan: lagu untuk didengar atau dirapikan nanti"
-      },
-      "scratchpad-collect-current": {
-        "title": "Catat lagu ini ke buku catatan",
-        "description": "Simpan lagu ini untuk nanti tanpa mengubah antrean"
-      },
-      "scratchpad-handle-toggle": {
-        "title": "Tampilkan atau sembunyikan tab samping buku catatan",
-        "description": "Tab di tepi kiri yang membuka buku catatan"
-      },
-      "settings-scratchpad": {
-        "title": "Pengaturan buku catatan",
-        "description": "Apakah tab samping tampil, dan setinggi apa letaknya"
-      },
       "song-notes-mark-moment": {
         "title": "Tandai momen ini",
         "description": "Tinggalkan tanda linimasa pada lagu ini di posisi sekarang"
-      },
-      "song-notes-write": {
-        "title": "Tulis komentar",
-        "description": "Buka halaman Momen di buku catatan untuk lagu ini"
       },
       "playback-mute": {
         "title": "Bisukan",
@@ -3468,7 +3235,7 @@ export default {
     "foliaEmpty": "Belum ada playlist. Buat satu, atau tambahkan lagu dari sumber mana pun lewat “Tambahkan ke playlist”.",
     "foliaSectionPlaylists": "Playlist",
     "foliaSectionTags": "Tag",
-    "foliaTagsEmpty": "Belum ada tag. Beri tag pada lagu di halaman Momen buku catatan, nanti muncul di sini.",
+    "foliaTagsEmpty": "Belum ada tag. Beri tag pada lagu, nanti muncul di sini.",
     "foliaTagDescription": "Tag",
     "foliaReorderPlaylists": "Urutkan playlist",
     "foliaPlaylist": "Playlist Folia",
@@ -3768,7 +3535,6 @@ export default {
     "quickActions": "Aksi cepat",
     "queueCollage": "Kolase antrean",
     "playQueue": "Antrean pemutaran",
-    "scratchpad": "Buku catatan",
     "navigatePlaylists": "Navigasi Playlist",
     "playPause": "Putar / Jeda",
     "playerControls": "Kontrol Halaman Pemutar",
@@ -4237,17 +4003,6 @@ export default {
     "rememberHomeCardPosition": "Ingat posisi kartu beranda",
     "rememberHomeCardPositionDesc": "Kembali ke kartu terakhir di setiap bagian saat berpindah tab atau keluar dari pemutar. Posisi disimpan hingga aplikasi ditutup atau dimuat ulang.",
     "homeTabsVisibilityDesc": "Sesuaikan entri capsule yang ditampilkan di bagian atas halaman beranda",
-    "scratchpadSettings": "Buku catatan",
-    "scratchpadShowHandle": "Tampilkan tab samping",
-    "scratchpadShowHandleDesc": "Tab di tepi kiri jendela. Saat disembunyikan, Ctrl / ⌘ + J atau palet perintah tetap membuka buku catatan.",
-    "scratchpadHandlePosition": "Tinggi tab samping",
-    "scratchpadHandlePositionDesc": "Letak tab di tepi kiri: 0% di atas, 100% dekat bagian bawah jendela. Di sekitar tengah, tab ini menumpuk dengan tab seam Bravais yang dilipat.",
-    "scratchpadHandleStyle": "Gaya tab samping",
-    "scratchpadHandleStyleDesc": "Tampilan tab saat penunjuk tidak di dekatnya: kecil dan samar agar tidak mengganggu. Arahkan penunjuk ke tepi kiri dan tab terbuka penuh.",
-    "scratchpadHandleStyleStrip": "Strip kertas",
-    "scratchpadHandleStyleLine": "Garis tipis",
-    "scratchpadHandleStyleDot": "Titik kecil",
-    "scratchpadHandleStyleShapes": "Bentuk",
     "showHomeTabPlaylist": "Tampilkan Playlist",
     "showHomeTabRadio": "Tampilkan Radio",
     "showHomeTabExplore": "Tampilkan Jelajahi",
@@ -7045,8 +6800,8 @@ export default {
     "scanDeviceMusic": "Pindai musik perangkat"
   },
   "foliaPlaylist": {
+    "sourceLocal": "Lokal",
     "rejectedNote": "{{count}} tidak dapat ditambahkan",
-    "clearScratchpad": "Kosongkan buku catatan",
     "noneAdded": "Tidak ada lagu yang bisa dimasukkan ke playlist",
     "allDuplicates": "Sudah ada di “{{name}}” ({{duplicates}})",
     "addedSome": "{{added}} lagu ditambahkan ke “{{name}}”; {{duplicates}} sudah ada",
@@ -7686,7 +7441,7 @@ export default {
     "description": "Mulai versi ini Folia tidak lagi menyertakan {{name}}. Selanjutnya:",
     "onboardingDescription": "{{name}} yang dicentang di panduan awal tidak terpasang. Selanjutnya:",
     "removeTitle": "Hapus {{name}}",
-    "removeBody": "Berhenti memakai {{name}} dan hapus login serta data yang ditinggalkannya di komputer ini. Lagu-lagunya di playlist, antrean, dan buku catatan tetap disimpan.",
+    "removeBody": "Berhenti memakai {{name}} dan hapus login serta data yang ditinggalkannya di komputer ini. Lagu-lagunya di playlist dan antrean tetap disimpan.",
     "removeAction": "Bersihkan dan hapus",
     "removing": "Menghapus…",
     "removeFailed": "Tidak terhapus: {{reason}}",
@@ -7711,7 +7466,7 @@ export default {
   },
   "qishuiRetired": {
     "title": "Qishui Music bawaan telah dihapus",
-    "description": "Pustaka pihak ketiga yang dipakai sumber Qishui Music telah dihapus oleh pembuatnya, dan kami tidak bisa memelihara sumber ini lagi, jadi versi ini menghapus sumber Qishui Music bawaan. Lagu Qishui di playlist, antrean, dan buku catatan Anda tetap disimpan. Selanjutnya:",
+    "description": "Pustaka pihak ketiga yang dipakai sumber Qishui Music telah dihapus oleh pembuatnya, dan kami tidak bisa memelihara sumber ini lagi, jadi versi ini menghapus sumber Qishui Music bawaan. Lagu Qishui di playlist dan antrean Anda tetap disimpan. Selanjutnya:",
     "keepTitle": "Pertahankan Qishui lama (tidak dipelihara lagi)",
     "keepBody": "Pasang versi arsip Qishui yang ditandatangani resmi dari pasar mod; login Qishui yang tersimpan di komputer ini tetap dipakai. Versi arsip sudah memperbaiki masalah terbaru saat semua lagu tidak bisa diputar. Ini pembaruan terakhirnya: jika layanan Qishui berubah lagi dan rusak, tidak akan diperbaiki.",
     "keepAction": "Pasang dan aktifkan",
@@ -7973,7 +7728,6 @@ export default {
       "theme_settings": "Preset, asal palet kustom, dan kapan ia berubah sendiri.",
       "sign_in": "Tombol Login di beranda dan pil di kanan bawah membuka jendela yang sama.",
       "lyric_match": "Pilih lirik untuk sebuah lagu secara manual: ganti sumber, cari, lihat dulu, lalu simpan.",
-      "scratchpad": "Buku catatan di tepi kiri: mengumpulkan lagu, membereskannya per sumber, dan tampilan satu halaman."
     },
     "categories": {
       "basics": "Memulai",
@@ -8494,26 +8248,6 @@ export default {
         "switches": "Sampul, Metadata, Lirik",
         "noMatch": "Jangan gunakan metadata online"
       },
-      "scratchpad": {
-        "page": "Pustaka",
-        "handle": "Pegangan buku catatan",
-        "card": "Kartu lagu",
-        "collect": "Tambahkan ke buku catatan",
-        "save": "Simpan ke daftar putar",
-        "drawer": "Buku catatan",
-        "group": "Kelompok sumber",
-        "groupActions": "Aksi kelompok",
-        "row": "Sebuah lagu",
-        "rowActions": "Tombol baris",
-        "footer": "Aksi untuk semua",
-        "historyTab": "Riwayat putar",
-        "expand": "Bentangkan satu halaman",
-        "canvas": "Kanvas",
-        "canvasGroup": "Satu kelompok di kanvas",
-        "slot": "Tempat menempel",
-        "marquee": "Pilih dengan kotak",
-        "selection": "Aksi untuk pilihan"
-      }
     },
     "targets": {
       "bravaisSeam": "Strip info Bravais",
@@ -8571,7 +8305,6 @@ export default {
       "settingsPage": "Halaman Opsi",
       "signIn": "Masuk ke platform musik",
       "lyricMatch": "Jendela Cocokkan Data",
-      "scratchpad": "Buku catatan"
     },
     "scenes": {
       "bravaisSeamLevels": "Tiga lebar: penuh, punggung, terlipat",
@@ -8726,9 +8459,6 @@ export default {
       "lyricMatchSearch": "Ganti sumber, cari lagi",
       "lyricMatchPick": "Pilih satu dan lihat liriknya dulu",
       "lyricMatchLocal": "Tiga sakelar tambahan untuk lagu lokal",
-      "scratchpadCollect": "Mengumpulkan lagu",
-      "scratchpadDrawer": "Membuka dan kelompok",
-      "scratchpadCanvas": "Satu halaman",
       "playerBarQuickActions": "Berhenti sejenak untuk aksi cepat"
     },
     "captions": {
@@ -9204,24 +8934,6 @@ export default {
         "switches": "Untuk berkas lokal ada tiga sakelar di bawah sampul: “Sampul”, “Metadata”, dan “Lirik”. Yang menyala mengambil bagian itu dari baris yang dipilih; yang padam mempertahankan milik berkasnya.",
         "noMatch": "“Jangan gunakan metadata online” di kiri bawah membuat lagu ini hanya memakai milik berkasnya."
       },
-      "scratchpad": {
-        "hover": "Arahkan penunjuk ke kartu lagu, dua tombol muncul di kanan atasnya; yang kiri menambahkan lagu ke buku catatan. Kartu Grid, ubin dan kartu fokus Bravais, serta setiap baris hasil pencarian punya pasangan ini.",
-        "save": "Yang kanan menyimpannya ke daftar putar. Untuk sumber yang mendukung suka, baris pertama pemilih daftar putar adalah Lagu Disukai; Anda juga bisa membuat daftar putar baru di sana lalu memasukkan lagunya.",
-        "notQueue": "Menambahkan ke buku catatan tidak mengubah antrean putar; yang sedang diputar tetap berjalan. Tanda kecil yang samar selalu ada di tepi kiri atas; arahkan penunjuk ke sana dan tanda itu terbuka menjadi label kertas yang menunjukkan jumlah lagu di dalamnya. Bentuk tandanya bisa diganti di Pengaturan.",
-        "otherWays": "Untuk lagu yang sedang diputar, tekan : untuk mode eksekusi lalu S. Di halaman koleksi, “Tambahkan semua ke buku catatan” mengambil lagu halaman itu sekaligus, hanya yang tersaring bila filter aktif: di Grid ada di panel info, di Bravais di bawah “⋯ Lainnya” pada strip info.",
-        "open": "Klik pegangannya, atau tekan {{mod}} + J, untuk membuka buku catatan; di mode eksekusi tombolnya J. Tekan lagi untuk menutupnya.",
-        "handleDrag": "Tekan dan tahan pegangan (atau tahan sambil geser naik / turun) untuk memindahkannya; lepaskan di ketinggian yang pas dan tersimpan sebagai pengaturan “Tinggi tab samping”, tetap di sana lain kali.",
-        "groups": "Lagu dikelompokkan per sumber: satu kelompok per platform daring, satu untuk berkas lokal, satu untuk Navidrome. Asal tiap lagu (daftar putar atau pencarian mana) tertulis setelah artisnya.",
-        "groupActions": "Di kanan kepala kelompok: “Antrekan grup ini” dan “Tambahkan grup ini ke daftar putar…”. Satu daftar putar hanya menerima lagu dari satu sumber; karena dikelompokkan per sumber, satu kelompok pas untuk satu daftar putar.",
-        "rowActions": "Arahkan penunjuk ke sebuah baris untuk: putar di antrean, tambahkan ke antrean, tambahkan ke daftar putar, dan keluarkan dari buku catatan. Lagu tetap ada setelah dimasukkan ke antrean atau daftar putar; keluarkan sendiri bila sudah tidak perlu.",
-        "footer": "Baris di atas pita kertas: tambahkan semua ke antrean, ganti antrean dengan buku catatan, dan kosongkan. Mengosongkan perlu dua klik.",
-        "history": "“Riwayat putar” di pita kertas paling bawah adalah halaman kedua (klik, ia naik ke atas dan buku catatan turun ke bawah): lagu yang diputar di perangkat ini dalam 7 hari terakhir (platform daring, berkas lokal, Navidrome), per hari, terbaru di atas, masing-masing berupa foto kecil. Tiap baris bisa diputar di antrean, diantrekan, ditambahkan ke buku catatan, atau disimpan ke daftar putar.",
-        "tabCycle": "Halaman bisa diganti tanpa mengeklik tab: saat buku catatan terbuka, Tab pindah ke halaman berikutnya dan Shift + Tab ke halaman sebelumnya, berputar di empat halaman Buku catatan, Riwayat putar, Antrean, dan Momen.",
-        "expand": "Kotak gelap di ujung kanan pita: “Bentangkan satu halaman”.",
-        "canvas": "Setelah dibentangkan satu halaman, seluruh lembar miring: pita halaman ini membentang di atas, tiap lagu menjadi kartu catatan, tetap dikelompokkan per sumber, dan kepala kelompok mendapat “Pilih grup ini”; kolom di kanan berisi daftar lompat dan kontrol, dan dua halaman lainnya terlipat menjadi pita tipis di kiri bawah. Esc lebih dulu membatalkan pilihan, lalu kembali ke panel samping.",
-        "drag": "Seret kartu untuk mengatur urutan. Kartu hanya berpindah di dalam kelompoknya sendiri, dan menempel ke tempat terdekat saat dilepas. Di layar sentuh, tekan lama kartu sampai terangkat, lalu seret.",
-        "select": "Seret kotak di tempat kosong untuk memilih kartu di dalamnya; {{mod}}-klik sebuah kartu untuk menambah atau menguranginya. Sebuah panel mengambang di samping kartu yang dipilih: tambahkan ke antrean, tambahkan ke daftar putar, keluarkan, batalkan pilihan. Bila pilihan berasal dari sumber berbeda, tambahkan ke daftar putar menjadi abu-abu."
-      }
     }
   },
   "appUpdate": {

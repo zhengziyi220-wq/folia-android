@@ -5,11 +5,11 @@ import ThemedDialog from './ThemedDialog';
 import { SheetButton } from './Sheet';
 
 // src/components/shared/PlaylistSelectionDialog.tsx
-// 「收藏到歌单」的选择器（播放页星标、速记簿、资料库卡片上的悬浮按钮共用；网格的 Navidrome 集合也用它）。
+// 「收藏到歌单」的选择器（播放页星标、资料库卡片上的悬浮按钮共用；网格的 Navidrome 集合也用它）。
 // 从上到下：要放进去的歌（封面叠放 + 标题 / 歌手或首数），歌单多时的搜索框，一张列表卡——「我喜欢」排在最前
 // （红心图标，已经喜欢时写一句），其余歌单带封面缩略图与首数，点了就放、这一行转圈、放好关掉；列表下面是新建歌单：
 // 给了 onCreateNamed 就在这里展开输入框直接建，只给 onCreate 时交给调用方自己的对话框。
-// 给了两栏（panes，播放页与速记簿的收藏框：Folia | 歌所属的来源）时，歌的下面多一排切换；列表、搜索、新建都是
+// 给了两栏（panes，播放页的收藏框：Folia | 歌所属的来源）时，歌的下面多一排切换；列表、搜索、新建都是
 // 当前那一栏的，由调用方按 activePane 给。上次选过的那张歌单（recent）行尾写一句，打开时滚到它。
 
 export interface PlaylistSelectionDialogItem {

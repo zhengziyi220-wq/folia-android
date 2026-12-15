@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileDown, FolderSync, IdCard, ImagePlus, ListMusic, ListOrdered, ListPlus, ListX, NotebookPen, PencilLine, RefreshCw, WandSparkles } from 'lucide-react';
+import { FileDown, FolderSync, IdCard, ImagePlus, ListMusic, ListOrdered, ListPlus, ListX, PencilLine, RefreshCw, WandSparkles } from 'lucide-react';
 import type { SongResult, UnifiedSong } from '../../../types';
 import type { LibraryActionId, LibraryCollectionSurfaceProps } from '../../core/suite/suite.contract';
 import type { CollectionMutationController, CollectionMutationSnapshot, LibraryMutationResult } from '../../core/collection/mutations/mutations.contract';
@@ -118,7 +118,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         run: () => latest.current.actions.reload(),
     } : undefined), [declares, reloadCapability, t]);
 
-    // 集合动作（改名、加入歌单、收进速记簿、重扫、整理、导出、实体信息、设置封面、删除）。方案 C：带图标与优先级的项
+    // 集合动作（改名、加入歌单、重扫、整理、导出、实体信息、设置封面、删除）。方案 C：带图标与优先级的项
     // 在按钮行下面的动作格放得下时直接成一格（BravaisSeamCollectionMenu），放不下的和删除留在「⋯ 更多」里。
     const deleteModeOffered = Boolean(input.deleteMode);
     const deleteModeActive = Boolean(input.deleteMode?.active);
@@ -136,15 +136,6 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
                 label: t('localMusic.addToPlaylist'),
                 disabled: pending || view.playableTracks.length === 0,
                 run: () => latest.current.forms.openPick({ kind: 'collection' }),
-            });
-        }
-        // 收进速记簿（core 的 collect-scope）：当前范围，过滤时只收匹配项，不动队列。
-        if (declares('collect-scope') && actions.capabilities.collect) {
-            items.push({
-                ...quick('collect-scratchpad', NotebookPen),
-                label: t('scratchpad.collectScope'),
-                disabled: view.contextTracks.length === 0,
-                run: () => latest.current.actions.collectScope(),
             });
         }
         // 平台歌单 / 专辑存成 Folia 歌单；转存来的歌单从原歌单更新。都只是打开宿主的对话框。
@@ -182,7 +173,7 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
             });
         }
         return items;
-    }, [actions.capabilities.collect, collection.type, declares, deleteModeActive, deleteModeOffered, forms.openDelete, forms.openRename, isLocalFolder, offers, pending, t, view.contextTracks.length, view.displayTracks.length, view.playableTracks.length]);
+    }, [collection.type, declares, deleteModeActive, deleteModeOffered, forms.openDelete, forms.openRename, isLocalFolder, offers, pending, t, view.displayTracks.length, view.playableTracks.length]);
 
     // 每日推荐的日期步进：‹ 更早 · 日期 · 更近 ›，今天还能「刷新今天」。换日期就是换内容：整面翻牌，不换层。
     // 平台有风格推荐（#938）时上面多一行「默认推荐 / 风格推荐」；看风格推荐时步进换成选中的风格，点它翻出风格选择。

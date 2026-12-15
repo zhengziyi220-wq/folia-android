@@ -53,20 +53,6 @@ describe('core collection surface', () => {
         runGridSurfaceAction('toggle-edit-mode', params);
         runGridSurfaceAction('play-filtered', params);
         expect(params.playFiltered).toHaveBeenCalledTimes(1);
-    });
-
-    it('publishes collect-filtered only when the host can collect, the scope has songs and the suite declares it', () => {
-        const collectFiltered = vi.fn();
-        expect(buildGridSurfaceState(core()).availableActions).not.toContain('collect-filtered');
-        expect(buildGridSurfaceState(core({ collectFiltered, filteredTrackCount: 0 })).availableActions).not.toContain('collect-filtered');
-        const undeclared: LibraryDeclaredActions = { actions: ['play-scope', 'enqueue-scope'], extraActions: [] };
-        expect(buildGridSurfaceState(core({ collectFiltered, declaredActions: undeclared })).availableActions).not.toContain('collect-filtered');
-
-        const params = core({ collectFiltered });
-        expect(buildGridSurfaceState(params).availableActions).toContain('collect-filtered');
-        runGridSurfaceAction('collect-filtered', params);
-        expect(collectFiltered).toHaveBeenCalledTimes(1);
-    });
 
     it('publishes shuffle-play-filtered only when the suite gives it, the scope has songs and the suite declares it', () => {
         const shufflePlayFiltered = vi.fn();

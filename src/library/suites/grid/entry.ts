@@ -70,9 +70,6 @@ const grid: LibrarySuiteManifest = {
                 // 信息面板「播放全部」右边那一格：随机播放（命令面板的 shuffle-play-filtered）。
                 'shuffle-scope',
                 'enqueue-scope',
-                // 速记簿：卡片封面右上角悬浮的「加入速记簿」、曲目侧栏行上的一颗、信息面板的「全部加入速记簿」。
-                'collect',
-                'collect-scope',
                 // 卡片封面右上角悬浮的「收藏到歌单」（应用的歌单选择器，含「我喜欢」）。
                 'save-to-playlist',
                 'filter',

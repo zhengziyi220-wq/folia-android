@@ -22,7 +22,7 @@ import { ALL_SETTINGS, BACKUP, CACHE_ROWS, CACHES, MEDIA, O } from './storage/op
 // song cache first (on or off, and in the desktop app where it is and how large it may grow), then
 // what each kind of cache takes with a button to clear it, and two
 // folded groups: one for copying and pasting the visual settings as a config code and for exporting
-// and importing the scratchpad's moments (song comments and tags), and one for every portable
+// and importing the song comments and tags, and one for every portable
 // setting as a single JSON file. The cache sizes and the cache folder are the settings dialog's own
 // state.
 

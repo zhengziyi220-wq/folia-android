@@ -9,7 +9,7 @@ import type { BravaisLayerShape } from './bravaisWallShape';
 // 回调的参数一律是条目 key（BravaisItem.key），surface 自己把 key 映射回曲目 / 卡片。
 
 /** 磁贴上的内容种类（设计稿 §6；'wall' 留白由 stage 自己画，不出现在条目里）。 */
-/** tag：首页 Folia「标签」页签的卡（速记簿「时刻」里打的标签）。 */
+/** tag：首页 Folia「标签」页签的卡（歌曲标签）。 */
 export type BravaisItemKind = 'track' | 'playlist' | 'album' | 'artist' | 'folder' | 'feed' | 'tag';
 
 /** 专辑墙上曲目封面的画法（bravaisAlbumWall）：整面墙拼成一张封面，或从封面上切下来的碎片。 */
@@ -151,11 +151,9 @@ export type BravaisLayer = {
     onPlayItem?: (key: string) => void;
     onEnqueueItem?: (key: string) => void;
     /**
-     * 歌曲卡片上悬浮才出现的两颗（BravaisTileQuickActions）：收进速记簿、收藏到歌单（应用的歌单选择器，含「我喜欢」）。
+     * 歌曲卡片上悬浮才出现的一颗（BravaisTileQuickActions）：收藏到歌单（应用的歌单选择器，含「我喜欢」）。
      * 能不能做由 surface 判定（suite 声明 ∩ 宿主端口 ∩ 这首的来源）；不给就没有那颗。
      */
-    canCollectItem?: (key: string) => boolean;
-    onCollectItem?: (key: string) => void;
     canSaveItemToPlaylist?: (key: string) => boolean;
     onSaveItemToPlaylist?: (key: string) => void;
     /** 聚焦卡上的专辑 / 歌手链接；能不能打开由 surface 判定（canOpen*）。 */

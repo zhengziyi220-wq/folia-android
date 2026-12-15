@@ -41,7 +41,6 @@ const { isQueueSongPlayable } = await import('@/components/app/playback/playable
 const { loadOnlineSongAudioSource } = await import('@/services/onlinePlayback');
 const { getPrefetchedData, updatePrefetchedAudioUrl } = await import('@/services/prefetchService');
 const { keptPlayAccountsOf, noteSongPlayed } = await import('@/components/app/home/explore/recentPlays');
-const { historyScopes } = await import('@/components/app/scratchpad/useScratchpadHistory');
 const { switchSourceState } = await import('@/mods/runtime/sourceSwitches');
 const { invokeSetSourceState } = await import('@/mods/ipc');
 
@@ -268,9 +267,6 @@ describe('a source used only for matching, beyond the lists (review of the first
         setSourceStates({ [SAMPLE]: 'matching', qq: 'disabled', 'gone-mod-source': 'disabled' });
         expect(omni.getSourcesNotShown()).toEqual(expect.arrayContaining([SAMPLE, 'qq', 'gone-mod-source']));
         expect(keptPlayAccountsOf(SAMPLE)).toEqual(['listener-id']);
-        const scopes = historyScopes();
-        expect(scopes).toContainEqual({ kind: 'online', providerId: SAMPLE, accountId: 'listener-id' });
-        expect(scopes).toContainEqual({ kind: 'online', providerId: 'qq', accountId: 'qq-listener' });
         setSourceStates({});
         expect(omni.getSourcesNotShown()).toEqual([]);
     });

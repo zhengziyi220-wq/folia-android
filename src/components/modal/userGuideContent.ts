@@ -29,7 +29,6 @@ export const HELP_TAB_PRIMARY_SHORTCUTS: HelpTabShortcut[] = [
     { id: 'quick-actions', titleKey: 'help.quickActions', fallback: 'Quick actions', key: 'K' },
     { id: 'queue-collage', titleKey: 'help.queueCollage', fallback: 'Queue collage', key: 'B' },
     { id: 'play-queue', titleKey: 'help.playQueue', fallback: 'Play queue', key: 'P' },
-    { id: 'scratchpad', titleKey: 'help.scratchpad', fallback: 'Scratchpad', key: 'J' },
 ];
 
 export type HelpTabPlayerControl = {

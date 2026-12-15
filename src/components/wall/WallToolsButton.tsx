@@ -243,7 +243,7 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
                     )}
                 </AnimatePresence>
                 <AnimatePresence initial={false}>
-                    {showQueueIsland && <WallToolsQueueIsland key="queue-island" id={queueIslandId} host={host} trailsPanel={islandTrailsPanel} onClosePanel={close} />}
+                    {showQueueIsland && <WallToolsQueueIsland key="queue-island" id={queueIslandId} host={host} trailsPanel={islandTrailsPanel} />}
                 </AnimatePresence>
             </div>
 

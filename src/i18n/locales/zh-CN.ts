@@ -155,7 +155,7 @@ export default {
   },
   "songNotes": {
     "title": "时刻",
-    "hint": "给歌打标签、写评论、在时间轴上留记号。从速记簿移除一首歌，它的评论还在。",
+    "hint": "给歌打标签、写评论、在时间轴上留记号。",
     "idleHint": "现在没在播歌。点一首最近评论过的看看，或放一首歌再来写。",
     "recent": "最近评论",
     "empty": "还没有评论。放一首歌，在这里写几句、打个标签，或用命令面板的「记下这个时刻」（也能放进播放胶囊右侧的按钮）记下一个时刻。",
@@ -206,7 +206,6 @@ export default {
     "searchPlaceholder": "搜歌名、歌手、标签、评论",
     "searchEmpty": "没有搜到。换个词试试。",
     "playGroup": "播放这一组",
-    "collectGroup": "这一组加入速记簿",
     "manageTag": "整理标签",
     "tagEditorTitle": "整理标签 #{{tag}}",
     "renameTag": "改名",
@@ -239,8 +238,6 @@ export default {
     "alreadyTagged": "这些歌都已经有 #{{tag}} 了",
     "removeFromTag": "移出这个标签",
     "openComments": "看评论与标签",
-    "tagCommandDescription_one": "在速记簿「时刻」里看带这个标签的 {{count}} 首",
-    "tagCommandDescription_other": "在速记簿「时刻」里看带这个标签的 {{count}} 首",
     "transferLabel": "时刻（歌的评论与标签）",
     "transferHint": "导出成一个文件，在别的设备上导入。导入只添加缺少的，已有的评论和标签不动。也认「音乐笔记」模组导出的文件。",
     "exportFile": "导出文件",
@@ -283,212 +280,6 @@ export default {
     "importModUnreadable": "读不出「音乐笔记」模组的数据",
     "fileErrorModNewerVersion": "这是更新版本的「音乐笔记」模组导出的文件，这一版 Folia 还读不了",
     "saveFailed": "评论没存上（本机存储打不开或已满）"
-  },
-  "scratchpad": {
-    "saveAllToPlaylist": "整本存成歌单…",
-    "title": "速记簿",
-    "count_one": "{{count}} 首",
-    "count_other": "{{count}} 首",
-    "hint": "先存着，待会再听或整理。不影响播放队列。",
-    "history": "播放历史",
-    "historyTab": "播放历史",
-    "historyEmpty": "最近 7 天还没放过歌。",
-    "today": "今天",
-    "yesterday": "昨天",
-    "originHistory": "播放历史",
-    "empty": "还是空的。在歌曲卡片、曲目列表或搜索结果上点「加入速记簿」，或用命令面板记下正在播的歌。",
-    "open": "打开速记簿",
-    "close": "收起速记簿",
-    "openQueueCanvas": "在速记簿里展开播放队列",
-    "play": "插进队列播放",
-    "enqueue": "加入队列",
-    "addToPlaylist": "加入歌单…",
-    "remove": "移出速记簿",
-    "enqueueAll": "全部入队",
-    "replaceQueue": "替换队列播放",
-    "clear": "清空",
-    "confirmClear": "再点一次清空",
-    "sourceLocal": "本地",
-    "collect": "加入速记簿",
-    "collectScope": "全部加入速记簿",
-    "originSearch": "搜索「{{query}}」",
-    "originExploreSection": "探索 · {{section}}",
-    "collectFiltered_one": "筛出的 {{count}} 首加入速记簿",
-    "collectFiltered_other": "筛出的 {{count}} 首加入速记簿",
-    "addedOne": "已加入速记簿",
-    "addedMany_one": "{{count}} 首已加入速记簿",
-    "addedMany_other": "{{count}} 首已加入速记簿",
-    "skippedDuplicates_one": "{{count}} 首已在其中",
-    "skippedDuplicates_other": "{{count}} 首已在其中",
-    "alreadyInOne": "这首已在速记簿里",
-    "alreadyInAll": "这些歌都已在速记簿里",
-    "full": "速记簿满了（最多 {{count}} 首），先清掉一些",
-    "saveFailed": "速记簿没存上（本机存储已满），重启后这次改动会丢失",
-    "expandCanvas": "展开整页",
-    "collapseCanvas": "收回侧栏",
-    "selectGroup": "选中本组",
-    "enqueueGroup": "本组全部入队",
-    "addGroupToPlaylist": "本组加入歌单…",
-    "selectedCount_one": "已选 {{count}} 首",
-    "selectedCount_other": "已选 {{count}} 首",
-    "removeSelected": "移出速记簿",
-    "clearSelection": "取消选择",
-    "queue": "播放队列",
-    "queueHint": "正在播的这份队列。点一首就播它；展开后能多选、拖动排序。",
-    "queueEmpty": "播放队列是空的。",
-    "historyHint": "最近 7 天放过的歌，一天一组，新的在上。",
-    "historyListHint": "点一首插进队列播放；展开整页后能框选、从播放历史删除。",
-    "shuffleQueue": "打乱队列",
-    "nowPlaying": "正在播放",
-    "playedHidden_one": "已播放 {{count}} 首 · 已收起，点开",
-    "playedHidden_other": "已播放 {{count}} 首 · 已收起，点开",
-    "playedShown_one": "已播放 {{count}} 首 · 点一下收起",
-    "playedShown_other": "已播放 {{count}} 首 · 点一下收起",
-    "historyBandHint": "按时间排 · 不能拖动重排 · 双击播放",
-    "expandPage": "展开整页",
-    "crumb": "展开 › {{page}}",
-    "jumpTo": "跳到",
-    "tipsTitle": "操作",
-    "locateCurrent": "定位正在播放",
-    "tipMarqueeKey": "拖空白",
-    "tipMarquee": "框选",
-    "tipAddKey": "{{mod}} + 点",
-    "tipAdd": "加选",
-    "tipReorderKey": "拖卡片",
-    "tipReorderGroup": "组内重排",
-    "tipReorder": "重排",
-    "tipPlayKey": "双击",
-    "tipPlay": "播放",
-    "tipOpenKey": "单击卡片",
-    "tipOpen": "看这首的评论",
-    "tipTagKey": "组头",
-    "tipTag": "整理标签",
-    "tipDeleteKey": "Delete",
-    "tipDelete": "删记录",
-    "tipEscKey": "Esc",
-    "tipEsc": "取消选择",
-    "overview": "四行总览",
-    "crumbOverview": "{{title}} › 展开",
-    "overviewMore_one": "还有 {{count}} 首",
-    "overviewMore_other": "还有 {{count}} 首",
-    "overviewQueueMore_one": "接下来还有 {{count}} 首",
-    "overviewQueueMore_other": "接下来还有 {{count}} 首",
-    "overviewRemove": "移除",
-    "overviewRemoveQueueHint": "队列里的歌到「播放队列」那一页移出",
-    "overviewHelpLabel": "操作说明",
-    "overviewHelp": "空白处拖动框选（可以跨行），按住 {{mod}} 加选；双击播放；点信息条上的「展开整页」看全部、拖动重排",
-    "playFromQueue": "播放这首",
-    "playNext": "下一首播放",
-    "moveToEnd": "移到末尾",
-    "removeFromQueue": "移出队列",
-    "cannotRemoveCurrent": "正在播放的这首不能移出队列",
-    "originQueue": "播放队列",
-    "deleteFromHistory": "从播放历史删除",
-    "historyDeleted_one": "已从播放历史删除 {{count}} 首",
-    "historyDeleted_other": "已从播放历史删除 {{count}} 首",
-    "greeting": {
-      "lateNight": {
-        "v1": "夜深了，还醒着听歌呢。",
-        "v2": "这么晚了，再听一首就睡吧。",
-        "v3": "夜里安静，每个音都听得更清楚。",
-        "v4": "熬夜的人，都有自己的歌单。",
-        "v5": "月亮还没下班，你也是。",
-        "v6": "深夜电台，只为你一个人开着。"
-      },
-      "dawn": {
-        "v1": "早安，天才刚亮。",
-        "v2": "起得真早，窗外的鸟还在试音。",
-        "v3": "天边泛白了，来点轻的吧。",
-        "v4": "清晨的空气，适合配一首新歌。",
-        "v5": "早起的人，先听为敬。",
-        "v6": "太阳刚醒，你已经在听歌了。"
-      },
-      "morning": {
-        "v1": "上午好，今天从哪首开始？",
-        "v2": "上午好，给今天定个调子。",
-        "v3": "一首歌，一杯咖啡，开工。",
-        "v4": "上午的状态，交给节奏来带。",
-        "v5": "早上好，今天也要好好听歌。",
-        "v6": "新的一天，换个口味试试？"
-      },
-      "noon": {
-        "v1": "中午好，歇一会儿吧。",
-        "v2": "午饭吃了吗？边吃边听。",
-        "v3": "午休时间，闭上眼听一首。",
-        "v4": "中午好，阳光正好，歌也正好。",
-        "v5": "半天过去了，放首喜欢的犒劳一下。",
-        "v6": "饭后一首歌，下午不犯困。"
-      },
-      "afternoon": {
-        "v1": "下午好，来杯茶配首歌。",
-        "v2": "下午有点困？换首提神的。",
-        "v3": "下午好，离收工又近了一点。",
-        "v4": "午后的光斜斜的，歌也慢下来。",
-        "v5": "下午茶时间，今天配什么歌？",
-        "v6": "再撑一撑，听几首就到傍晚了。"
-      },
-      "evening": {
-        "v1": "晚上好，今天辛苦了。",
-        "v2": "晚上好，耳机留给自己。",
-        "v3": "一天结束了，听点喜欢的吧。",
-        "v4": "晚饭后的时间，属于音乐。",
-        "v5": "晚上好，今天过得怎么样？",
-        "v6": "灯亮起来了，歌也该换一首。"
-      },
-      "night": {
-        "v1": "夜里好，放首慢一点的吧。",
-        "v2": "准备睡了吗？来首安静的。",
-        "v3": "夜色正好，适合单曲循环。",
-        "v4": "今天就到这里，听完这首再说。",
-        "v5": "关灯之前，再听一首。",
-        "v6": "说晚安之前，留一首给明天。"
-      }
-    },
-    "greetingShort": {
-      "lateNight": {
-        "v1": "夜深了",
-        "v2": "还醒着呢",
-        "v3": "深夜好",
-        "v4": "夜猫子你好"
-      },
-      "dawn": {
-        "v1": "早安",
-        "v2": "天刚亮",
-        "v3": "起得真早",
-        "v4": "清晨好"
-      },
-      "morning": {
-        "v1": "上午好",
-        "v2": "早上好",
-        "v3": "开工啦",
-        "v4": "新的一天"
-      },
-      "noon": {
-        "v1": "中午好",
-        "v2": "午休一下",
-        "v3": "午餐时间",
-        "v4": "歇会儿吧"
-      },
-      "afternoon": {
-        "v1": "下午好",
-        "v2": "午后时光",
-        "v3": "喝杯茶吧",
-        "v4": "再撑一撑"
-      },
-      "evening": {
-        "v1": "晚上好",
-        "v2": "今天辛苦了",
-        "v3": "收工啦",
-        "v4": "晚间时光"
-      },
-      "night": {
-        "v1": "夜里好",
-        "v2": "准备睡了吗",
-        "v3": "夜色正好",
-        "v4": "晚安时间"
-      }
-    },
-    "mixedSourcesHint": "选中的歌来源不同，一个歌单只能放同一来源的歌"
   },
   "libraryBravais": {
     "suiteName": "Bravais 墙面",
@@ -1776,10 +1567,6 @@ export default {
         "title": "收藏或取消收藏",
         "description": "把这个在线歌单或专辑加入收藏，已经收藏的就取消"
       },
-      "grid-collect-filtered": {
-        "title": "把当前范围加入速记簿",
-        "description": "把这个集合（筛选时只算筛出的歌）收进速记簿，不动播放队列"
-      },
       "grid-shuffle-play-filtered": {
         "title": "随机播放当前范围",
         "description": "把这个集合（筛选时只算筛出的歌）打乱顺序后作为播放队列，从随机的一首开始播"
@@ -2124,29 +1911,9 @@ export default {
         "title": "添加到歌单",
         "description": "把当前歌曲放进你的某个歌单"
       },
-      "scratchpad-toggle": {
-        "title": "打开 / 收起速记簿",
-        "description": "从左边拉出速记簿：先放着、待会再听或再整理的歌"
-      },
-      "scratchpad-collect-current": {
-        "title": "把当前歌曲记进速记簿",
-        "description": "不动播放队列，先把这首记下来"
-      },
-      "scratchpad-handle-toggle": {
-        "title": "显示 / 隐藏速记簿悬浮标签",
-        "description": "窗口左缘那道打开速记簿的把手"
-      },
-      "settings-scratchpad": {
-        "title": "速记簿设置",
-        "description": "打开速记簿的设置：悬浮标签显不显示、放在什么高度"
-      },
       "song-notes-mark-moment": {
         "title": "记下这个时刻",
         "description": "在正在播的这首的当前位置留一道时间轴标记"
-      },
-      "song-notes-write": {
-        "title": "写评论",
-        "description": "打开速记簿的「时刻」页，给正在播的这首写评论"
       },
       "playback-mute": {
         "title": "静音",
@@ -3468,7 +3235,7 @@ export default {
     "foliaEmpty": "还没有歌单。新建一张，或者在任何来源的歌上用「加入歌单」。",
     "foliaSectionPlaylists": "歌单",
     "foliaSectionTags": "标签",
-    "foliaTagsEmpty": "还没有标签。在速记簿「时刻」页给歌打上标签，这里就会出现。",
+    "foliaTagsEmpty": "还没有标签。给歌打上标签，这里就会出现。",
     "foliaTagDescription": "标签",
     "foliaReorderPlaylists": "调整歌单顺序",
     "foliaPlaylist": "Folia 歌单",
@@ -3768,7 +3535,6 @@ export default {
     "quickActions": "快捷操作",
     "queueCollage": "队列拼贴",
     "playQueue": "播放队列",
-    "scratchpad": "速记簿",
     "navigatePlaylists": "切换歌单",
     "playPause": "播放 / 暂停",
     "playerControls": "播放页面控制",
@@ -4237,17 +4003,6 @@ export default {
     "rememberHomeCardPosition": "记住主页卡片位置",
     "rememberHomeCardPositionDesc": "切换顶部入口或从播放界面返回时，回到各入口上次浏览的卡片。位置仅在本次打开应用期间保留。",
     "homeTabsVisibilityDesc": "自定义首页顶部显示的胶囊选项",
-    "scratchpadSettings": "速记簿",
-    "scratchpadShowHandle": "显示左侧悬浮标签",
-    "scratchpadShowHandleDesc": "窗口左缘的那道把手。关掉后仍可用 Ctrl / ⌘ + J 或命令面板打开速记簿。",
-    "scratchpadHandlePosition": "悬浮标签高度",
-    "scratchpadHandlePositionDesc": "把手在左缘上的位置，0% 在最上面，100% 贴近窗口底部。中段会和 Bravais 信息条收起后的标签叠在一起。",
-    "scratchpadHandleStyle": "悬浮标签样式",
-    "scratchpadHandleStyleDesc": "指针没到左缘时，标签只露一点点、半透明，不打扰页面；指针移到左缘才展开成完整的标签。",
-    "scratchpadHandleStyleStrip": "米白小条",
-    "scratchpadHandleStyleLine": "细竖线",
-    "scratchpadHandleStyleDot": "小圆点",
-    "scratchpadHandleStyleShapes": "几何体",
     "showHomeTabPlaylist": "显示歌单",
     "showHomeTabRadio": "显示推荐",
     "showHomeTabExplore": "显示探索",
@@ -7045,8 +6800,8 @@ export default {
     "scanDeviceMusic": "扫描设备音乐"
   },
   "foliaPlaylist": {
+    "sourceLocal": "本地",
     "rejectedNote": "有 {{count}} 首没能放进去",
-    "clearScratchpad": "清空速记簿",
     "noneAdded": "这些歌都放不进歌单",
     "allDuplicates": "这 {{duplicates}} 首都已在「{{name}}」里",
     "addedSome": "加了 {{added}} 首到「{{name}}」，{{duplicates}} 首已在歌单里",
@@ -7686,7 +7441,7 @@ export default {
     "description": "这一版起 Folia 不再自带{{name}}。接下来可以：",
     "onboardingDescription": "开箱引导里勾选的{{name}}没有装上。接下来可以：",
     "removeTitle": "移除{{name}}",
-    "removeBody": "不再使用{{name}}，清除本机留下的登录和数据。歌单、队列和速记簿里它的歌会保留。",
+    "removeBody": "不再使用{{name}}，清除本机留下的登录和数据。歌单和队列里它的歌会保留。",
     "removeAction": "清除并移除",
     "removing": "正在清除…",
     "removeFailed": "没有清除：{{reason}}",
@@ -7711,7 +7466,7 @@ export default {
   },
   "qishuiRetired": {
     "title": "内置汽水音乐已移除",
-    "description": "汽水音乐音源依赖的第三方接口库已被上游作者删库，我们没法再维护它，所以这一版移除了内置的汽水音乐音源。之前加进歌单、队列和速记簿的汽水歌曲仍然保留。接下来可以：",
+    "description": "汽水音乐音源依赖的第三方接口库已被上游作者删库，我们没法再维护它，所以这一版移除了内置的汽水音乐音源。之前加进歌单和队列的汽水歌曲仍然保留。接下来可以：",
     "keepTitle": "保留旧版汽水（不再维护）",
     "keepBody": "从模组市场安装官方签名的汽水存档版，沿用本机已有的汽水登录。存档版已经修好了最近所有歌都播不了的问题，这是它最后一次更新；以后汽水的接口再变，坏了就不会再修。",
     "keepAction": "安装并启用",
@@ -7973,7 +7728,6 @@ export default {
       "theme_settings": "预设、自定义配色从哪来，以及配色什么时候自己变。",
       "sign_in": "主页的登录按钮和右下角那一枚开的是同一个窗口。",
       "lyric_match": "给一首歌手动挑一份歌词：换来源、搜索、先看再保存。",
-      "scratchpad": "左缘那本速记簿：怎么收进歌、按来源分组处理、展开整页整理。"
     },
     "categories": {
       "basics": "上手",
@@ -8494,26 +8248,6 @@ export default {
         "switches": "封面、元数据、歌词",
         "noMatch": "不使用在线数据"
       },
-      "scratchpad": {
-        "page": "资料库",
-        "handle": "速记簿把手",
-        "card": "歌曲卡片",
-        "collect": "加入速记簿",
-        "save": "收藏到歌单",
-        "drawer": "速记簿",
-        "group": "来源分组",
-        "groupActions": "整组操作",
-        "row": "一首歌",
-        "rowActions": "行内按钮",
-        "footer": "对全部的操作",
-        "historyTab": "播放历史",
-        "expand": "展开整页",
-        "canvas": "画布",
-        "canvasGroup": "画布里的一组",
-        "slot": "吸附的位置",
-        "marquee": "框选",
-        "selection": "对选中的操作"
-      }
     },
     "targets": {
       "bravaisSeam": "Bravais 信息条",
@@ -8571,7 +8305,6 @@ export default {
       "settingsPage": "设置页面",
       "signIn": "登录在线音乐平台",
       "lyricMatch": "匹配歌词窗口",
-      "scratchpad": "速记簿"
     },
     "scenes": {
       "bravaisSeamLevels": "三档：完整、书脊、折叠",
@@ -8726,9 +8459,6 @@ export default {
       "lyricMatchSearch": "换来源，重新搜",
       "lyricMatchPick": "挑一条，先看歌词",
       "lyricMatchLocal": "本地歌曲多出来的三个开关",
-      "scratchpadCollect": "收进来",
-      "scratchpadDrawer": "打开与分组",
-      "scratchpadCanvas": "展开整页",
       "playerBarQuickActions": "停一下，浮出快捷操作"
     },
     "captions": {
@@ -9204,24 +8934,6 @@ export default {
         "switches": "给本地文件匹配时，封面下面多三个开关：「封面」「元数据」「歌词」。亮着的那一项用选中的这一条，关掉的保持文件自己的。",
         "noMatch": "左下角的「不使用在线数据」让这首歌只用文件自己的信息。"
       },
-      "scratchpad": {
-        "hover": "指针停在一首歌的卡片上，右上角出现两颗按钮，左边这颗把它加入速记簿。网格的卡片、Bravais 的磁贴和聚焦卡、搜索结果的每一行都有这一对。",
-        "save": "右边那颗是收藏到歌单。能点喜欢的来源，选歌单的窗口第一行是「我喜欢的音乐」；也可以就地新建一个歌单再放进去。",
-        "notQueue": "加入速记簿不会动播放队列，正在放的照常放。左缘上部常驻一个小而半透明的记号；指针移过去，它展开成米白的标签，上面写着里面有几首。记号的样子在设置里换。",
-        "otherWays": "正在播的这首：按 : 进执行模式再按 S，就记下来了。集合页上的「全部加入速记簿」把这一页的歌一次收进来，筛选过就只收筛出来的；网格在信息栏里，Bravais 在信息条的「⋯ 更多」里。",
-        "open": "点把手，或者按 {{mod}} + J，打开速记簿；执行模式里是 J。再按一次就收起来。",
-        "handleDrag": "标签按住不放（或按住往上 / 往下划）可以拖动，挪到合适的高度松手就存进设置里的「悬浮标签高度」，下次还在这。",
-        "groups": "里面的歌按来源分组：一个在线平台一组，本地一组，Navidrome 一组。从哪个歌单、哪次搜索收来的，写在每一行歌手后面。",
-        "groupActions": "组头右端是「本组全部入队」和「本组加入歌单…」。一个歌单只收一个来源的歌；按来源分了组，整组放进同一个歌单正好。",
-        "rowActions": "指针停在一行上，右端出现插进队列播放、加入队列、加入歌单、移出速记簿。入了队、进了歌单，这一行也还留着，不要了自己移出。",
-        "footer": "细纸带上面这一排：全部入队、用速记簿替换队列播放，以及清空。清空要连点两次。",
-        "history": "底部细纸带上的「播放历史」是第二页（点一下，它升到顶上当信息条，速记簿落到底部）：最近 7 天在这台设备上放过的歌（在线平台、本地、Navidrome），按天分段，新的在前，每首是一张小相片。每一行可以插进队列播放、加入队列、加入速记簿或收藏到歌单。",
-        "tabCycle": "不用点页签也能换页：速记簿开着时按 Tab 换到下一页，Shift + Tab 回到上一页，速记簿、播放历史、播放队列、时刻四页轮着走。",
-        "expand": "信息条右端那颗墨色的方钮是「展开整页」。",
-        "canvas": "展开整页之后整张纸斜着铺开：这一页的信息条横在上面，每首歌是一张笔记本卡，仍旧按来源分组，组头多一颗「选中本组」；右边一列是跳到栏和操作提示，另外两页收成细纸带压在左下角。Esc 先取消选择，没有选择时收回侧栏。",
-        "drag": "拖动卡片整理顺序。只能在自己那一组里挪，松手时吸附到最近的位置。触屏上先按住卡片，拿起来了再拖。",
-        "select": "在空白处拖出一个框，框住的卡片就选中了；按住 {{mod}} 点卡片可以逐张加减。选中的卡片旁边浮出一块板：入队、加入歌单、移出、取消选择。选中的来自不同来源时，加入歌单是灰的。"
-      }
     }
   },
   "appUpdate": {

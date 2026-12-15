@@ -21,7 +21,7 @@ export const getFoliaPlaylistLocalSongIds = (playlist: Pick<FoliaPlaylist, 'entr
     playlist.entries.flatMap(entry => getFoliaEntryLocalSongId(entry) ?? [])
 );
 
-/** 条目来自哪里：在线歌是 `online:<音源 id>`，本地、Navidrome 各一种（和速记簿的分组键一样）。 */
+/** 条目来自哪里：在线歌是 `online:<音源 id>`，本地、Navidrome 各一种。 */
 export const getFoliaEntrySourceKey = (entry: Pick<FoliaPlaylistEntry, 'song'>): string => {
     const source = getPlaybackSourceRef(entry.song);
     return source.kind === 'online' ? `online:${source.providerId}` : source.kind;

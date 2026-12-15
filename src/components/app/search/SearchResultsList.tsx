@@ -16,7 +16,6 @@ const REACH_END_ROWS = 4;
 type SongHandlers = {
     onPlayTrack: (track: UnifiedSong) => void;
     onAddTrackToQueue: (track: UnifiedSong) => void;
-    onCollectTrack?: (track: UnifiedSong) => void;
     canSaveTrackToPlaylist?: (track: UnifiedSong) => boolean;
     onSaveTrackToPlaylist?: (track: UnifiedSong) => void;
     onOpenArtist: (track: UnifiedSong, artistName: string, artistId?: MediaId, entityId?: string) => void;
@@ -55,7 +54,6 @@ const SearchResultsList: React.FC<SearchResultsListProps> = ({
     onScrollTopChange,
     onPlayTrack,
     onAddTrackToQueue,
-    onCollectTrack,
     canSaveTrackToPlaylist,
     onSaveTrackToPlaylist,
     onOpenArtist,
@@ -74,12 +72,11 @@ const SearchResultsList: React.FC<SearchResultsListProps> = ({
         tracks: tracks ?? [],
         onPlayTrack,
         onAddTrackToQueue,
-        onCollectTrack,
         canSaveTrackToPlaylist,
         onSaveTrackToPlaylist,
         onOpenArtist,
         onOpenAlbum,
-    }), [canSaveTrackToPlaylist, onAddTrackToQueue, onCollectTrack, onOpenAlbum, onOpenArtist, onPlayTrack, onSaveTrackToPlaylist, tracks]);
+    }), [canSaveTrackToPlaylist, onAddTrackToQueue, onOpenAlbum, onOpenArtist, onPlayTrack, onSaveTrackToPlaylist, tracks]);
     const collectionRowProps = useMemo<CollectionRowProps>(() => ({
         collections: collections ?? [],
         onOpenCollection,

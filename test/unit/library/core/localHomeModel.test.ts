@@ -71,12 +71,11 @@ describe('buildFoliaHomeGroups', () => {
         expect(groups.map(group => group.playlistId)).toEqual(['fav', 'p1', 'p2']);
     });
 
-    it('offers new, reorder (needs two ordinary playlists), import and the scratchpad', () => {
+    it('offers new, reorder (needs two ordinary playlists) and import', () => {
         expect(resolveFoliaHomeActions({ reorderableCount: 1, importingPlaylist: false }).map(action => [action.id, action.disabled])).toEqual([
             ['folia-new-playlist', false],
             ['folia-reorder-playlists', true],
             ['folia-import-playlist', false],
-            ['folia-open-scratchpad', false],
         ]);
         const busy = resolveFoliaHomeActions({ reorderableCount: 2, importingPlaylist: true });
         expect(busy[1].disabled).toBe(false);

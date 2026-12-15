@@ -345,7 +345,7 @@ export const moveSongNoteTag = async (tagKey: string, step: -1 | 1): Promise<Son
 }, () => 'all');
 
 /**
- * 给一批歌打同一个标签（速记簿多选的「打标签」）。外部播放器的歌、标签已经满了的歌跳过，算进 skipped；
+ * 给一批歌打同一个标签（多选的「打标签」）。外部播放器的歌、标签已经满了的歌跳过，算进 skipped；
  * 已经有这个标签的不算跳过，也不重打。
  */
 export const tagSongs = (
@@ -392,7 +392,7 @@ export const tagSongs = (
     }, () => keys);
 };
 
-/** 从一批歌上去掉同一个标签（速记簿多选、「时刻」整页的「移出这个标签」）。没有歌再用它时标签也删掉。返回去掉了几首。 */
+/** 从一批歌上去掉同一个标签（多选的「移出这个标签」）。没有歌再用它时标签也删掉。返回去掉了几首。 */
 export const untagSongs = async (songKeys: readonly string[], tagKey: string, now = Date.now()): Promise<SongNoteResult<number>> => {
     const keys: string[] = [];
     return runWrite('untag songs', async db => {

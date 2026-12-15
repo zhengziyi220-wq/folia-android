@@ -27,7 +27,6 @@ import { FOLIA_PLAYLISTS_STATE_KEY, foliaPlaylistsDatabase } from '@/services/fo
 import { buildCanonicalLocalSongIdIndex } from '@/services/foliaPlaylist/localSongDuplicates';
 import { appDatabase } from '@/services/appDatabase';
 import { clearCacheTables } from '@/services/repositories/cacheRepository';
-import { toScratchpadSong } from '@/stores/useScratchpadStore';
 import { toStoredSongSnapshot } from '@/utils/songSnapshot';
 import type { LocalSong, SongResult, UnifiedSong } from '@/types';
 import type { FoliaPlaylistInfo } from '@/types/foliaPlaylist';
@@ -149,9 +148,6 @@ describe('foliaPlaylistService', () => {
         expect(stored?.entries[0]).not.toHaveProperty('pos');
     });
 
-    it('snapshots songs with the same function the scratchpad uses', () => {
-        expect(toScratchpadSong).toBe(toStoredSongSnapshot);
-    });
 
     it('has no entry limit', async () => {
         const songs = Array.from({ length: 1500 }, (_, index) => onlineSong('netease', index + 1));

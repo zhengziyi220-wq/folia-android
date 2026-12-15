@@ -481,7 +481,7 @@ const prepareSongsForFoliaPlaylist = async (songs: readonly SongResult[]): Promi
     return { prepared, missing };
 };
 
-/** 收藏框、速记簿、队列往一张歌单里加歌：任何来源，返回加了几首、几首已在里面、几首没收。 */
+/** 收藏框、队列往一张歌单里加歌：任何来源，返回加了几首、几首已在里面、几首没收。 */
 export const addPickedSongsToFoliaPlaylist = async (
     playlistId: string,
     songs: readonly SongResult[],

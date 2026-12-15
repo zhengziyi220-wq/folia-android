@@ -32,7 +32,7 @@ const Home: React.FC<AppHomeProps> = ({ model, isHomeFullyHidden, isInteractive 
     // 首页资源（在线收藏专辑、电台 feed、Navidrome 概览、文件夹树、导入与打开等首页动作）：首页一份，任何 suite 的
     // 首页都订阅同一份，换 suite 不重新请求；首页整个藏起或卸载时才作废（回来重新读）。
     const homeResources = useLibraryHomeResources(model.surfaceProps, { active: !isHomeFullyHidden });
-    // 首页的播放端口（探索页歌曲卡片上的速记簿与歌单选择器用它）。
+    // 首页的播放端口（探索页歌曲卡片上的歌单选择器用它）。
     const playback = useMemo(() => createLibraryPlaybackPort(model.surfaceProps), [model.surfaceProps]);
     if (isHomeFullyHidden) {
         return null;

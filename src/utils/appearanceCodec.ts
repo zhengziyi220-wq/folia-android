@@ -673,7 +673,6 @@ export const compressConfig = (config: any): string => {
     if (config.libraryWallSeamDirection !== undefined) minified.lwsd = config.libraryWallSeamDirection;
     if (config.latticeBadgeCurrentOnly !== undefined) minified.lbco = config.latticeBadgeCurrentOnly;
     if (config.playerHeaderBlur !== undefined) minified.phb = config.playerHeaderBlur;
-    if (config.scratchpadHandleStyle !== undefined) minified.sphs = config.scratchpadHandleStyle;
 
     const jsonStr = JSON.stringify(minified);
     const bytes = new TextEncoder().encode(jsonStr);
@@ -749,7 +748,9 @@ export const decompressConfig = (str: string): any => {
         // Numbering only the playing song on both tile walls (#930), for the same reason.
         || parsed.lbco !== undefined
         || parsed.phb !== undefined
-        // The scratchpad side tab's resting look, for the same reason.
+        // Legacy: sphs was the removed scratchpad side tab's resting look. Kept in the detection so an
+        // old code carrying only it is still read as the minified shape; the field-by-field copy below
+        // never picks it up, so it is silently dropped instead of failing the import.
         || parsed.sphs !== undefined;
     if (isMinified) {
         const decompressed: any = {};
@@ -833,7 +834,6 @@ export const decompressConfig = (str: string): any => {
         if (parsed.lwsd !== undefined) decompressed.libraryWallSeamDirection = parsed.lwsd;
         if (parsed.lbco !== undefined) decompressed.latticeBadgeCurrentOnly = parsed.lbco;
         if (parsed.phb !== undefined) decompressed.playerHeaderBlur = parsed.phb;
-        if (parsed.sphs !== undefined) decompressed.scratchpadHandleStyle = parsed.sphs;
 
         return decompressed;
     } else {
@@ -860,10 +860,13 @@ export const decompressConfig = (str: string): any => {
             'libraryWallSeamDirection',
             'latticeBadgeCurrentOnly',
             'playerHeaderBlur',
-            'scratchpadHandleStyle',
         ];
+        // Legacy long-name shape: scratchpadHandleStyle belonged to the removed scratchpad. Drop it
+        // silently; a config carrying nothing else imports as empty rather than failing.
+        const hadLegacyScratchpadHandleStyle = parsed.scratchpadHandleStyle !== undefined;
+        if (hadLegacyScratchpadHandleStyle) delete parsed.scratchpadHandleStyle;
         const hasValidKey = validKeys.some(k => parsed[k] !== undefined);
-        if (!hasValidKey) {
+        if (!hasValidKey && !hadLegacyScratchpadHandleStyle) {
             throw new Error('Invalid visual settings configuration');
         }
         if (parsed.randomVisualizerModes !== undefined) {
