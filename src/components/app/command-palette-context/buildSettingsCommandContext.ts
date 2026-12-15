@@ -26,7 +26,6 @@ import { chooseLibrarySuite, getActiveLibrarySuiteId, listLibrarySuiteOptions } 
 import { isBravaisLibraryActive } from '../../../library/app/bravaisLibraryActive';
 import { isGridLibraryActive } from '../../../library/app/gridLibraryActive';
 import { useLibraryWallLookStore } from '../../../stores/useLibraryWallLookStore';
-import { usePonderStore } from '../../../stores/usePonderStore';
 import { useHomeLayoutSettingsStore } from '../../../stores/useHomeLayoutSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../stores/usePlayerChromeSettingsStore';
 import { useSettingsModalStore } from '../../../stores/useSettingsModalStore';
@@ -78,7 +77,6 @@ export const buildSettingsCommandContext = (
     const themeQuickEditor = useThemeQuickEditorStore.getState();
     const lattice = useLatticeSettingsStore.getState();
     const entryView = usePlaybackEntryViewStore.getState();
-    const ponder = usePonderStore.getState();
 
     return {
         openSettings: modal.openSettings,
@@ -138,12 +136,6 @@ export const buildSettingsCommandContext = (
         },
         libraryWallSeamDirection: () => useLibraryWallLookStore.getState().seamDirection,
         setLibraryWallSeamDirection: direction => useLibraryWallLookStore.getState().setSeamDirection(direction),
-        ponderHintVisibility: ponder.ponderHintVisibility,
-        setPonderHintVisibility: ponder.setPonderHintVisibility,
-        togglePonderTouchButton: () => {
-            const state = usePonderStore.getState();
-            state.setShowPonderTouchButton(!state.showPonderTouchButton);
-        },
         toggleRememberHomeCardPosition: () => {
             const home = useHomeLayoutSettingsStore.getState();
             home.handleToggleRememberHomeCardPosition(!home.rememberHomeCardPosition);

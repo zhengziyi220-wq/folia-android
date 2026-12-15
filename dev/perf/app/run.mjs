@@ -294,7 +294,7 @@ const settledHomePictures = async (page) => {
 /**
  * Makes the two profiles every measured launch starts from a copy of:
  *   - `template-songs`: a first launch gone through as a person would (release notes, the choice
- *     of view, the Ponder introduction), the folder of 24 songs imported with the app's own button,
+ *     of view), the folder of 24 songs imported with the app's own button,
  *     the app closed and started twice more, so that it has left its caches the way a used app has;
  *   - `template-large`: the same, with the folder of 300 short tracks imported as well.
  */

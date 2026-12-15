@@ -20,7 +20,7 @@ const schema = [
 ];
 
 // Node's own experimental localStorage shadows jsdom's here, so tests stub an
-// in-memory Storage (same approach as ponderStore.test.ts).
+// in-memory Storage.
 const createMemoryStorage = () => {
     const items = new Map<string, string>();
     return {

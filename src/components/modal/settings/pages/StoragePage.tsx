@@ -115,17 +115,14 @@ const StoragePage: React.FC = () => {
                     <Row key={category} option={option}>
                         <Value>{cacheSizes[category]}</Value>
                         {category === 'lyrics' && (
-                            // Named for the Ponder hint of the lyric export, which finds its entry by this attribute.
-                            <span data-ponder-lyric-export-settings-entry className="contents">
-                                <Button
-                                    onClick={() => {
-                                        openCommandPaletteCommand(LYRIC_EXPORT_COMMAND_ID);
-                                        closeSettings();
-                                    }}
-                                >
-                                    {t('lyricExport.settingsEntry')}
-                                </Button>
-                            </span>
+                            <Button
+                                onClick={() => {
+                                    openCommandPaletteCommand(LYRIC_EXPORT_COMMAND_ID);
+                                    closeSettings();
+                                }}
+                            >
+                                {t('lyricExport.settingsEntry')}
+                            </Button>
                         )}
                         <Button onClick={() => onClear(category)} disabled={isCleaning === category}>
                             {isCleaning === category ? t('options.cacheClearing') : t('ui.clear')}

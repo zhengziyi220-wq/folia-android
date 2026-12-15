@@ -71,7 +71,6 @@ interface GridMapProps {
     hiddenIds?: ReadonlySet<string>;
     onTogglePlaylistHidden?: (item: GridMapItem) => void;
     batchConfig?: GridMapBatchConfig;
-    ponderPageScope?: 'grid-page' | 'local-grid-map-page';
 }
 
 const NO_HIDDEN_IDS: ReadonlySet<string> = new Set();
@@ -263,7 +262,6 @@ export const GridMap: React.FC<GridMapProps> = ({
     hiddenIds = NO_HIDDEN_IDS,
     onTogglePlaylistHidden,
     batchConfig,
-    ponderPageScope = 'grid-page',
 }) => {
     const { t } = useTranslation();
     const lowerBackButton = useWindowButtonsAtTopLeft();
@@ -980,7 +978,6 @@ export const GridMap: React.FC<GridMapProps> = ({
 
     return (
         <motion.div
-            data-ponder-page-scope={ponderPageScope}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

@@ -21,8 +21,6 @@ export const KEYS = {
 export const AT = {
     releaseNotesClose: { selector: '[data-testid=release-notes-close]' },
     useThisView: { selector: 'button', text: 'Use this', exact: true },
-    ponderOpen: { selector: '[data-testid=ponder-onboarding-open-button]' },
-    ponderStage: { selector: '[data-testid=ponder-stage]' },
     folderTab: { selector: 'button', label: 'Folder', text: 'Folder', exact: true },
     importFolder: { selector: 'button', text: 'Import Folder', exact: true },
     options: { selector: 'button', label: 'Options' },
@@ -101,7 +99,7 @@ export const waitGone = (page, query, options = {}) => waitUntil(async () => !(a
 
 /**
  * A new user's first minutes: the release notes, the choice of the view Play opens (the default,
- * the visualizer, is kept) and the Ponder introduction. Each is answered the way a person would,
+ * the visualizer, is kept). Each is answered the way a person would,
  * so the profile that is measured afterwards is one that has been used.
  */
 export const passFirstRun = async (page) => {
@@ -114,13 +112,6 @@ export const passFirstRun = async (page) => {
         } else if (await isThere(page, AT.useThisView)) {
             await clickOn(page, AT.useThisView);
             done.push('view opened by Play: the default kept');
-        } else if (await isThere(page, AT.ponderStage)) {
-            await page.press(KEYS.escape);
-            done.push('Ponder introduction left');
-        } else if (await isThere(page, AT.ponderOpen)) {
-            await clickOn(page, AT.ponderOpen);
-            await waitFor(page, AT.ponderStage);
-            done.push('Ponder introduction opened');
         } else {
             quietRounds += 1;
             await sleep(500);

@@ -274,25 +274,6 @@ describe('old client names', () => {
         ]);
     });
 
-    it('renames the old container name in a Ponder target\'s selectors', async () => {
-        const register = vi.fn();
-        const api = await folium(modInfo({ experimental: ['ponder.targets'] }), { 'ponder.targets': { register } });
-        const isAvailable = () => true;
-        (api.experimental['ponder.targets'] as { register: (def: unknown) => void }).register({
-            id: 'p',
-            hoverSelector: '[data-folium-kind=\'control-button\'][data-folium-owner="old-mod"]',
-            isAvailable,
-            scenes: [{ anchors: { button: { kind: 'dom', selector: '[data-folium-kind="control-button"]', labelKey: 'control-button' } } }],
-        });
-        const def = register.mock.calls[0][0];
-        expect(def.hoverSelector).toBe('[data-folium-kind=\'progress-button\'][data-folium-owner="old-mod"]');
-        expect(def.scenes[0].anchors.button).toEqual({ kind: 'dom', selector: '[data-folium-kind="progress-button"]', labelKey: 'control-button' });
-        expect(def.isAvailable).toBe(isAvailable);
-        expect('ponder.targets' in api.experimental).toBe(true);
-        expect(() => api.experimental['omni.providers']).toThrow('experimental-not-declared:omni.providers');
-        expect(row()).toEqual(['data-folium-kind="control-button": removed in Folium 2, use data-folium-kind="progress-button"']);
-    });
-
     it('gives folium.internals only to a mod with a "folia" range, in the main window, as Folium 1.5 did', async () => {
         const pinned = await folium(modInfo({ folia: '>=0.7.0 <0.8.0' })) as unknown as { internals: Record<string, unknown> };
         expect(pinned.internals.React).toBe('the host React');
@@ -343,9 +324,9 @@ describe('old client names', () => {
     });
 
     it('lists folium.experimental\'s keys as the mod\'s own object does', async () => {
-        const api = await folium(modInfo({ experimental: ['ponder.targets'] }), { 'ponder.targets': { register: vi.fn() } });
-        expect(Object.keys(api.experimental)).toEqual(['ponder.targets']);
-        expect(Object.getOwnPropertyDescriptor(api.experimental, 'ponder.targets')?.value).toBe(api.experimental['ponder.targets']);
+        const api = await folium(modInfo({ experimental: ['omni.providers'] }), { 'omni.providers': { register: vi.fn() } });
+        expect(Object.keys(api.experimental)).toEqual(['omni.providers']);
+        expect(Object.getOwnPropertyDescriptor(api.experimental, 'omni.providers')?.value).toBe(api.experimental['omni.providers']);
         expect(row()).toEqual([]);
     });
 

@@ -181,8 +181,7 @@ DevTools protocol), which hands the page the same kind of handle the dialog woul
 and the stored library are the app's.
 
 **The prepared profiles.** `template-songs`: a first launch gone through as a person would (the
-release notes closed, the choice of the view Play opens left at its default, the Ponder
-introduction opened and left), the 24 songs imported, the app closed and started twice more.
+release notes closed, the choice of the view Play opens left at its default), the 24 songs imported, the app closed and started twice more.
 `template-large`: the same with the 300 short tracks imported as well. Every measured launch
 starts from a fresh copy of one of them. They are made again when the app is rebuilt or the music
 files change.

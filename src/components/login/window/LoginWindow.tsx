@@ -132,7 +132,6 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 from={from}
                 quiet={quiet}
                 leave={leavesThrough ? 'through' : undefined}
-                ponderId="sign-in"
                 titleLead={providerId ? (
                     <span ref={arrival.leadRef} className="inline-flex" style={arrival.onTheWay ? { opacity: 0 } : undefined}>
                         <PlatformMark providerId={providerId} label={providerLabel} size={LEAD} />

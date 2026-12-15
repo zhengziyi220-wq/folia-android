@@ -25,7 +25,7 @@ import { useBravaisSessionFocus } from './useBravaisSessionFocus';
 // src/library/suites/bravais/BravaisArtist.tsx
 // 歌手页 surface（B8，设计稿 §10.4：全部 10 个动作，#918 起 11 个）。它不画墙：订阅宿主交来的歌手资源，把热门歌曲与专辑混排成层描述
 // 推进 stage store（热门歌曲在前、专辑在后），再向命令面板注册歌手页动作（useLibraryArtistSurfaceRegistration，
-// core 能力 ∩ entry 的声明）。画面上只有一个不可见、铺满的锚点（页面教程的 none 标记与探针要的语义属性）。
+// core 能力 ∩ entry 的声明）。画面上只有一个不可见、铺满的锚点（探针要的语义属性）。
 // - 歌曲磁贴 → 聚焦卡（播放 / 入队，专辑与其他歌手的链接推入下一层）；专辑磁贴单击进入专辑（被点的专辑是起点磁贴）。
 // - 过滤只筛专辑名（core 约定），热门歌曲不参与；过滤生效时退化为有限拼贴，热门歌曲的 rank 离缝最近。
 // - 「加入热门歌曲」的条数提示显示在缝底（不走 toast）；本地歌手的实体编辑在缝的「⋯ 更多」，用宿主对话框。
@@ -190,12 +190,11 @@ const BravaisArtist: React.FC<LibraryArtistSurfaceProps> = ({
     }), [callbacks, entries, focus.initialKey, isActive, items, mode, popTo, nowPlayingKey, queuedKeys, seam, sessionKey, wall]);
     useBravaisLayerRegistration('top', layer, isPresent);
 
-    // 不可见的锚点：铺满但不接指针，画面全在 stage 里。Ponder 的页面标记（bravais-wall）要有尺寸才参与解析。
+    // 不可见的锚点：铺满但不接指针，画面全在 stage 里。
     return (
         <div
             data-library-renderer="bravais"
             data-library-surface="artist"
-            data-ponder-page-scope="bravais-wall"
             data-bravais-layer={sessionKey}
             data-bravais-mode={mode}
             aria-hidden

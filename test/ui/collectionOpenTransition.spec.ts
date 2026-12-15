@@ -18,7 +18,7 @@ import { installBaseState, mockKugouApi, openApp, svgDataUrl } from './helpers/a
 test.use({ serviceWorkers: 'block' });
 
 const HOME_CARD = '[data-grid3d-index="0"]';
-const PAGE = '[data-ponder-page-scope="grid-view-page"]';
+const PAGE = '[data-library-renderer="grid"][data-library-surface="collection"]';
 
 type Frame = {
     t: number;

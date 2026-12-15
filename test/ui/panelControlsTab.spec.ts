@@ -102,7 +102,7 @@ test('steps lyric modes with the arrows and opens the full list from the name', 
     expect(await readVisualizerMode(page)).toBe('classic');
 
     // 右箭头逐个前进：注册表顺序里 classic 的下一个。
-    const lyricRow = page.locator('[data-ponder="lyric-style"] > div').first();
+    const lyricRow = page;
     await lyricRow.getByRole('button', { name: '歌词样式 +' }).click();
     await page.waitForTimeout(200);
     expect(await readVisualizerMode(page)).toBe('cadenza');
@@ -136,7 +136,7 @@ test('shows the word segmentation button only for the modes built from word spli
     await openControlsTab(page);
     expect(await readVisualizerMode(page)).toBe('classic');
 
-    const lyricRow = page.locator('[data-ponder="lyric-style"] > div').first();
+    const lyricRow = page;
     const segmentationButton = lyricRow.getByRole('button', { name: '歌词分词调整' });
 
     // classic 在注册表里标了 usesWordSegmentation。
@@ -237,7 +237,7 @@ test('steps straight through sonnet without an interstitial dialog', async ({ pa
     });
     await page.waitForTimeout(300);
 
-    const lyricRow = page.locator('[data-ponder="lyric-style"] > div').first();
+    const lyricRow = page;
     await lyricRow.getByRole('button', { name: `歌词样式 ${stepDirection}` }).click();
     await page.waitForTimeout(400);
 

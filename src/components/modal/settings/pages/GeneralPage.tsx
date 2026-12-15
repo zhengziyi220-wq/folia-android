@@ -1,14 +1,12 @@
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useShallow } from 'zustand/react/shallow';
 import { useAndroidLayoutSettingsStore } from '../../../../stores/useAndroidLayoutSettingsStore';
 import { IS_ANDROID_WEBVIEW } from '../../../../utils/platform';
 import type { AppLanguagePreference } from '../../../../i18n/config';
 import { useAudioSettingsStore } from '../../../../stores/useAudioSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
 import { useDesktopSettingsStore } from '../../../../stores/useDesktopSettingsStore';
-import { selectPonderSettingsSnapshot, usePonderStore } from '../../../../stores/usePonderStore';
 import { useSettingsModalStore } from '../../../../stores/useSettingsModalStore';
 import { Button, Group, Reveal, Row, Segmented, Select, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { FoundUpdateRow } from './FoundUpdateRow';
@@ -19,13 +17,11 @@ import { useAppUpdateStore } from '../../../../stores/useAppUpdateStore';
 
 // src/components/modal/settings/pages/GeneralPage.tsx
 // The 通用 page: the interface language, what the app does when it starts and how its window
-// buttons show, the desktop app's update check (with the new version, once one is found), and the
-// hints of the Ponder tutorials.
+// buttons show, and the desktop app's update check (with the new version, once one is found).
 
 const LANGUAGE: SettingsGroupDef = { id: 'languageSettings', titleKey: 'options.languageSettings' };
 const LAUNCH: SettingsGroupDef = { id: 'labWindowAndTools', titleKey: 'options.settingsHeadingLaunch' };
 const UPDATE: SettingsGroupDef = { id: 'updateCheck', titleKey: 'options.updateCheck' };
-const PONDER: SettingsGroupDef = { id: 'ponderHints', titleKey: 'options.ponderHints' };
 // Android 外壳：只有 Capacitor WebView 里这些开关才有意义（桌面上整组不渲染）。
 const ANDROID_SHELL: SettingsGroupDef = { id: 'androidShell', titleKey: 'options.settingsHeadingAndroid' };
 
@@ -38,8 +34,6 @@ const O = {
     androidUpdatePrompt: option(UPDATE, 'appUpdatePromptEnabled', 'appUpdate.promptEnabled'),
     autoUpdate: option(UPDATE, 'enableAutoUpdate', 'options.enableAutoUpdate', { electronOnly: true }),
     updateChannel: option(UPDATE, 'updateChannel', 'options.updateChannel', { electronOnly: true }),
-    ponderHints: option(PONDER, 'ponderHintVisibility', 'options.ponderHints'),
-    ponderTouchButton: option(PONDER, 'ponderTouchButton', 'options.ponderTouchButton'),
     androidAdaptiveDisplay: option(ANDROID_SHELL, 'adaptiveDisplay', 'options.adaptiveDisplay'),
     androidKeepScreenOn: option(ANDROID_SHELL, 'keepScreenOn', 'options.keepScreenOn'),
     androidPhoneFit: option(ANDROID_SHELL, 'phoneFit', 'options.phoneFit'),
@@ -102,7 +96,6 @@ const GeneralPage: React.FC = () => {
     const setAutoPlay = useAudioSettingsStore(state => state.handleToggleAutoPlayOnLaunch);
     const titlebarButtons = usePlayerChromeSettingsStore(state => state.alwaysShowMainWindowTitlebar);
     const setTitlebarButtons = usePlayerChromeSettingsStore(state => state.handleToggleAlwaysShowMainWindowTitlebar);
-    const ponder = usePonderStore(useShallow(selectPonderSettingsSnapshot));
 
     const resolvedLanguage = i18n.resolvedLanguage;
     const resolvedLanguageLabel = resolvedLanguage === 'zh-TW'
@@ -242,23 +235,6 @@ const GeneralPage: React.FC = () => {
                     </Row>}
                 </Group>
             )}
-
-            <Group def={PONDER}>
-                <Row option={O.ponderHints} hint={t('options.ponderHintsDesc')}>
-                    <Segmented
-                        value={ponder.ponderHintVisibility}
-                        options={[
-                            { value: 'always', label: t('options.ponderHintsAlways') },
-                            { value: 'unseen', label: t('options.ponderHintsUnseen') },
-                            { value: 'off', label: t('options.ponderHintsOff') },
-                        ]}
-                        onChange={ponder.setPonderHintVisibility}
-                    />
-                </Row>
-                <Row option={O.ponderTouchButton} hint={t('options.ponderTouchButtonDesc')}>
-                    <Toggle checked={ponder.showPonderTouchButton} onChange={ponder.setShowPonderTouchButton} />
-                </Row>
-            </Group>
         </>
     );
 };

@@ -39,7 +39,6 @@ export const LocalTrackSortMenu: React.FC<LocalTrackSortMenuProps> = ({ field, o
     return (
         <div
             ref={containerRef}
-            data-ponder="local-track-sorting"
             className="relative shrink-0"
             // Escape, with the focus on the button or in the list, closes the list and nothing else.
             onKeyDown={(event) => {

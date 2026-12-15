@@ -89,7 +89,6 @@ const LyricFileButton: React.FC<LyricFileButtonProps> = ({ isDaylight, onImportL
             <PanelButton
                 grow
                 icon={ArrowDownUp}
-                data-ponder-panel-source-lyrics-file
                 onClick={() => setIsOpen(true)}
                 aria-haspopup="dialog"
             >

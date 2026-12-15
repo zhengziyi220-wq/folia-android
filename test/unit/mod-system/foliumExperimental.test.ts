@@ -37,9 +37,8 @@ import type { FoliumRemoteActionsDef, FoliumRemoteActionsHandle } from '@/mods/f
 import { getOnlineMusicProvider } from '@/services/onlineMusic/providerRegistry';
 import { omni } from '@/services/onlineMusic/omni';
 import { applyOmniAudioHook, applyOmniLyricsHook } from '@/services/hostExtensionHooks';
-import { findPonderTarget } from '@/components/ponder/ponderRegistry';
 import i18n from '@/i18n/config';
-import { createFoliumExperimental, ponderTargetsRegistry } from '@/mods/folium/experimental';
+import { createFoliumExperimental } from '@/mods/folium/experimental';
 import { omniProvidersRegistry } from '@/mods/folium/registries/omniProviders';
 import { foliumProviderId, isFoliumProviderId } from '@/mods/folium/omni/providerIds';
 import { remoteActionsRegistry } from '@/mods/folium/registries/remoteActions';
@@ -51,8 +50,8 @@ import { clearFoliumOldNames, useFoliumOldNameStore } from '@/mods/folium/deprec
 
 // test/unit/mod-system/foliumExperimental.test.ts
 // The opt-in surfaces: a mod Omni provider adapted to the host contract, the
-// Omni result hooks, Ponder targets, and the gate that keeps all of them out of
-// reach without the manifest opt-in.
+// Omni result hooks, and the gate that keeps all of them out of reach without
+// the manifest opt-in.
 
 const mod = (overrides: Partial<ModRuntimeInfo> = {}): ModRuntimeInfo => ({
     id: 'mod-a', name: 'A', version: '1.0.0', author: null, description: null, permissions: [],
@@ -62,7 +61,6 @@ const mod = (overrides: Partial<ModRuntimeInfo> = {}): ModRuntimeInfo => ({
 
 afterEach(() => {
     omniProvidersRegistry.unregisterAll('mod-a');
-    ponderTargetsRegistry.unregisterAll('mod-a');
     remoteActionsRegistry.unregisterAll('mod-a');
     removeFoliumEventHandlers('mod-a');
     clearFoliumOldNames('mod-a');
@@ -227,109 +225,6 @@ describe('omni.hooks', () => {
             isPureMusic: false,
         });
         expect(lyrics.lyrics?.lines[0].fullText).toBe('HI');
-    });
-});
-
-describe('ponder.targets', () => {
-    const scene = {
-        id: 'intro',
-        titleKey: { 'zh-CN': '认识面板', en: 'Meet the panel' },
-        action: { kind: 'openUrl', url: 'https://example.com', labelKey: 'Docs: open' },
-        anchors: {
-            panel: { kind: 'synthetic', rect: { left: 0.1, top: 0.1, width: 0.5, height: 0.5 }, role: 'surface', labelKey: { 'zh-CN': '面板', en: 'Panel' } },
-            box: { kind: 'synthetic', rect: { left: 0.2, top: 0.2, width: 0.1, height: 0.1 } },
-        },
-        steps: [
-            { kind: 'caption', textKey: { 'zh-CN': '按 {{mod}} + K 打开', en: 'Press {{mod}} + K to open' }, durationMs: 1000 },
-            { kind: 'pause', dwellMs: 200 },
-        ],
-    };
-
-    it('adds a namespaced target whose text reads through t()', () => {
-        ponderTargetsRegistry.register('mod-a', {
-            id: 'panel',
-            titleKey: 'My mod panel. With: punctuation',
-            category: 'playback',
-            hoverSelector: '[data-folium-entry="mod-a:panel"]',
-            scenes: [],
-        });
-        const target = findPonderTarget('mod-a:panel' as never);
-        expect(target).not.toBeNull();
-        expect(i18n.t(target!.titleKey)).toBe('My mod panel. With: punctuation');
-        ponderTargetsRegistry.unregisterAll('mod-a');
-        expect(findPonderTarget('mod-a:panel' as never)).toBeNull();
-    });
-
-    it('localizes every text field per language and interpolates {{mod}}', async () => {
-        const definition = { id: 'tour', titleKey: { 'zh-CN': '导览', en: 'Tour' }, summaryKey: 'Only one text', category: 'playback', hoverSelector: null, scenes: [scene] };
-        const before = JSON.stringify(definition);
-        ponderTargetsRegistry.register('mod-a', definition);
-        const target = findPonderTarget('mod-a:tour' as never)!;
-        const [localized] = target.scenes;
-        const caption = localized.steps[0] as { textKey: string };
-
-        await i18n.changeLanguage('zh-CN');
-        expect(i18n.t(target.titleKey)).toBe('导览');
-        expect(i18n.t(localized.titleKey)).toBe('认识面板');
-        expect(i18n.t(localized.anchors.panel.labelKey!)).toBe('面板');
-        expect(i18n.t(caption.textKey, { mod: 'Ctrl' })).toBe('按 Ctrl + K 打开');
-
-        await i18n.changeLanguage('en');
-        expect(i18n.t(target.titleKey)).toBe('Tour');
-        expect(i18n.t(target.summaryKey!)).toBe('Only one text');
-        expect(i18n.t(localized.action!.labelKey)).toBe('Docs: open');
-        expect(i18n.t(caption.textKey, { mod: '⌘' })).toBe('Press ⌘ + K to open');
-        // A language the label does not name falls back like every other mod label.
-        await i18n.changeLanguage('in');
-        expect(i18n.t(localized.titleKey)).toBe('认识面板');
-        await i18n.changeLanguage('en');
-
-        expect(localized.anchors.box.labelKey).toBeUndefined();
-        // A mod's panel is drawn as a bare frame unless it names a host skeleton.
-        expect(localized.anchors.panel.surfaceKind).toBe('plain');
-        expect(localized.anchors.box.surfaceKind).toBeUndefined();
-        expect(JSON.stringify(definition)).toBe(before);
-
-        ponderTargetsRegistry.unregisterAll('mod-a');
-        expect(i18n.hasResourceBundle('en', 'folium-ponder/mod-a/tour')).toBe(false);
-    });
-
-    it('rejects a text field that is neither text nor a label', () => {
-        expect(() => ponderTargetsRegistry.register('mod-a', {
-            id: 'bad',
-            titleKey: 'Fine',
-            category: 'playback',
-            hoverSelector: null,
-            scenes: [{ ...scene, steps: [{ kind: 'caption', textKey: 42, durationMs: 1 }] }],
-        })).toThrow(/scenes\[0\]\.steps\[0\]\.textKey/);
-        expect(findPonderTarget('mod-a:bad' as never)).toBeNull();
-    });
-
-    it('reads a throwing isAvailable as "applies" and reports it under its mod', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        ponderTargetsRegistry.register('mod-a', {
-            id: 'moody',
-            titleKey: 'Moody',
-            category: 'playback',
-            hoverSelector: null,
-            isAvailable: () => { throw new Error('target boom'); },
-            scenes: [
-                { ...scene, isAvailable: () => { throw new Error('scene boom'); } },
-                { ...scene, id: 'off', isAvailable: () => false },
-            ],
-        });
-        const target = findPonderTarget('mod-a:moody' as never)!;
-        // The host's own tests are `=== false`, `!== false` and `?? candidate` (PonderRelatedTargets.tsx):
-        // undefined reads as "applies" in all three.
-        expect(target.isAvailable!()).toBeUndefined();
-        expect(target.scenes[0].isAvailable!()).toBeUndefined();
-        expect(target.scenes[1].isAvailable!()).toBe(false);
-        expect(getFoliumIssues('mod-a')).toMatchObject([
-            { where: 'ponder target mod-a:moody isAvailable', message: 'target boom' },
-            { where: 'ponder target mod-a:moody scene intro isAvailable', message: 'scene boom' },
-        ]);
-        clearFoliumIssues('mod-a');
-        warn.mockRestore();
     });
 });
 

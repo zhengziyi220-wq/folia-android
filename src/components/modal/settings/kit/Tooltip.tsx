@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { markHoverTooltipShown } from '../../../../stores/useHoverTooltipStore';
 import { useSettingsKitTheme } from './kitTheme';
 import { KIT_MOTION, kitTransition, useKitReducedMotion } from './motion';
 import { POPOVER_GUTTER, placePopover, type PopoverPlace } from './popoverPlace';
@@ -11,9 +10,8 @@ import { POPOVER_GUTTER, placePopover, type PopoverPlace } from './popoverPlace'
 // wraps, shown after the pointer has rested on the part and at once when the keyboard reaches it.
 // It draws outside the settings window, so it takes light or dark from the kit theme, and it is
 // placed against the screen: over the part, or under it where the screen ends too soon, and moved
-// in where it would pass the screen's edge. While it is up the ponder hint capsule steps aside (useHoverTooltipStore);
-// any key takes it down, so holding G to ponder shows the capsule's progress again. A key pressed while the pointer
-// is still resting, before the label is up, stops it coming at all, so it never cuts into G already held.
+// in where it would pass the screen's edge. Any key takes it down; a key pressed while the pointer
+// is still resting, before the label is up, stops it coming at all.
 
 const MAX_WIDTH = 260;
 
@@ -66,13 +64,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ text, className, children }) =
             )
             : null);
     }, [shown, text]);
-    useEffect(() => {
-        if (!shown) {
-            return;
-        }
-        return markHoverTooltipShown();
-    }, [shown]);
-    // The part scrolling away under the label, or a key (Escape, or G held to ponder the part), takes the label down;
+    // The part scrolling away under the label, or a key, takes the label down;
     // from the moment the pointer starts resting, so a key pressed before the label is up keeps it from coming.
     useEffect(() => {
         if (!shown && !waiting) {

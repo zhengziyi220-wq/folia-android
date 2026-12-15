@@ -1,7 +1,6 @@
 import React from 'react';
 import { Blend, Route, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { noteLoopButtonPress } from '../../../services/ponder/loopShuffleHint';
 import { useAutomixSettingsStore } from '../../../stores/useAutomixSettingsStore';
 import { useAudioSettingsStore } from '../../../stores/useAudioSettingsStore';
 import { openHifiSignalPath } from '../../hifi/hifiPanelStore';
@@ -39,10 +38,7 @@ const SoundTiles: React.FC<SoundTilesProps> = ({ loopMode, onToggleLoop, loopTog
                 label={t(`player.${loopModeLabelName(loopMode)}`)}
                 lit={loopMode !== 'off'}
                 disabled={loopToggleDisabled}
-                onClick={(event) => {
-                    onToggleLoop(event);
-                    noteLoopButtonPress();
-                }}
+                onClick={onToggleLoop}
             />
             {hifiSignalPath ? (
                 // QuickTile 不收 className：外面包一层占两列，grid 让里面那层撑满。
@@ -70,7 +66,6 @@ const SoundTiles: React.FC<SoundTilesProps> = ({ loopMode, onToggleLoop, loopTog
                         icon={<SlidersHorizontal size={18} />}
                         label={t('ui.equalizerTitle')}
                         lit={isEqualizerOn}
-                        data-ponder="audio-equalizer"
                         onClick={openAudioEqualizer}
                     />
                 </>

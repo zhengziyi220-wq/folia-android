@@ -40,7 +40,7 @@ const openPlayerWithSong = async (page: Page) => {
     }, SONGS)).toBe(true);
     await page.reload();
     await waitForAppMounted(page);
-    await expect(page.locator('[data-ponder="player-bar"]')).toBeVisible();
+    await expect(page.locator('[data-folia-player-bar-expanded]')).toBeVisible();
 };
 
 /** 直接写播放状态：这里要的只是「从播放到暂停」那一下，不需要真的出声。 */
@@ -61,7 +61,7 @@ const readPlayerState = (page: Page) => page.evaluate(async (storePath) => {
 test('a tap on the capsule floats the row up without volume, and it folds away after 4 seconds or a tap elsewhere', async ({ page }) => {
     await openPlayerWithSong(page);
     await setPlayerState(page, 'PLAYING');
-    const capsule = page.locator('[data-ponder="player-bar"]');
+    const capsule = page.locator('[data-folia-player-bar-expanded]');
     await expect(quickActions(page)).toHaveCount(0);
 
     // 点在收起的胶囊正中偏下、进度条外的内边距上：这里浏览器会补发 click（点在进度条上不发），
@@ -91,7 +91,7 @@ test('a tap on the capsule floats the row up without volume, and it folds away a
 test('with the row up, a second tap on the capsule opens the command palette', async ({ page }) => {
     await openPlayerWithSong(page);
     await setPlayerState(page, 'PLAYING');
-    const capsule = page.locator('[data-ponder="player-bar"]');
+    const capsule = page.locator('[data-folia-player-bar-expanded]');
 
     await capsule.tap();
     await expect(quickActions(page)).toBeVisible();

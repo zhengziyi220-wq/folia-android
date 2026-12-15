@@ -28,7 +28,6 @@ import type { CommandSyntaxSpec } from './syntax/types';
 import type { PlaybackEntryView } from '../../stores/usePlaybackEntryViewStore';
 import type { GpuPreference } from '../../stores/useDesktopSettingsStore';
 import type { LocalSongAutoMatchSettingKey } from '../../stores/useLocalLibrarySettingsStore';
-import type { PonderHintVisibility } from '../../types/ponder';
 import type { LibraryWallLook } from '../../utils/libraryWallLook';
 import type { LibraryWallSeamStyle } from '../../utils/libraryWallSeamStyle';
 import type { LibraryWallSeamDirection } from '../../utils/libraryWallSeamDirection';
@@ -343,10 +342,6 @@ export type CommandPaletteSettingsContext = {
     /** Which way the bravais info strip opens (useLibraryWallLookStore.seamDirection: auto / auto-reverse / vertical / horizontal); read live. */
     libraryWallSeamDirection: () => LibraryWallSeamDirection;
     setLibraryWallSeamDirection: (direction: LibraryWallSeamDirection) => void;
-    ponderHintVisibility: PonderHintVisibility;
-    setPonderHintVisibility: (visibility: PonderHintVisibility) => void;
-    /** 触屏上那颗思索按钮显不显示。它是触屏唯一的入口，所以关掉是一个明确的选择。 */
-    togglePonderTouchButton: () => void;
     toggleRememberHomeCardPosition: () => void;
     startPlayerBottomBarPositioning: () => void;
     canStartPlayerBottomBarPositioning: boolean;

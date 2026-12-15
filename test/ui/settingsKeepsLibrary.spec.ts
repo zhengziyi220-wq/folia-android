@@ -12,7 +12,7 @@ import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
 test.use({ screenshot: 'only-on-failure' });
 
 const homeLayer = (page: Page) => page.locator('[data-wall-handoff-layer="home"]');
-const settingsDialog = (page: Page) => page.locator('[data-ponder-page-scope="settings-page"]');
+const settingsDialog = (page: Page) => page.locator('[data-folia-settings-overlay="true"]');
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const focusedTitle = (page: Page) => page.locator('[data-grid3d-slider] + div h3');
 /** visualizer 挂着没有：它是播放页视觉层里唯一的子树。 */

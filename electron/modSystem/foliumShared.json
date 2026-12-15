@@ -75,7 +75,6 @@
     "experimental": {
         "omniProviders": "omni.providers",
         "omniHooks": "omni.hooks",
-        "ponderTargets": "ponder.targets",
         "playerLayout": "player.layout",
         "remoteActions": "remote.actions",
         "platformRaw": "platform.raw"

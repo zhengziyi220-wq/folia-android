@@ -72,8 +72,6 @@ const PlayerControlSlotButton: React.FC<PlayerControlSlotButtonProps> = ({
     return (
         <button
             type="button"
-            // 思索教程按它认这个槽位放的是哪个动作。纯标记，不参与任何行为。
-            data-ponder-slot={actionId}
             data-folia-player-bar-slot="true"
             onClick={(e) => {
                 e.stopPropagation();

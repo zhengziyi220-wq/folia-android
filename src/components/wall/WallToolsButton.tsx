@@ -29,7 +29,7 @@ import './WallToolsButton.css';
 // 从 LatticeFocusButton 抽出（实测反馈 1），条目的行组件在 WallToolsRows。
 // 翻牌交接（设计稿 §7「进入队列」）：App 在首页层与 Lattice 之上挂一个 WallToolsDock，两面墙的按钮都「认领」进同一个
 // dock、由它画出唯一的一颗——进 / 出 Lattice 时按钮节点不重建、原地不动，只换条目与帮助（idPrefix 变了就先收起面板）。
-// 没有 dock 的地方（组件探针、Ponder 的合成界面）照旧就地渲染。
+// 没有 dock 的地方（组件探针）照旧就地渲染。
 
 export type { WallToolsEntry, WallToolsQuickAction };
 

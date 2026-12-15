@@ -85,7 +85,7 @@ export const KeyCapture: React.FC<KeyCaptureProps> = ({ value, onChange, validat
         const handleKeyDown = (event: KeyboardEvent) => {
             // Capture phase, and it stops here: the app's own keys listen for exactly the kind of
             // press that is being recorded. The listeners put on `window` in this phase before this
-            // one still run first: Ponder's two see the mark on the button and leave the key alone
+            // one still run first: they see the mark on the button and leave the key alone
             // (isKeyCaptureTarget); the automix ring goes away on any key, as it is meant to.
             event.preventDefault();
             event.stopPropagation();

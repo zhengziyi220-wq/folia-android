@@ -201,8 +201,8 @@ const AudioEqualizerDialog: React.FC<AudioEqualizerDialogProps> = ({ isDaylight 
                 </label>
             )}
         >
-            {/* 这一层排窗口里的内容（至少和窗口一样高，多出的高度给推子），也让这扇对话框自己能被思索命中。 */}
-            <div data-ponder="audio-equalizer" className="flex min-h-full flex-col">
+            {/* 这一层排窗口里的内容（至少和窗口一样高，多出的高度给推子）。 */}
+            <div className="flex min-h-full flex-col">
                 <HifiBypassNotice />
                 <ExternalPlayerNotice />
                 <ModCurveNotice />

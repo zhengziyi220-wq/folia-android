@@ -1,7 +1,7 @@
 import type { SettingsSubviewId } from '../stores/useSettingsModalStore';
 
 // src/utils/settingsAnchorModel.ts
-// The places inside the settings that other code names: commands, Ponder scenes and links open the
+// The places inside the settings that other code names: commands and links open the
 // dialog on one of these. Each entry says which category's page the place is on, which a caller has
 // to know before that page exists. The id itself is carried by a group or a row of the page:
 // settingsAnchorCoverage.test.ts holds this table against the options the pages declare. The
@@ -44,7 +44,6 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
 
     // pages/GeneralPage
     languageSettings: { section: 'general' },
-    ponderHints: { section: 'general' },
 
     // pages/GeneralPage (start-up and window)
     labWindowAndTools: { section: 'general' },

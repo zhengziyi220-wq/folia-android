@@ -495,7 +495,7 @@ describe('helpers on the folium object', () => {
         const optedIn = (generation: number): ModRuntimeInfo => ({
             ...mod('helpers-closed-all', keeperUrl(generation)),
             permissions: ['stageLayers'],
-            experimental: ['omni.providers', 'omni.hooks', 'ponder.targets'],
+            experimental: ['omni.providers', 'omni.hooks', 'remote.actions'],
         });
         await reconcileFoliumClients([optedIn(3)], 'main');
         const old = keptFolium();
@@ -514,7 +514,7 @@ describe('helpers on the folium object', () => {
             refused.push(`registries.${name}.register`);
         });
         const experimental = old.experimental as unknown as Record<string, Register & { on: (type: string, handler: () => void) => () => void }>;
-        ['omni.providers', 'ponder.targets'].forEach((name) => {
+        ['omni.providers', 'remote.actions'].forEach((name) => {
             expect(experimental[name].register({ id: 'late' }).id).toBe('helpers-closed-all:late');
             refused.push(`experimental ${name}.register`);
         });
@@ -526,8 +526,8 @@ describe('helpers on the folium object', () => {
         });
         // Nothing of the mod is in any registry, the experimental ones included, and no hook of it listens.
         const registries = listFoliumHostRegistries();
-        // The kinds of the table, and the three experimental registries.
-        expect(registries).toHaveLength(FOLIUM_KIND_NAMES.length + 3);
+        // The kinds of the table, and the two experimental registries.
+        expect(registries).toHaveLength(FOLIUM_KIND_NAMES.length + 2);
         registries.forEach((registry) => {
             expect(registry.list().filter((entry) => entry.modId === 'helpers-closed-all')).toEqual([]);
         });

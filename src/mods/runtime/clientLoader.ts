@@ -101,7 +101,7 @@ const loadApi = () => {
     return apiPromise;
 };
 
-// Experimental surfaces (Omni providers/hooks, Ponder targets): main window only, on first opt-in.
+// Experimental surfaces (Omni providers/hooks, remote actions, platform.raw): main window only, on first opt-in.
 const loadExperimental = () => {
     experimentalPromise ??= Promise.all([import('../folium/experimental'), loadApi()]).then(([module, api]) => {
         api.addFoliumTeardownRegistries(module.EXPERIMENTAL_REGISTRIES);

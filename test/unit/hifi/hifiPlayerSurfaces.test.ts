@@ -471,7 +471,6 @@ describe('the HiFi player surfaces', () => {
         it('keeps the loop, automix and effects tiles on the web route', () => {
             draw(tiles());
             expect(place.querySelectorAll('button')).toHaveLength(3);
-            expect(place.querySelector('[data-ponder="audio-equalizer"]')).not.toBeNull();
         });
 
         it('puts one signal path tile over two columns in place of automix and effects on HiFi', () => {
@@ -479,7 +478,6 @@ describe('the HiFi player surfaces', () => {
             draw(tiles());
             const buttons = place.querySelectorAll('button');
             expect(buttons).toHaveLength(2);
-            expect(place.querySelector('[data-ponder="audio-equalizer"]')).toBeNull();
             expect(buttons[1].closest('.col-span-2')).not.toBeNull();
             // Lit: the path is bit-perfect.
             expect(buttons[1].className).toContain('bg-[var(--st-raise)]');

@@ -17,7 +17,6 @@ export const TEST_FILE_READS = [
     { file: 'test/unit/dedicatus/contracts/desktopPreferences.test.ts', kind: 'contract', reads: 'D510：useDesktopSettingsStore.ts 导出的桌面偏好键，再扫 src 下别处有没有直接写这些键' },
     { file: 'test/unit/dedicatus/contracts/ipc.test.ts', kind: 'contract', reads: 'D605：scanIpc.mjs 登记的守卫工厂所在文件，核对工厂还在校验来源' },
     { file: 'test/unit/dedicatus/contracts/packageIndependence.test.ts', kind: 'contract', reads: 'D308：packages/ 下每个包的源文件和 package.json，核对只 import 包内文件和 node: 模块、没有运行时依赖' },
-    { file: 'test/unit/dedicatus/contracts/ponderSelectors.test.ts', kind: 'contract', reads: 'D515：src 下思索模块以外的全部源文件，核对 ponderRegistry 的选择器依赖的属性还挂在组件上' },
     { file: 'test/unit/dedicatus/contracts/providerRegistration.test.ts', kind: 'contract', reads: 'D122：providerRegistry.ts 的注册行、sources/*/mod.json、UPSTREAMS.md 和各音源 README.md，核对每个平台在各登记处都有' },
     { file: 'test/unit/dedicatus/eslintRules.test.ts', kind: 'contract', reads: 'D604：credentialWriters.mjs 登记的文件，核对登记的凭据写入函数还定义在里面' },
     { file: 'test/unit/dedicatus/graphChecks.test.ts', kind: 'contract', reads: 'D190：rules.mjs 的 GLOB_PINNED_REGISTRIES 登记的文件，核对它们还用相对路径的 import.meta.glob 收集文件' },

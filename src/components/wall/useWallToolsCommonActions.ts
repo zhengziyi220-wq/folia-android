@@ -9,7 +9,7 @@ import { useWallToolsHost, type WallToolsHostSnapshot } from './wallToolsHost';
 
 // src/components/wall/useWallToolsCommonActions.ts
 // 墙面工具面板里与墙无关的公共部分（两面墙一样）：快捷排的洗牌、主题、队列、播放器、设置五格，以及音量滑条。
-// 动作来自宿主（wallToolsHost，App 经 WallToolsDockHost 提供）；没有宿主时（组件探针、Ponder 合成界面）洗牌、主题、
+// 动作来自宿主（wallToolsHost，App 经 WallToolsDockHost 提供）；没有宿主时（组件探针）洗牌、主题、
 // 播放器、设置四格跳过，队列格照画但禁用，音量照常读写音量 store、只是拖动时不预览。
 // 队列格开合面板上方的队列浮岛（WallToolsQueueIsland）：开合记在 useLatticeSettingsStore.wallToolsQueueIslandOpen，
 // 私人 FM 下禁用、浮岛不显示（偏好保留，FM 结束后照旧展开）。

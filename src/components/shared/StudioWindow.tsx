@@ -50,8 +50,6 @@ type StudioWindowProps = {
     isDaylight: boolean;
     /** Gives the accent. */
     theme?: Theme;
-    /** The lesson marker of the window, for Ponder. */
-    ponderId?: string;
 };
 
 /** Where the window comes from: a little lower and a little smaller. It leaves a shorter way. */
@@ -59,7 +57,7 @@ const ARRIVE_FROM = { opacity: 0, y: 12, scale: 0.985 };
 const LEAVE_TO = { opacity: 0, y: 8, scale: 0.99 };
 
 export const StudioWindow: React.FC<StudioWindowProps> = ({
-    title, onBack, backLabel, slot, actions, stage, children, over, onOverClose, isDaylight, theme, ponderId,
+    title, onBack, backLabel, slot, actions, stage, children, over, onOverClose, isDaylight, theme,
 }) => {
     const reduced = useKitReducedMotion();
     // False from the moment the window starts to leave: nothing in it can be used then, and the
@@ -184,7 +182,6 @@ export const StudioWindow: React.FC<StudioWindowProps> = ({
                 aria-labelledby={titleId}
                 tabIndex={-1}
                 inert={!isPresent}
-                data-ponder={ponderId}
                 onKeyDown={keepTabInside}
                 initial={ARRIVE_FROM}
                 animate={{ opacity: 1, y: 0, scale: 1, transition: kitTransition('unfold', reduced) }}

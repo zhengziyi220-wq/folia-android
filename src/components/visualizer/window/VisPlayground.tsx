@@ -671,7 +671,6 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
                 backLabel={t('ui.back')}
                 isDaylight={isDaylight}
                 theme={baseTheme}
-                ponderId="vis-playground"
                 stage={stage}
                 over={fontPicker}
                 onOverClose={() => setFontPickerTarget('none')}

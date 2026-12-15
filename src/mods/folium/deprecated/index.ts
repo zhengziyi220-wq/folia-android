@@ -2,7 +2,6 @@ import type { ModRuntimeInfo } from '../../types';
 import type { FoliumClientApi, FoliumClock, FoliumContextKind, FoliumDisposer, FoliumSettingAccess } from '../contract';
 import { FOLIUM_EVENT_TYPES } from '../eventTypes';
 import { FOLIUM_KIND_NAMES, type FoliumKindName } from '../kinds';
-import { FOLIUM_EXPERIMENTAL } from '../shared';
 import { FOLIUM_OLD_CLIENT_NAMES as OLD, FOLIUM_OLD_REGISTRY_NAMES, foliumOldNameAdvice, type FoliumOldName } from './oldNames';
 import { noteFoliumOldName } from './warnings';
 
@@ -167,16 +166,6 @@ const renameOldMount = (text: string, warn: Warn): string => {
     return renamed;
 };
 
-/* A Ponder target with the old container name renamed in its selectors (`hoverSelector`, a dom anchor's `selector`). */
-const renameOldMountIn = (value: unknown, warn: Warn, key?: string): unknown => {
-    if (typeof value === 'string') return key === 'hoverSelector' || key === 'selector' ? renameOldMount(value, warn) : value;
-    if (Array.isArray(value)) return value.map((item) => renameOldMountIn(item, warn));
-    if (value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
-        return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, renameOldMountIn(item, warn, name)]));
-    }
-    return value;
-};
-
 /*
  * A definition as the registry of `kind` takes it now: its mounts get contexts with the old names, a
  * tuning's `params` is its `settings`, and a style's CSS names progress buttons by their container name now.
@@ -230,31 +219,6 @@ const gateInternals = (available: Record<string, unknown> | null, mod: ModRuntim
         },
     })
 );
-
-/*
- * `folium.experimental` as the mod's own (the gate api.ts built), except that a Ponder target's selectors get
- * the new container name. The proxy's own target is empty, so what it reports for a key is the gate's with
- * `configurable` set: a proxy may not report a key its target lacks as non-configurable.
- */
-const withOldExperimentalNames = (experimental: Record<string, unknown>, warn: Warn) => {
-    let ponderTargets: unknown = null;
-    const read = (property: string | symbol, surface: unknown) => {
-        if (property !== FOLIUM_EXPERIMENTAL.ponderTargets) return surface;
-        ponderTargets ??= Object.freeze({
-            register: (def: unknown) => (surface as { register: (def: unknown) => unknown }).register(renameOldMountIn(def, warn)),
-        });
-        return ponderTargets;
-    };
-    return new Proxy({}, {
-        get: (_target, property) => read(property, Reflect.get(experimental, property)),
-        has: (_target, property) => Reflect.has(experimental, property),
-        ownKeys: () => Reflect.ownKeys(experimental),
-        getOwnPropertyDescriptor: (_target, property) => {
-            const descriptor = Reflect.getOwnPropertyDescriptor(experimental, property);
-            return descriptor && { ...descriptor, value: read(property, descriptor.value), configurable: true };
-        },
-    });
-};
 
 /**
  * The `folium` object `api` with the client names Folium 2 removed, for the mod `mod`. Each old name is said
@@ -313,7 +277,7 @@ export const addOldClientNames = async (
                 return api.events.on(type, handler, options);
             }) as FoliumClientApi['events']['on'],
         }),
-        experimental: withOldExperimentalNames(api.experimental, warn),
+        experimental: api.experimental,
         internals: gateInternals(await loadInternals(mod, context), mod, context, warn),
     });
 };

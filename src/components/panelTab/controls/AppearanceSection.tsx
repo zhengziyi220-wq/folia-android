@@ -31,7 +31,6 @@ import { useTypographySettingsStore } from '../../../stores/useTypographySetting
 import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSettingsStore';
 import { useSettingsModalStore } from '../../../stores/useSettingsModalStore';
 import { selectDisplayPlayerState, usePlaybackStore } from '../../../stores/usePlaybackStore';
-import { usePonderStore } from '../../../stores/usePonderStore';
 import { Toggle, type PictureState } from '../../modal/settings/kit';
 import SceneRow from '../../scenes/settings/SceneRow';
 
@@ -131,10 +130,6 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
         if (next === 'style' || next === 'background') {
             setPictureTheme(held => panelPictureTheme(held, pageTheme, { playing: isPlaying, pickerOpens: true }));
         }
-        if (next !== null) {
-            // The rows' Ponder hint, if it is showing, would lie over the picker (lyricStyle.target.ts keeps it away while one is open).
-            usePonderStore.getState().setHoveredTargetId(null);
-        }
     };
     const previewClock = usePreviewClock({ mode: visualizerMode, paused: !picturesOpen });
     const visualizerTunings = useVisualizerTunings();
@@ -211,100 +206,97 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
 
     return (
         <div>
-            {/* 思索「歌词样式」的埋点：两行一起算，因为那一章讲的就是歌词和背景各选各的。 */}
-            <div data-ponder="lyric-style">
-                <LyricPreviewProvider
-                    clock={previewClock}
-                    theme={pictureTheme.theme}
-                    isDaylight={pictureTheme.isDaylight}
-                    look={pictureLook}
-                    background={pictureBackground}
-                    making={panelMakesImages({ playing: isPlaying, pickerOpen: picturesOpen })}
-                >
-                    <SceneRow
-                        open={openPicker === 'scene'}
-                        onOpenChange={open => changeOpenPicker(open ? 'scene' : null)}
-                        onOpenMore={openSceneSettings}
-                    />
-                    <ModeStepperRow<VisualizerMode>
-                        value={randomEnabled ? RANDOM_VISUALIZER_CHOICE : visualizerMode}
-                        options={visualizerOptions}
-                        onSelect={mode => selectLyricStyleChoice(mode, onVisualizerModeChange)}
-                        onStep={stepVisualizerMode}
-                        renderGlyph={drawLyricStyleChoiceGlyph}
-                        renderPicture={drawLyricStyleChoice}
-                        caption={t('ui.animationMode')}
-                        moreLabel={t('ui.moreSettings')}
-                        onOpenMore={openVisualizerSettings}
-                        open={openPicker === 'style'}
-                        onOpenChange={open => changeOpenPicker(open ? 'style' : null)}
-                        aside={(
+            <LyricPreviewProvider
+                clock={previewClock}
+                theme={pictureTheme.theme}
+                isDaylight={pictureTheme.isDaylight}
+                look={pictureLook}
+                background={pictureBackground}
+                making={panelMakesImages({ playing: isPlaying, pickerOpen: picturesOpen })}
+            >
+                <SceneRow
+                    open={openPicker === 'scene'}
+                    onOpenChange={open => changeOpenPicker(open ? 'scene' : null)}
+                    onOpenMore={openSceneSettings}
+                />
+                <ModeStepperRow<VisualizerMode>
+                    value={randomEnabled ? RANDOM_VISUALIZER_CHOICE : visualizerMode}
+                    options={visualizerOptions}
+                    onSelect={mode => selectLyricStyleChoice(mode, onVisualizerModeChange)}
+                    onStep={stepVisualizerMode}
+                    renderGlyph={drawLyricStyleChoiceGlyph}
+                    renderPicture={drawLyricStyleChoice}
+                    caption={t('ui.animationMode')}
+                    moreLabel={t('ui.moreSettings')}
+                    onOpenMore={openVisualizerSettings}
+                    open={openPicker === 'style'}
+                    onOpenChange={open => changeOpenPicker(open ? 'style' : null)}
+                    aside={(
+                        <QuickControlChip
+                            label={t(`animation.${theme.animationIntensity}`)}
+                            title={`${t('ui.animationIntensity')}: ${t(`animation.${theme.animationIntensity}`)}`}
+                            onClick={cycleAnimationIntensity}
+                        />
+                    )}
+                    params={randomEnabled ? (
+                        <>
+                            {/* 这首歌抽到的样式：点一下从随机池里另抽一种。 */}
                             <QuickControlChip
-                                label={t(`animation.${theme.animationIntensity}`)}
-                                title={`${t('ui.animationIntensity')}: ${t(`animation.${theme.animationIntensity}`)}`}
-                                onClick={cycleAnimationIntensity}
+                                label={getVisualizerModeLabel(visualizerMode, t)}
+                                title={`${t('options.randomVisualizerReroll')}: ${getVisualizerModeLabel(visualizerMode, t)}`}
+                                disabled={!randomPool.canReroll}
+                                onClick={randomPool.reroll}
                             />
-                        )}
-                        params={randomEnabled ? (
-                            <>
-                                {/* 这首歌抽到的样式：点一下从随机池里另抽一种。 */}
-                                <QuickControlChip
-                                    label={getVisualizerModeLabel(visualizerMode, t)}
-                                    title={`${t('options.randomVisualizerReroll')}: ${getVisualizerModeLabel(visualizerMode, t)}`}
-                                    disabled={!randomPool.canReroll}
-                                    onClick={randomPool.reroll}
-                                />
-                                <QuickControlChip
-                                    buttonRef={poolChipRef}
-                                    expanded={openPicker === 'pool'}
-                                    label={t('options.randomPoolChoose')}
-                                    title={`${t('options.randomPoolChoose')}: ${randomPool.countLabel}`}
-                                    onClick={() => changeOpenPicker(openPicker === 'pool' ? null : 'pool')}
-                                />
-                            </>
-                        ) : (usesWordSegmentation || hasStyleQuickControls) && (
-                            <>
-                                {usesWordSegmentation && (
-                                    <QuickControlToggle
-                                        active={hasSavedSegmentation}
-                                        label={t('commandPalette.commands.lyric-segmentation.title')}
-                                        onToggle={() => {
-                                            openCommandPaletteCommand(LYRIC_SEGMENTATION_COMMAND_ID);
-                                            onClosePanel?.();
-                                        }}
-                                    >
-                                        <WholeWord size={14} />
-                                    </QuickControlToggle>
-                                )}
-                                {styleQuickControls}
-                            </>
-                        )}
-                    />
-                    {/* The pool's layer stays mounted while it leaves (Popover); it opens from the chip above. */}
-                    <RandomPoolPicker
-                        anchorRef={poolChipRef}
-                        open={randomEnabled && openPicker === 'pool'}
-                        onClose={() => changeOpenPicker(null)}
-                        moreLabel={t('ui.moreSettings')}
-                        onOpenMore={openVisualizerSettings}
-                    />
+                            <QuickControlChip
+                                buttonRef={poolChipRef}
+                                expanded={openPicker === 'pool'}
+                                label={t('options.randomPoolChoose')}
+                                title={`${t('options.randomPoolChoose')}: ${randomPool.countLabel}`}
+                                onClick={() => changeOpenPicker(openPicker === 'pool' ? null : 'pool')}
+                            />
+                        </>
+                    ) : (usesWordSegmentation || hasStyleQuickControls) && (
+                        <>
+                            {usesWordSegmentation && (
+                                <QuickControlToggle
+                                    active={hasSavedSegmentation}
+                                    label={t('commandPalette.commands.lyric-segmentation.title')}
+                                    onToggle={() => {
+                                        openCommandPaletteCommand(LYRIC_SEGMENTATION_COMMAND_ID);
+                                        onClosePanel?.();
+                                    }}
+                                >
+                                    <WholeWord size={14} />
+                                </QuickControlToggle>
+                            )}
+                            {styleQuickControls}
+                        </>
+                    )}
+                />
+                {/* The pool's layer stays mounted while it leaves (Popover); it opens from the chip above. */}
+                <RandomPoolPicker
+                    anchorRef={poolChipRef}
+                    open={randomEnabled && openPicker === 'pool'}
+                    onClose={() => changeOpenPicker(null)}
+                    moreLabel={t('ui.moreSettings')}
+                    onOpenMore={openVisualizerSettings}
+                />
 
-                    <ModeStepperRow<VisualizerBackgroundMode>
-                        value={resolvedBackgroundMode}
-                        options={backgroundOptions}
-                        onSelect={setVisualizerBackgroundMode}
-                        onStep={stepBackgroundMode}
-                        renderGlyph={drawBackgroundGlyph}
-                        renderPicture={drawBackground}
-                        caption={t('options.visualizerBackgroundMode')}
-                        moreLabel={t('ui.moreSettings')}
-                        onOpenMore={openBackgroundSettings}
-                        open={openPicker === 'background'}
-                        onOpenChange={open => changeOpenPicker(open ? 'background' : null)}
-                        params={backgroundQuickControls}
-                    />
-                </LyricPreviewProvider>
-            </div>
+                <ModeStepperRow<VisualizerBackgroundMode>
+                    value={resolvedBackgroundMode}
+                    options={backgroundOptions}
+                    onSelect={setVisualizerBackgroundMode}
+                    onStep={stepBackgroundMode}
+                    renderGlyph={drawBackgroundGlyph}
+                    renderPicture={drawBackground}
+                    caption={t('options.visualizerBackgroundMode')}
+                    moreLabel={t('ui.moreSettings')}
+                    onOpenMore={openBackgroundSettings}
+                    open={openPicker === 'background'}
+                    onOpenChange={open => changeOpenPicker(open ? 'background' : null)}
+                    params={backgroundQuickControls}
+                />
+            </LyricPreviewProvider>
 
             {/* Only the switch turns it; the text names it for a screen reader. */}
             <div className="flex min-h-11 items-center gap-3 py-1.5">

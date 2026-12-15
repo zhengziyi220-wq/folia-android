@@ -10,7 +10,7 @@ import { hasBlockingWindow, hasOpenSheet } from '../../../src/utils/keyboardTarg
 // test/unit/shared/sheetKeyboard.test.ts
 // Who has the keyboard while a dialog is open. Each case needs a key pressed at one moment with
 // one thing focused, which nobody tries by hand on every dialog: Enter on a question, Enter with a
-// dialog over the home page, Tab with the Ponder stage over a dialog, and a dialog open before the
+// dialog over the home page, Tab with another keyboard window over a dialog, and a dialog open before the
 // app shell has its layer.
 
 let root: Root | null = null;
@@ -94,7 +94,7 @@ describe('a sheet', () => {
 
     it('leaves Tab alone while focus is in another window that has the keyboard', async () => {
         await render(sheet());
-        // The Ponder stage, opened over the sheet.
+        // Another keyboard window, opened over the sheet.
         const { button } = openKeyboardWindow();
         button.focus();
 

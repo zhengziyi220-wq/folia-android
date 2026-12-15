@@ -7,7 +7,7 @@ import { Tooltip } from '../../modal/settings/kit/Tooltip';
 // The panel's choice between a few options that are all in view: the tab row, the theme source,
 // light or dark. It is the settings kit's Segmented with what the panel needs on top: an icon or a
 // mark before the name, an option that shows its icon alone and says its name in a tooltip, a form
-// that fills its row, and attributes on each option for the tests and the lessons. The raised mark
+// that fills its row,. The raised mark
 // under the chosen option slides to a new choice.
 
 export type Segment<T extends string> = {
@@ -21,8 +21,6 @@ export type Segment<T extends string> = {
     disabled?: boolean;
     /** A tooltip in place of the name: why the option is out of reach. */
     tip?: string;
-    /** data-* attributes for the option's button. */
-    data?: Record<`data-${string}`, string>;
 };
 
 const SIZE = {
@@ -61,7 +59,6 @@ export const Segments = <T extends string>({ value, options, onChange, size = 'm
                     <Tooltip key={option.value} text={option.tip ?? (option.iconOnly ? option.label : undefined)} className={`flex ${share}`}>
                         <button
                             type="button"
-                            {...option.data}
                             aria-pressed={selected}
                             aria-label={option.iconOnly ? option.label : undefined}
                             aria-disabled={option.disabled || undefined}

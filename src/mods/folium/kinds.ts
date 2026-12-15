@@ -62,9 +62,9 @@ export const FOLIUM_KIND_NAMES = Object.freeze(Object.keys(FOLIUM_KINDS)) as rea
 
 /**
  * What a host container holds, for `data-folium-kind`. Together with
- * `data-folium-entry` (the namespaced registry id) it lets a Ponder target's
- * hoverSelector or `dom` anchor pick out one entry of a mod — the markup
- * inside is out of reach in a ShadowRoot, the container is not.
+ * `data-folium-entry` (the namespaced registry id) it lets a selector pick
+ * out one entry of a mod — the markup inside is out of reach in a
+ * ShadowRoot, the container is not.
  */
 export type FoliumEntryKind = { [Name in FoliumKindName]: keyof Kinds[Name]['mounts'] }[FoliumKindName];
 

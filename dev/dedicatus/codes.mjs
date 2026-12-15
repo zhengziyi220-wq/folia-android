@@ -110,7 +110,6 @@ export const CODES = {
     D512: { name: '外观配置码短键改名或删除', level: 'error' },
     D513: { name: 'Folium 稳定接口被删改', level: 'error' },
     D514: { name: '壁纸模式绕过桌面设置 store', level: 'error' },
-    D515: { name: 'Ponder 选择器依赖的属性不在源码里', level: 'error' },
     // 由 test/unit/dedicatus/contracts 下的契约测试检查
     D510: { name: '以主进程为准的设置被渲染层直接写', level: 'error' },
     // 彩蛋保留号（Dedicatus545），不分配给任何检查

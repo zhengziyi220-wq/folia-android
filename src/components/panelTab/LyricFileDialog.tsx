@@ -55,7 +55,7 @@ const LyricFileDialog: React.FC<LyricFileDialogProps> = ({
             subtitle={t(onImportChange ? 'lyricFile.description' : 'lyricFile.descriptionExportOnly')}
         >
             {/* A group keeps the space a settings page has above its first card; here the sheet's header is close above it. */}
-            <div data-ponder="lyric-file-dialog" className="-mt-4">
+            <div className="-mt-4">
                 {onImportChange && (
                     <Group def={IMPORT_GROUP}>
                         <Row

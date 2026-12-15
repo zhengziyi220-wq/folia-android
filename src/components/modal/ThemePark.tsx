@@ -171,7 +171,6 @@ const ThemePark: React.FC<ThemeParkProps> = ({
             backLabel={t('ui.back')}
             isDaylight={isDaylight}
             theme={appTheme}
-            ponderId="theme-park"
             slot={<ThemeParkHeaderSlot target={target} targetHint={targetHint} onTargetChange={setTarget} />}
             actions={<ThemeParkHeaderActions target={target} canSave={isNameValid} onReset={reset} onSave={handleSave} />}
             stage={(

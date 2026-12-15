@@ -240,14 +240,6 @@ suite 自己的外观操作（bravais 的缝等级、打开面板、定位正在
 - **怎么进命令列表**：命令文件不 import registry（会把默认 suite 的整套组件拉进命令面板的模块图），所以命令不是静态声明的：`library/app/installLibrarySuiteChromeCommands` 在 bootstrap 渲染前（只在主窗口）用 registry 的可用 suite 生成命令，经 `commandRegistry.setSuiteChromeCommands` 装进列表（重复调用替换上一批）。契约测试与拼音覆盖测试用同一个 `buildSuiteChromeCommands(listLibrarySuites())` 自己生成并检查。Vitest 与 dev-probe 不经过 bootstrap：组件用例要从命令面板执行外观动作时，探针里先调一次 `installLibrarySuiteChromeCommands()`（幂等）。
 - **执行键**：给不给 `executeShortcut` 的判断与其它命令相同（危险、不可撤销、要确认的不给）。装入时对整张列表做无前缀冲突检查，冲突直接抛错（启动即暴露）。`suite-chrome` 只在首页视图成立，与 `lattice`（Lattice 视图）、`player-surface`（播放页）互斥，可以复用它们的键（例如 Lattice「聚焦当前歌曲」的 `c`）；不同 suite 的外观动作同一时刻只有一套可用，彼此也可以同键。与全局命令（`n` 下一首、`l` 循环……）和同时可能出现的 grid / directory / artist surface 命令必须无前缀冲突。
 
-## 页面教程（Ponder）
-
-页面教程跟实际渲染的页面走，按可见的 `data-ponder-page-scope` 解析。网格首页、集合 / 歌手页和目录保留各自的教程标记；TUI 的 `home` / `collection` / `artist` 显式声明 `data-ponder-page-scope="none"`，表示当前页面没有教程；bravais 的这三个 surface 声明 `bravais-wall`（墙的页面教程，信息条 `bravais-seam` 作为本页组件挂在它下面）。某套 suite 回退到网格时，由网格页面的标记提供教程。
-
-显式的 `none` 与没有标记不同：`none` 返回空目标；缺失或未知标记仍按主视图回退。隐藏或尺寸为零的标记不参与解析；设置、帮助等上层页面可覆盖底下的页面，首次使用引导优先打开总览。
-
-`services/ponder/pagePonderTarget.ts` 的 `readCurrentPagePonderTarget()` 统一读取当前目标；它与 `resolvePagePonderTarget()`、`openCurrentPagePonder()` 都可能返回 `null`。空目标时，长按 Ctrl+G 不显示提示、不预热教程层、不启动计时，触屏和命令入口也不创建教程 session。新 suite 没有对应教程时，应显式声明 `none`，避免继承主视图的教程。
-
 ## 能力清单：哪些建议实现
 
 分级的意思：
@@ -465,7 +457,7 @@ account surface 只在 `pendingSwitch` 非空时渲染内容。它不是一页�
 **stage 与 surface 的分工**
 
 - `BravaisStage`（manifest 的 `stage`）拥有画面：墙（虚拟化的磁贴，最多约 400 张）、相机、缝（信息条 / 书脊 / 折叠三级开口，只开在 12×8 块的边界上；设置「信息条方向」为横向、自动且屏幕竖着、或自动（反向）且屏幕横着时开在块行之间）、翻牌、聚焦卡、键盘焦点、列表 / 目录树面板、表单态，以及外观动作的注册。
-- `BravaisHome` / `BravaisCollection` / `BravaisArtist` 订阅 core 的 binding，把数据投影成**层描述**（`BravaisLayer`：已投影的展示数据 + 身份稳定的回调，不放资源对象），经 `useBravaisLayerRegistration` 推进 suite 内的 `bravaisStageStore`（首页一个位、顶层一个位）；照常注册命令面板；自己只渲染不接指针的锚点（`data-ponder-page-scope="bravais-wall"`）。
+- `BravaisHome` / `BravaisCollection` / `BravaisArtist` 订阅 core 的 binding，把数据投影成**层描述**（`BravaisLayer`：已投影的展示数据 + 身份稳定的回调，不放资源对象），经 `useBravaisLayerRegistration` 推进 suite 内的 `bravaisStageStore`（首页一个位、顶层一个位）；照常注册命令面板；自己只渲染不接指针的锚点。
 - bravais 不声明 account surface：切换确认回退到 grid 的确认框，登录在共用的登录窗口里。首页在线页签窄缝的账户入口（`BravaisSeamAccountSwitcher`）是一个按钮，点了打开登录窗口（已登录时开在当前平台上）。
 - stage 按导航快照的 `depth` 与上次显示时记下的深度决定换层种类：变深 = push（被点的磁贴成为起点，排序从它向外展开）、变浅 = back（按布局记忆恢复相机、缝的锚点、起点与焦点）、同深度换层 = replace（首页换页签，整墙出场 / 入场）、`origin` 为 search / player 时 0 ↔ ≥1 是整墙 enter / exit。栈里有重复的集合时，「同键不同深度且正是栈顶」也算换层。stage 根节点的 `data-bravais-shift` / `-seq` 记下每次换层。
 
@@ -570,7 +562,6 @@ entry 用同一个 `import.meta.env.DEV && import.meta.env.VITE_LIBRARY_TUI === 
 - bravais 首页的探索页签：`suites/bravais/BravaisHomeExplore.tsx`（数据经 `src/components/app/lattice/useExploreWall.ts`，与 Lattice 的探索墙同一份）、墙形 `suites/bravais/bravaisWallShape.ts`；单测 `test/unit/library/bravais/bravaisWallShape.test.ts`
 - 定位正在播放：定位器 `src/components/app/playing-song-locator/`（`playingSongLocator.ts` 的 `locatePlayingSongOnPage`、规则 `resolveLocateStep.ts`、页键 `useNavigationPageKey.ts`）；bravais `suites/bravais/useBravaisLocate.ts`；单测 `test/unit/playing-song-locator/resolveLocateStep.test.ts`
 - 共享 wall 引擎：`src/components/wall/`（几何、相机、标题、海报样式 `wall.css`）；边界由 Dedicatus 查（`dev/dedicatus/importPins.mjs`）
-- 页面教程解析与回归：`src/services/ponder/pagePonderTarget.ts`、`test/component/pagePonder.spec.ts`
 - 分层规则：D201–D211（`dev/dedicatus/rules.mjs`、`dev/dedicatus/importPins.mjs`），suite 入口的 lazy 是 D309；检查之外的判断见 `skills/codebase-navigation/SKILL.md` 的 Boundaries 段
 
 ## 验收入口

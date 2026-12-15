@@ -6,7 +6,7 @@ import type { SongResult } from '../../types';
 // 两面墙的工具面板从这里拿洗牌、主题、音量预览、前往播放器、打开设置与队列编辑这些「要动应用」的动作，自己不认识 App。
 // 这里只 import src/types（wall 不依赖 components/app 与 library，Dedicatus D105）。
 // 队列数据本身不经过 host：面板与队列浮岛直接读 usePlaybackStore（playQueue、currentSong、isFmMode、activePlaybackContext）。
-// 没有 host 的地方（组件探针、Ponder 的合成界面）面板照常画，只是要宿主的那几格跳过或禁用。
+// 没有 host 的地方（组件探针）面板照常画，只是要宿主的那几格跳过或禁用。
 
 /** host 此刻的可用性（身份稳定的 host 经 getSnapshot / subscribe 读，只在值变化时通知）。 */
 export type WallToolsHostSnapshot = {

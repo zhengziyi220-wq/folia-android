@@ -17,7 +17,6 @@ import { gridViewCardsSurface } from '../surfaces/gridViewCardsSurface';
 import { reduceMotionSurface } from '../surfaces/reduceMotionSurface';
 import { librarySuitePickerSurface } from '../surfaces/librarySuitePickerSurface';
 import { libraryWallLookCommands } from './libraryWallLookCommands';
-import { openCurrentPagePonder } from '../../../services/ponder/pagePonderTarget';
 import { copyText } from '../../../utils/system/clipboard';
 
 // src/components/command-palette/commands/settingsCommands.ts
@@ -51,17 +50,6 @@ function gpuPreferenceCommand(preference: GpuPreference, title: string, descript
 }
 
 export const settingsCommands: CommandPaletteCommand[] = [
-    {
-        id: 'ponder-current-page',
-        group: 'settings',
-        title: 'Ponder this page',
-        description: 'Open the interactive guide for the current page',
-        keywords: ['ponder', 'guide', 'tutorial', '思索', '页面教程'],
-        execute: () => {
-            openCurrentPagePonder();
-            return true;
-        },
-    },
     sleepTimerCommand,
     nowPlayingCardPositionCommand,
     providerSetupCommand,
@@ -541,62 +529,6 @@ export const settingsCommands: CommandPaletteCommand[] = [
     createSettingsAnchorCommand('settings-lyric-render-quality', 'Lyric canvas resolution and anti-aliasing', 'Jump to the resolution and anti-aliasing every canvas / WebGL lyric style follows by default', ['render quality', 'resolution', 'supersampling', 'anti-aliasing', 'msaa', 'dpr', 'pixel ratio', '分辨率', '超采样', '抗锯齿', '渲染倍率', '画质'], 'lyricRenderScale'),
     createSettingsAnchorCommand('settings-gpu-preference', 'Render GPU settings', 'Jump to the choice of graphics card the app renders on', ['render gpu', 'graphics card', 'discrete gpu', 'integrated gpu', 'dual gpu', '渲染显卡', '显卡', '独显', '核显', '双显卡'], 'gpuPreference', { platform: ['win'] }),
     createSettingsAnchorCommand('settings-lab', 'Player page interface', 'Jump to the switches that hide or pin parts of the player page', ['player interface', 'hide player controls', 'lab', 'experimental', '播放页界面', '实验', '实验室'], 'labPlayerUi'),
-    createSettingsAnchorCommand(
-        'settings-ponder-hints',
-        'Ponder tutorial hints',
-        'Choose when the hold-G tutorial hint appears',
-        ['ponder', 'tutorial hint', '思索', '教程提示'],
-        'ponderHints',
-    ),
-    // 三档设置照 playback-entry-view-* 的先例：一值一条命令，isAvailable 把当前值那条藏掉。
-    // createToggleCommand 只能表达两态，套不上。
-    defineCommand({
-        id: 'ponder-hints-always',
-        group: 'settings',
-        title: 'Ponder hints: always show',
-        description: 'Show the hold-G hint on every teachable control',
-        keywords: ['ponder hints always', '思索提示 始终显示'],
-        isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'always' : true),
-        execute: (_input, context) => {
-            if (context.settings.ponderHintVisibility === 'always') return false;
-            context.settings.setPonderHintVisibility('always');
-            return true;
-        },
-    }),
-    defineCommand({
-        id: 'ponder-hints-unseen',
-        group: 'settings',
-        title: 'Ponder hints: only where I have not looked',
-        description: 'Stop hinting a control once its tutorial has been watched',
-        keywords: ['ponder hints unseen', '思索提示 仅未看过'],
-        isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'unseen' : true),
-        execute: (_input, context) => {
-            if (context.settings.ponderHintVisibility === 'unseen') return false;
-            context.settings.setPonderHintVisibility('unseen');
-            return true;
-        },
-    }),
-    createToggleCommand(
-        'ponder-touch-button-toggle',
-        'settings',
-        'Ponder button on touch',
-        'Show or hide the lightbulb in the top-right corner on touch devices',
-        ['ponder touch button', 'lightbulb', '触屏思索按钮', '灯泡按钮'],
-        context => context.settings.togglePonderTouchButton(),
-    ),
-    defineCommand({
-        id: 'ponder-hints-off',
-        group: 'settings',
-        title: 'Ponder hints: off',
-        description: 'Never show the hold-G hint',
-        keywords: ['ponder hints off', '思索提示 关闭'],
-        isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'off' : true),
-        execute: (_input, context) => {
-            if (context.settings.ponderHintVisibility === 'off') return false;
-            context.settings.setPonderHintVisibility('off');
-            return true;
-        },
-    }),
     {
         id: 'settings-player-bottom-bar-position',
         group: 'settings',

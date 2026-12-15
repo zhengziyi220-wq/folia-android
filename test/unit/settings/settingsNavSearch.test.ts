@@ -63,13 +63,6 @@ describe('searchSettings', () => {
         expect(hitsFor('网格卡片').map(hit => hit.targetId)).toEqual(['gridViewCardSettings', 'gridViewSquareCard']);
     });
 
-    // The search lists what the pages declare and nothing else: a place a command names
-    // (settingsAnchorModel) is found only as the group or the row of a page that carries its id.
-    it('lists no place that no page declares', () => {
-        expect(desktopEntries.map(entry => entry.targetId)).not.toContain('ponderHints');
-        expect(hitsFor('思索')).toEqual([]);
-    });
-
     it('finds a category through a command synonym no label spells out', () => {
         expect(hitsFor('fps')).toContainEqual({ sectionId: 'graphics', targetId: null, label: '动画与性能', path: '界面' });
     });

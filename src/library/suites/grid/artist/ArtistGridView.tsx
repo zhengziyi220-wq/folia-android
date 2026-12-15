@@ -1292,7 +1292,6 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
     return (
         <motion.div
             ref={rootRef}
-            data-ponder-page-scope="grid-view-page"
             data-library-renderer="grid"
             data-library-surface="artist"
             initial={{ opacity: 0 }}

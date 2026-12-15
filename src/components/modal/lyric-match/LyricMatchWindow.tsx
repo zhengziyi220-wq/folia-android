@@ -124,7 +124,6 @@ export const LyricMatchWindow: React.FC<LyricMatchWindowProps> = ({
             onClick={closesOnBackdropClick ? event => { if (event.target === event.currentTarget && isMouseDownOnOverlayRef.current) onClose(); } : undefined}
         >
             <div
-                data-ponder="lyric-match"
                 className={`${bgClass} border rounded-2xl max-w-5xl w-full max-h-[80vh] flex flex-col shadow-2xl backdrop-blur-md`}
                 onClick={closesOnBackdropClick ? event => event.stopPropagation() : undefined}
             >

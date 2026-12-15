@@ -267,8 +267,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
 
     // 通用
     'folia_app_language': bundle('general', 'string', { note: "'system' or a locale id" }),
-    'ponder_hint_visibility': bundle('general', 'string'),
-    'ponder_touch_button': bundle('general', 'string'),
 
     // 连接与集成
     'web_obs_theme_mode': bundle('integration', 'string', { notInConfig: `OBS 链接的主题方式另有链接参数 obsTheme${OBS_RULE}` }),
@@ -395,8 +393,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_hifi_volume_confirmed': local('one-time confirmation, not a preference'),
     'wallpaper_entry_confirmed': local('one-time confirmation, not a preference'),
     // 引导与提示的已读状态
-    'folia_last_seen_ponder_onboarding_version': local('onboarding progress of this install'),
-    'folia_ponder_seen': local('onboarding progress of this install'),
     'library_suite_prompt_seen': local('onboarding progress of this install'),
     'folia_external_source_notices': local('which notices about sources Folia no longer ships this install answered'),
     // 会话与运行态

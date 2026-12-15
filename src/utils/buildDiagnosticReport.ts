@@ -604,7 +604,7 @@ const readBottomBarGeometry = (): string[] => {
         return ['  (no dom)'];
     }
     try {
-        const bar = document.querySelector('[data-ponder="player-bar"]') as HTMLElement | null;
+        const bar = document.querySelector('[data-folia-player-bar-expanded]') as HTMLElement | null;
         if (!bar) return ['  bar: not mounted'];
 
         const rect = bar.getBoundingClientRect();

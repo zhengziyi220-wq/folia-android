@@ -408,7 +408,6 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     return (
         <div
             ref={gridRootRef}
-            data-ponder-page-scope="grid-page"
             className={`relative w-full h-full flex flex-col font-sans overflow-hidden ${mainBg} pointer-events-auto backdrop-blur-sm ${bottomPadding}`}
         >
 

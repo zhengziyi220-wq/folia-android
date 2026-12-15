@@ -139,8 +139,6 @@ type SheetProps = {
     leave?: 'through';
     /** Where the sheet comes from, as an offset in px from where it rests: it arrives from that side. */
     from?: { x: number; y: number } | null;
-    /** The lesson marker of the sheet, for Ponder: on the whole panel, its column and title row too. */
-    ponderId?: string;
     /** 手机适配：这一种对话框的稳定类型标记（androidPhoneFit.css 按它挑选择器）。 */
     phoneFitKind?: string;
 };
@@ -182,7 +180,6 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
     quiet = false,
     leave,
     from,
-    ponderId,
 }) => {
     const { t } = useTranslation();
     const kitTheme = useSettingsKitTheme();
@@ -241,7 +238,7 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
                 return;
             }
             if (event.key === 'Tab') {
-                // Focus is in another window that has the keyboard (the Ponder stage, opened over the sheet): Tab is that window's.
+                // Focus is in another window that has the keyboard: Tab is that window's.
                 const owner = document.activeElement?.closest('[data-folia-keyboard-window="true"]');
                 if (owner && !owner.contains(panel)) {
                     return;
@@ -309,7 +306,6 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
                 aria-labelledby={titleId}
                 data-folia-themed-dialog="true"
                 data-folia-themed-dialog-kind={phoneFitKind}
-                data-ponder={ponderId}
                 tabIndex={-1}
                 initial={cameFrom}
                 animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: kitTransition('unfold', reduced) }}

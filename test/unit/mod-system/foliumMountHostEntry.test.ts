@@ -5,8 +5,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { FoliumMountHost } from '@/mods/runtime/FoliumMountHost';
 
 // test/unit/mod-system/foliumMountHostEntry.test.ts
-// A mod's markup can sit in a ShadowRoot, out of reach of a Ponder selector; its host container
-// cannot. The container names the mod, the kind of entry and the entry itself, so a Ponder target
+// A mod's markup can sit in a ShadowRoot, out of reach of a selector; its host container
+// cannot. The container names the mod, the kind of entry and the entry itself, so a selector
 // can point at exactly one of a mod's entries.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

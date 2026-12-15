@@ -10,7 +10,7 @@ import { useLibraryTuiAccountKeys } from './useLibraryTuiAccountKeys';
 // 动作调 controller；不碰 omni 与账户 store。待确认切换在 controller 里，换 suite 会重挂这个组件，接着显示同一个请求。
 // - 层：自己渲染一个 fixed 全屏层（z-200，与网格的确认框同层），
 //   挂 data-folia-keyboard-window（可交互时）让 TUI 首页 / 集合层的按键与全局热键让路，按键由捕获监听独占
-//   （useLibraryTuiAccountKeys）；data-ponder-page-scope="none" 与其它 TUI surface 一致。
+//   （useLibraryTuiAccountKeys）。
 // - 切换确认（account-switch-confirm）：Enter 确认、Esc 取消；不等 confirmSwitch 走完，controller 同步清掉待确认
 //   请求，层随之收起。
 
@@ -96,7 +96,6 @@ const LibraryTuiAccount: React.FC<LibraryAccountSurfaceProps> = ({ account, them
             ref={containerRef}
             tabIndex={-1}
             data-tui-account="confirm"
-            data-ponder-page-scope="none"
             data-folia-keyboard-window={isInteractive ? 'true' : undefined}
             className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4 font-mono outline-none"
             // 点在遮罩上不把焦点交出去（按键照样归这一层，这里只是别让首页的元素拿到焦点）。

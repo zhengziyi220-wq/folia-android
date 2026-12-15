@@ -64,7 +64,6 @@ Folia 的架构检查和 lint。检查发现的每个问题都带一个代码，
 | D131 | 主进程不 `require()` `sources/` 里的文件（import 由 `rules.mjs` 管） | `restrictedApis.mjs` |
 | D446、D447 | store 里不建 MotionValue；`textShadow` 关键帧数组只在 `wordGlow.ts` | `restrictedApis.mjs` |
 | D514 | 不经确认进壁纸模式只在 `useDesktopSettingsStore` | `registeredSites.mjs` |
-| D515 | 思索的选择器登记表和界面上的属性对得上 | 契约测试（`contracts/ponderSelectors.test.ts`） |
 | D612 | 主进程不调 `app.setDesktopName` | `restrictedApis.mjs` |
 | D614 | 读写模组目录的文件用 `rawFs.cjs`；`builtinSources.cjs` 用普通的 `fs` | `restrictedApis.mjs` |
 | D113、D115 | 歌词解析经 parserCore、歌词多来源编排不碰 omni；失败分类不依赖别的 service 和平台 | `rules.mjs`（模块图，进基线） |

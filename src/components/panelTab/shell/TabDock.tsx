@@ -40,8 +40,6 @@ export const TabDock = <T extends string>({ tabs, currentTab, onTabChange }: Tab
                     label: tab.label,
                     icon: showNames ? undefined : <tab.icon size={16} />,
                     iconOnly: !showNames && tab.id !== currentTab,
-                    // 每一格各自是一个思索目标：停在哪一格，讲的就是那一页。
-                    data: { 'data-ponder-panel-tab-button': tab.id },
                 }))}
             />
             {/* The names as the row would show them, laid out to be measured. */}

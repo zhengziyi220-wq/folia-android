@@ -36,7 +36,7 @@ import { assignAlbumCoverArt } from './bravaisAlbumWall';
 // src/library/suites/bravais/BravaisCollection.tsx
 // 集合 surface（B7：全部 23 个动作）。它不画墙：订阅 core binding，把曲目投影成层描述推进 stage store，再向命令面板注册
 // 集合动作（useGridSurfaceRegistration + buildCoreSurfaceParams，按 entry 的声明过滤）。画面上只有一个不可见、铺满的
-// 锚点（页面教程的 none 标记与探针要的语义属性）。
+// 锚点（探针要的语义属性）。
 // 双模式（设计稿 §4）：没有过滤时层是无限拼贴（全部条目），过滤时退化为有限拼贴（只放匹配项，严格 rank），清空后翻回
 // 无限拼贴、起点偏移保留——这两种层只差 mode / items / wall.filterKey，stage 按它们翻牌。缝里的集合块、列表面板、
 // 表单态与结果提示的投影在 useBravaisCollectionSeam，过滤在 useBravaisCollectionFilter。
@@ -375,12 +375,11 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     }), [callbacks, deleting, entries, focus.initialKey, isActive, items, locate, popTo, nowPlayingKey, queuedKeys, seam, sessionKey, view.isFilterActive, wall]);
     useBravaisLayerRegistration('top', layer, isPresent);
 
-    // 不可见的锚点：铺满但不接指针，画面全在 stage 里。Ponder 的页面标记（bravais-wall）要有尺寸才参与解析。
+    // 不可见的锚点：铺满但不接指针，画面全在 stage 里。
     return (
         <div
             data-library-renderer="bravais"
             data-library-surface="collection"
-            data-ponder-page-scope="bravais-wall"
             data-bravais-layer={sessionKey}
             data-bravais-mode={view.isFilterActive || deleting ? 'finite' : 'infinite'}
             aria-hidden

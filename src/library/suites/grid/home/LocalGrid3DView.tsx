@@ -221,8 +221,6 @@ export const LocalGrid3DView: React.FC<LocalGrid3DViewProps> = ({
             directoryKey={directoryKey}
             declaredHomeActions={declaredHomeActions}
             batchConfig={localBatchConfig}
-            ponderControls="local-grid-controls"
-            gridMapPonderScope="local-grid-map-page"
         />
     );
 };

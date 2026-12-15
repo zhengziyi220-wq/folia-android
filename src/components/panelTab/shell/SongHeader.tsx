@@ -47,9 +47,7 @@ const SongHeader: React.FC<SongHeaderProps> = ({ isBig, currentSong, coverUrl, l
             className="st-t-unfold relative shrink-0 overflow-hidden transition-[height]"
             style={{ height: isBig ? `calc(${coverHeight} + ${underPx}px)` : FOLDED_PX }}
         >
-            {/* The cover is where the lessons about this panel's song buttons point (data-ponder-panel-artwork). */}
             <div
-                data-ponder-panel-artwork
                 onClick={isBig ? undefined : onShowCover}
                 className={`st-t-unfold absolute left-0 top-0 grid place-items-center overflow-hidden bg-[var(--st-fill)] transition-[width,height,border-radius] ${isBig ? 'rounded-[10px]' : 'cursor-pointer rounded-lg'}`}
                 style={isBig ? { width: '100%', height: coverHeight } : { width: FOLDED_PX, height: FOLDED_PX }}
