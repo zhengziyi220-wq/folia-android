@@ -21,6 +21,9 @@ import { requestYtmOnAndroid } from '../ytm/android/ytmAndroidBridge';
 import { androidBridgeBase, installAndroidBridgeFetch } from './androidBridgeFetch';
 import { registerFoliumWebSource, unregisterFoliumWebSource } from './foliumWebSource';
 import { registerNeteaseAndroid } from './androidNetease';
+import { registerKuwoAndroid } from './androidKuwo';
+import { registerSodaAndroid } from './androidSoda';
+import { unregisterOnlineMusicProvider } from '../providerRegistry';
 import builtinModPackages from 'virtual:folia-builtin-mods';
 import { readBuiltinModEnabled } from '../../../mods/android/androidModPrefs';
 
@@ -33,7 +36,7 @@ import { readBuiltinModEnabled } from '../../../mods/android/androidModPrefs';
 // 其余四个（Apple Music、Spotify、YouTube Music、波点）在桌面上是「client 经 folium.rpc 问 main」，
 // 安卓没有 main：这些模组的 transport 换成原生插件（window.foliaAppleMusicRequest /
 // requestYtmOnAndroid / requestFoliaExtension），音源定义仍用模组自己的 create…Source。
-// 飞牛与 LX 已于 0.8.4-android.533 精简移除。
+// 飞牛与 LX 已于 0.8.4-android.533 精简移除。酷我与汽水无登录、公开接口直连，同样直接注册 provider。
 
 /** 宿主侧的 call：安卓的「main 入口」就是原生桥，名字与参数跟桌面 rpc 一样（`request`, operation, params）。 */
 type HostCall = <T>(name: string, ...args: unknown[]) => Promise<T>;
@@ -194,6 +197,8 @@ const ANDROID_SOURCE_REGISTRARS: ReadonlyArray<readonly [string, () => string[]]
     ['netease', registerNeteaseAndroid],
     ['kugou', registerKugou],
     ['qq', registerQq],
+    ['kuwo', registerKuwoAndroid],
+    ['soda', registerSodaAndroid],
     ['bodian', registerBodian],
     ['ytm', registerYtm],
     ['spotify', registerSpotify],
@@ -234,7 +239,8 @@ export const applyAndroidBuiltinSourceEnabled = (modId: string, enabled: boolean
     if (entry === undefined) return false;
     const [sourceId, register] = entry;
     if (!enabled) {
-        unregisterFoliumWebSource(modId);
+        // 直接注册的 provider（网易云、酷我、汽水）没有模组包，注销走注册表。
+        if (!unregisterFoliumWebSource(modId)) unregisterOnlineMusicProvider(sourceId);
         return true;
     }
     try {
