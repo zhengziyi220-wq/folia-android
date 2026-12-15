@@ -1,6 +1,6 @@
 import { weapiRequest, UA } from './weapi.js';
 import { eapiRequest } from './eapi.js';
-import { getNeteaseCookie, hasNeteaseLogin, parseCookieString, saveProviderCookie, setBrowserCookies, getNeteaseMusicU } from './cookies.js';
+import { clearCookieCache, getNeteaseCookie, hasNeteaseLogin, parseCookieString, removeBrowserCookiesForHosts, saveProviderCookie, setBrowserCookies, getNeteaseMusicU } from './cookies.js';
 import { handleQQSongComments } from './qq.js';
 import { noteQrLoginStep, resetQrLoginTrace } from './qrLoginTrace.js';
 import { buildQrDataUrl } from './qrImage.js';
@@ -1301,6 +1301,55 @@ export async function handleLoginQrCheck(key) {
     loggedIn: false,
     hasCookie: false,
   };
+}
+
+/**
+ * 退出登录：把扫码确认（803）时落下的会话两处都清掉。
+ *
+ * 803 时 cookie 写了两处（handleLoginQrCheck）：原生 cookie 罐
+ * （setBrowserCookies('https://music.163.com/', …)，域 .163.com）和桥存储
+ * chrome.storage.local 的 foliaBridgeNeteaseCookie（saveProviderCookie）。
+ * 读取路径 getNeteaseCookie() 把两处合并（存储打底、罐里同名覆盖），
+ * getLoginInfo() 又单独从罐里补 MUSIC_U —— 只清一处，另一处就会把登录态救回来，
+ * 表现为「点了退出、还是登录着」。所以两处一起清，再清 cookieCache，
+ * 免得 2.5 秒缓存里的旧头被下一条请求捡走。
+ *
+ * 要删的 cookie 名：已知会话名（与 cookies.js 的键名清单同一套，
+ * 登录判定认的 MUSIC_U / MUSIC_A / __csrf 排最前）
+ * 并上存储里那串 cookie 实际带的名字 —— 803 回什么名字就删什么名字，
+ * 不靠清单猜全。eapi 的设备标识不是账号凭据，不清：
+ * 换了设备标识反而容易被风控判环境异常（见 eapi.js）。
+ */
+const SESSION_COOKIE_NAMES = [
+  'MUSIC_U', 'MUSIC_A', '__csrf', 'MUSIC_R_U',
+  'NMTID', 'WNMCID', 'WEVNSM', '_ntes_nuid', '_ntes_nnid',
+];
+const COOKIE_HOSTS = [
+  'https://music.163.com/',
+  'https://www.music.163.com/',
+  'https://interface.music.163.com/',
+  'https://interface3.music.163.com/',
+];
+const STORED_COOKIE_KEY = 'foliaBridgeNeteaseCookie';
+
+export async function handleNeteaseLogout() {
+  let storedNames = [];
+  try {
+    const stored = await chrome.storage?.local?.get([STORED_COOKIE_KEY]);
+    storedNames = Object.keys(parseCookieString(stored?.[STORED_COOKIE_KEY] || ''));
+  } catch (_) {}
+  try {
+    await chrome.storage?.local?.remove([STORED_COOKIE_KEY]);
+  } catch (_) {}
+  const names = [...new Set([...SESSION_COOKIE_NAMES, ...storedNames])];
+  await removeBrowserCookiesForHosts(COOKIE_HOSTS, names).catch(() => undefined);
+  clearCookieCache();
+  // 首页精选评论缓存按登录态分键，退出后别再拿登录时的那份答未登录的请求。
+  featuredReviewsCache.at = 0;
+  featuredReviewsCache.key = '';
+  featuredReviewsCache.data = null;
+  noteLibraryStep('netease', 'logout:cleared', { cookieNames: names.length });
+  return { code: 200, loggedIn: false };
 }
 
 export async function proxyFetch(url, opts) {

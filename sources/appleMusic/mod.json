@@ -25,6 +25,7 @@
         "auth@1",
         "library@1",
         "catalog@1",
+        "explore@1",
         "recommendations@1",
         "mutations@1"
       ]

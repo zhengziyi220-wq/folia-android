@@ -14,7 +14,7 @@ const RESOURCE_ID = /^[a-zA-Z0-9._-]{1,200}$/;
 const PLAYBACK_SONG_ID = /^(?:\d{1,40}|i\.[a-zA-Z0-9]{1,100})$/;
 // Folia chooses the order; the companion may prepare a bounded tail but cannot invent next tracks.
 const PLAYBACK_COMMANDS = new Set(['playStation', 'playSong', 'pause', 'resume', 'seek', 'setVolume', 'setRepeatOne', 'prepareNext']);
-const OPERATIONS = new Set(['songOriginal', 'catalogSong', 'catalogAlbum', 'catalogAlbumTracks', 'catalogArtist', 'catalogArtistSongs', 'catalogArtistAlbums', 'libraryAlbums', 'librarySongs', 'libraryAlbumTracks', 'stations', 'station', 'personalFm', 'showWindow', 'hideWindow', 'logout', 'accountStatus', 'search', 'playlists', 'playlistTracks', 'playlistTrackCount', 'lyrics', 'playbackStatus', 'diagnostics', 'likeSong', 'addPlaylistTracks', ...PLAYBACK_COMMANDS]);
+const OPERATIONS = new Set(['songOriginal', 'catalogSong', 'catalogAlbum', 'catalogAlbumTracks', 'catalogArtist', 'catalogArtistSongs', 'catalogArtistAlbums', 'libraryAlbums', 'librarySongs', 'libraryAlbumTracks', 'stations', 'station', 'personalFm', 'explore', 'catalogPlaylistTracks', 'showWindow', 'hideWindow', 'logout', 'accountStatus', 'search', 'playlists', 'playlistTracks', 'playlistTrackCount', 'lyrics', 'playbackStatus', 'diagnostics', 'likeSong', 'addPlaylistTracks', ...PLAYBACK_COMMANDS]);
 
 function validateRequest(message) {
     if (!message || typeof message !== 'object' || Array.isArray(message)) return null;
@@ -28,6 +28,15 @@ function validateRequest(message) {
         return { id, operation, params: { stationId: params.stationId, limit: 1, offset: 0 } };
     }
     if (operation === 'personalFm') return { id, operation, params: { limit: 2, offset: 0 } };
+    // The explore page reads fixed amounts (personal recommendations and charts); the caller chooses nothing.
+    if (operation === 'explore') return { id, operation, params: { limit: 25, offset: 0 } };
+    if (operation === 'catalogPlaylistTracks') {
+        if (typeof params.playlistId !== 'string' || !/^pl\.[a-zA-Z0-9._-]{1,198}$/.test(params.playlistId)) return null;
+        const { offset = 0, limit = 25 } = params;
+        if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000
+            || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) return null;
+        return { id, operation, params: { playlistId: params.playlistId, offset, limit } };
+    }
     if (operation === 'playbackStatus' || ['pause', 'resume'].includes(operation)) return { id, operation, params: {} };
     if (operation === 'seek') {
         if (typeof params.seconds !== 'number' || !Number.isFinite(params.seconds) || params.seconds < 0 || params.seconds > 604800) return null;
@@ -714,7 +723,68 @@ async function readFromPage(request, controlQueue, updateFavorite, addPlaylistTr
             try { return { ok: true, data: await pending }; }
             catch { if (cache.get(p.catalogId) === pending) cache.delete(p.catalogId); return { ok: false, error: 'request-failed' }; }
         }
+        // Do not expose private tokens, arbitrary API fields, or full upstream responses.
+        const string = value => typeof value === 'string' ? value.slice(0, 4096) : '';
+        const sanitizeItem = item => {
+            const a = item?.attributes || {};
+            const p = a.playParams || {};
+            return {
+                id: string(item?.id), type: string(item?.type),
+                attributes: {
+                    playbackAvailable: typeof a.playParams?.id === 'string' && a.playParams.id.length > 0,
+                    ...(typeof a.canEdit === 'boolean' ? { canEdit: a.canEdit } : {}),
+                    isLive: a.isLive === true,
+                    isFavoritePlaylist: Array.isArray(a.tags) && a.tags.includes('favorited'),
+                    name: string(a.name), artistName: string(a.artistName), albumName: string(a.albumName),
+                    durationInMillis: Number.isFinite(a.durationInMillis) ? a.durationInMillis : 0,
+                    trackCount: Number.isSafeInteger(a.trackCount) && a.trackCount >= 0 ? a.trackCount : null,
+                    artwork: { url: string(a.artwork?.url) }, isrc: string(a.isrc),
+                    catalogAlbums: (Array.isArray(item?.relationships?.albums?.data) ? item.relationships.albums.data : []).slice(0, 10).map(x => ({ id: string(x?.id), name: string(x?.attributes?.name) })),
+                    catalogArtists: (Array.isArray(item?.relationships?.artists?.data) ? item.relationships.artists.data : []).slice(0, 10).map(x => ({ id: string(x?.id), name: string(x?.attributes?.name) })),
+                    playParams: { id: string(p.id), kind: string(p.kind), catalogId: string(p.catalogId || item?.relationships?.catalog?.data?.[0]?.id), isLibrary: p.isLibrary === true },
+                },
+            };
+        };
         const base = 'v1/catalog/' + encodeURIComponent(store);
+
+        if (request.operation === 'explore') {
+            // The explore page: the account's personal recommendations (Apple's own shelves, in its
+            // order) and the storefront charts (songs and albums). Either read may fail on its own
+            // (no subscription entitlement, a storefront without charts); the other still stands.
+            // Only 401 on both means nobody is signed in.
+            const [recommendations, charts] = await Promise.all([
+                call('v1/me/recommendations', { limit: 10 }).catch(() => null),
+                call(base + '/charts', { types: 'songs,albums', limit: p.limit }).catch(() => null),
+            ]);
+            const refused = answer => !answer || Number(answer.status) >= 400 || answer.data?.errors?.length;
+            if (refused(recommendations) && refused(charts)) {
+                const status = Number(recommendations?.status) || Number(charts?.status) || 0;
+                return { ok: false, error: status === 401 ? 'auth-required' : 'upstream-error', httpStatus: status || null };
+            }
+            const sections = [];
+            const rows = Array.isArray(recommendations?.data?.data) ? recommendations.data.data : [];
+            rows.slice(0, 10).forEach((row, index) => {
+                const contents = row?.relationships?.contents?.data;
+                if (!Array.isArray(contents) || contents.length === 0) return;
+                const title = row?.attributes?.title?.stringForDisplay;
+                sections.push({
+                    id: 'rec-' + (typeof row?.id === 'string' && row.id ? row.id.slice(0, 64) : String(index)),
+                    title: typeof title === 'string' ? title.slice(0, 200) : '',
+                    items: contents.slice(0, 25).map(sanitizeItem),
+                });
+            });
+            const results = charts?.data?.results || {};
+            for (const kind of ['songs', 'albums']) {
+                const chart = Array.isArray(results[kind]) ? results[kind][0] : null;
+                if (!chart || !Array.isArray(chart.data) || chart.data.length === 0) continue;
+                sections.push({
+                    id: 'chart-' + kind,
+                    title: typeof chart.name === 'string' ? chart.name.slice(0, 200) : '',
+                    items: chart.data.slice(0, 25).map(sanitizeItem),
+                });
+            }
+            return { ok: true, data: { sections } };
+        }
         let path;
         let options;
         if (request.operation === 'stations') {
@@ -745,6 +815,9 @@ async function readFromPage(request, controlQueue, updateFavorite, addPlaylistTr
         } else if (request.operation === 'playlists') {
             path = 'v1/me/library/playlists';
             options = { limit: p.limit, offset: p.offset, extend: 'tags' };
+        } else if (request.operation === 'catalogPlaylistTracks') {
+            path = base + '/playlists/' + encodeURIComponent(p.playlistId) + '/tracks';
+            options = { limit: p.limit, offset: p.offset };
         } else if (request.operation === 'playlistTracks' || request.operation === 'playlistTrackCount') {
             path = 'v1/me/library/playlists/' + encodeURIComponent(p.playlistId) + '/tracks';
             options = request.operation === 'playlistTrackCount' ? { limit: 1 } : { limit: p.limit, offset: p.offset };
@@ -776,28 +849,7 @@ async function readFromPage(request, controlQueue, updateFavorite, addPlaylistTr
             ? (results && typeof results === 'object' && !Array.isArray(results) && results.songs === undefined ? { data: [] } : results?.songs)
             : result?.data;
         if (!Array.isArray(page?.data) || page.data.length > request.params.limit) return { ok: false, error: 'invalid-response' };
-        // Do not expose private tokens, arbitrary API fields, or full upstream responses.
-        const string = value => typeof value === 'string' ? value.slice(0, 4096) : '';
-        const items = page.data.map(item => {
-            const a = item?.attributes || {};
-            const p = a.playParams || {};
-            return {
-                id: string(item?.id), type: string(item?.type),
-                attributes: {
-                    playbackAvailable: typeof a.playParams?.id === 'string' && a.playParams.id.length > 0,
-                    ...(typeof a.canEdit === 'boolean' ? { canEdit: a.canEdit } : {}),
-                    isLive: a.isLive === true,
-                    isFavoritePlaylist: Array.isArray(a.tags) && a.tags.includes('favorited'),
-                    name: string(a.name), artistName: string(a.artistName), albumName: string(a.albumName),
-                    durationInMillis: Number.isFinite(a.durationInMillis) ? a.durationInMillis : 0,
-                    trackCount: Number.isSafeInteger(a.trackCount) && a.trackCount >= 0 ? a.trackCount : null,
-                    artwork: { url: string(a.artwork?.url) }, isrc: string(a.isrc),
-                    catalogAlbums: (Array.isArray(item?.relationships?.albums?.data) ? item.relationships.albums.data : []).slice(0, 10).map(x => ({ id: string(x?.id), name: string(x?.attributes?.name) })),
-                    catalogArtists: (Array.isArray(item?.relationships?.artists?.data) ? item.relationships.artists.data : []).slice(0, 10).map(x => ({ id: string(x?.id), name: string(x?.attributes?.name) })),
-                    playParams: { id: string(p.id), kind: string(p.kind), catalogId: string(p.catalogId || item?.relationships?.catalog?.data?.[0]?.id), isLibrary: p.isLibrary === true },
-                },
-            };
-        });
+        const items = page.data.map(sanitizeItem);
         const hasMore = typeof page.next === 'string' && page.next.length > 0;
         if (hasMore && items.length === 0) return { ok: false, error: 'invalid-response' };
         let nextOffset = request.params.offset + items.length;

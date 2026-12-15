@@ -5,5 +5,10 @@
     "login": {
         "title": "Scan with Bodian Music",
         "note": "Scan this code with the Bodian Music app and confirm sign-in"
+    },
+    "explore": {
+        "discover": "Made for you",
+        "recommendedPlaylists": "Recommended playlists",
+        "forYou": "For you"
     }
 }

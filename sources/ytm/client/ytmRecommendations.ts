@@ -2,7 +2,8 @@ import type { FoliumSourceCollection, FoliumSourceRecommendations, FoliumSourceS
 import { forgetYtmMusicPage, ytmMusicPagePlaylists } from './ytmExplore';
 import { ytmCodeOf } from './ytmFailure';
 import { normalizeYtmSong } from './ytmNormalize';
-import { addYtmSeeds, noteYtmListened, ytmLikedSeeds, ytmListenedSeeds, ytmRadioSongs } from './ytmRadio';
+import { addYtmSeeds, noteYtmListened, ytmHistorySeeds, ytmLikedSeeds, ytmListenedSeeds, ytmRadioSongs } from './ytmRadio';
+import { normalizeYtmCollection } from './ytmNormalize';
 import type { YtmSeed } from './ytmRadio';
 
 // sources/ytm/client/ytmRecommendations.ts
@@ -71,6 +72,15 @@ const gatherSeeds = async (session: Fm): Promise<void> => {
         console.log(`[Ytm] Personal FM: ${liked.length} rows of the liked-music list read to ask with; ${session.seeds.length} songs to ask with`);
     } catch (error) {
         if (isOffline(error) && !hasSongsLeft) throw error;
+        // Where the liked list cannot be read at all (Android's bridge answers no `playlist`),
+        // the account's listening history seeds the FM instead (ytmHistorySeeds).
+        const history = await ytmHistorySeeds().catch(() => [] as YtmSeed[]);
+        if (history.length > 0) {
+            addYtmSeeds(session, history);
+            session.hasLiked = true;
+            console.log(`[Ytm] Personal FM: the liked-music list could not be read (${wordsOf(error)}); ${history.length} history songs seed it instead`);
+            return;
+        }
         console.warn(`[Ytm] Personal FM: the liked-music list could not be read (${wordsOf(error)}); it goes on with the ${session.seeds.length} songs played here`);
     }
 };
@@ -132,8 +142,20 @@ export const ytmRecommendations: FoliumSourceRecommendations = {
     // A page YouTube refuses leaves the tab without its playlists; offline, the read fails instead
     // and the tab is asked for again.
     async getRecommendedCollections(limit) {
-        const lists = await ytmMusicPagePlaylists().catch(error => {
+        const lists = await ytmMusicPagePlaylists().catch(async error => {
             if (isOffline(error)) throw error;
+            // No home feed on this bridge (Android): the mixes YouTube makes for the songs the
+            // account played stand in, named for the song each is made from.
+            if (ytmCodeOf(error)?.code === 'unsupported') {
+                const seeds = [...ytmListenedSeeds(), ...await ytmHistorySeeds().catch(() => [] as YtmSeed[])];
+                const mixes = [...new Map(seeds.map(seed => [seed.id, seed])).values()]
+                    .map(seed => normalizeYtmCollection(
+                        { id: `RDAMVM${seed.id}`, type: 'playlist', name: seed.name, coverUrl: '', mix: true, videoId: seed.id },
+                        'playlist',
+                    ));
+                console.log(`[Ytm] Recommended playlists: no music page on this bridge; ${mixes.length} mixes of played songs stand in`);
+                return mixes;
+            }
             console.warn(`[Ytm] Recommended playlists: the music page could not be read (${wordsOf(error)}); the tab goes on without them`);
             return [] as FoliumSourceCollection[];
         });

@@ -5,5 +5,10 @@
     "login": {
         "title": "Pindai dengan Bodian Music",
         "note": "Pindai kode ini dengan aplikasi Bodian Music dan konfirmasi masuk"
+    },
+    "explore": {
+        "discover": "Dibuat untukmu",
+        "recommendedPlaylists": "Playlist rekomendasi",
+        "forYou": "Untukmu"
     }
 }

@@ -11,6 +11,7 @@ import type {
 } from '../../../types/onlineMusic';
 import type { SongResult, UnifiedSong } from '../../../types';
 import { registerOnlineMusicProvider } from '../providerRegistry';
+import { removeProviderSessionValue } from '../providerStorage';
 import { androidBridgeBase } from './androidBridgeFetch';
 import { parsedAndroidLyrics } from './androidLyrics';
 
@@ -19,7 +20,7 @@ import { parsedAndroidLyrics } from './androidLyrics';
 // 但原生桥（src/nativeBridge/api/folia.js + netease.js）里整套
 // NeteaseCloudMusicApi 兼容路由还在：搜索 / 播放 / 歌词 / 扫码登录 / 用户歌单 / 推荐 / 探索。
 // 这里把它们按 OnlineMusicProvider 接口接回宿主，请求经 androidBridgeFetch
-// 的伪主机交给原生桥，Cookie 由桥自己保管（扫码确认时写入）。
+// 的伪主机交给原生桥，Cookie 由桥自己保管（扫码确认时写入、退出时由桥清掉）。
 
 type Raw = Record<string, unknown>;
 
@@ -47,10 +48,16 @@ const api = async (path: string, params: Record<string, string | number> = {}): 
     return body;
 };
 
+// 上游拿不到专辑/歌手时给 id 0：留着它，宿主会把「0」当真 id 去开专辑/歌手页。
+const catalogId = (value: unknown): string => {
+    const id = text(value);
+    return id === '0' ? '' : id;
+};
+
 const normalizeSong = (rawInput: unknown): UnifiedSong => {
     const raw = asRaw(rawInput);
     const artists = asList(raw.ar ?? raw.artists).map(artist => ({
-        id: text(artist.id),
+        id: catalogId(artist.id),
         name: text(artist.name),
     })).filter(artist => artist.name);
     const album = asRaw(raw.al ?? raw.album);
@@ -60,9 +67,9 @@ const normalizeSong = (rawInput: unknown): UnifiedSong => {
         name: text(raw.name),
         artists: artists.length > 0 ? artists : [{ id: '', name: '未知歌手' }],
         album: {
-            id: text(album.id),
+            id: catalogId(album.id),
             name: text(album.name),
-            coverUrl: text(album.picUrl) || undefined,
+            coverUrl: text(album.picUrl ?? album.coverUrl) || undefined,
         },
         durationMs: Number(raw.dt ?? raw.duration ?? 0) || 0,
         fee: Number(raw.fee ?? 0) || undefined,
@@ -82,21 +89,50 @@ const normalizeUser = (rawInput: unknown): ProviderUser => {
     };
 };
 
-const normalizeCollection = (rawInput: unknown): ProviderCollection => {
+// 歌单 / 专辑 / 歌手在桥里都是上游原始形状，字段名各说各的：封面 coverImgUrl（歌单）、
+// picUrl（专辑）、img1v1Url（歌手）；曲数 trackCount（歌单）、size（专辑）、musicSize（歌手）。
+// 一处认全，type 由调用方给（宿主按 type 决定点开走哪条 catalog 路）。
+const normalizeCollection = (rawInput: unknown, type = 'playlist'): ProviderCollection => {
     const raw = asRaw(rawInput);
+    const artists = asList(raw.artists).map(artist => ({
+        id: catalogId(artist.id),
+        name: text(artist.name),
+    })).filter(artist => artist.name);
+    const singleArtist = asRaw(raw.artist);
+    if (artists.length === 0 && text(singleArtist.name)) {
+        artists.push({ id: catalogId(singleArtist.id), name: text(singleArtist.name) });
+    }
+    const aliases = Array.isArray(raw.alias)
+        ? raw.alias.map(text).filter(Boolean)
+        : [];
+    const publishedAt = Number(raw.publishTime ?? 0) || 0;
     return {
         providerId: 'netease',
         id: text(raw.id),
         name: text(raw.name),
-        type: 'playlist',
-        coverUrl: text(raw.coverImgUrl ?? raw.picUrl) || undefined,
-        // 推荐歌单的文案在 copywriter、榜单的更新说明在 updateFrequency，都当描述用。
-        description: text(raw.description ?? raw.copywriter ?? raw.updateFrequency) || undefined,
-        trackCount: Number(raw.trackCount ?? 0) || undefined,
+        type,
+        coverUrl: text(
+            raw.coverImgUrl ?? raw.picUrl ?? raw.img1v1Url ?? raw.cover ?? raw.avatar ?? raw.blurPicUrl,
+        ) || undefined,
+        // 推荐歌单的文案在 copywriter、榜单的更新说明在 updateFrequency、
+        // 专辑/歌手简介在 description / briefDesc，都当描述用。
+        description: text(
+            raw.description ?? raw.briefDesc ?? raw.copywriter ?? raw.updateFrequency,
+        ) || undefined,
+        trackCount: Number(raw.trackCount ?? raw.size ?? raw.musicSize ?? raw.songCount ?? 0) || undefined,
+        albumCount: Number(raw.albumSize ?? raw.albumCount ?? 0) || undefined,
         playCount: Number(raw.playCount ?? 0) || undefined,
+        ...(artists.length > 0 ? { artists } : {}),
+        ...(aliases.length > 0 ? { aliases } : {}),
+        ...(publishedAt > 0 ? { publishedAt } : {}),
+        ...(text(raw.company) ? { publisher: text(raw.company) } : {}),
         ...(raw.creator ? { creator: normalizeUser(raw.creator) } : {}),
     };
 };
+
+const normalizeAlbum = (rawInput: unknown): ProviderCollection => normalizeCollection(rawInput, 'album');
+
+const normalizeArtist = (rawInput: unknown): ProviderCollection => normalizeCollection(rawInput, 'artist');
 
 const pageOf = <T,>(items: T[], total: number, limit: number, offset: number): ProviderPage<T> => ({
     items,
@@ -170,6 +206,56 @@ const fetchLoginUser = async (): Promise<ProviderUser | null> => {
     return normalizeUser(profile);
 };
 
+// 退出：先丢页面侧存的旧会话（老版本把 cookie 存成 online_provider:netease:cookie
+// 随请求带回桥，留着它退出后还会被当登录凭据），再让桥清它保管的那份
+// （原生 cookie 罐 + 桥存储，见桥的退出处理）。
+// 本地这份必须在第一次等待之前丢（宿主契约：账号一下屏就有人来问登录状态）。
+const logoutSession = async (): Promise<void> => {
+    removeProviderSessionValue('netease', 'cookie', ['netease_cookie', 'netease_anonymous_cookie']);
+    await api('/logout').catch(() => undefined);
+};
+
+// 喜欢列表：桥 /likelist 一次回全部 id（loggedIn 区分未登录与真的没喜欢过）。
+// 未登录不是空列表——回空会让宿主把手上的红心清掉，所以读不到就抛，
+// 宿主据此保留红心（见 accountRead 的喜欢读取规则）；数目读不到回 null，宿主不读整份。
+const fetchLikedSongIds = async (): Promise<string[]> => {
+    const body = await api('/likelist');
+    if (body.loggedIn === false) throw new Error('网易云未登录');
+    const code = Number(body.code ?? 200);
+    if (code !== 200) throw new Error(text(body.message) || `网易云喜欢列表读取失败（${code}）`);
+    return (Array.isArray(body.ids) ? body.ids : [])
+        .map(id => text(id))
+        .filter(id => id && id !== '0');
+};
+
+// 专辑详情与曲目在桥里是同一条 /album（上游 /api/v1/album/{id} 一次回 album + songs）。
+const fetchAlbum = async (id: string): Promise<{ album: Raw; songs: UnifiedSong[] }> => {
+    const body = await api('/album', { id });
+    const album = asRaw(body.album);
+    const songs = asList(body.songs).map(normalizeSong)
+        .filter(song => song.id && song.name)
+        .map(song => ({
+            ...song,
+            album: {
+                id: song.album.id || text(album.id) || id,
+                name: song.album.name || text(album.name),
+                coverUrl: song.album.coverUrl || text(album.picUrl) || undefined,
+            },
+        }));
+    return { album, songs };
+};
+
+// 歌手详情形状：桥 /artist/detail 透传上游 /api/artist/head/info/get，
+// 歌手在 data.artist；旧形状 artist / data 本身也认，免得上游挪字段整页空白。
+const artistRawOf = (body: Raw): Raw => {
+    const data = asRaw(body.data);
+    const nested = asRaw(data.artist);
+    if (text(nested.name)) return nested;
+    const direct = asRaw(body.artist);
+    if (text(direct.name)) return direct;
+    return text(data.name) ? data : nested;
+};
+
 // 探索页一栏：读不到或读回空就整栏跳过（回 null），不拖垮其余栏。
 const exploreSection = async (
     id: string,
@@ -204,16 +290,19 @@ export const createNeteaseAndroidProvider = (): OnlineMusicProvider => ({
         auth: true,
         userLibrary: true,
         playlists: true,
-        albums: false,
-        artists: false,
+        albums: true,
+        artists: true,
         recommendations: true,
         explore: true,
-        mutations: false,
+        mutations: true,
+        // 红心要 mutations + likes + mutations.likeSong 三样齐（omni.sourceHasLikes）。
+        likes: true,
+        userAlbums: true,
         wordByWordLyrics: true,
     },
     normalizeSong,
     normalizeUser,
-    normalizeCollection: raw => normalizeCollection(raw),
+    normalizeCollection: (raw, type) => normalizeCollection(raw, type),
     getSongPageUrl: song => `https://music.163.com/song?id=${song.id}`,
     search: {
         async searchSongs(query, limit, offset) {
@@ -221,6 +310,26 @@ export const createNeteaseAndroidProvider = (): OnlineMusicProvider => ({
             const result = asRaw(body.result);
             const songs = asList(result.songs).map(normalizeSong);
             return pageOf(songs, Number(result.songCount ?? songs.length) || songs.length, limit, offset);
+        },
+        // cloudsearch 的 type：10 专辑 / 1000 歌单（桥 handleSearch 按 type 转发）。
+        async searchAlbums(query, limit, offset) {
+            const body = await api('/cloudsearch', { keywords: query, type: 10, limit, offset });
+            const result = asRaw(body.result);
+            const albums = asList(result.albums).map(normalizeAlbum)
+                .filter(album => album.id && album.name);
+            return pageOf(albums, Number(result.albumCount ?? albums.length) || albums.length, limit, offset);
+        },
+        async searchPlaylists(query, limit, offset) {
+            const body = await api('/cloudsearch', { keywords: query, type: 1000, limit, offset });
+            const result = asRaw(body.result);
+            const playlists = asList(result.playlists).map(raw => normalizeCollection(raw))
+                .filter(playlist => playlist.id && playlist.name);
+            return pageOf(
+                playlists,
+                Number(result.playlistCount ?? playlists.length) || playlists.length,
+                limit,
+                offset,
+            );
         },
     },
     playback: {
@@ -263,9 +372,10 @@ export const createNeteaseAndroidProvider = (): OnlineMusicProvider => ({
     },
     auth: {
         getLoginStatus: fetchLoginUser,
-        async logout() {
-            await api('/logout').catch(() => undefined);
-        },
+        logout: logoutSession,
+        // 平台说没人登录、账号要下屏时，死会话一并清掉，免得残留 cookie
+        // 下次启动又被桥读成「待确认资料的登录态」。
+        signInRanOut: logoutSession,
         showsKeptAccountAtStart: true,
         async startLogin() {
             const body = await api('/login/qr/key');
@@ -293,8 +403,34 @@ export const createNeteaseAndroidProvider = (): OnlineMusicProvider => ({
     library: {
         async getUserPlaylists(userId, limit, offset) {
             const body = await api('/user/playlist', { uid: String(userId), limit, offset });
-            const items = asList(body.playlist).map(normalizeCollection);
+            const items = asList(body.playlist).map(raw => normalizeCollection(raw));
             return pageOf(items, items.length, limit, offset);
+        },
+        // /likelist 一次回全部喜欢 id，没有分页，所以 whole 恒真。
+        async getLikedSongIds() {
+            return { ids: await fetchLikedSongIds(), whole: true };
+        },
+        // 数目只能从同一份列表数（上游没有单独的计数接口）：一次请求，
+        // 不缓存——宿主拿它和手上的数目比，缓存的旧数目会把别处的改动盖住。
+        async getLikedSongCount() {
+            try {
+                return (await fetchLikedSongIds()).length;
+            } catch {
+                return null;
+            }
+        },
+        // 收藏的专辑（桥 /album/sublist，上游 data + count）。未登录上游回 301：
+        // 专辑栏空着而不是报错；其余失败照抛，让页面显示可重试的失败。
+        async getUserAlbums(_userId, limit, offset) {
+            const body = await api('/album/sublist', { limit, offset });
+            const items = asList(body.data ?? body.albums).map(normalizeAlbum)
+                .filter(album => album.id && album.name);
+            const code = Number(body.code ?? 200);
+            if (items.length === 0 && code !== 200 && code !== 301) {
+                throw new Error(text(body.message) || `网易云收藏专辑读取失败（${code}）`);
+            }
+            const total = Number(body.count ?? 0) || offset + items.length;
+            return pageOf(items, total, limit, offset);
         },
     },
     catalog: {
@@ -303,6 +439,81 @@ export const createNeteaseAndroidProvider = (): OnlineMusicProvider => ({
             const all = asList(body.songs).map(normalizeSong);
             const items = all.slice(offset, offset + limit);
             return pageOf(items, all.length, limit, offset);
+        },
+        async getAlbumDetail(id, collection) {
+            const { album, songs } = await fetchAlbum(String(id));
+            if (!text(album.name)) return collection ?? null;
+            const detail = normalizeAlbum({ ...album, id: text(album.id) || String(id) });
+            const coverUrl = detail.coverUrl || collection?.coverUrl;
+            const description = detail.description || collection?.description;
+            const trackCount = detail.trackCount || songs.length || collection?.trackCount;
+            const artists = detail.artists?.length ? detail.artists : collection?.artists;
+            return {
+                ...detail,
+                ...(coverUrl ? { coverUrl } : {}),
+                ...(description ? { description } : {}),
+                ...(trackCount ? { trackCount } : {}),
+                ...(artists?.length ? { artists } : {}),
+            };
+        },
+        // /album 一次回整张专辑，页窗本地切（与歌单曲目同一种处理）。
+        async getAlbumTracks(id, limit = 50, offset = 0) {
+            const { songs } = await fetchAlbum(String(id));
+            const items = songs.slice(offset, offset + limit);
+            return pageOf(items, songs.length, limit, offset);
+        },
+        async getArtistDetail(id) {
+            const artistId = String(id);
+            if (!artistId || artistId === '0') return null;
+            const raw = artistRawOf(await api('/artist/detail', { id: artistId }));
+            if (!text(raw.name)) return null;
+            return normalizeArtist({ ...raw, id: text(raw.id) || artistId });
+        },
+        async getArtistSongs(id, limit, offset) {
+            const body = await api('/artist/songs', {
+                id: String(id), limit, offset, order: 'hot',
+            });
+            const items = asList(body.songs).map(normalizeSong)
+                .filter(song => song.id && song.name);
+            const total = Number(body.total ?? 0) || 0;
+            const nextOffset = offset + items.length;
+            return {
+                items,
+                ...(total > 0 ? { total } : {}),
+                // 上游 more 是准信；没给 more 时才按 total / 满页推。
+                hasMore: items.length > 0 && (typeof body.more === 'boolean'
+                    ? body.more
+                    : total > 0 ? nextOffset < total : items.length >= limit),
+                nextOffset,
+            };
+        },
+        async getArtistAlbums(id, limit, offset) {
+            const body = await api('/artist/album', { id: String(id), limit, offset });
+            const items = asList(body.hotAlbums).map(normalizeAlbum)
+                .filter(album => album.id && album.name);
+            return {
+                items,
+                hasMore: items.length > 0 && body.more === true,
+                nextOffset: offset + items.length,
+            };
+        },
+    },
+    mutations: {
+        // 桥 /like 走 handleSongLike：写完用 like/check 复查，没写进去回 error，
+        // 不假报成功。未登录回 LOGIN_REQUIRED——抛错让宿主把红心退回去并提示，
+        // 静默成功只会让界面和账号里的喜欢列表对不上。
+        async likeSong(song, liked) {
+            const id = typeof song === 'object' ? text(song.id) : text(song);
+            if (!id) throw new Error('缺少歌曲 id');
+            const body = await api('/like', { id, like: String(liked) });
+            if (body.error || body.loggedIn === false) {
+                throw new Error(body.error === 'LOGIN_REQUIRED' || body.loggedIn === false
+                    ? '网易云未登录，无法收藏'
+                    : text(body.message) || text(body.error) || '网易云收藏失败');
+            }
+            if (typeof body.liked === 'boolean' && body.liked !== liked) {
+                throw new Error('网易云收藏没有生效');
+            }
         },
     },
     recommendations: {

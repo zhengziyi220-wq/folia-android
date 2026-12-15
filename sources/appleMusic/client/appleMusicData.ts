@@ -205,7 +205,10 @@ export async function getAppleMusicPlaylists(limit: number, offset: number, incl
 
 export async function getAppleMusicPlaylistTracks(id: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceSong>> {
     const page = pageInputs(limit, offset);
-    return readPage('playlistTracks', { playlistId: id }, page.limit, page.offset, normalizeAppleMusicSong, isSongResource);
+    // A catalog playlist (pl.…), as the explore page's recommendations hand out, is read from the
+    // catalog; a library playlist (p.…) from the account's library.
+    const operation = id.startsWith('pl.') ? 'catalogPlaylistTracks' : 'playlistTracks';
+    return readPage(operation, { playlistId: id }, page.limit, page.offset, normalizeAppleMusicSong, isSongResource);
 }
 
 // Apple answers a song it has no timed lyric for with no TTML (or a 404): that is an empty answer.

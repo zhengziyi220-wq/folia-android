@@ -6,6 +6,7 @@ import {
     APPLE_MUSIC_LIBRARY_PLAYLIST_ID, getAppleMusicCatalogPage, getAppleMusicLibraryAlbums, getAppleMusicLibrarySongs, getAppleMusicLibraryAlbumTracks, getAppleMusicPersonalFm, canAddToAppleMusicPlaylist, updateAppleMusicPlaylistTracks, appleMusicSongLikeId, getAppleMusicLikedSongIds, setAppleMusicSongLiked, appleMusicCatalogSongId, appleMusicPlaybackSongId, isAppleMusicLibraryPlaybackId, isAppleMusicSongPlayable, getAppleMusicPlaylists, getAppleMusicPlaylistTracks, getAppleMusicTtml, searchAppleMusic,
 } from './appleMusicData';
 import { appleMusicLiveStationId, getAppleMusicLiveStations, getAppleMusicLiveStationTracks } from './appleMusicRadio';
+import { createAppleMusicExplore } from './appleMusicExplore';
 import { getAppleMusicLyricSearchAlias } from './appleMusicOriginal';
 import { normalizeAppleMusicUser } from './appleMusicNormalize';
 import { appleMusicAvailability, appleMusicCauseOf, appleMusicCodeOf, appleMusicError, requestAppleMusic } from './appleMusicTransport';
@@ -557,6 +558,7 @@ export function createAppleMusicSource(env: AppleMusicSourceEnv): FoliumSourceDe
                     : id.startsWith('ra.')
                         ? getAppleMusicLiveStationTracks(id, offset) : getAppleMusicPlaylistTracks(id, limit, offset)),
             },
+            'explore@1': createAppleMusicExplore(key => env.text(key)),
             'recommendations@1': {
                 getPersonalFm: () => getAppleMusicPersonalFm(),
                 getRecommendedCollections: () => getAppleMusicLiveStations(),

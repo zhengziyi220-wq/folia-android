@@ -23,8 +23,10 @@ import { parsedAndroidLyrics } from './androidLyrics';
 // 扫码登录、用户歌单、喜欢列表、推荐歌单和登录后三档音质取流移植自 XMIN-AWA 的 Folia 酷我
 // 音源模组 folia-kuwo-music（https://github.com/XMIN-AWA/folia-kuwo-music，MIT
 // License，Copyright (c) 2026 XMIN-AWA）：i.kuwo.cn 扫码、nplserver pl.svc 歌单、
-// nmobi 加密取流（见 androidKuwoCrypt）。请求经原生 httpRequest 带 Referer/UA
-// （见 androidNativeHttp）。登录态（uid/sid/nick）存 provider session 存储。
+// nmobi 加密取流（见 androidKuwoCrypt）。每日推荐歌曲（模组没有）走 wapi 的
+// openapi/v1/recommend/daily/main，接口与字段形状据 Zencok/baka-plugins 的酷我
+// 每日推荐实现核对。请求经原生 httpRequest 带 Referer/UA（见 androidNativeHttp）。
+// 登录态（uid/sid/nick）存 provider session 存储。
 
 const REFERER = { Referer: 'https://www.kuwo.cn/' };
 const WEB_HEADERS = {
@@ -446,6 +448,76 @@ const fetchRecommendedCollections = async (
     }
 };
 
+// ── 每日推荐歌曲（登录后，wapi openapi） ──────────────────────────────────
+
+const DAILY_UA = {
+    'User-Agent': 'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Mobile Safari/537.36/ kuwopage',
+};
+
+/** 每日推荐封面只认酷我自己的图床，http 升 https 并去掉跟踪参数。 */
+const dailyCover = (value: unknown): string | undefined => {
+    const url = text(value);
+    if (!/^https?:\/\/(?:[a-z0-9-]+\.)*kuwo\.cn\//i.test(url)) return undefined;
+    return url.replace(/^http:/i, 'https:').split(/[?#]/)[0];
+};
+
+/** 每日推荐一项：歌曲字段在 data（或 musicdata）里，封面/时长在外层；多歌手用 & 分隔、id 同序。 */
+const dailyItemToSong = (item: Raw): UnifiedSong | null => {
+    const data = asRaw(item.data && typeof item.data === 'object' ? item.data : item.musicdata);
+    const rid = text(data.rid);
+    const name = clean(text(data.name) || text(item.title));
+    if (!/^[1-9]\d*$/.test(rid) || !name) return null;
+    const artistNames = text(data.artist).split('&').map(part => clean(part)).filter(Boolean);
+    const artistIds = text(data.artistid).split('&');
+    return {
+        id: rid,
+        name,
+        artists: artistNames.length
+            ? artistNames.map((artistName, index) => ({ id: text(artistIds[index]), name: artistName }))
+            : [{ id: '', name: '未知歌手' }],
+        album: {
+            id: text(data.albumid),
+            name: clean(text(data.album)),
+            coverUrl: dailyCover(item.img) ?? dailyCover(data.img),
+        },
+        durationMs: Math.round((Number(item.duration ?? data.duration) || 0) * 1000),
+        sourceRef: { kind: 'online', providerId: 'kuwo', mediaId: rid },
+    };
+};
+
+/**
+ * 每日三十首：个性化接口，未登录/登录失效回空对象 {}（实测），故未登录不发请求、
+ * 失败回空列表不抛错（同网易云 fetchDailySongs 的约定）。refresh 没有对应的
+ * 「换一批」参数，忽略。appuid 的确切取值无从实测（无有效登录态），先带 uid，
+ * 回空再不带重试一次；两种形状都读不到就回空。
+ */
+const fetchDailySongs = async (): Promise<UnifiedSong[]> => {
+    const auth = readAuth();
+    if (!auth) return [];
+    const base = 'https://wapi.kuwo.cn/openapi/v1/recommend/daily/main'
+        + `?num=50&loginUid=${encodeURIComponent(auth.uid)}&loginSid=${encodeURIComponent(auth.sid)}`;
+    for (const url of [`${base}&appuid=${encodeURIComponent(auth.uid)}`, base]) {
+        try {
+            const data = await httpJson(url, DAILY_UA);
+            const group = asList(data.child).find(entry => Array.isArray(entry.child));
+            if (!group) continue;
+            const seen = new Set<string>();
+            const songs = asList(group.child)
+                .map(dailyItemToSong)
+                .filter((song): song is UnifiedSong => {
+                    if (!song || seen.has(String(song.id))) return false;
+                    seen.add(String(song.id));
+                    return true;
+                })
+                .slice(0, 30);
+            if (songs.length) return songs;
+        } catch {
+            // 这一形状读不到就试下一种；都读不到回空。
+        }
+    }
+    return [];
+};
+
 export const createKuwoAndroidProvider = (): OnlineMusicProvider => ({
     id: 'kuwo',
     displayName: '酷我音乐',
@@ -616,16 +688,24 @@ export const createKuwoAndroidProvider = (): OnlineMusicProvider => ({
         },
     },
     recommendations: {
-        // 模组只有推荐歌单、没有每日推荐歌曲，故不接 getDailySongs。
+        getDailySongs: fetchDailySongs,
         getRecommendedCollections: limit => fetchRecommendedCollections(limit),
     },
     explore: {
         async getFeed() {
-            const [hot, latest] = await Promise.all([
+            const [daily, hot, latest] = await Promise.all([
+                fetchDailySongs().catch(() => []),
                 fetchRecommendedCollections(20, 'hot').catch(() => []),
                 fetchRecommendedCollections(20, 'new').catch(() => []),
             ]);
             const sections: ProviderExploreSection[] = [];
+            if (daily.length) {
+                sections.push({
+                    id: 'kuwo-daily-songs',
+                    title: '每日推荐',
+                    items: daily.map(song => ({ kind: 'song' as const, song })),
+                });
+            }
             if (hot.length) {
                 sections.push({
                     id: 'kuwo-rcm-hot',

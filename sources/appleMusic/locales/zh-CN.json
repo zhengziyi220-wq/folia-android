@@ -7,5 +7,8 @@
         "note": "请在 Apple 窗口中登录，密码只会交给 Apple。"
     },
     "linuxUnsupported": "Linux 暂未支援",
-    "libraryPlaylistName": "全部歌曲"
+    "libraryPlaylistName": "全部歌曲",
+    "explore": {
+        "forYou": "为你推荐"
+    }
 }

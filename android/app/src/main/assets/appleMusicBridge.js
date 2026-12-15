@@ -9,9 +9,9 @@
     }
   };
 
-  // electron/appleMusic/companionQueue.cjs
+  // sources/appleMusic/main/companionQueue.cjs
   var require_companionQueue = __commonJS({
-    "electron/appleMusic/companionQueue.cjs"(exports, module) {
+    "sources/appleMusic/main/companionQueue.cjs"(exports, module) {
       "use strict";
       async function controlQueue(mk, operation, params) {
         const idOf = (item) => item?.attributes?.playParams?.catalogId || item?.id || "";
@@ -64,31 +64,54 @@
     }
   });
 
-  // electron/appleMusic/companionFavorites.cjs
+  // sources/appleMusic/main/companionFavorites.cjs
   var require_companionFavorites = __commonJS({
-    "electron/appleMusic/companionFavorites.cjs"(exports, module) {
+    "sources/appleMusic/main/companionFavorites.cjs"(exports, module) {
       "use strict";
       async function updateFavorite(call, params) {
-        try {
-          const result = await call("v1/me/favorites", { "ids[songs]": params.catalogId }, {
-            fetchOptions: { method: params.liked ? "POST" : "DELETE" }
-          });
-          const status = Number(result?.status);
-          if (!Number.isInteger(status) || status < 200 || status >= 300 || result?.data?.errors?.length || result?.errors?.length) {
-            return { ok: false, error: status === 401 ? "auth-required" : "upstream-error", httpStatus: Number.isInteger(status) ? status : null };
+        const send = async (path, query, fetchOptions) => {
+          try {
+            return await call(path, query, { fetchOptions });
+          } catch (error) {
+            const status = [error?.status, error?.response?.status, error?.data?.status].find((value) => typeof value === "number");
+            return { status: Number.isInteger(status) ? status : null, thrown: true };
           }
-          return { ok: true, data: {} };
-        } catch {
-          return { ok: false, error: "request-failed" };
+        };
+        const statusOf = (result) => typeof result?.status === "number" && Number.isInteger(result.status) ? result.status : null;
+        const succeeded = (result) => {
+          const status = statusOf(result);
+          return status !== null && status >= 200 && status < 300 && !result?.data?.errors?.length && !result?.errors?.length;
+        };
+        const failure = (result, route) => {
+          const status = statusOf(result);
+          if (status === 401) return { ok: false, error: "auth-required", httpStatus: 401, route };
+          if (status === null && result?.thrown) return { ok: false, error: "request-failed", route };
+          return { ok: false, error: "upstream-error", httpStatus: status, route };
+        };
+        const refusedShape = (result) => [400, 403, 404, 405, 422].includes(statusOf(result));
+        const library = params.catalogId.startsWith("i.");
+        const favorite = await send(
+          "v1/me/favorites",
+          { [library ? "ids[library-songs]" : "ids[songs]"]: params.catalogId },
+          { method: params.liked ? "POST" : "DELETE" }
+        );
+        if (!library) return succeeded(favorite) ? { ok: true, data: { route: "favorites" } } : failure(favorite, "favorites");
+        if (params.liked && succeeded(favorite)) return { ok: true, data: { route: "favorites" } };
+        if (!succeeded(favorite) && !refusedShape(favorite)) return failure(favorite, "favorites");
+        const ratingPath = "v1/me/ratings/library-songs/" + encodeURIComponent(params.catalogId);
+        const rating = await send(ratingPath, {}, params.liked ? { method: "PUT", body: JSON.stringify({ type: "rating", attributes: { value: 1 } }) } : { method: "DELETE" });
+        if (succeeded(rating) || !params.liked && statusOf(rating) === 404) {
+          return { ok: true, data: { route: succeeded(favorite) ? "favorites" : "rating" } };
         }
+        return failure(rating, "rating");
       }
       module.exports = { updateFavorite };
     }
   });
 
-  // electron/appleMusic/companionPlaylist.cjs
+  // sources/appleMusic/main/companionPlaylist.cjs
   var require_companionPlaylist = __commonJS({
-    "electron/appleMusic/companionPlaylist.cjs"(exports, module) {
+    "sources/appleMusic/main/companionPlaylist.cjs"(exports, module) {
       "use strict";
       async function addPlaylistTracks(call, params) {
         const failure = (result) => {
@@ -106,11 +129,13 @@
             return { ok: false, error: "unsupported" };
           }
           const result = await call(path + "/tracks", { representation: "resources" }, {
-            fetchOptions: { method: "POST", body: JSON.stringify({ data: params.catalogIds.map((id) => ({ id, type: "songs" })) }) }
+            fetchOptions: { method: "POST", body: JSON.stringify({ data: params.catalogIds.map((id) => ({ id, type: id.startsWith("i.") ? "library-songs" : "songs" })) }) }
           });
           if (!succeeded(result)) return failure(result);
           return { ok: true, data: {} };
-        } catch {
+        } catch (error) {
+          const status = [error?.status, error?.response?.status, error?.data?.status].find((value) => typeof value === "number");
+          if (Number.isInteger(status)) return failure({ status });
           return { ok: false, error: "request-failed" };
         }
       }
@@ -118,9 +143,9 @@
     }
   });
 
-  // electron/appleMusic/companionRadio.cjs
+  // sources/appleMusic/main/companionRadio.cjs
   var require_companionRadio = __commonJS({
-    "electron/appleMusic/companionRadio.cjs"(exports, module) {
+    "sources/appleMusic/main/companionRadio.cjs"(exports, module) {
       "use strict";
       async function readPersonalStation(call, store) {
         const stations = await call("v1/catalog/" + encodeURIComponent(store) + "/stations", { "filter[identity]": "personal", limit: 1 });
@@ -135,9 +160,9 @@
     }
   });
 
-  // electron/appleMusic/companionStorefront.cjs
+  // sources/appleMusic/main/companionStorefront.cjs
   var require_companionStorefront = __commonJS({
-    "electron/appleMusic/companionStorefront.cjs"(exports, module) {
+    "sources/appleMusic/main/companionStorefront.cjs"(exports, module) {
       "use strict";
       function storefrontTarget(currentUrl, storefront) {
         if (typeof storefront !== "string" || !/^[a-z]{2}$/.test(storefront)) return null;
@@ -191,9 +216,9 @@
     }
   });
 
-  // electron/appleMusic/companionRequests.cjs
+  // sources/appleMusic/main/companionRequests.cjs
   var require_companionRequests = __commonJS({
-    "electron/appleMusic/companionRequests.cjs"(exports, module) {
+    "sources/appleMusic/main/companionRequests.cjs"(exports, module) {
       "use strict";
       var { controlQueue } = require_companionQueue();
       var { updateFavorite } = require_companionFavorites();
@@ -202,8 +227,9 @@
       var { alignStorefront } = require_companionStorefront();
       var REQUEST_ID = /^[a-zA-Z0-9_-]{1,64}$/;
       var RESOURCE_ID = /^[a-zA-Z0-9._-]{1,200}$/;
+      var PLAYBACK_SONG_ID = /^(?:\d{1,40}|i\.[a-zA-Z0-9]{1,100})$/;
       var PLAYBACK_COMMANDS = /* @__PURE__ */ new Set(["playStation", "playSong", "pause", "resume", "seek", "setVolume", "setRepeatOne", "prepareNext"]);
-      var OPERATIONS = /* @__PURE__ */ new Set(["songOriginal", "catalogSong", "catalogAlbum", "catalogAlbumTracks", "catalogArtist", "catalogArtistSongs", "catalogArtistAlbums", "libraryAlbums", "librarySongs", "libraryAlbumTracks", "stations", "station", "personalFm", "showWindow", "hideWindow", "logout", "accountStatus", "search", "playlists", "playlistTracks", "playlistTrackCount", "lyrics", "playbackStatus", "diagnostics", "likeSong", "addPlaylistTracks", ...PLAYBACK_COMMANDS]);
+      var OPERATIONS = /* @__PURE__ */ new Set(["songOriginal", "catalogSong", "catalogAlbum", "catalogAlbumTracks", "catalogArtist", "catalogArtistSongs", "catalogArtistAlbums", "libraryAlbums", "librarySongs", "libraryAlbumTracks", "stations", "station", "personalFm", "explore", "catalogPlaylistTracks", "showWindow", "hideWindow", "logout", "accountStatus", "search", "playlists", "playlistTracks", "playlistTrackCount", "lyrics", "playbackStatus", "diagnostics", "likeSong", "addPlaylistTracks", ...PLAYBACK_COMMANDS]);
       function validateRequest(message) {
         if (!message || typeof message !== "object" || Array.isArray(message)) return null;
         const { id, operation, params = {} } = message;
@@ -216,6 +242,13 @@
           return { id, operation, params: { stationId: params.stationId, limit: 1, offset: 0 } };
         }
         if (operation === "personalFm") return { id, operation, params: { limit: 2, offset: 0 } };
+        if (operation === "explore") return { id, operation, params: { limit: 25, offset: 0 } };
+        if (operation === "catalogPlaylistTracks") {
+          if (typeof params.playlistId !== "string" || !/^pl\.[a-zA-Z0-9._-]{1,198}$/.test(params.playlistId)) return null;
+          const { offset: offset2 = 0, limit: limit2 = 25 } = params;
+          if (!Number.isSafeInteger(offset2) || offset2 < 0 || offset2 > 1e5 || !Number.isSafeInteger(limit2) || limit2 < 1 || limit2 > 100) return null;
+          return { id, operation, params: { playlistId: params.playlistId, offset: offset2, limit: limit2 } };
+        }
         if (operation === "playbackStatus" || ["pause", "resume"].includes(operation)) return { id, operation, params: {} };
         if (operation === "seek") {
           if (typeof params.seconds !== "number" || !Number.isFinite(params.seconds) || params.seconds < 0 || params.seconds > 604800) return null;
@@ -230,20 +263,20 @@
           return { id, operation, params: { enabled: params.enabled } };
         }
         if (operation === "addPlaylistTracks") {
-          if (typeof params.playlistId !== "string" || !/^p\.[a-zA-Z0-9._-]{1,198}$/.test(params.playlistId) || !Array.isArray(params.catalogIds) || params.catalogIds.length < 1 || params.catalogIds.length > 100 || params.catalogIds.some((id2) => typeof id2 !== "string" || !/^\d{1,40}$/.test(id2))) return null;
+          if (typeof params.playlistId !== "string" || !/^p\.[a-zA-Z0-9._-]{1,198}$/.test(params.playlistId) || !Array.isArray(params.catalogIds) || params.catalogIds.length < 1 || params.catalogIds.length > 100 || params.catalogIds.some((id2) => typeof id2 !== "string" || !PLAYBACK_SONG_ID.test(id2))) return null;
           return { id, operation, params: { playlistId: params.playlistId, catalogIds: [...new Set(params.catalogIds)] } };
         }
         if (operation === "likeSong") {
-          if (typeof params.catalogId !== "string" || !/^\d{1,40}$/.test(params.catalogId) || typeof params.liked !== "boolean") return null;
+          if (typeof params.catalogId !== "string" || !PLAYBACK_SONG_ID.test(params.catalogId) || typeof params.liked !== "boolean") return null;
           return { id, operation, params: { catalogId: params.catalogId, liked: params.liked } };
         }
         if (operation === "prepareNext") {
-          if (typeof params.catalogId !== "string" || !/^\d{1,40}$/.test(params.catalogId) || !Array.isArray(params.nextIds) || params.nextIds.length > 2 || params.nextIds.some((id2) => typeof id2 !== "string" || !/^\d{1,40}$/.test(id2)) || (/* @__PURE__ */ new Set([params.catalogId, ...params.nextIds])).size !== params.nextIds.length + 1) return null;
+          if (typeof params.catalogId !== "string" || !PLAYBACK_SONG_ID.test(params.catalogId) || !Array.isArray(params.nextIds) || params.nextIds.length > 2 || params.nextIds.some((id2) => typeof id2 !== "string" || !/^\d{1,40}$/.test(id2)) || (/* @__PURE__ */ new Set([params.catalogId, ...params.nextIds])).size !== params.nextIds.length + 1) return null;
           return { id, operation, params: { catalogId: params.catalogId, nextIds: params.nextIds.slice() } };
         }
         if (operation === "playSong") {
           const { catalogId, startSec = 0, requestKey, adoptCurrent = false } = params;
-          if (typeof catalogId !== "string" || !/^\d{1,40}$/.test(catalogId)) return null;
+          if (typeof catalogId !== "string" || !PLAYBACK_SONG_ID.test(catalogId)) return null;
           if (typeof startSec !== "number" || !Number.isFinite(startSec) || startSec < 0 || startSec > 604800) return null;
           if (requestKey !== void 0 && (typeof requestKey !== "string" || !REQUEST_ID.test(requestKey))) return null;
           if (typeof adoptCurrent !== "boolean") return null;
@@ -279,33 +312,8 @@
         return { id, operation, params: { offset, limit } };
       }
       async function readFromPage(request, controlQueue2, updateFavorite2, addPlaylistTracks2, readPersonalStation2, alignStorefront2) {
+        const REFUSED_PLAY_REASONS = ["CONTENT_RESTRICTED", "CONTENT_UNAVAILABLE", "NOT_AUTHORIZED"];
         try {
-          // 有些歌页面自己就拒绝：MusicKit 抛出 MKError（例：mk-007 CONTENT_RESTRICTED）。这类
-          // 答复以前只落在页面日志里，外面只能看见「接受起播但没有声音」，于是被当成卡住反复重开。
-          // 这里把它记成固定形状：只留代码与原因，正文一律擦洗后截断。函数声明会被提升，
-          // 起播分支在它前面也能用。
-          function notePlayError(error) {
-            const reasons = ["CONTENT_RESTRICTED", "CONTENT_UNAVAILABLE", "SUBSCRIBER_UNAVAILABLE", "NOT_AUTHORIZED", "STREAM_UNAVAILABLE"];
-            const raw = error && typeof error === "object" ? error : {};
-            const message = String(raw.message || raw.errorMessage || raw.error || raw || "")
-              .replace(/https?:\/\/[^\s"'<>]+/g, (link) => {
-                try {
-                  return new URL(link).host;
-                } catch {
-                  return "url";
-                }
-              })
-              .replace(/[A-Za-z0-9_\-]{40,}/g, "<blob>")
-              .slice(0, 200);
-            window.__foliaPlayError = {
-              at: Date.now(),
-              mkCode: /(mk-\d{3})/i.exec(message)?.[1]?.toLowerCase() || "",
-              reason: reasons.find((value) => message.includes(value)) || "",
-              name: String(raw.name || "").slice(0, 40),
-              message
-            };
-            return window.__foliaPlayError;
-          }
           const mk = window.MusicKit?.getInstance();
           const modern = mk?.api?.v3;
           const legacy = mk?.api;
@@ -363,81 +371,67 @@
           if (request.operation === "prepareNext") return await controlQueue2(mk, request.operation, request.params);
           if (request.operation === "playbackStatus") {
             const pendingStart = window.__foliaStart;
-            // 已经真出声（位置走过一秒）就不再算「这首放不了」：上一次的拒绝记录清掉，
-            // 免得下一首的答复带着上一首的错。
-            if (window.__foliaPlayError && Number(mk.currentPlaybackTime) > 1) window.__foliaPlayError = null;
             if (pendingStart?.pending && mk.isPlaying === true) pendingStart.pending = false;
             if (pendingStart?.pending && !pendingStart.cancelled && Date.now() - pendingStart.startedAt >= 6e4) {
               pendingStart.pending = false;
               pendingStart.cancelled = true;
               pendingStart.failed = true;
             }
-            const elapsed = Date.now() - Number(pendingStart?.startedAt || 0);
-            const playerState = Number(mk.playbackState);
-            // 兜底：页面一条错都没给，但起播等了十几秒还没有任何声音可放——播放器说在放/停着、
-            // 位置仍是 0、页面里的媒体元素一个都没攒到数据。这就是「这首没有音频」,不必等到
-            // 一分钟的超时；报上去后 Folia 会像处理「未返回音频」一样说明并往下走。
-            const deadStart = (() => {
-              if (!pendingStart || pendingStart.cancelled) return null;
-              if (pendingStart.failed === true) return null;
-              if (elapsed < 12e3) return null;
-              if (mk.isPlaying === true) return null;
-              if (Number(mk.currentPlaybackTime) > 0.5) return null;
-              if (!hasDom()) return null;
-              const players = document.querySelectorAll("audio,video");
-              for (let index = 0; index < players.length; index++) {
-                // 页面里任何一个元素真的走过半秒，就算这一首出过声：那是慢，不是没有音频。
-                if (Number(players[index].currentTime) > 0.5) return null;
+            const start = window.__foliaStart;
+            let sounding = false;
+            if (start) {
+              const at = Number(mk.currentPlaybackTime);
+              if (mk.isPlaying === true && Number.isFinite(at)) {
+                sounding = typeof start.heardAt === "number" && at > start.heardAt;
+                start.heardAt = at;
+              } else {
+                start.heardAt = null;
               }
-              const verdict = {
-                at: Date.now() - elapsed,
-                ageMs: elapsed,
-                mkCode: "",
-                reason: "NO_AUDIO_START",
-                name: "no-audio-start",
-                message: "start accepted, no media data after " + Math.round(elapsed / 1e3) + "s"
-              };
-              // 记在同一处：诊断报告与每次播放状态读的是同一条。
-              if (!window.__foliaPlayError) window.__foliaPlayError = verdict;
-              return verdict;
+            }
+            if (start?.failed && start.recoverable && !start.cancelled && sounding) {
+              start.failed = false;
+              start.recoverable = false;
+              start.pending = false;
+            }
+            if (start && !start.failed && !start.cancelled && !start.played) {
+              const loadedItem = mk.nowPlayingItem;
+              if (start.song && (loadedItem?.attributes?.playParams?.catalogId || loadedItem?.id) === start.song) start.loaded = true;
+              if (sounding) start.played = true;
+              else if (start.song && !mk.nowPlayingItem && Date.now() - start.startedAt >= 2e3 && (Number(mk.playbackState) === 4 && (start.loaded || !start.pending) || Number(mk.playbackState) === 0 && !start.pending)) {
+                start.failed = true;
+                start.recoverable = true;
+                start.failedAt = Date.now();
+                start.pending = false;
+                start.errorCode ||= Number(mk.playbackState) === 4 ? "stopped" : "nothing-loaded";
+              }
+            }
+            const holding = start?.failed === true && start.recoverable === true && Date.now() - (start.failedAt || 0) < 3e3;
+            const refusal = (() => {
+              if (!start || start.cancelled) return "";
+              if (Number(mk.currentPlaybackTime) > 0.5) return "";
+              const seen = window.__foliaPlayerError;
+              const fresh = seen && Date.now() - Number(seen.at || 0) <= 6e4;
+              const reason = fresh ? String(seen.code || "") : String(start.errorCode || "");
+              const mkCode = fresh ? String(seen.mkCode || "").toLowerCase() : "";
+              if (REFUSED_PLAY_REASONS.includes(reason) || mkCode === "mk-007") return "content-restricted";
+              if (reason === "NO_AUDIO_START") return "no-audio";
+              return "";
             })();
-            if (pendingStart && !pendingStart.cancelled && !pendingStart.failed && pendingStart.nudged !== true && elapsed >= 4e3 && elapsed < 15e3 && mk.isPlaying !== true && (playerState === 0 || playerState === 4)) {
-              pendingStart.nudged = true;
-              console.warn("[AppleMusic] start did not begin; asking the player again", { state: Number(mk.playbackState) });
-              Promise.resolve(mk.play()).catch((error) => {
-                pendingStart.error = String(error?.name || error?.message || error || "rejected").slice(0, 160);
-                notePlayError(error);
-              });
+            if (window.__foliaStart?.failed && !holding && !refusal) {
+              return {
+                ok: false,
+                error: "playback-failed",
+                playbackStage: "play",
+                ...window.__foliaStart.errorCode ? { playerError: window.__foliaStart.errorCode } : {}
+              };
             }
-            if (pendingStart?.failed && mk.isPlaying === true) pendingStart.failed = false;
-            // 这一首已经被页面拒绝（位置仍是 0）：「起播被拒」是同一件事的另一种说法。外面刚把
-            // 「这首放不了」说给用的人听，再报一次失败会把那句话顶掉，所以这里让位。
-            const refusedHere = Boolean(window.__foliaPlayError)
-              && Date.now() - Number(window.__foliaPlayError.at || 0) < 6e4
-              && Number(mk.currentPlaybackTime) <= 0.5;
-            if (window.__foliaStart?.failed && !refusedHere) {
-              console.warn("[AppleMusic] start rejected", { stage: "play", error: String(window.__foliaStart.error || "").slice(0, 120) });
-              return { ok: false, error: "playback-failed", playbackStage: "play" };
-            }
+            const playerError = window.__foliaPlayerError;
             const item = mk.nowPlayingItem;
             const params = item?.attributes?.playParams || {};
             const liveStation = typeof window.__foliaLiveStation === "string" ? window.__foliaLiveStation : "";
             const position = liveStation ? 0 : Number(mk.currentPlaybackTime);
             const duration = Number(item?.attributes?.durationInMillis);
             const state = Number(mk.playbackState);
-            // 页面说这首放不了（MusicKit 的拒绝，或兜底判出的「一直没有音频」）：位置还是 0 才算它的，
-            // 重开多少次都是同一个答复。外面据此说明一次，再交给「无法播放自动跳过」。
-            const refusal = (() => {
-              const recorded = window.__foliaPlayError;
-              if (!recorded) return "";
-              if (Date.now() - Number(recorded.at || 0) > 6e4) return "";
-              if (Number(position) > 0.5) return "";
-              const reason = String(recorded.reason || "");
-              const code = String(recorded.mkCode || "").toLowerCase();
-              if (["CONTENT_RESTRICTED", "CONTENT_UNAVAILABLE", "NOT_AUTHORIZED"].indexOf(reason) >= 0 || code === "mk-007") return "content-restricted";
-              if (reason === "NO_AUDIO_START") return "no-audio";
-              return "";
-            })();
             const queue = mk.queue;
             const queueLength = Number.isInteger(queue?.length) ? queue.length : Array.isArray(queue?.items) ? queue.items.length : null;
             return { ok: true, data: {
@@ -445,27 +439,17 @@
               ...liveStation ? { live: true } : {},
               catalogId: liveStation || (typeof params.catalogId === "string" ? params.catalogId : ""),
               isPlaying: mk.isPlaying === true,
-              ...window.__foliaStart?.pending && !window.__foliaStart.cancelled ? { starting: true } : {},
+              ...window.__foliaStart?.pending && !window.__foliaStart.cancelled || holding ? { starting: true } : {},
               ...refusal ? { unplayable: refusal } : {},
               // MusicKit's own state tells "stopped" and "ended" apart from a pause.
               state: Number.isInteger(state) ? state : null,
               repeatMode: Number.isInteger(mk.repeatMode) ? mk.repeatMode : null,
               queueLength,
               queueKeys: queue ? Object.keys(queue).slice(0, 12) : null,
-              // 这首歌放不出来：页面自己给的拒绝（代码 + 原因），或兜底判出的「一直没有音频」。
-              // 都没有正文；正文只进诊断报告。
-              playError: (() => {
-                const recorded = window.__foliaPlayError || deadStart;
-                if (!recorded) return null;
-                return {
-                  at: Number(recorded.at) || 0,
-                  ageMs: Math.max(0, Date.now() - (Number(recorded.at) || 0)),
-                  mkCode: String(recorded.mkCode || ""),
-                  reason: String(recorded.reason || "")
-                };
-              })(),
               positionMs: Number.isFinite(position) && position >= 0 ? Math.round(position * 1e3) : 0,
-              durationMs: !liveStation && Number.isFinite(duration) && duration >= 0 ? duration : 0
+              durationMs: !liveStation && Number.isFinite(duration) && duration >= 0 ? duration : 0,
+              // The last error MusicKit reported in this page (its code only), for the log.
+              ...playerError ? { playerError: playerError.code, playerErrorAt: playerError.at } : {}
             } };
           }
           const readDrm = async () => {
@@ -602,13 +586,6 @@
               });
             } catch {
             }
-            // 「这首歌不能播」只有页面自己说：记下来，播放状态里报给 Folia。
-            try {
-              mk.addEventListener("mediaPlaybackError", (event) => {
-                notePlayError(event?.error || event);
-              });
-            } catch {
-            }
           };
           const readMediaTable = () => {
             if (!hasDom()) return { total: 0, rows: [] };
@@ -689,14 +666,6 @@
                 error: String(start.error || "").replace(/https?:\/\/\S+/g, "url").slice(0, 160),
                 ageMs: Math.max(0, Date.now() - Number(start.startedAt || 0))
               } : null,
-              playError: window.__foliaPlayError ? {
-                at: Number(window.__foliaPlayError.at) || 0,
-                ageMs: Math.max(0, Date.now() - (Number(window.__foliaPlayError.at) || 0)),
-                name: String(window.__foliaPlayError.name || ""),
-                mkCode: String(window.__foliaPlayError.mkCode || ""),
-                reason: String(window.__foliaPlayError.reason || ""),
-                message: String(window.__foliaPlayError.message || "")
-              } : null,
               audio: readAudio(),
               media: readMediaTable(),
               mediaLog: Array.isArray(window.__foliaMedia) ? window.__foliaMedia.slice(-30) : null,
@@ -754,9 +723,7 @@
           if (request.operation === "playSong") {
             if (typeof mk.setQueue !== "function" || typeof mk.play !== "function") return { ok: false, error: "unsupported" };
             window.__foliaStart = null;
-            // 上一首留下的播放错误不算在这一首头上。必须在 setQueue 之前清：MusicKit 的
-            // CONTENT_RESTRICTED 正是在 setQueue 里抛出来的，之后清会把它一起擦掉。
-            window.__foliaPlayError = null;
+            window.__foliaPlayerError = null;
             let playbackStage = "prepared-queue";
             let storefront = null;
             try {
@@ -776,7 +743,38 @@
               await mk.setQueue(queueOptions);
               playbackStage = "play";
               console.info("[AppleMusic] Playback stage: play");
-              const attempt = { failed: false, cancelled: false, sought: false, pending: true, nudged: false, stage: "play", error: "", startedAt: Date.now() };
+              if (window.__foliaErrorHook !== mk && typeof mk.addEventListener === "function") {
+                window.__foliaErrorHook = mk;
+                const events = window.MusicKit?.Events || {};
+                mk.addEventListener(events.mediaPlaybackError || "mediaPlaybackError", (event) => {
+                  const candidates = [event?.errorCode, event?.error?.errorCode, event?.name, event?.error?.name];
+                  const raw = candidates.find((value) => typeof value === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(value));
+                  const code = raw || "unknown";
+                  const mkCode = candidates.find((value) => typeof value === "string" && /^mk-\d{1,4}$/i.test(value)) || "";
+                  window.__foliaPlayerError = { code, mkCode, at: Date.now() };
+                  const current = window.__foliaStart;
+                  if (current && !current.cancelled && !current.played) {
+                    if (!current.failed) {
+                      current.failed = true;
+                      current.recoverable = true;
+                      current.failedAt = Date.now();
+                    }
+                    current.errorCode ||= code;
+                  }
+                });
+              }
+              const attempt = {
+                failed: false,
+                recoverable: false,
+                cancelled: false,
+                sought: false,
+                pending: true,
+                startedAt: Date.now(),
+                song: request.params.catalogId,
+                played: false,
+                loaded: false,
+                errorCode: ""
+              };
               window.__foliaStart = attempt;
               const noteStartError = (error) => {
                 attempt.error = String(error?.name || error?.message || error || "rejected").slice(0, 160);
@@ -803,8 +801,10 @@
                 if (!attempt.sought && request.params.startSec > 0 && typeof mk.seekToTime === "function" && !(Number(mk.currentPlaybackTime) >= request.params.startSec - 1)) await mk.seekToTime(request.params.startSec);
               }).catch((error) => {
                 noteStartError(error);
-                notePlayError(error);
-                if (window.__foliaStart === attempt && !attempt.cancelled && mk.isPlaying !== true) attempt.failed = true;
+                if (window.__foliaStart === attempt && !attempt.cancelled) {
+                  attempt.failed = true;
+                  attempt.recoverable = false;
+                }
               }).finally(() => {
                 attempt.pending = false;
               });
@@ -916,7 +916,66 @@
               return { ok: false, error: "request-failed" };
             }
           }
+          const string = (value) => typeof value === "string" ? value.slice(0, 4096) : "";
+          const sanitizeItem = (item) => {
+            const a = item?.attributes || {};
+            const p2 = a.playParams || {};
+            return {
+              id: string(item?.id),
+              type: string(item?.type),
+              attributes: {
+                playbackAvailable: typeof a.playParams?.id === "string" && a.playParams.id.length > 0,
+                ...typeof a.canEdit === "boolean" ? { canEdit: a.canEdit } : {},
+                isLive: a.isLive === true,
+                isFavoritePlaylist: Array.isArray(a.tags) && a.tags.includes("favorited"),
+                name: string(a.name),
+                artistName: string(a.artistName),
+                albumName: string(a.albumName),
+                durationInMillis: Number.isFinite(a.durationInMillis) ? a.durationInMillis : 0,
+                trackCount: Number.isSafeInteger(a.trackCount) && a.trackCount >= 0 ? a.trackCount : null,
+                artwork: { url: string(a.artwork?.url) },
+                isrc: string(a.isrc),
+                catalogAlbums: (Array.isArray(item?.relationships?.albums?.data) ? item.relationships.albums.data : []).slice(0, 10).map((x) => ({ id: string(x?.id), name: string(x?.attributes?.name) })),
+                catalogArtists: (Array.isArray(item?.relationships?.artists?.data) ? item.relationships.artists.data : []).slice(0, 10).map((x) => ({ id: string(x?.id), name: string(x?.attributes?.name) })),
+                playParams: { id: string(p2.id), kind: string(p2.kind), catalogId: string(p2.catalogId || item?.relationships?.catalog?.data?.[0]?.id), isLibrary: p2.isLibrary === true }
+              }
+            };
+          };
           const base = "v1/catalog/" + encodeURIComponent(store);
+          if (request.operation === "explore") {
+            const [recommendations, charts] = await Promise.all([
+              call("v1/me/recommendations", { limit: 10 }).catch(() => null),
+              call(base + "/charts", { types: "songs,albums", limit: p.limit }).catch(() => null)
+            ]);
+            const refused = (answer) => !answer || Number(answer.status) >= 400 || answer.data?.errors?.length;
+            if (refused(recommendations) && refused(charts)) {
+              const status2 = Number(recommendations?.status) || Number(charts?.status) || 0;
+              return { ok: false, error: status2 === 401 ? "auth-required" : "upstream-error", httpStatus: status2 || null };
+            }
+            const sections = [];
+            const rows = Array.isArray(recommendations?.data?.data) ? recommendations.data.data : [];
+            rows.slice(0, 10).forEach((row, index) => {
+              const contents = row?.relationships?.contents?.data;
+              if (!Array.isArray(contents) || contents.length === 0) return;
+              const title = row?.attributes?.title?.stringForDisplay;
+              sections.push({
+                id: "rec-" + (typeof row?.id === "string" && row.id ? row.id.slice(0, 64) : String(index)),
+                title: typeof title === "string" ? title.slice(0, 200) : "",
+                items: contents.slice(0, 25).map(sanitizeItem)
+              });
+            });
+            const results2 = charts?.data?.results || {};
+            for (const kind of ["songs", "albums"]) {
+              const chart = Array.isArray(results2[kind]) ? results2[kind][0] : null;
+              if (!chart || !Array.isArray(chart.data) || chart.data.length === 0) continue;
+              sections.push({
+                id: "chart-" + kind,
+                title: typeof chart.name === "string" ? chart.name.slice(0, 200) : "",
+                items: chart.data.slice(0, 25).map(sanitizeItem)
+              });
+            }
+            return { ok: true, data: { sections } };
+          }
           let path;
           let options;
           if (request.operation === "stations") {
@@ -952,6 +1011,9 @@
           } else if (request.operation === "playlists") {
             path = "v1/me/library/playlists";
             options = { limit: p.limit, offset: p.offset, extend: "tags" };
+          } else if (request.operation === "catalogPlaylistTracks") {
+            path = base + "/playlists/" + encodeURIComponent(p.playlistId) + "/tracks";
+            options = { limit: p.limit, offset: p.offset };
           } else if (request.operation === "playlistTracks" || request.operation === "playlistTrackCount") {
             path = "v1/me/library/playlists/" + encodeURIComponent(p.playlistId) + "/tracks";
             options = request.operation === "playlistTrackCount" ? { limit: 1 } : { limit: p.limit, offset: p.offset };
@@ -977,31 +1039,7 @@
           const results = result?.data?.results;
           const page = request.operation === "search" ? results && typeof results === "object" && !Array.isArray(results) && results.songs === void 0 ? { data: [] } : results?.songs : result?.data;
           if (!Array.isArray(page?.data) || page.data.length > request.params.limit) return { ok: false, error: "invalid-response" };
-          const string = (value) => typeof value === "string" ? value.slice(0, 4096) : "";
-          const items = page.data.map((item) => {
-            const a = item?.attributes || {};
-            const p2 = a.playParams || {};
-            return {
-              id: string(item?.id),
-              type: string(item?.type),
-              attributes: {
-                playbackAvailable: typeof a.playParams?.id === "string" && a.playParams.id.length > 0,
-                ...typeof a.canEdit === "boolean" ? { canEdit: a.canEdit } : {},
-                isLive: a.isLive === true,
-                isFavoritePlaylist: Array.isArray(a.tags) && a.tags.includes("favorited"),
-                name: string(a.name),
-                artistName: string(a.artistName),
-                albumName: string(a.albumName),
-                durationInMillis: Number.isFinite(a.durationInMillis) ? a.durationInMillis : 0,
-                trackCount: Number.isSafeInteger(a.trackCount) && a.trackCount >= 0 ? a.trackCount : null,
-                artwork: { url: string(a.artwork?.url) },
-                isrc: string(a.isrc),
-                catalogAlbums: (Array.isArray(item?.relationships?.albums?.data) ? item.relationships.albums.data : []).slice(0, 10).map((x) => ({ id: string(x?.id), name: string(x?.attributes?.name) })),
-                catalogArtists: (Array.isArray(item?.relationships?.artists?.data) ? item.relationships.artists.data : []).slice(0, 10).map((x) => ({ id: string(x?.id), name: string(x?.attributes?.name) })),
-                playParams: { id: string(p2.id), kind: string(p2.kind), catalogId: string(p2.catalogId || item?.relationships?.catalog?.data?.[0]?.id), isLibrary: p2.isLibrary === true }
-              }
-            };
-          });
+          const items = page.data.map(sanitizeItem);
           const hasMore = typeof page.next === "string" && page.next.length > 0;
           if (hasMore && items.length === 0) return { ok: false, error: "invalid-response" };
           let nextOffset = request.params.offset + items.length;
@@ -1132,19 +1170,6 @@
             const line = level + " " + args.map(describe).join(" ");
             window.__foliaLog.push(line.slice(0, 300));
             if (window.__foliaLog.length > LOG_LIMIT) window.__foliaLog.shift();
-            // MusicKit 对「这首不能播」只在页面里喊一声（MKError: [mk-007] CONTENT_RESTRICTED），
-            // 它的订阅者列表外面加不进去。这一声进日志的同时就记下来：起播被接受、位置却一直是 0
-            // 的时候，这就是「这首放不了」的证据。记录的时机就是日志的时机，不会是上一首的旧话。
-            const marker = /\bmk-\d{3}\b/i.exec(line);
-            if (marker && /\bMKError\b/.test(line)) {
-              window.__foliaPlayError = {
-                at: Date.now(),
-                mkCode: marker[0].toLowerCase(),
-                reason: /(CONTENT_RESTRICTED|CONTENT_UNAVAILABLE|NOT_AUTHORIZED|STREAM_UNAVAILABLE)/.exec(line)?.[1] || "",
-                name: "MKError",
-                message: line.slice(0, 200)
-              };
-            }
           } catch {
           }
           return original(...args);

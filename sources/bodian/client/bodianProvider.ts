@@ -16,15 +16,12 @@ import { bodianCatalog } from './bodianCatalog';
 import { bodianCovers } from './bodianCovers';
 import { bodianLibrary, clearBodianLibraryCache } from './bodianLibrary';
 import { bodianMutations } from './bodianMutations';
+import { createBodianExplore, getBodianDiscoverCollections } from './bodianExplore';
 import { toBodianLyrics } from './bodianLyrics';
 
 // sources/bodian/client/bodianProvider.ts
 // 波点音源的定义（folium.sources.register 收的那份）：每个能力族一组成员，形状是公开契约的。
 // 宿主的开关由实现了哪些能力推导（适配层 parts.ts），和迁之前手写的开关表一致。
-
-const BODIAN_DISCOVER_MODULE_ID = 1;
-
-type BodianDiscoverDetail = { title?: unknown; subTitle?: unknown; musicList?: unknown[] };
 
 /** What the definition needs of the host besides the transport: the mod's own texts and the host's lyric rule. */
 export interface BodianSourceEnv {
@@ -32,41 +29,8 @@ export interface BodianSourceEnv {
     isPureMusicText(text: string): boolean;
 }
 
-const normalizeBodianDiscoverCollection = (detail: BodianDiscoverDetail, index: number, fallbackTitle?: unknown): FoliumSourceCollection => {
-    const songs = Array.isArray(detail.musicList) ? detail.musicList.map(normalizeBodianSong) : [];
-    const firstSong = songs.at(0);
-    return {
-        id: `discover-${index}`,
-        type: 'playlist',
-        name: String(detail.title || fallbackTitle || `Discover ${index + 1}`),
-        coverUrl: firstSong?.album?.coverUrl || '',
-        description: String(detail.subTitle || '「为你量身打造的专属歌单」'),
-        trackCount: songs.length,
-        data: { discoverIndex: index },
-    };
-};
-
 /** A list Bodian answers, or none where it answered something else. */
 const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value as unknown[] : []);
-
-/** The cursor the main entry's package adds to a page it read past unavailable songs (bodian-music-api). */
-type BodianCursor = { nextOffset: number; hasMore: boolean };
-
-async function getBodianDiscoverCollections(): Promise<FoliumSourceCollection[]> {
-    try {
-        const module = await requestBodian<{ songList?: unknown }>('home_module', { moduleId: BODIAN_DISCOVER_MODULE_ID });
-        const results = await Promise.allSettled(listOf(module.songList).map(async (raw) => {
-            const card = bodianRecord(raw) as { id?: unknown; title?: unknown };
-            const index = Number(card.id);
-            if (!Number.isInteger(index) || index < 0) return null;
-            const detail = await requestBodian<BodianDiscoverDetail>('ai_playlist_detail', { index });
-            return normalizeBodianDiscoverCollection(detail, index, card.title);
-        }));
-        return results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
-    } catch {
-        return [];
-    }
-}
 
 /**
  * songs@1.getAvailability. 只有下架信号会给 unavailable / taken-down；播放限制交给运行时。缓存里旧的布尔 `unavailable`
@@ -160,6 +124,7 @@ export const createBodianSource = (env: BodianSourceEnv): FoliumSourceDef => ({
                     .catch(() => []);
             },
         },
+        'explore@1': createBodianExplore(key => env.text(key)),
         'covers@1': bodianCovers,
     },
 });

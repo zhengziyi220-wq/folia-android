@@ -3,7 +3,8 @@ import type {
 } from '@folia/folium';
 import { createHandedOut, cursorWords, stampCursor } from '@folia/folium-source-kit';
 import { normalizeYtmCollection, normalizeYtmSong } from './ytmNormalize';
-import { addYtmSeeds, noteYtmListened, ytmListenedSeeds, ytmRadioSongs } from './ytmRadio';
+import { addYtmSeeds, noteYtmListened, ytmHistorySeeds, ytmListenedSeeds, ytmRadioSongs } from './ytmRadio';
+import { ytmCodeOf } from './ytmFailure';
 import type { YtmSeed } from './ytmRadio';
 import { requestYtm } from './ytmTransport';
 import type { YtmWireExploreItem, YtmWireExplorePage, YtmWireSong } from './ytmTransport';
@@ -203,11 +204,27 @@ export const ytmExplore: FoliumSourceExplore = {
         const asked = start ?? requestYtm<YtmWireExplorePage>('explore', { continuation: token });
         // A shelf is asked for beside the page; one that waits from a read of this page that failed is not asked for again.
         const beside = token && own.waiting.length === 0 ? radioShelves(1) : Promise.resolve<FoliumSourceExploreSection[]>([]);
-        const page = await asked.catch(error => {
+        let page: YtmWireExplorePage;
+        try {
+            page = await asked;
+        } catch (error) {
+            // A bridge that does not answer `explore` at all (Android: no home-feed operation there)
+            // still gets a page: shelves of the songs like the ones the account played, seeded from
+            // its listening history and from what was played here. The history is a seed, never a
+            // shelf of its own. Where the history cannot be read either, the page is empty rather
+            // than failed: there is simply nothing of the account's to ask with yet.
+            if (!cursor && ytmCodeOf(error)?.code === 'unsupported') {
+                const history = await ytmHistorySeeds().catch(() => [] as YtmSeed[]);
+                if (read !== pagesRead) return { sections: [] };
+                addSeeds(history);
+                const shelves = await radioShelves(RADIOS_A_PAGE);
+                console.log(`[Ytm] Explore page (no home feed on this bridge): ${shelves.length} shelves made here from ${history.length} history songs and ${ytmListenedSeeds().length} played here`);
+                return { sections: shelves, ...(hasRadiosLeft() ? { nextCursor: radioPageCursor() } : {}) };
+            }
             // (The failure is reported at once; the shelf waits from when it arrives.)
             void beside.then(made => own.waiting.push(...made));
             throw error;
-        });
+        }
         const shelves = [...own.waiting.splice(0), ...await beside];
         // The page was asked for from its start meanwhile. What a token brought may be of either
         // read; a first page is the shelves it says, with a token that no longer stands.

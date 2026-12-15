@@ -41,3 +41,15 @@ export const ytmLikedSeeds = async (): Promise<YtmSeed[]> => {
 export const ytmRadioSongs = async (id: string): Promise<YtmWireSong[]> => (
     (await requestYtm<YtmWirePage<YtmWireSong>>('mix', { id: `RDAMVM${id}`, videoId: id })).items
 );
+
+/**
+ * Songs to ask with from the account's own listening history (`account_history`, which only the
+ * Android bridge answers; the desktop bridge has no such operation and refuses it). This is the
+ * seed source where the liked-music list and the home feed cannot be read (Android: neither
+ * `playlist` nor `explore` is answered there), so the FM and the explore shelves still have
+ * something of the account's own to ask with. The history itself is never shown as a shelf.
+ */
+export const ytmHistorySeeds = async (): Promise<YtmSeed[]> => {
+    const page = await requestYtm<YtmWirePage<YtmWireSong>>('account_history', {});
+    return page.items.map(ytmSeedOf);
+};

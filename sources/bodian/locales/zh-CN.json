@@ -5,5 +5,10 @@
     "login": {
         "title": "使用波点音乐 App 扫码",
         "note": "打开波点音乐 App 扫描二维码并确认登录"
+    },
+    "explore": {
+        "discover": "为你打造",
+        "recommendedPlaylists": "推荐歌单",
+        "forYou": "为你推荐"
     }
 }

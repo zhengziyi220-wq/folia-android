@@ -12,6 +12,7 @@ import {
   handleLoginQrCheck,
   handleLoginQrCreate,
   handleLoginQrKey,
+  handleNeteaseLogout,
   handleSongLike,
   handleSongLikeCheck,
   handleSongUrl,
@@ -334,24 +335,29 @@ async function handleUserAccount(cookie) {
 
 async function handleSearch(url, cookie) {
   const keywords = String(firstValue(url.searchParams.get('keywords'), url.searchParams.get('s'))).trim();
-  if (!keywords) return { code: 200, result: { songs: [], songCount: 0 } };
+  // type 是上游的搜索种类：1 单曲 / 10 专辑 / 100 歌手 / 1000 歌单。
+  // 以前写死 1，页面侧要搜专辑也只会拿回单曲，专辑搜索永远是空的。
+  const type = numberValue(url.searchParams.get('type'), 1) || 1;
+  const listKey = { 1: 'songs', 10: 'albums', 100: 'artists', 1000: 'playlists' }[type] || 'songs';
+  const emptyResult = { [listKey]: [], [`${listKey.slice(0, -1)}Count`]: 0 };
+  if (!keywords) return { code: 200, result: emptyResult };
   const limit = Math.max(1, Math.min(100, numberValue(url.searchParams.get('limit'), 30)));
   const offset = Math.max(0, numberValue(url.searchParams.get('offset'), 0));
   const body = await eapiJson('/api/cloudsearch/pc', {
     s: keywords,
-    type: 1,
+    type,
     limit,
     offset,
     total: true,
   }, cookie);
-  if (Array.isArray(body?.result?.songs) && body.result.songs.length > 0) return body;
+  if (Array.isArray(body?.result?.[listKey]) && body.result[listKey].length > 0) return body;
   const fallback = await eapiJson('/api/search/pc', {
     s: keywords,
-    type: 1,
+    type,
     limit,
     offset,
   }, cookie);
-  if (Array.isArray(fallback?.result?.songs) && fallback.result.songs.length > 0) return fallback;
+  if (Array.isArray(fallback?.result?.[listKey]) && fallback.result[listKey].length > 0) return fallback;
 
   const response = await fetch('https://music.163.com/api/search/get/web', {
     method: 'POST',
@@ -363,15 +369,15 @@ async function handleSearch(url, cookie) {
     },
     body: new URLSearchParams({
       s: keywords,
-      type: '1',
+      type: String(type),
       limit: String(limit),
       offset: String(offset),
       total: 'true',
     }).toString(),
   });
-  if (!response.ok) return { code: response.status, result: { songs: [], songCount: 0 } };
+  if (!response.ok) return { code: response.status, result: emptyResult };
   const publicBody = await response.json();
-  return publicBody?.result ? publicBody : { code: 200, result: { songs: [], songCount: 0 } };
+  return publicBody?.result ? publicBody : { code: 200, result: emptyResult };
 }
 
 async function handleSongDetail(url, cookie) {
@@ -566,10 +572,12 @@ async function handleAlbum(url, cookie) {
 
 async function handleLikedList(url, cookie) {
   const info = await requireLoginInfo(cookie);
-  if (!info.loggedIn || !info.userId) return { code: 200, ids: [] };
+  // loggedIn 必须带上：未登录的空 ids 和「真的没喜欢过」长得一模一样，
+  // 页面侧分不出来就会把手上的红心当成读到了空列表而清掉。
+  if (!info.loggedIn || !info.userId) return { code: 200, ids: [], loggedIn: false };
   const body = await weapiJson('/api/song/like/get', { uid: info.userId }, cookie);
   const ids = body?.ids || body?.data?.ids || [];
-  return { ...body, code: Number(body.code) || 200, ids: Array.isArray(ids) ? ids : [] };
+  return { ...body, code: Number(body.code) || 200, ids: Array.isArray(ids) ? ids : [], loggedIn: true };
 }
 
 async function handleLike(url, body, cookie) {
@@ -1576,7 +1584,9 @@ export async function handleFoliaApiRequest(input) {
   }
   if (path === '/login/status') return await handleLoginStatus(cookie);
   if (path === '/user/account') return await handleUserAccount(cookie);
-  if (path === '/logout') return { code: 200 };
+  // 退出必须真清会话：扫码确认时 cookie 落在原生罐 + 桥存储两处，
+  // 只回 code 200 的话下一条请求又把登录态读回来。
+  if (path === '/logout') return await handleNeteaseLogout();
   if (path === '/login/qr/key') {
     const result = await handleLoginQrKey();
     return { code: 200, data: { code: 200, unikey: result.key } };

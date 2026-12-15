@@ -10,6 +10,8 @@ import { resolveFoliumSourceLyricsResult } from '../../../mods/folium/lyricsSour
 export interface AndroidLyricsInput {
     mainText?: string | null;
     wordByWordText?: string | null;
+    /** 逐字原文的格式：网易云 yrc（字时间为绝对毫秒）/ 汽水 krc 形（字时间为行内偏移）。默认 yrc。 */
+    wordByWordFormat?: 'yrc' | 'krc';
     translationText?: string | null;
 }
 
@@ -32,7 +34,7 @@ export const parsedAndroidLyrics = async (
                 },
             }
             : {}),
-        ...(wordByWordText ? { wordByWord: { format: 'yrc', text: wordByWordText } } : {}),
+        ...(wordByWordText ? { wordByWord: { format: input.wordByWordFormat ?? 'yrc', text: wordByWordText } } : {}),
         isPureMusic: false,
     }, label);
     // 解析不出行时保留原文供自动匹配，isPureMusic 按无歌词处理。

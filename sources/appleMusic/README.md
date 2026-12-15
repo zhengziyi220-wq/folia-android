@@ -86,3 +86,5 @@ companion 读到账号后先导航到账号的 storefront（`https://music.apple
 Apple Music 的推荐能力已接入个人 FM（Apple personal station 持续补歌）与地区可用的直播电台。
 直播作为单个外部播放项目，无歌曲进度和拖动；卡片与曲目读取都经 Omni。真实中国大陆会话中，个人 FM
 取歌与播放时间推进已通过，直播列表为空，直播出声尚未实测。详细范围见 `native/README.md`。
+
+- **探索页**：`explore@1`（`client/appleMusicExplore.ts`）经伴侣的 `explore` 操作读个人推荐（`v1/me/recommendations`）与目录排行榜（`v1/catalog/{storefront}/charts`，歌曲与专辑）；目录歌单（`pl.…`）的曲目走 `catalogPlaylistTracks`。安卓的 `appleMusicBridge.js` 是 `main/companionRequests.cjs` 的打包产物，改了操作要重新打包。

@@ -201,43 +201,147 @@ const normalizeSong = (rawInput: unknown): UnifiedSong => {
     return raw.base_info ? normalizeBridgeTrack(raw) : normalizeSeoTrack(text(raw.id), raw);
 };
 
-/** [startMs,durMs]逐字<标签> 格式转行级 LRC（SEO 与桥 lyric_info 同一种）。 */
-const convertSodaLyric = (raw: string): string => raw
-    .split('\n')
-    .map((line) => {
-        const match = /^\[(\d+),(\d+)\](.*)$/.exec(line.trim());
-        if (!match) return '';
-        const start = Number(match[1]);
-        const lyricText = match[3].replace(/<[^>]*>/g, '');
-        const mm = String(Math.floor(start / 60000)).padStart(2, '0');
-        const ss = String(Math.floor((start % 60000) / 1000)).padStart(2, '0');
-        const cs = String(Math.floor((start % 1000) / 10)).padStart(2, '0');
-        return `[${mm}:${ss}.${cs}]${lyricText}`;
-    })
-    .filter(Boolean)
-    .join('\n');
+interface SodaLyrics {
+    mainText: string | null;
+    wordByWordText: string | null;
+}
+
+const SODA_LINE_PATTERN = /^\[(\d+),(\d+)\](.*)$/;
+const SODA_WORD_TAG = /<(\d+),(\d+)(?:,\d+)?>/g;
+
+const lrcTagOf = (startMs: number): string => {
+    const mm = String(Math.floor(startMs / 60000)).padStart(2, '0');
+    const ss = String(Math.floor((startMs % 60000) / 1000)).padStart(2, '0');
+    const cs = String(Math.floor((startMs % 1000) / 10)).padStart(2, '0');
+    return `[${mm}:${ss}.${cs}]`;
+};
+
+/**
+ * 汽水歌词原文（SEO lyric.content 与桥 lyric_info 同一种）拆成行级 LRC + 逐字轨。
+ * 原文与酷狗 KRC 同形：[行起始ms,行时长ms]<字偏移ms,字时长ms,0>字…，字偏移相对
+ * 行起始（实测样本首字偏移为 0），宿主 parseKRC 正是按此解析，故逐字轨原样交
+ * format:'krc'，不转 YRC——YRC 解析的 [^(]* 会截断含半角括号的歌词，且无逐字
+ * 标签的行会被整行丢弃，KRC 则给这类行均分占位字时。个别来源若给绝对字时间，
+ * 归一回行内偏移。通篇没有任何逐字标签时只给行级，不冒充逐字。
+ */
+const convertSodaLyric = (raw: string): SodaLyrics => {
+    const mainLines: string[] = [];
+    const wordLines: string[] = [];
+    let hasWordTags = false;
+    for (const rawLine of raw.split('\n')) {
+        const match = SODA_LINE_PATTERN.exec(rawLine.trim());
+        if (!match) continue;
+        const lineStart = Number(match[1]);
+        const lineDur = Number(match[2]);
+        const rest = match[3];
+        mainLines.push(`${lrcTagOf(lineStart)}${rest.replace(/<[^>]*>/g, '')}`);
+        let normalized = rest;
+        const tags = [...rest.matchAll(SODA_WORD_TAG)];
+        if (tags.length > 0) {
+            hasWordTags = true;
+            // 相对偏移不可能超过行时长（留 1 秒余量）；首字偏移超限又恰落在
+            // [行起始, 行起始+行时长] 内，只能是绝对时间，整行减回偏移。
+            const firstOffset = Number(tags[0][1]);
+            if (firstOffset > lineDur + 1000
+                && firstOffset >= lineStart
+                && firstOffset <= lineStart + lineDur + 1000) {
+                normalized = rest.replace(
+                    SODA_WORD_TAG,
+                    (_tag, offset, duration) => `<${Number(offset) - lineStart},${duration},0>`,
+                );
+            }
+        }
+        wordLines.push(`[${lineStart},${lineDur}]${normalized}`);
+    }
+    return {
+        mainText: mainLines.join('\n') || null,
+        wordByWordText: hasWordTags ? wordLines.join('\n') : null,
+    };
+};
+
+/** 取第一个能读成有限数的字段；缺失/空串回 null（Number(null) 是 0，不能直接转）。 */
+const numberOf = (...values: unknown[]): number | null => {
+    for (const value of values) {
+        if (value == null || value === '') continue;
+        const num = Number(value);
+        if (Number.isFinite(num)) return num;
+    }
+    return null;
+};
+
+/**
+ * 句子数组形状（lyric_info.sentences/lines）：行级照旧，words 带时间字段时
+ * 合成 KRC 形逐字标签。字时间可能是行内偏移也可能是绝对毫秒：超过行时长
+ * 又落在行区间内的按绝对时间减回偏移，其余按偏移用。
+ */
+const sodaLyricsOfSentences = (sentences: Raw[]): SodaLyrics => {
+    const mainLines: string[] = [];
+    const wordLines: string[] = [];
+    let hasWordTags = false;
+    for (const sentence of sentences) {
+        const lineStart = numberOf(sentence.start_ms, sentence.startMs, sentence.start) ?? 0;
+        const words = asList(sentence.words);
+        const wordText = words.map(word => text(word.text ?? word.word)).join('');
+        const line = (text(sentence.text ?? sentence.line ?? sentence.content) || wordText)
+            .replace(/<[^>]*>/g, '');
+        if (!line) continue;
+        mainLines.push(`${lrcTagOf(lineStart)}${line}`);
+        const starts = words.map(word => numberOf(
+            word.start_ms, word.startMs, word.start, word.offset_ms, word.offset,
+        ));
+        const sentenceDur = numberOf(sentence.duration_ms, sentence.durationMs, sentence.duration);
+        const lastEnd = words.reduce((max, word, index) => {
+            const end = numberOf(word.end_ms, word.endMs, word.end);
+            const start = starts[index];
+            const duration = numberOf(word.duration_ms, word.durationMs, word.duration);
+            const wordEnd = end ?? (start != null && duration != null ? start + duration : null);
+            return wordEnd != null && wordEnd > max ? wordEnd : max;
+        }, 0);
+        const lineDur = sentenceDur ?? (lastEnd > lineStart ? lastEnd - lineStart : lastEnd);
+        if (words.length === 0 || starts.some(start => start == null)) {
+            // 无逐字时间的行原样进逐字轨，KRC 解析会给它均分占位字时，不丢行。
+            wordLines.push(`[${lineStart},${lineDur}]${line}`);
+            continue;
+        }
+        hasWordTags = true;
+        const offsets = starts.map((start) => {
+            const value = start as number;
+            return value > lineDur + 1000 && value >= lineStart && value <= lineStart + lineDur + 1000
+                ? value - lineStart
+                : value;
+        });
+        const tagged = words.map((word, index) => {
+            const offset = offsets[index];
+            const end = numberOf(word.end_ms, word.endMs, word.end);
+            const duration = numberOf(word.duration_ms, word.durationMs, word.duration)
+                ?? (end != null ? end - (starts[index] as number) : null)
+                ?? (index + 1 < offsets.length ? offsets[index + 1] - offset : lineDur - offset);
+            return `<${offset},${Math.max(0, duration)},0>${text(word.text ?? word.word)}`;
+        }).join('');
+        wordLines.push(`[${lineStart},${lineDur}]${tagged}`);
+    }
+    return {
+        mainText: mainLines.join('\n') || null,
+        wordByWordText: hasWordTags ? wordLines.join('\n') : null,
+    };
+};
 
 /** 桥 lyrics 回 display_info.lyric_info，形状不定：字符串 / {content} / 句子数组都认。 */
-const lyricTextOf = (lyricInfo: unknown): string | null => {
-    if (typeof lyricInfo === 'string') {
-        return convertSodaLyric(lyricInfo) || (lyricInfo.includes('[') ? lyricInfo : null);
-    }
+const sodaLyricsOf = (lyricInfo: unknown): SodaLyrics | null => {
+    const fromRaw = (raw: string): SodaLyrics | null => {
+        const converted = convertSodaLyric(raw);
+        if (converted.mainText) return converted;
+        // 不是汽水逐字形但带时间标签的（普通 LRC）原样作行级。
+        return raw.includes('[') ? { mainText: raw, wordByWordText: null } : null;
+    };
+    if (typeof lyricInfo === 'string') return fromRaw(lyricInfo);
     const info = asRaw(lyricInfo);
     const raw = text(info.content ?? info.lyric ?? info.text);
-    if (raw) return convertSodaLyric(raw) || (raw.includes('[') ? raw : null);
+    if (raw) return fromRaw(raw);
     const sentences = asList(info.sentences ?? info.lines);
     if (sentences.length > 0) {
-        const lrc = sentences.map((sentence) => {
-            const start = Number(sentence.start_ms ?? sentence.startMs ?? sentence.start ?? 0) || 0;
-            const words = asList(sentence.words).map(word => text(word.text ?? word.word)).join('');
-            const line = text(sentence.text ?? sentence.line ?? sentence.content) || words;
-            if (!line) return '';
-            const mm = String(Math.floor(start / 60000)).padStart(2, '0');
-            const ss = String(Math.floor((start % 60000) / 1000)).padStart(2, '0');
-            const cs = String(Math.floor((start % 1000) / 10)).padStart(2, '0');
-            return `[${mm}:${ss}.${cs}]${line.replace(/<[^>]*>/g, '')}`;
-        }).filter(Boolean).join('\n');
-        return lrc || null;
+        const lyrics = sodaLyricsOfSentences(sentences);
+        return lyrics.mainText ? lyrics : null;
     }
     return null;
 };
@@ -450,7 +554,7 @@ export const createSodaAndroidProvider = (): OnlineMusicProvider => ({
         recommendations: true,
         explore: true,
         mutations: false,
-        wordByWordLyrics: false,
+        wordByWordLyrics: true,
     },
     normalizeSong,
     normalizeUser,
@@ -507,12 +611,14 @@ export const createSodaAndroidProvider = (): OnlineMusicProvider => ({
     lyrics: {
         async getLyrics(song: SongResult) {
             const data = await bridge('lyrics', { id: String(song.id) }).catch(() => null);
-            const bridgeText = data ? lyricTextOf(data) : null;
-            if (bridgeText) return parsedAndroidLyrics({ mainText: bridgeText }, 'soda');
+            const bridgeLyrics = data ? sodaLyricsOf(data) : null;
+            if (bridgeLyrics?.mainText) {
+                return parsedAndroidLyrics({ ...bridgeLyrics, wordByWordFormat: 'krc' }, 'soda');
+            }
             const root = await seoTrack(String(song.id)).catch(() => null);
             const raw = root ? text(asRaw(root.lyric).content) : '';
-            const mainText = raw ? convertSodaLyric(raw) || null : null;
-            return parsedAndroidLyrics({ mainText }, 'soda');
+            const seoLyrics = raw ? convertSodaLyric(raw) : { mainText: null, wordByWordText: null };
+            return parsedAndroidLyrics({ ...seoLyrics, wordByWordFormat: 'krc' }, 'soda');
         },
     },
     auth: {

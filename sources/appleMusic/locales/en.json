@@ -7,5 +7,8 @@
         "note": "Sign in using the Apple window. Your password stays with Apple."
     },
     "linuxUnsupported": "Not supported on Linux yet",
-    "libraryPlaylistName": "All songs"
+    "libraryPlaylistName": "All songs",
+    "explore": {
+        "forYou": "For you"
+    }
 }

@@ -15,10 +15,11 @@ Folia 内置的波点音乐音源模组（Folium 2.0）。原来是 `src/service
 | --- | --- |
 | `mod.json` | 清单：`folium: 2`，音源 `bodian`，四种语言的名字 |
 | `client/index.ts` | client 入口：接上请求通道，在第一个 `await` 前 `folium.sources.register` |
-| `client/bodianProvider.ts` | 音源定义：每个能力族一组成员（`search@1`、`songs@1`、`playback.audio@1`、`lyrics@1`、`auth@1`、`library@1`、`catalog@1`、`mutations@1`、`recommendations@1`、`covers@1`） |
+| `client/bodianProvider.ts` | 音源定义：每个能力族一组成员（`search@1`、`songs@1`、`playback.audio@1`、`lyrics@1`、`auth@1`、`library@1`、`catalog@1`、`mutations@1`、`recommendations@1`、`explore@1`、`covers@1`） |
 | `client/bodianTransport.ts` | 经 `folium.rpc` 调 main 入口，包的错误码与原话原样交给宿主 |
 | `client/bodianNormalize.ts` | 原始记录 → 公开契约的 DTO |
 | `client/bodianCatalog.ts`、`bodianLibrary.ts`、`bodianMutations.ts` | 目录、曲库、红心与歌单增删 |
+| `client/bodianExplore.ts` | 探索页：首页 AI 歌单、发现页推荐歌单分组、私人 FM 一批（无单独排行榜接口，不拿搜索充数） |
 | `client/bodianLyrics.ts` | 歌词交原始文本轨（LRC、逐字的 awlrc），纯音乐按宿主的规则判 |
 | `client/bodianCovers.ts` | 酷我图床的尺寸规则（原宿主 `coverUrl.ts` 的 `kuwo` 一行） |
 | `client/bodianFailure.ts` | 包的错误码与原话的意思 |
