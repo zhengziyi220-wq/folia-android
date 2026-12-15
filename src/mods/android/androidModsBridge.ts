@@ -97,17 +97,6 @@ interface FoliaModsPlugin {
 
 const FoliaMods = registerPlugin<FoliaModsPlugin>('FoliaMods');
 
-interface FoliaNodePlugin {
-    clearData(options: { modId: string }): Promise<{ ok?: boolean }>;
-    reload(): Promise<{ ok?: boolean }>;
-    readData(options: { modId: string; kind: 'data' | 'secrets' }): Promise<{ json?: string }>;
-    writeData(options: { modId: string; kind: 'data' | 'secrets'; json: string }): Promise<{ ok?: boolean }>;
-    pushRuntimeSnapshot(options: { json: string }): Promise<{ ok?: boolean }>;
-    modStates(): Promise<{ json?: string }>;
-}
-
-const FoliaNode = registerPlugin<FoliaNodePlugin>('FoliaNode');
-
 export const isAndroidModsAvailable = (): boolean => isCapacitorAndroid();
 
 const text = (value: unknown, fallback = ''): string => (
@@ -299,20 +288,10 @@ export const listAndroidMods = async (): Promise<ModsListPayload> => {
         userMods = natives
             .map((native) => parseMod(native, holders, states))
             .filter((mod): mod is ModRuntimeInfo => mod !== null);
-        try {
-            const runtime = await FoliaNode.modStates();
-            const parsed = runtime?.json ? JSON.parse(runtime.json) as { results?: Array<{ id?: string; loaded?: boolean; error?: string }> } : null;
-            const failures = new Map((parsed?.results ?? [])
-                .filter((entry) => entry && entry.loaded === false && typeof entry.id === 'string')
-                .map((entry) => [entry.id as string, typeof entry.error === 'string' ? entry.error : 'main-failed']));
-            if (failures.size > 0) {
-                userMods = userMods.map((mod) => (
-                    failures.has(mod.id) ? { ...mod, error: `main-failed:${failures.get(mod.id)}` } : mod
-                ));
-            }
-        } catch (error) {
-            console.warn('[Mods] Android: Node main state could not be read', error);
-        }
+        // 精简版无 Node 运行时：带 main 入口的用户模组标明不可用（纯 client 模组不受影响）。
+        userMods = userMods.map((mod) => (
+            mod.hasMain ? { ...mod, error: 'main-failed:node-runtime-removed' } : mod
+        ));
     } catch (error) {
         console.warn('[Mods] Android list failed', error);
     }
@@ -414,11 +393,6 @@ const clearAndroidSourceData = async (sourceId: string): Promise<{
         } catch {
             // Clearing the window's own storage is best effort.
         }
-        try {
-            await FoliaNode.clearData({ modId });
-        } catch (error) {
-            console.warn('[Mods] Android: clearing the Node data of', modId, 'failed', error);
-        }
     }
     return {
         ok: true,
@@ -519,28 +493,11 @@ const writeLocalStorage = (modId: string, kind: 'data' | 'secrets', value: Recor
     localStorage.setItem(storageKey(modId, kind), JSON.stringify(value));
 };
 
-const readModStorage = async (modId: string, kind: 'data' | 'secrets'): Promise<Record<string, unknown>> => {
-    try {
-        const answer = await FoliaNode.readData({ modId, kind });
-        if (typeof answer?.json === 'string') {
-            const parsed = JSON.parse(answer.json) as unknown;
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                return parsed as Record<string, unknown>;
-            }
-        }
-    } catch (error) {
-        console.warn('[Mods] Android: native mod storage could not be read', kind, modId, error);
-    }
-    return readLocalStorage(modId, kind);
-};
+const readModStorage = async (modId: string, kind: 'data' | 'secrets'): Promise<Record<string, unknown>> => (
+    readLocalStorage(modId, kind)
+);
 
 const writeModStorage = async (modId: string, kind: 'data' | 'secrets', value: Record<string, unknown>): Promise<boolean> => {
-    try {
-        const answer = await FoliaNode.writeData({ modId, kind, json: JSON.stringify(value) });
-        if (answer?.ok === true) return true;
-    } catch (error) {
-        console.warn('[Mods] Android: native mod storage could not be written', kind, modId, error);
-    }
     try {
         writeLocalStorage(modId, kind, value);
         return true;
@@ -633,14 +590,8 @@ export const androidModsBridge = {
     onModRpcMessage: subscribeAndroidNodeRpc,
     invokeModStorage: invokeAndroidStorage,
     invokeModSecrets: invokeAndroidSecrets,
-    // App 的主机桥会在播放状态变化时推快照；Node 宿主把它写到 runtime.json，供 api.runtime 读取。
-    pushRuntimeSnapshot: async (snapshot: unknown) => {
-        try {
-            await FoliaNode.pushRuntimeSnapshot({ json: JSON.stringify(snapshot) });
-        } catch (error) {
-            console.warn('[Mods] Android: runtime snapshot could not be stored', error);
-        }
-    },
+    // 精简版无 Node 宿主，运行时快照无处可推（api.runtime 只有 main 模组能读）。
+    pushRuntimeSnapshot: async (_snapshot: unknown) => undefined,
     // 桌面版这两个在主进程里（communityMods.cjs 的 MOD_COMMUNITY_ENABLED）；安卓上就是 androidModPrefs 那个键。
     setCommunityMods: async (enable: boolean) => {
         writeCommunityModsEnabled(enable === true);

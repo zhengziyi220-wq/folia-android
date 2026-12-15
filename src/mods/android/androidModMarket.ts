@@ -158,6 +158,8 @@ export const normalizeAndroidMarketCatalog = (raw: unknown): ModMarketCatalog | 
         const sha256 = typeof download.sha256 === 'string' && SHA256_PATTERN.test(download.sha256) ? download.sha256 : null;
         const digest = typeof item.digest === 'string' && DIGEST_PATTERN.test(item.digest) ? item.digest : null;
         if (!id || !version || !url || !sha256 || !digest || seen.has(id)) return [];
+        // 精简版移除了 Node 运行时：带 main 入口的模组装了也跑不起来，市场里直接不列。
+        if (item.hasMain === true) return [];
         seen.add(id);
         const sourceLink = httpsLink(item.source);
         const repository = httpsLink(item.repository) ?? sourceLink;

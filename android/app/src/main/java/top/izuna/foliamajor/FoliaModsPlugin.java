@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * 负责模组的安装（zip 或目录选择）、删除、启用状态与内容摘要；client.mjs 的加载与
  * folium API 的接入在 WebView 里进行。main 入口（index.cjs）交给内置的 Node 运行时
- * （FoliaNodeRuntime）加载与卸载。
+ * 加载与卸载（精简版无 Node 运行时，纯 client 模组由 WebView 加载）。
  */
 @CapacitorPlugin(name = "FoliaMods")
 public class FoliaModsPlugin extends Plugin {
@@ -215,7 +215,6 @@ public class FoliaModsPlugin extends Plugin {
                 copyRecursive(modRoot, destination);
                 deleteRecursive(modRoot);
             }
-            FoliaNodeRuntime.requestReload(context);
             return modId;
         } finally {
             deleteRecursive(staging);
@@ -246,7 +245,6 @@ public class FoliaModsPlugin extends Plugin {
             return;
         }
         getContext().getSharedPreferences("folia_mods", 0).edit().putBoolean("enabled:" + id, enabled).apply();
-        FoliaNodeRuntime.requestReload(getContext());
         JSObject result = new JSObject();
         result.put("id", id);
         result.put("enabled", enabled);
@@ -271,7 +269,6 @@ public class FoliaModsPlugin extends Plugin {
         File dir = modsDir();
         File target = dir == null ? null : new File(dir, id);
         boolean deleted = target != null && target.isDirectory() && deleteRecursive(target);
-        if (deleted) FoliaNodeRuntime.requestReload(getContext());
         JSObject result = new JSObject();
         result.put("deleted", deleted);
         call.resolve(result);

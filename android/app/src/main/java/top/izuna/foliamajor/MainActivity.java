@@ -46,7 +46,6 @@ public class MainActivity extends BridgeActivity {
         CrashDiagnostics.install(getApplicationContext());
         clearWebViewCachesAfterAppUpdate();
         registerPlugin(FoliaNativePlugin.class);
-        registerPlugin(FoliaNodePlugin.class);
         registerPlugin(FoliaQishuiAudioPlugin.class);
         registerPlugin(FoliaAnalysisModelsPlugin.class);
         registerPlugin(FoliaModsPlugin.class);
