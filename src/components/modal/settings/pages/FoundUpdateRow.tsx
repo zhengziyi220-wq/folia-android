@@ -26,7 +26,7 @@ export const FoundUpdateRow: React.FC<FoundUpdateRowProps> = ({ sub }) => {
     // The version the list of sources was opened for: an open list goes with its update.
     const [openFor, setOpenFor] = useState<string | null>(null);
     const update = useSettingsPage().viewProps.desktop.model;
-    const { electronSettings, updateStatus } = update;
+    const { updateStatus } = update;
     const version = updateStatus?.availableVersion;
     // The update went away or became another one: the list does not come back open with it.
     if (openFor !== null && openFor !== version) {
@@ -37,9 +37,9 @@ export const FoundUpdateRow: React.FC<FoundUpdateRowProps> = ({ sub }) => {
     const isDownloading = updateStatus?.status === 'downloading';
     const isDownloaded = updateStatus?.status === 'downloaded';
     const isLinuxBuild = updateStatus?.platform === 'linux';
-    const isStableChannel = electronSettings.UPDATE_CHANNEL === 'realeco';
+    const isStableChannel = __APP_RELEASE_CHANNEL__ === 'realeco';
     // The two drives are offered for the stable channel, and not on Linux.
-    const offersDrives = offersChinaDrives(updateStatus, electronSettings.UPDATE_CHANNEL);
+    const offersDrives = offersChinaDrives(updateStatus, __APP_RELEASE_CHANNEL__);
     // What a found version needs from the listener where the app cannot update itself.
     const manualNotice = updateStatus?.platform === 'darwin'
         ? t('options.macManualUpdateNotice')
@@ -113,7 +113,7 @@ export const FoundUpdateRow: React.FC<FoundUpdateRowProps> = ({ sub }) => {
                         {t(progressKey, { percent: Math.round(percent) })}
                     </Progress>
                 )}
-                {autoUpdateSupported && !electronSettings.ENABLE_AUTO_UPDATE && !isDownloading && !isDownloaded && (
+                {autoUpdateSupported && !isDownloading && !isDownloaded && (
                     <Button variant="primary" onClick={() => void update.onDownloadUpdate()} disabled={!update.canDownloadUpdate}>
                         {t('options.downloadUpdate')}
                     </Button>

@@ -4,7 +4,6 @@ import type { LibraryNavigationCrumb } from '@/library/core/suite/suite.contract
 import type { BravaisLayer } from '@/library/suites/bravais/bravaisLayer';
 import { buildBravaisCrumbs, type BravaisCrumbsInput } from '@/library/suites/bravais/bravaisCrumbs';
 import { isSourceOrigin, layerMatchesNavigation, resolveShiftKind } from '@/library/suites/bravais/bravaisShift';
-import { resolveBravaisReducedTransitions } from '@/library/suites/bravais/bravaisMotion';
 import { recordPushOrigin, resetBravaisTransitions } from '@/library/suites/bravais/bravaisTransitions';
 import { setBravaisPendingOrigin, useBravaisStageStore } from '@/library/suites/bravais/bravaisStageStore';
 import { useBravaisUiStore } from '@/library/suites/bravais/bravaisUiStore';
@@ -136,29 +135,6 @@ describe('bravais shift kinds', () => {
     });
 });
 
-describe('bravais reduced transitions', () => {
-    const state = (surfaces: { lattice?: boolean; collectionMorph?: boolean }, followSystem = false, system = false) => ({
-        reducedMotionSurfaces: {
-            lattice: false,
-            transitionOverlay: false,
-            collectionMorph: false,
-            monetBackground: false,
-            uiMicroMotion: false,
-            settingsScroll: false,
-            ...surfaces,
-        },
-        followSystemReducedMotion: followSystem,
-        systemPrefersReducedMotion: system,
-    });
-
-    it('fades when either the queue wall or the collection transition is reduced', () => {
-        expect(resolveBravaisReducedTransitions(state({}))).toBe(false);
-        expect(resolveBravaisReducedTransitions(state({ lattice: true }))).toBe(true);
-        expect(resolveBravaisReducedTransitions(state({ collectionMorph: true }))).toBe(true);
-        expect(resolveBravaisReducedTransitions(state({}, true, true))).toBe(true);
-        expect(resolveBravaisReducedTransitions(state({}, false, true))).toBe(false);
-    });
-});
 
 describe('bravais transitions', () => {
     it('declares beforePush and reset only (no beforeBack, Overlay or backdrop)', () => {

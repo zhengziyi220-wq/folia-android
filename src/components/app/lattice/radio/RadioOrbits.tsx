@@ -9,7 +9,7 @@ import { RADIO_WAVE_TURN_DEG, radioUpperRings, radioWaveCenter, type RadioMetric
 //   的轨道转（读 rail，和 SVG 那一层同一个转角）。
 // - 发射点的电波：从左上角发射点一圈圈往外扩散、变淡，跟着低频（motionSignals.bass）的起伏发出，太久没发时补一圈。
 // - 发射点外的两道小轨道，上面几颗卫星点慢慢绕；其中一颗用强调色。
-// 只在播放时跑 requestAnimationFrame，最多 60 帧；暂停、降低动态效果时停在一帧上，浏览（轨道转动）时重画这一帧。
+// 只在播放时跑 requestAnimationFrame，最多 60 帧；暂停时停在一帧上，浏览（轨道转动）时重画这一帧。
 // 不进 React state；颜色读 CSS（墨色、强调色），尺寸变时重量。
 
 /**
@@ -57,12 +57,11 @@ type RadioOrbitsProps = {
     /** 卡牌的轨道位置（RadioWall）：信号包和同心圆一起按它转。 */
     rail: MotionValue<number>;
     playing: boolean;
-    reducedMotion: boolean;
     /** 发射点那一块（RadioBackdrop）：它用 vw / vh 摆，位置大小在这里量出来。 */
     transmitterRef: RefObject<HTMLDivElement | null>;
 };
 
-function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: RadioOrbitsProps) {
+function RadioOrbits({ metrics, rail, playing, transmitterRef }: RadioOrbitsProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     // 跨过播放 / 暂停留着：暂停时停在当时的那一帧，继续时接着走，不从头来。
     const elapsedRef = useRef(0);
@@ -246,7 +245,7 @@ function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: 
             draw();
         });
         observer.observe(canvas);
-        const animates = playing && !reducedMotion;
+        const animates = playing;
         if (animates) raf = requestAnimationFrame(tick);
         else draw();
         // 停着的时候，浏览（轨道转动）要把信号包跟着转过去：轨道一动就排一帧重画（同一帧里只画一次）。
@@ -264,7 +263,7 @@ function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: 
             unsubscribe();
             observer.disconnect();
         };
-    }, [metrics, playing, rail, reducedMotion, transmitterRef]);
+    }, [metrics, playing, rail, transmitterRef]);
 
     return <canvas ref={canvasRef} className="lattice-radio-orbits" />;
 }

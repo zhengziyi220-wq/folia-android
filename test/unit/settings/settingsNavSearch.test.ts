@@ -108,7 +108,7 @@ describe('searchSettings', () => {
                 storage: [option(MEDIA, 'enableMediaCache', 'options.enableMediaCache'), option(WATCH, 'localLibraryAutoScan', 'options.localLibraryAutoScan')],
                 playback: [
                     option(BEHAVIOR, 'queueDefaultBehavior', 'options.queueDefaultBehavior'),
-                    option(BEHAVIOR, 'voiceInputPause', 'options.voiceInputPause', { electronOnly: true, available: () => machine.isWindows }),
+                    option(BEHAVIOR, 'windowsOnlyRow', 'options.uiZoom', { electronOnly: true, available: () => machine.isWindows }),
                 ],
             },
             translate,
@@ -119,11 +119,11 @@ describe('searchSettings', () => {
         expect(without).toEqual(expect.arrayContaining(['mediaCache', 'enableMediaCache', 'queueSettings', 'queueDefaultBehavior']));
         expect(without).not.toContain('localLibraryWatch');
         expect(without).not.toContain('localLibraryAutoScan');
-        expect(without).not.toContain('voiceInputPause');
+        expect(without).not.toContain('windowsOnlyRow');
 
         machine.watchesFolders = true;
         machine.isWindows = true;
-        expect(storageAndPlayback()).toEqual(expect.arrayContaining(['localLibraryWatch', 'localLibraryAutoScan', 'voiceInputPause']));
+        expect(storageAndPlayback()).toEqual(expect.arrayContaining(['localLibraryWatch', 'localLibraryAutoScan', 'windowsOnlyRow']));
     });
 
     it('lists a group once, by its first row that is drawn here, also when a row before it is not', () => {

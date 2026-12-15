@@ -12,14 +12,10 @@ import { useIsHifiRoute } from '../../hifi/useHifiSignalPath';
 import type { PlayerControlSlotActionId, PlayerControlSlotContext } from '../playerControlSlotActions';
 import type { TrackNavigation } from '../../FloatingPlayerControls';
 import type { WallLocateAction } from '../../../stores/useBottomDockStore';
-import type { NowPlayingToastSong } from '../../app/overlays/NowPlayingToast';
 import {
     CompactCollapsedView,
     CompactCover,
     CompactExpandedView,
-    type CompactCapsuleCard,
-    type CompactCapsuleInfo,
-    type CompactCapsuleMeta,
 } from './CompactCapsuleViews';
 
 // src/components/floating-player/compact/CompactCapsuleContent.tsx
@@ -28,10 +24,6 @@ import {
 
 type CompactCapsuleContentProps = {
     expanded: boolean;
-    info: CompactCapsuleInfo | null;
-    card: CompactCapsuleCard | null;
-    /** 卡片此刻展示的那首（预告时是下一首）。 */
-    cardSong: NowPlayingToastSong | null;
     locate: WallLocateAction | null;
     hasCompanion: boolean;
     currentSong: { name: string; } | null;
@@ -59,9 +51,6 @@ type CompactCapsuleContentProps = {
 
 const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
     expanded,
-    info,
-    card,
-    cardSong,
     locate,
     hasCompanion,
     currentSong,
@@ -123,27 +112,13 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
         />
     );
 
-    // 卡片在场（不是“不显示”）时胶囊里有封面；墙上封面就是定位按钮。卡片不显示、墙上又要能定位时只画定位按钮。
-    const locateOnly = locate ? <CompactCover coverUrl={null} isDaylight={isDaylight} locate={locate} locateOnly /> : null;
-    const cover = card !== null && card.mode !== 'never' && cardSong !== null
-        ? (
-            <CompactCover
-                coverUrl={cardSong.coverUrl}
-                isDaylight={isDaylight}
-                locate={locate}
-                onActivate={card.onActivate}
-                activateLabel={card.activateLabel}
-            />
-        )
-        : locateOnly;
+    // 墙上左端留一颗定位按钮（定位当前歌）；别处没有。
+    const locateOnly = locate ? <CompactCover locate={locate} /> : null;
 
     if (!expanded) {
         return (
             <CompactCollapsedView
-                info={info}
-                cover={cover}
-                // 进度态（卡片限时退场或不显示）在墙上也要能定位：左端留一颗定位按钮。
-                progressLeading={info ? null : locateOnly}
+                progressLeading={locateOnly}
                 renderProgress={variant => progressBar(variant, true)}
                 playButton={playButton('sm')}
                 hasCompanion={hasCompanion}
@@ -173,15 +148,6 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
             {currentSong?.name || noTrackText}
         </div>
     );
-    // 封面旁边的字跟着封面走：卡片不在场（没有封面）就不写。预告时封面是下一首的，字也写下一首，带“接下来播放”小标。
-    const isNextUp = card !== null && card.isNextUp && card.nextUp !== null;
-    const meta: CompactCapsuleMeta | null = card !== null && card.mode !== 'never' && cardSong !== null
-        ? isNextUp
-            ? { label: t('ui.stageTrackPillNext'), primary: cardSong.title, secondary: cardSong.artist }
-            : cardSong.artist
-                ? { label: null, primary: cardSong.artist, secondary: cardSong.album ?? null }
-                : { label: null, primary: cardSong.album ?? null, secondary: null }
-        : null;
     const progressRow = isHifiRoute
         ? <HifiProgressRow className="w-full" isDaylight={isDaylight} disabled={controlsDisabled}>{progressBar('full', false)}</HifiProgressRow>
         : progressBar('full', false);
@@ -201,8 +167,7 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
             ) : null}
             titleRow={titleRow}
             progressRow={progressRow}
-            cover={cover}
-            meta={meta}
+            cover={locateOnly}
             primaryColor={primaryColor}
             slotPrimary={(
                 <PlayerControlSlotButton

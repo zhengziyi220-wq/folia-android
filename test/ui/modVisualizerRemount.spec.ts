@@ -14,7 +14,6 @@ test('does not remount a mod visualizer when the player UI changes on a lyric-le
         localStorage.clear();
         localStorage.setItem('library_suite_prompt_seen', 'true');
         localStorage.setItem('folia_app_language', 'en');
-        localStorage.setItem('open_player_on_launch', 'true');
         localStorage.setItem('static_mode', 'true');
         localStorage.setItem(guideKey, version);
     }, [APP_VERSION, GUIDE_VERSION_STORAGE_KEY] as const);
@@ -36,6 +35,12 @@ test('does not remount a mod visualizer when the player UI changes on a lyric-le
     }, SONG)).toBe(true);
     await page.reload();
     await waitForAppMounted(page);
+    // Launches land on home now: switch straight to the player view.
+    await page.evaluate(async () => {
+        const storeModulePath = '/src/stores/useAppViewStore.ts';
+        const { useAppViewStore } = await import(storeModulePath);
+        useAppViewStore.getState().setView('player');
+    });
     await expect(page.getByTestId('player-visual-surface')).toBeAttached();
 
     await page.evaluate(async () => {

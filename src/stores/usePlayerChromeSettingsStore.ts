@@ -4,7 +4,7 @@
 //
 // Split out of useSettingsUiStore.
 //
-// @note 这里除 player_header_blur 以外的设置（播放页控件、标题栏、鼠标指针、透明背景、系统材质）是用户明确决定
+// @note 这里的设置（播放页控件、标题栏、透明背景、系统材质）是用户明确决定
 // 「不进外观配置导入导出」的（2026-11-08）：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的，
 // OBS 页面隐藏了这些控件。不要按 settings-feature-integration「视觉设置必须进
 // buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的规则把它们补进短码或 JSON。
@@ -142,9 +142,6 @@ export type PlayerChromeSettingsState = {
     hidePlayerRightPanelButton: boolean;
     alwaysShowPlayerBackButton: boolean;
     alwaysShowTrackSwitchButtons: boolean;
-    alwaysShowMainWindowTitlebar: boolean;
-    /** A frosted bar behind the window titlebar on the player page, so its buttons read over any picture. */
-    playerHeaderBlur: boolean;
     titlebarSide: 'left' | 'right';
     handleSetTitlebarSide: (side: 'left' | 'right') => void;
     hideFullscreenButton: boolean;
@@ -155,8 +152,6 @@ export type PlayerChromeSettingsState = {
     autoHidePlayerChrome: boolean;
     /** Android 沉浸模式：命令面板按钮的自动隐藏开关。 */
     autoHideCommandPaletteButton: boolean;
-    autoHideCursorWithPlayerChrome: boolean;
-    hideCursorWhenIdle: boolean;
     showOpenPanelCloseButton: boolean;
     setTransparentPlayerBackgroundFromSystem: (enabled: boolean) => void;
     handleTogglePlayerPageNativeBlur: (enable: boolean) => void;
@@ -171,8 +166,6 @@ export type PlayerChromeSettingsState = {
     handleToggleHidePlayerRightPanelButton: (enable: boolean) => void;
     handleToggleAlwaysShowPlayerBackButton: (enable: boolean) => void;
     handleToggleAlwaysShowTrackSwitchButtons: (enable: boolean) => void;
-    handleToggleAlwaysShowMainWindowTitlebar: (enable: boolean) => void;
-    handleTogglePlayerHeaderBlur: (enable: boolean) => void;
     handleToggleHideFullscreenButton: (enable: boolean) => void;
     handleToggleNativeMacFullscreenButton: (enable: boolean) => void;
     handleToggleNativeMacTrafficLights: (enable: boolean) => void;
@@ -180,8 +173,6 @@ export type PlayerChromeSettingsState = {
     handleWallpaperTransparentRefused: () => void;
     handleToggleAutoHidePlayerChrome: (enable: boolean) => void;
     handleToggleAutoHideCommandPaletteButton: (enable: boolean) => void;
-    handleToggleAutoHideCursorWithPlayerChrome: (enable: boolean) => void;
-    handleToggleHideCursorWhenIdle: (enable: boolean) => void;
     handleToggleOpenPanelCloseButton: (enable: boolean) => void;
 };
 
@@ -195,8 +186,6 @@ export const usePlayerChromeSettingsStore = create<PlayerChromeSettingsState>((s
     hidePlayerRightPanelButton: getStoredBoolean('hide_player_right_panel_button', false),
     alwaysShowPlayerBackButton: getStoredBoolean('always_show_player_back_button', false),
     alwaysShowTrackSwitchButtons: getStoredBoolean('always_show_track_switch_buttons', false),
-    alwaysShowMainWindowTitlebar: getStoredBoolean('always_show_main_window_titlebar', false),
-    playerHeaderBlur: getStoredBoolean('player_header_blur', false),
     titlebarSide: readTitlebarSide(),
     handleSetTitlebarSide: (side) => {
         setStoredString('window_titlebar_side', side);
@@ -210,10 +199,6 @@ export const usePlayerChromeSettingsStore = create<PlayerChromeSettingsState>((s
     enablePlayerPageNativeBlur: NATIVE_BLUR_SUPPORTED && getStoredBoolean('enable_player_page_native_blur', false),
     autoHidePlayerChrome: getStoredBoolean('auto_hide_player_chrome', false),
     autoHideCommandPaletteButton: getStoredBoolean('auto_hide_command_palette_button', false),
-    // Rides the chrome auto-hide clock rather than owning one: the cursor goes away with the
-    // controls it would have clicked. Opt-out, so auto-hide can keep the pointer if wanted.
-    autoHideCursorWithPlayerChrome: getStoredBoolean('auto_hide_cursor_with_player_chrome', true),
-    hideCursorWhenIdle: getStoredBoolean('hide_cursor_when_idle', false),
     showOpenPanelCloseButton: getStoredBoolean('show_open_panel_close_button', true),
     setTransparentPlayerBackgroundFromSystem: (enabled) => {
         setStoredBoolean('transparent_player_background', enabled);
@@ -234,24 +219,6 @@ export const usePlayerChromeSettingsStore = create<PlayerChromeSettingsState>((s
     handleToggleAutoHideCommandPaletteButton: (enabled: boolean) => {
         localStorage.setItem('auto_hide_command_palette_button', enabled ? 'true' : 'false');
         set({ autoHideCommandPaletteButton: enabled });
-    },
-    handleToggleAutoHideCursorWithPlayerChrome: (enable) => {
-        setStoredBoolean('auto_hide_cursor_with_player_chrome', enable);
-        set({ autoHideCursorWithPlayerChrome: enable });
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.' + (enable ? 'cursorAutoHideOn' : 'cursorAutoHideOff')),
-            channel: 'setting:auto_hide_cursor_with_player_chrome',
-        });
-    },
-    handleToggleHideCursorWhenIdle: (enable) => {
-        setStoredBoolean('hide_cursor_when_idle', enable);
-        set({ hideCursorWhenIdle: enable });
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.' + (enable ? 'cursorIdleHideOn' : 'cursorIdleHideOff')),
-            channel: 'setting:hide_cursor_when_idle',
-        });
     },
     handleToggleHidePlayerProgressBar: (enable) => {
         setStoredBoolean('hide_player_progress_bar', enable);
@@ -336,24 +303,6 @@ export const usePlayerChromeSettingsStore = create<PlayerChromeSettingsState>((s
             channel: 'setting:always_show_track_switch_buttons',
         });
     },
-    handleToggleAlwaysShowMainWindowTitlebar: (enable) => {
-        setStoredBoolean('always_show_main_window_titlebar', enable);
-        set({ alwaysShowMainWindowTitlebar: enable });
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.' + (enable ? 'mainWindowTitlebarAlwaysShown' : 'mainWindowTitlebarAutoHidden')),
-            channel: 'setting:always_show_main_window_titlebar',
-        });
-    },
-    handleTogglePlayerHeaderBlur: (enable) => {
-        setStoredBoolean('player_header_blur', enable);
-        set({ playerHeaderBlur: enable });
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.' + (enable ? 'playerHeaderBlurOn' : 'playerHeaderBlurOff')),
-            channel: 'setting:player_header_blur',
-        });
-    },
     handleToggleHideFullscreenButton: (enable) => {
         setStoredBoolean('hide_fullscreen_button', enable);
         set({ hideFullscreenButton: enable });
@@ -428,8 +377,6 @@ export const selectPlayerChromeSettingsSnapshot = (state: PlayerChromeSettingsSt
     hidePlayerRightPanelButton: state.hidePlayerRightPanelButton,
     alwaysShowPlayerBackButton: state.alwaysShowPlayerBackButton,
     alwaysShowTrackSwitchButtons: state.alwaysShowTrackSwitchButtons,
-    alwaysShowMainWindowTitlebar: state.alwaysShowMainWindowTitlebar,
-    playerHeaderBlur: state.playerHeaderBlur,
     titlebarSide: state.titlebarSide,
     handleSetTitlebarSide: state.handleSetTitlebarSide,
     hideFullscreenButton: state.hideFullscreenButton,
@@ -440,8 +387,6 @@ export const selectPlayerChromeSettingsSnapshot = (state: PlayerChromeSettingsSt
     enablePlayerPageNativeBlur: state.enablePlayerPageNativeBlur,
     autoHidePlayerChrome: state.autoHidePlayerChrome,
     autoHideCommandPaletteButton: state.autoHideCommandPaletteButton,
-    autoHideCursorWithPlayerChrome: state.autoHideCursorWithPlayerChrome,
-    hideCursorWhenIdle: state.hideCursorWhenIdle,
     showOpenPanelCloseButton: state.showOpenPanelCloseButton,
     handleToggleHidePlayerProgressBar: state.handleToggleHidePlayerProgressBar,
     handleToggleProgressBarChorusMarker: state.handleToggleProgressBarChorusMarker,
@@ -452,8 +397,6 @@ export const selectPlayerChromeSettingsSnapshot = (state: PlayerChromeSettingsSt
     handleToggleHidePlayerRightPanelButton: state.handleToggleHidePlayerRightPanelButton,
     handleToggleAlwaysShowPlayerBackButton: state.handleToggleAlwaysShowPlayerBackButton,
     handleToggleAlwaysShowTrackSwitchButtons: state.handleToggleAlwaysShowTrackSwitchButtons,
-    handleToggleAlwaysShowMainWindowTitlebar: state.handleToggleAlwaysShowMainWindowTitlebar,
-    handleTogglePlayerHeaderBlur: state.handleTogglePlayerHeaderBlur,
     handleToggleHideFullscreenButton: state.handleToggleHideFullscreenButton,
     handleToggleNativeMacFullscreenButton: state.handleToggleNativeMacFullscreenButton,
     handleToggleTransparentPlayerBackground: state.handleToggleTransparentPlayerBackground,
@@ -461,8 +404,6 @@ export const selectPlayerChromeSettingsSnapshot = (state: PlayerChromeSettingsSt
     handleTogglePlayerPageNativeBlur: state.handleTogglePlayerPageNativeBlur,
     handleToggleAutoHidePlayerChrome: state.handleToggleAutoHidePlayerChrome,
     handleToggleAutoHideCommandPaletteButton: state.handleToggleAutoHideCommandPaletteButton,
-    handleToggleAutoHideCursorWithPlayerChrome: state.handleToggleAutoHideCursorWithPlayerChrome,
-    handleToggleHideCursorWhenIdle: state.handleToggleHideCursorWhenIdle,
     handleToggleOpenPanelCloseButton: state.handleToggleOpenPanelCloseButton,
     handleWallpaperTransparentRefused: state.handleWallpaperTransparentRefused,
 });

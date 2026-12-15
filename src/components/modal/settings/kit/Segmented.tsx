@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { motion } from 'framer-motion';
-import { kitTransition, useKitReducedMotion } from './motion';
+import { kitTransition } from './motion';
 import { useRowAria } from './Row';
 
 // src/components/modal/settings/kit/Segmented.tsx
@@ -23,7 +23,6 @@ type SegmentedProps<T extends string> = {
 
 export const Segmented = <T extends string>({ value, options, onChange, fill, disabled }: SegmentedProps<T>): React.ReactElement => {
     const markId = useId();
-    const reduced = useKitReducedMotion();
 
     return (
         <div
@@ -53,7 +52,7 @@ export const Segmented = <T extends string>({ value, options, onChange, fill, di
                             <motion.span
                                 layoutId={markId}
                                 layoutDependency={value}
-                                transition={kitTransition('move', reduced)}
+                                transition={kitTransition('move')}
                                 className="absolute inset-0 bg-[var(--st-raise)]"
                                 style={{ borderRadius: 6, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.2)' }}
                             />

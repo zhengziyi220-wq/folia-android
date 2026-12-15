@@ -21,7 +21,7 @@ export const useRemoteTextShade = (
     isActive: boolean,
     stageRef: RefObject<HTMLDivElement | null>,
     shadeRef: RefObject<HTMLDivElement | null>,
-    /** A change of look moves the song; with reduced motion no transition ends to say so. */
+    /** A change of look moves the song. */
     isSleeve: boolean,
 ): void => {
     useEffect(() => {

@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
-import { kitTransition, useKitReducedMotion } from '../../kit';
+import { kitTransition } from '../../kit';
 
 // src/components/modal/settings/pages/desktop/DisplayMap.tsx
 // A choice among the connected displays, drawn as a small map of how they are arranged: each
@@ -109,7 +109,6 @@ type DisplayMapProps = {
 
 export const DisplayMap: React.FC<DisplayMapProps> = ({ displays, value, activeId, onChange, label, autoLabel, primaryLabel }) => {
     const markId = useId();
-    const reduced = useKitReducedMotion();
     // The option that has the keyboard focus, while the focus is in the group.
     const [focused, setFocused] = useState<string | null>(null);
     const ordered = [...displays].sort(byPlace);
@@ -126,7 +125,7 @@ export const DisplayMap: React.FC<DisplayMapProps> = ({ displays, value, activeI
         <motion.span
             layoutId={markId}
             layoutDependency={chosen}
-            transition={kitTransition('move', reduced)}
+            transition={kitTransition('move')}
             className="pointer-events-none absolute -inset-[3px]"
             style={{ borderRadius: 11, boxShadow: 'inset 0 0 0 2px var(--st-accent)' }}
         />

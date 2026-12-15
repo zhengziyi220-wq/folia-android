@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // test/unit/services/androidDisplayFrameRate.test.ts
-// 动画帧率限制不能再锁定系统刷新率；这里用源码断言钉住接入点，避免回归后只能靠用户反馈发现。
+// 启动时只清掉历史的系统刷新率请求；这里用源码断言钉住接入点，避免回归后只能靠用户反馈发现。
 
 const repoRoot = path.resolve(__dirname, '../../..');
 const read = (relativePath: string) => readFileSync(path.join(repoRoot, relativePath), 'utf8');
@@ -20,12 +20,6 @@ describe('android display frame rate', () => {
         expect(entry).toMatch(/installAndroidDisplayFrameRate\(\);/);
     });
 
-    it('does not request a system refresh rate when the visualizer cap changes', () => {
-        const store = read('src/stores/useVisualizerSettingsStore.ts');
-
-        expect(store).not.toMatch(/androidDisplayFrameRate/);
-        expect(store).toMatch(/handleSetVisualizerFrameRate[\s\S]*?set\(\{ visualizerFrameRate: frameRate \}\);/);
-    });
 
     it('labels clearing the request in diagnostics', () => {
         const service = read('src/services/androidDisplayFrameRate.ts');

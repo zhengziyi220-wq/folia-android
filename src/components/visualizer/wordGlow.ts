@@ -17,7 +17,7 @@ import { isGlowBlurQuantized } from '../../utils/glowBlurQuantize';
 // Rounding the radius does not help here: the words' raster scales are all different, so a bounded
 // set of CSS radii is still an unbounded set of device sigmas (measured: -70%, not -100%).
 //
-// So while the switch is on (utils/glowBlurQuantize.ts, on by default on Linux) the halo is drawn with
+// So on Linux (utils/glowBlurQuantize.ts) the halo is drawn with
 // `filter: drop-shadow()` instead. A filter is applied to the whole layer by the compositor and never
 // goes through the glyph cache, so its radius may animate freely. The glow layer then has to carry the
 // glyph in colour (drop-shadow shadows what is painted) - it sits exactly under the body text, so the

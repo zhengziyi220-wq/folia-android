@@ -366,7 +366,7 @@ describe('CustomSelect', () => {
                 value: 'abc',
                 options: devices ?? SAVED_DEVICE_ONLY,
                 ariaLabel: 'Output',
-                // 同 PlaybackSettingsSubview 的 ensureAudioOutputDevicesLoaded：打开时才去枚举。
+                // 打开时才去枚举。
                 onOpen: () => { void enumerated.then(() => setDevices(ENUMERATED_DEVICES)); },
                 onChange,
             });

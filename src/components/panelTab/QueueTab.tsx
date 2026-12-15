@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { SongResult } from '../../types';
 import TextInputDialog from '../shared/TextInputDialog';
 import { Button } from '../modal/settings/kit';
-import { useKitReducedMotion } from '../modal/settings/kit/motion';
 import { getSongTag, isSongShownUnplayable } from '../../services/onlineMusic/songAvailability';
 import { getSongArtistLabel } from '../../services/onlineMusic/songMetadata';
 import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
@@ -142,7 +141,6 @@ const QueueTab: React.FC<QueueTabProps> = ({
     isDaylight = false,
 }) => {
     const { t } = useTranslation();
-    const reduced = useKitReducedMotion();
     const currentSongKey = currentSong ? getPlaybackSongKey(currentSong) : null;
     // As tall as its rows up to the most it shows; never under two rows, so in a very low window
     // the tab scrolls instead.
@@ -208,7 +206,7 @@ const QueueTab: React.FC<QueueTabProps> = ({
                 const isInitialMount = isInitialMountRef.current;
                 const songChanged = lastScrolledIndexRef.current !== currentIndex && lastScrolledIndexRef.current !== -1;
 
-                const behavior = (isInitialMount || !songChanged || reduced) ? 'instant' : 'smooth';
+                const behavior = (isInitialMount || !songChanged) ? 'instant' : 'smooth';
                 const delay = isInitialMount ? 0 : 50;
 
                 setTimeout(() => {
@@ -226,7 +224,7 @@ const QueueTab: React.FC<QueueTabProps> = ({
                 }, delay);
             }
         }
-    }, [shouldScrollToCurrent, currentSongKey, playQueue, listRef, reduced]);
+    }, [shouldScrollToCurrent, currentSongKey, playQueue, listRef]);
 
     const handleSavePlaylist = async () => {
         if (!onSaveCurrentQueueAsPlaylist) {

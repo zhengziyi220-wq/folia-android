@@ -6,7 +6,6 @@ import { LOGIN_REPORT_ELSEWHERE_COPY, retryOpensAt } from '../../../library/core
 import { providerDisplayName } from '../../../i18n/providerName';
 import type { LoginFailure } from '../../../types/loginFailure';
 import type { OnlineProviderId, ProviderAccountSummary } from '../../../types/onlineMusic';
-import { useKitReducedMotion } from '../../modal/settings/kit/motion';
 import { Unfold } from '../../modal/settings/kit/Reveal';
 import { LoginDoneFlight, LoginDoneFlood, LoginDoneTile, loginDoneColours, useLoginDone } from '../done/LoginDone';
 import { loginDonePlaying } from '../done/loginDoneFrame';
@@ -100,7 +99,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setup = null, canOpenSetup = false, onOpenSetup = nothing, onSetupAction = nothingDone, onFinishSetup = nothing,
 }) => {
     const { t } = useTranslation();
-    const still = useKitReducedMotion();
     const providerId = chosen?.providerId ?? null;
     const summary = rows.find(row => row.providerId === providerId) ?? null;
     const label = summary ? providerDisplayName(t, summary, providerId ?? '') : providerId ?? '';
@@ -205,7 +203,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
     // 登录成功的动画：扫码之后那一块画由它画，读到账号之后它铺满窗口，再让窗口走（done/）。动效关着就没有；
     // 窗口关了、或者被跳过了，它当场停（规则在 loginDonePlaying）。
-    const playing = providerId !== null && loginDonePlaying({ open: isOpen, still, scene, done });
+    const playing = providerId !== null && loginDonePlaying({ open: isOpen, scene, done });
     const doneParts = useLoginDone({
         playing,
         providerId,
@@ -216,7 +214,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         onEnd: onDoneEnd,
     });
     const colours = useMemo(() => (providerId ? loginDoneColours(providerId, label) : null), [providerId, label]);
-    const shownDone = done && !still && providerId !== null;
+    const shownDone = done && providerId !== null;
 
     const expiredCode = failure && (failure.case.id === 'code-expired' || failure.case.id === 'expired-after-scan');
     // 二维码那一块上的刷新，和消息里的按钮一样等到可以重来的时刻才给。
@@ -240,7 +238,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             quiet={shownDone}
             leavesThrough={shownDone}
             // 那一面颜色的框一直在（动画要量窗口有多大），读到账号才有内容。
-            overlay={still || !providerId || !colours ? undefined : narrow => (
+            overlay={!providerId || !colours ? undefined : narrow => (
                 <LoginDoneFlood
                     parts={doneParts}
                     providerId={providerId}

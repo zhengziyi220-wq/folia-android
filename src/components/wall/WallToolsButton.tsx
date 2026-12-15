@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useIsPresent, useTransform, type MotionStyle } from 'framer-motion';
-import { CircleHelp, Command, Layers3, Settings2, X } from 'lucide-react';
+import { CircleHelp, Command, Settings2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLatticeSettingsStore } from '../../stores/useLatticeSettingsStore';
 import { openCommandPalette } from '../../stores/useAppViewStore';
@@ -16,7 +16,7 @@ import './WallToolsButton.css';
 
 // src/components/wall/WallToolsButton.tsx
 // 海报墙右下角的工具按钮（Lattice 与 bravais 共用）：点按打开锚定的玻璃面板，向左滑打开命令面板。
-// 面板从上到下：一排纯图标快捷格 → 音量 → 墙自己的条目 → 海报叠色 → 开灯 / 关灯与帮助。
+// 面板从上到下：一排纯图标快捷格 → 音量 → 墙自己的条目 → 开灯 / 关灯与帮助。
 // 两面墙结构一致，只有和场景有关的部分由使用方传入：按钮上方的定位按钮（above）、快捷排里的 destination
 // （bravais 前往 Lattice、Lattice 回到首页）、自己的条目（bravais 的「墙面外观」与透光、Lattice 的墙面形态与切歌自动聚焦）
 // 和帮助内容。洗牌、主题、队列、播放器、设置五格与音量滑条是公共部分，由 useWallToolsCommonActions 从宿主（wallToolsHost）组装；
@@ -25,7 +25,7 @@ import './WallToolsButton.css';
 // .lattice-tools-stack 里、都在 rootRef 之内：点外部关闭天然把浮岛算作「里面」。stack 是 column-reverse：DOM 里面板在前、
 // 浮岛在后（Tab 顺序面板 → 浮岛 → 按钮），视觉上浮岛在面板上方。浮岛只在面板打开、偏好展开、有宿主且不在私人 FM 时显示；
 // Esc 先由浮岛撤自己的那一步（拖拽、内联输入、清空待确认，preventDefault），没有可撤的才收起面板与浮岛（偏好不变）。
-// 叠色与灯光读写同一个 useLatticeSettingsStore——一套墙面外观设置同时作用于 Lattice 与资料库墙。
+// 灯光读写 useLatticeSettingsStore——同时作用于 Lattice 与资料库墙。
 // 从 LatticeFocusButton 抽出（实测反馈 1），条目的行组件在 WallToolsRows。
 // 翻牌交接（设计稿 §7「进入队列」）：App 在首页层与 Lattice 之上挂一个 WallToolsDock，两面墙的按钮都「认领」进同一个
 // dock、由它画出唯一的一颗——进 / 出 Lattice 时按钮节点不重建、原地不动，只换条目与帮助（idPrefix 变了就先收起面板）。
@@ -90,12 +90,10 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
     const rootRef = useRef<HTMLDivElement>(null);
     const lightsOn = useLatticeSettingsStore(state => state.latticeLightsOn);
     const handleToggleLatticeLights = useLatticeSettingsStore(state => state.handleToggleLatticeLights);
-    const tintEnabled = useLatticeSettingsStore(state => state.latticePosterTintEnabled);
-    const handleToggleLatticePosterTint = useLatticeSettingsStore(state => state.handleToggleLatticePosterTint);
     const isWideLayout = useMediaQuery('(min-width: 640px)');
     const bottomPx = usePlayerBottomBarBottomPx(isWideLayout ? 24 : 16);
     // 紧凑档（窗口窄于 960，progress-bar v3）：按钮挂到进度条胶囊的右端（bottomDock.css 平移根节点，面板与浮岛跟着走），
-    // 上方那颗定位按钮不画，定位改由胶囊左端的封面按（Lattice / bravais 把定位动作登记进 useBottomDockStore）。
+    // 上方那颗定位按钮不画，定位改由胶囊左端的定位按钮按（Lattice / bravais 把定位动作登记进 useBottomDockStore）。
     const isDocked = useIsDockCompactWithCapsule();
     useEffect(() => {
         useBottomDockStore.getState().setCompanion(`wall-tools:${idPrefix}`, true);
@@ -161,16 +159,6 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
         ? [common.shuffle, common.theme, common.queue, resolveSlot(destination), common.openPlayer, common.settings]
             .filter((action): action is WallToolsQuickAction => action !== null)
         : [];
-    // 叠色开关两边都有（颜色与强度的细调仍在设置页与命令面板）。
-    const tintRow: WallToolsEntry = {
-        kind: 'toggle',
-        id: 'poster-tint',
-        icon: Layers3,
-        label: t('options.latticePosterTint'),
-        checked: tintEnabled,
-        onToggle: handleToggleLatticePosterTint,
-    };
-
     return (
         <motion.div
             ref={rootRef}
@@ -198,7 +186,6 @@ export function WallToolsSurface({ idPrefix, label, isDaylight, destination, ent
                             {quick.length > 0 && <WallToolsQuickRow actions={quick} onDone={close} />}
                             <WallToolsRow entry={common.volume} onDone={close} />
                             {rows.map(entry => <WallToolsRow key={entry.id} entry={entry} onDone={close} />)}
-                            <WallToolsRow entry={tintRow} onDone={close} />
                             <div className="lattice-tools-help-section" role="none">
                                 <button
                                     type="button"

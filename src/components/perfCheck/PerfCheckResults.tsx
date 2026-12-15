@@ -15,7 +15,7 @@ import type { PerfCheckFrames, PerfCheckReport, PerfCheckSettings, PerfCheckStep
 // (the 1% low, memory) sit behind "details".
 
 const sameSettings = (a: PerfCheckSettings, b: PerfCheckSettings) => (
-    a.frameRate === b.frameRate && a.scale === b.scale && a.antialias === b.antialias
+    a.scale === b.scale
 );
 
 const megabytes = (mb: number | null) => (mb === null ? '—' : mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`);
@@ -160,7 +160,7 @@ const PerfCheckResults: React.FC<PerfCheckResultsProps> = ({ report, current, on
                                                 {settingTags(step.settings).map((tag, at) => (
                                                     <span
                                                         key={at}
-                                                        className={`rounded-md px-1.5 py-0.5 text-xs ${index > 0 && step.changes.includes((['frameRate', 'scale', 'antialias'] as const)[at]) ? 'bg-white/20 text-white' : 'bg-white/5 text-white/65'}`}
+                                                        className={`rounded-md px-1.5 py-0.5 text-xs ${index > 0 && step.changes.includes((['scale'] as const)[at]) ? 'bg-white/20 text-white' : 'bg-white/5 text-white/65'}`}
                                                     >
                                                         {tag}
                                                     </span>

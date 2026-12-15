@@ -32,9 +32,6 @@ export type ElectronSettingsState = {
     OPENAI_API_STREAM: boolean;
     AI_PROVIDER: string;
     USE_SYSTEM_PROXY_FOR_AI: boolean;
-    ENABLE_UPDATE_CHECK: boolean;
-    ENABLE_AUTO_UPDATE: boolean;
-    UPDATE_CHANNEL: 'realeco' | 'limo' | 'cielo' | 'internal';
     STAGE_MODE_SOURCE: string;
     DISCORD_RICH_PRESENCE_ENABLED: boolean;
 };
@@ -78,7 +75,6 @@ export type SettingsPageContextValue = {
         appearance: ConfigThemeControls;
         /** Playback state the app shell owns, and the two lyric dialogs the dialog opens. */
         playback: {
-            onAudioOutputDeviceChange: (deviceId: string) => Promise<boolean> | boolean;
             onOpenGlobalLyricOffsetSettings: () => void;
             onOpenLyricFilterSettings: () => void;
             replayGainMode: ReplayGainMode;
@@ -148,7 +144,6 @@ export type SettingsPageContextValue = {
             /** The desktop app's settings file and its update state, as the dialog holds them while it is open. */
             model: {
                 canDownloadUpdate: boolean;
-                canEnableAutoUpdate: boolean;
                 electronSaveStatus: 'idle' | 'saving' | 'saved';
                 electronSettings: ElectronSettingsState;
                 onCheckForUpdates: () => Promise<void> | void;
@@ -158,10 +153,7 @@ export type SettingsPageContextValue = {
                 onInstallUpdate: () => Promise<void> | void;
                 onOpenBaiduDownload: () => Promise<void> | void;
                 onOpenChinaDownload: () => Promise<void> | void;
-                onUpdateChannelChange: (channel: 'realeco' | 'limo' | 'cielo') => Promise<void> | void;
                 onSaveElectronSettings: () => Promise<void> | void;
-                onToggleAutoUpdate: () => Promise<void> | void;
-                onToggleUpdateCheck: () => Promise<void> | void;
                 /** Which provider keys the main process has saved. */
                 savedAiApiKeys: Record<AiApiKeyName, boolean>;
                 /** The endpoint the saved OpenAI-compatible key is sent to, and only to. */
@@ -170,18 +162,6 @@ export type SettingsPageContextValue = {
                 /** The update state in a few words, for the button that checks again. */
                 updateBadgeLabel: string;
                 updateStatus: ElectronUpdateStatus | null;
-            };
-            preferences: {
-                openPlayerOnLaunch: boolean;
-                onToggleOpenPlayerOnLaunch: (enabled: boolean) => void;
-            };
-        };
-        lab: {
-            /** Pausing playback while voice input is in use; only the Windows desktop app supports it. */
-            voiceInputPause: {
-                enabled: boolean;
-                supported: boolean;
-                onToggle: () => void;
             };
         };
     };

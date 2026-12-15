@@ -1366,7 +1366,7 @@ test.describe('done clears every suite\'s layout records', () => {
 // 绕过宿主，这一层直接切走、没有转场。飞回去要量得到卡片上的封面图（morphProbes 的 measureCard），探针的固定数据默认
 // 不带封面，所以这一组用 ?covers 的数据（withCovers）。
 test.describe('suite backdrop', () => {
-    test('the host follows grid motion settings and uses a neutral TUI backdrop', async ({ mount, page }) => {
+    test('the host uses the grid backdrop and a neutral TUI backdrop', async ({ mount, page }) => {
         await mountProbe(mount, page);
         await open(page, 'online-public');
         await waitForScope(page, expectedPlayableIndexes(fixture['online-public'].rawIndexes).length);
@@ -1383,24 +1383,16 @@ test.describe('suite backdrop', () => {
             enter: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
             exit: { opacity: 0, transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] } },
         });
-        const setReduced = (enabled: boolean) => page.evaluate(async value => {
-            const modulePath = '/src/stores/useMotionSettingsStore.ts';
-            const { useMotionSettingsStore } = await import(/* @vite-ignore */ modulePath);
-            useMotionSettingsStore.getState().handleToggleReducedMotionSurface('collectionMorph', value);
-        }, enabled);
         const neutral = { enter: { duration: 0.18, ease: [0.16, 1, 0.3, 1] }, exit: { opacity: 0 } };
-        await setReduced(true);
-        await expect.poll(readBackdrop).toEqual(neutral);
-        await setReduced(false);
-        await expect.poll(async () => (await readBackdrop())?.enter).toEqual({ duration: 0.62, ease: [0.22, 1, 0.36, 1] });
         await setRenderer(page, 'tui');
         await waitForRenderer(page, 'tui');
         await expect.poll(readBackdrop).toEqual(neutral);
-        await setReduced(true);
-        await expect.poll(readBackdrop).toEqual(neutral);
         await setRenderer(page, 'grid');
         await waitForRenderer(page, 'grid');
-        await expect.poll(readBackdrop).toEqual(neutral);
+        await expect.poll(readBackdrop).toEqual({
+            enter: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
+            exit: { opacity: 0, transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] } },
+        });
     });
 });
 
@@ -2592,27 +2584,4 @@ test.describe('[bravais-only] B11 navigation and transitions', () => {
         })).toBeNull();
     });
 
-    test('reduced motion fades the flips in 0.18s instead of turning them, both ways', async ({ mount, page }) => {
-        await page.addInitScript(() => localStorage.setItem('reduce_motion_lattice', 'true'));
-        await mountProbe(mount, page, 'bravais');
-        await openFixture(page, 'online-public');
-        await page.waitForTimeout(300);
-
-        const settleStarted = Date.now();
-        expect(await push(page, 'online-owned')).toBe(true);
-        await expect.poll(async () => (await tileAnimations(page)).length).toBeGreaterThan(0);
-        const pushed = await tileAnimations(page);
-        expect(pushed.every(animation => animation.fadesOnly && animation.duration === 90)).toBe(true);
-        await expect.poll(() => stack(page)).toEqual([PUBLIC, OWNED]);
-        await waitForBravaisWall(page);
-        // 落定按 0.18s 算（加上换层前后的余量），不是翻牌的错开上限。
-        expect(Date.now() - settleStarted).toBeLessThan(2000);
-
-        await page.waitForTimeout(300);
-        await back(page);
-        await expect.poll(async () => (await tileAnimations(page)).length).toBeGreaterThan(0);
-        expect((await tileAnimations(page)).every(animation => animation.fadesOnly)).toBe(true);
-        await expect.poll(() => stack(page)).toEqual([PUBLIC]);
-        await waitForBravaisWall(page);
-    });
 });

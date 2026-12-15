@@ -37,7 +37,7 @@ import BravaisSeamPlayScope from './BravaisSeamPlayScope';
 // 变量写在 stage 根节点上）。缝里原有的功能都在：返回与面包屑、过滤当前页、补页进度、状态行与重试、结果提示。
 // 纸、色块、网纹、水印这些底子不缩；倾斜时文字、封面与按钮（bravais-poster-ui）缩进安全区。
 // 入场（挂载时放一次，换专辑按 layer.key 重新挂载）：纸从整张收到斜边、露出色块，封面落下贴上，标题每个词从不同方向
-// 拼上来、立体残影晚半拍，下划线拉出，信息与按钮依次浮上来，胶带最后贴上；降低动态效果时只淡入（bravaisAlbumPoster.css）。
+// 拼上来、立体残影晚半拍，下划线拉出，信息与按钮依次浮上来，胶带最后贴上。
 // 从墙上点专辑打开时，封面不是落下来，而是从被点的那张磁贴飞过来（bravaisCoverFlight）；返回时飞回去。
 
 const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;

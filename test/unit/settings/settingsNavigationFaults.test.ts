@@ -88,7 +88,7 @@ describe('the tab the header marks', () => {
         const columnRef = { current: column };
         let spy: ReturnType<typeof useSettingsScrollSpy> | null = null;
         const Probe: React.FC = () => {
-            spy = useSettingsScrollSpy({ containerRef: columnRef, anchors, enabled: true, reducedMotion: true });
+            spy = useSettingsScrollSpy({ containerRef: columnRef, anchors, enabled: true });
             return null;
         };
         await render(React.createElement(Probe));

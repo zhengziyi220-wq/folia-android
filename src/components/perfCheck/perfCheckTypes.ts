@@ -1,14 +1,12 @@
-import type { LyricAntialias, LyricRenderScale, VisualizerFrameRate } from '../../types';
+import type { LyricRenderScale } from '../../types';
 
 // src/components/perfCheck/perfCheckTypes.ts
 // The performance check's shapes, shared by its window, the main window's half (the offer and the
 // settings it applies) and the preload typings.
 
-/** The three display settings a check tries and the user can apply from it. */
+/** The display setting a check tries and the user can apply from it. */
 export interface PerfCheckSettings {
-    frameRate: VisualizerFrameRate;
     scale: LyricRenderScale;
-    antialias: LyricAntialias;
 }
 
 /** Every process's memory from the main process, MB: summed, and by Chromium's process type. */
@@ -28,7 +26,7 @@ export interface PerfCheckFrames {
     lowFps: number;
     /** Frames that took longer than one and a half of the target interval, as a share of all. */
     droppedShare: number;
-    /** The frame rate this step aims at: the cap, or the display's refresh. */
+    /** The frame rate this step aims at: the display's refresh. */
     targetFps: number;
 }
 

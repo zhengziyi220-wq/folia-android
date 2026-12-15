@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Theme } from '../../types';
 import { SettingsKitThemeContext, settingsTokens, useSettingsKitTheme } from '../modal/settings/kit/kitTheme';
-import { KIT_EASE, KIT_MOTION, kitMotionTokens, kitTransition, useKitReducedMotion } from '../modal/settings/kit/motion';
+import { KIT_EASE, KIT_MOTION, kitMotionTokens, kitTransition } from '../modal/settings/kit/motion';
 import { Tooltip } from '../modal/settings/kit';
 import { escapeCloses, tabTarget } from './sheetKeys';
 
@@ -74,10 +74,10 @@ const openSheets: symbol[] = [];
  * of the text on a red button, and the sheet's shadow. The text colour is the app's, or the
  * overlay's stand-in where the sheet is drawn outside the app shell.
  */
-const panelTokens = (isDaylight: boolean, theme: Theme | undefined, reduced: boolean): CSSProperties => ({
+const panelTokens = (isDaylight: boolean, theme: Theme | undefined): CSSProperties => ({
     '--text-primary': 'var(--sheet-ink)',
     ...settingsTokens(isDaylight, theme),
-    ...kitMotionTokens(reduced),
+    ...kitMotionTokens(),
     '--st-on-err': isDaylight ? '#ffffff' : '#1b1012',
     '--sheet-shadow': isDaylight ? '0 36px 90px rgba(0, 0, 0, 0.26)' : '0 36px 90px rgba(0, 0, 0, 0.6)',
 } as CSSProperties);
@@ -185,7 +185,6 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
     const kitTheme = useSettingsKitTheme();
     const isDaylight = isDaylightProp ?? kitTheme.isDaylight;
     const theme = kitTheme.theme;
-    const reduced = useKitReducedMotion();
     // False from the moment the sheet starts to leave: it lets go of the keyboard and the pointer
     // then, not when its exit has finished.
     const isPresent = useIsPresent();
@@ -269,8 +268,8 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
     // Read once, when the sheet arrives: a change of `from` afterwards moves nothing.
     const [cameFrom] = useState(() => (from ? { opacity: 0, x: from.x, y: from.y, scale: 0.9 } : away));
     const exit = leave === 'through'
-        ? { opacity: 0, scale: 1.08, transition: { duration: reduced ? 0 : KIT_MOTION.unfold, ease: KIT_EASE.standard } }
-        : { ...away, transition: kitTransition('move', reduced) };
+        ? { opacity: 0, scale: 1.08, transition: { duration: KIT_MOTION.unfold, ease: KIT_EASE.standard } }
+        : { ...away, transition: kitTransition('move') };
 
     return (
         <div
@@ -296,7 +295,7 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={kitTransition('move', reduced)}
+                transition={kitTransition('move')}
                 className="pointer-events-none absolute inset-0 bg-[var(--sheet-scrim)]"
             />
             <motion.div
@@ -308,11 +307,11 @@ const SheetFrame: React.FC<SheetFrameProps> = ({
                 data-folia-themed-dialog-kind={phoneFitKind}
                 tabIndex={-1}
                 initial={cameFrom}
-                animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: kitTransition('unfold', reduced) }}
+                animate={{ opacity: 1, x: 0, y: 0, scale: 1, transition: kitTransition('unfold') }}
                 exit={exit}
                 className={`st-window relative flex max-h-[min(720px,100%)] max-w-full flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[var(--sheet-shadow),0_0_0_1px_var(--st-line2)] ${SIZE_CLASS[size]}${underlay ? ' isolate' : ''}`}
                 // The panel holds focus without a mark of its own.
-                style={{ outline: 'none', ...panelTokens(isDaylight, theme, reduced) }}
+                style={{ outline: 'none', ...panelTokens(isDaylight, theme) }}
             >
                 <SettingsKitThemeContext.Provider value={childTheme}>
                     {underlay && <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">{underlay}</div>}

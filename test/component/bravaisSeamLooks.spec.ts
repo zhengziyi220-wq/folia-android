@@ -119,12 +119,10 @@ test.describe('[bravais-only] info strip looks', () => {
         });
     }
 
-    test('the presets keep the tint and lights-out layers on top', async ({ mount, page }) => {
-        await mountKinds(mount, page, { seam: 'white', tint: 'on' });
+    test('the presets keep the lights-out layer on top', async ({ mount, page }) => {
+        await mountKinds(mount, page, { seam: 'white' });
         await expect(stage(page)).toHaveAttribute('data-bravais-seam-style', 'white');
-        // 叠色照旧：内容之上 0.35，纸上补齐到 e（0.5）。
-        await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBeCloseTo(0.35, 2);
-        expect((await pseudo(seam(page), '::before')).opacity).toBeCloseTo(1 - 0.5 / 0.65, 2);
+        await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBe(0);
 
         await setWallLook(page, { seamStyle: 'dots' });
         await page.evaluate(async () => {
@@ -132,7 +130,7 @@ test.describe('[bravais-only] info strip looks', () => {
             const module = await import(/* @vite-ignore */ path) as { useLatticeSettingsStore: { setState: (value: Record<string, unknown>) => void } };
             module.useLatticeSettingsStore.setState({ latticeLightsOn: false });
         });
-        // 熄灯：整条压 60% 黑，叠色归零。
+        // 熄灯：整条压 60% 黑。
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBeCloseTo(0.6, 2);
         expect((await pseudo(seam(page), '::after')).background).toBe('rgb(0, 0, 0)');
         expect((await pseudo(seam(page), '::before')).opacity).toBe(0);
@@ -149,7 +147,7 @@ test.describe('[bravais-only] info strip looks', () => {
     });
 
     test('a clear strip shows the player through a veil, overrides the preset and stops the solid wall occluding', async ({ mount, page }) => {
-        await mountKinds(mount, page, { seam: 'white', clearSeam: 'on', tint: 'on', lyrics: 'on', blur: 'off' });
+        await mountKinds(mount, page, { seam: 'white', clearSeam: 'on', lyrics: 'on', blur: 'off' });
         await expect(stage(page)).toHaveClass(/\bhas-clear-seam\b/);
         await expect(stage(page)).toHaveClass(/\bis-backdrop-open\b/);
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'solid');
@@ -162,7 +160,7 @@ test.describe('[bravais-only] info strip looks', () => {
         // 根节点不画墙面（块底板铺墙），缝的开口下面透出去。
         expect(await stage(page).evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
         await expect(page.locator('.bravais-block-plate').first()).toBeAttached();
-        // 按窗处理：不染。
+        // 按窗处理：不压暗。
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBe(0);
         expect((await pseudo(seam(page), '::before')).opacity).toBe(0);
 

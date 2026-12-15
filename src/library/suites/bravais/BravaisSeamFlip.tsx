@@ -1,6 +1,4 @@
 import React, { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
-import { BRAVAIS_REDUCED_FADE_MS } from './bravaisConstants';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import {
     clearSeamFlipPhase,
     playSeamFlipIn,
@@ -16,7 +14,6 @@ import {
 //   这一块里的，换完落到新内容里选中的那一项（否则第一个能聚焦的）。
 // - useBravaisSeamFade：同一块内容换了样子（首页页签缩成一个字、标题隐藏）——淡入新的样子（只动 opacity）。
 // - BravaisSeamFlipText：一行字（计数、状态、日期）变了，新字只转进半圈（不等旧字转出，打字过滤时不拖慢）。
-// 降低动态效果时两者都换成淡入淡出（bravaisSeamMotion）。
 
 type FlipProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
     flipKey: string;
@@ -32,7 +29,6 @@ const assignRef = <T,>(ref: Ref<T> | undefined, value: T | null) => {
 };
 
 export const BravaisSeamFlip: React.FC<FlipProps> = ({ flipKey, axis = 'y', children, ref, ...rest }) => {
-    const reduced = useBravaisReducedTransitions();
     const elementRef = useRef<HTMLDivElement | null>(null);
     const [shownKey, setShownKey] = useState(flipKey);
     /** 此刻画着的那个 key 的内容（同一个 key 下随渲染刷新；转出途中停在旧的那份）。 */
@@ -45,8 +41,6 @@ export const BravaisSeamFlip: React.FC<FlipProps> = ({ flipKey, axis = 'y', chil
     const inRef = useRef<Animation | null>(null);
     /** 转出放完、等新内容渲染出来再转进；记着换之前焦点在不在这一块里。 */
     const pendingInRef = useRef<{ hadFocus: boolean } | null>(null);
-    const reducedRef = useRef(reduced);
-    reducedRef.current = reduced;
 
     const setRef = (element: HTMLDivElement | null) => {
         elementRef.current = element;
@@ -63,7 +57,7 @@ export const BravaisSeamFlip: React.FC<FlipProps> = ({ flipKey, axis = 'y', chil
         inRef.current?.cancel();
         inRef.current = null;
         const hadFocus = element.contains(document.activeElement);
-        const out = playSeamFlipOut(element, axis, reducedRef.current);
+        const out = playSeamFlipOut(element, axis);
         outRef.current = out;
         out.onfinish = () => {
             pendingInRef.current = { hadFocus };
@@ -89,7 +83,7 @@ export const BravaisSeamFlip: React.FC<FlipProps> = ({ flipKey, axis = 'y', chil
         const element = elementRef.current;
         if (!element) return;
         if (pending.hadFocus) refocusWithin(element);
-        inRef.current = playSeamFlipIn(element, axis, reducedRef.current, () => { inRef.current = null; });
+        inRef.current = playSeamFlipIn(element, axis, false, () => { inRef.current = null; });
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [shownKey]);
 
@@ -112,9 +106,8 @@ type FlipTextProps = HTMLAttributes<HTMLSpanElement> & {
     as?: 'span' | 'div' | 'p';
 };
 
-/** 一行字变了：新字转进半圈（降级时淡入）。第一次挂载不翻。 */
+/** 一行字变了：新字转进半圈。第一次挂载不翻。 */
 export const BravaisSeamFlipText: React.FC<FlipTextProps> = ({ flipKey, axis = 'x', as = 'span', ...rest }) => {
-    const reduced = useBravaisReducedTransitions();
     const elementRef = useRef<HTMLElement | null>(null);
     const previousRef = useRef(flipKey);
     const animationRef = useRef<Animation | null>(null);
@@ -124,8 +117,8 @@ export const BravaisSeamFlipText: React.FC<FlipTextProps> = ({ flipKey, axis = '
         const element = elementRef.current;
         if (!element) return;
         animationRef.current?.cancel();
-        animationRef.current = playSeamFlipIn(element, axis, reduced, () => { animationRef.current = null; });
-    }, [axis, flipKey, reduced]);
+        animationRef.current = playSeamFlipIn(element, axis, false, () => { animationRef.current = null; });
+    }, [axis, flipKey]);
     useLayoutEffect(() => () => animationRef.current?.cancel(), []);
     const Tag = as;
     return <Tag ref={(element: HTMLElement | null) => { elementRef.current = element; }} {...rest} />;
@@ -138,7 +131,7 @@ export const useBravaisSeamFade = (key: string, ...refs: RefObject<HTMLElement |
         if (previousRef.current === key) return undefined;
         previousRef.current = key;
         const animations = refs.flatMap(ref => (ref.current
-            ? [ref.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BRAVAIS_REDUCED_FADE_MS, easing: 'ease-out' })]
+            ? [ref.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' })]
             : []));
         return () => animations.forEach(animation => animation.cancel());
     // refs 是稳定的 ref 对象。

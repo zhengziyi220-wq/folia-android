@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ConfirmDialog from '../shared/ConfirmDialog';
-import { setLyricHoldReason } from '../app/backgroundThrottling/backgroundLyricHoldStore';
+import { setLyricHold } from '../app/lyricHold/lyricHoldStore';
 import { holdGpuAnalysis } from '../../services/analysis/beatThisGpu';
 import i18n from '../../i18n/config';
 import { getStoredBoolean, setStoredBoolean } from '../../stores/storagePrimitives';
@@ -25,8 +25,7 @@ export const PERF_CHECK_OFFERED_KEY = 'folia_perf_check_offered';
 
 const applyChoice = (choice: PerfCheckSettings) => {
     const visualizer = useVisualizerSettingsStore.getState();
-    visualizer.handleSetVisualizerFrameRate(choice.frameRate);
-    visualizer.handleSetLyricRenderQuality({ scale: choice.scale, antialias: choice.antialias });
+    visualizer.handleSetLyricRenderQuality({ scale: choice.scale });
     console.info('[PerfCheck] applied', choice);
     setStatusMessage({ type: 'success', text: i18n.t('perfCheck.appliedNotice') });
 };
@@ -41,12 +40,12 @@ const PerfCheckOffer: React.FC = () => {
     useEffect(() => {
         const unsubscribe = window.electron?.onPerfCheckState?.(({ running }) => {
             console.info(`[PerfCheck] ${running ? 'holding' : 'releasing'} this window's lyric animation and GPU analysis for the check`);
-            setLyricHoldReason('perfCheck', running);
+            setLyricHold(running);
             holdGpuAnalysis(running);
         });
         return () => {
             unsubscribe?.();
-            setLyricHoldReason('perfCheck', false);
+            setLyricHold(false);
             holdGpuAnalysis(false);
         };
     }, []);

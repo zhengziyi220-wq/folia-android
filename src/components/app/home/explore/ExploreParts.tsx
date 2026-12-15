@@ -100,7 +100,6 @@ export interface BodyProps {
     /** Seconds the body's entries wait before the first of them arrives, and before they leave. */
     base: number;
     leave: number;
-    calm: boolean;
     /** The entries the body is first shown with are of a page come back to: there at once. */
     there: boolean;
     /** The entries the body is first shown with take the place of another read's: they turn in. */

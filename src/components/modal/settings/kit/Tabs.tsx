@@ -1,6 +1,6 @@
 import React, { useId, useLayoutEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { kitTransition, useKitReducedMotion } from './motion';
+import { kitTransition } from './motion';
 
 // src/components/modal/settings/kit/Tabs.tsx
 // A strip of text tabs, closed by a hairline. The chosen tab carries a line in the accent colour,
@@ -34,7 +34,6 @@ type TabsProps = {
 };
 
 export const Tabs: React.FC<TabsProps> = ({ tabs, activeId, onSelect, action, contents, label, className = '' }) => {
-    const reduced = useKitReducedMotion();
     const stripRef = useRef<HTMLDivElement>(null);
     const activeRef = useRef<HTMLButtonElement>(null);
     const id = useId();
@@ -103,7 +102,7 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeId, onSelect, action, co
                                 <motion.span
                                     layoutId={markId}
                                     layoutDependency={activeId}
-                                    transition={kitTransition('move', reduced)}
+                                    transition={kitTransition('move')}
                                     className="absolute inset-x-1 bottom-0 h-0.5 bg-[var(--st-accent)]"
                                     style={{ borderTopLeftRadius: 2, borderTopRightRadius: 2 }}
                                 />

@@ -26,9 +26,9 @@ export const offersChinaDrives = (updateStatus: ElectronUpdateStatus | null, cha
 export const ChinaDrivesRow: React.FC<ChinaDrivesRowProps> = ({ sub, quiet }) => {
     const { t } = useTranslation();
     const update = useSettingsPage().viewProps.desktop.model;
-    const { electronSettings, updateStatus } = update;
+    const { updateStatus } = update;
     const version = updateStatus?.availableVersion ?? null;
-    const offersDrives = offersChinaDrives(updateStatus, electronSettings.UPDATE_CHANNEL);
+    const offersDrives = offersChinaDrives(updateStatus, __APP_RELEASE_CHANNEL__);
     const shown = Boolean(
         updateStatus?.githubFailed &&
         (offersDrives

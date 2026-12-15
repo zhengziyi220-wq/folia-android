@@ -26,7 +26,6 @@ import BravaisSeamHomeTools, { homePageLayout } from './BravaisSeamHomeTools';
 import { abbreviateSeamTabLabel, abbreviateSeamTabLabels } from './bravaisSeamTabLabels';
 import { useBravaisSeamTabsFit } from './useBravaisSeamTabsFit';
 import { BravaisSeamFlipText, useBravaisSeamFade } from './BravaisSeamFlip';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisRevealMotion, BRAVAIS_SEAM_FLIP_IN_EASING_BEZIER } from './bravaisSeamMotion';
 import { BRAVAIS_SEAM_FLIP_IN_MS } from './bravaisConstants';
 import BravaisSeamFilterField from './BravaisSeamFilterField';
@@ -67,7 +66,7 @@ import './bravaisHome.css';
 // 直接打字与「⋯」里的「过滤当前页」。书脊（64px）放不下输入框：过滤中只有一个强调色的过滤图标，点它或打字先展开成窄缝。
 // 动效（设计稿 §7「缝内的过渡」）：换页签时整条缝像磁贴一样翻成新页签（useBravaisSeam，2026-10-09 起与原型一致；之前
 // 页签列不动、只翻中段，在线页签的中段常常是空的，看上去是硬切）；换二级切换时各行滑到新位置、新的文字翻进来；缩减
-// 级别变了页头淡入新的样子；扫描进度、管理隐藏的开关淡入 / 淡出；状态文字换了翻进新的一行。降低动效时都只淡入淡出。
+// 级别变了页头淡入新的样子；扫描进度、管理隐藏的开关淡入 / 淡出；状态文字换了翻进新的一行。
 // 直达入口（特殊集合：我喜欢的音乐、私人 FM、全部歌曲…）：二级切换是「换这面墙看什么」（tab，选中态），入口是「打开那张
 // 集合」（普通按钮），所以分开成两组、中间一道线。点它交给 stage 的 openShortcut（与点墙上那张卡同一条打开路径）。放不下时
 // 入口先于二级切换让位，挪进「⋯」菜单（useBravaisSeamTabsFit）。
@@ -125,7 +124,6 @@ export const HomeSeamSections: React.FC<{
     /** 横的缝（BravaisSeamHomeRow）里排成一行。 */
     orientation?: 'vertical' | 'horizontal';
 }> = ({ sections, label, short, onSelect, measure = false, orientation = 'vertical' }) => {
-    const reduced = useBravaisReducedTransitions();
     const activeKey = sections.find(section => section.active)?.key ?? '';
     const labelText = (section: BravaisHomeSection) => (short ? abbreviateSeamTabLabel(section.label) : section.label);
     const body = (section: BravaisHomeSection) => (
@@ -145,10 +143,10 @@ export const HomeSeamSections: React.FC<{
         <div className={`bravais-seam-sections${short ? ' is-short' : ''}`} role="tablist" aria-label={label} aria-orientation={orientation}>
             {sections.map(section => (
                 // 换激活项：文字从旧的一行挪到新的一行，各行滑到新位置（只在激活项变了时量，layoutDependency），新的文字像
-                // 翻牌一样转进来；降低动效时不滑、文字淡入。
+                // 翻牌一样转进来。
                 <motion.button
                     key={section.key}
-                    layout={reduced ? false : 'position'}
+                    layout="position"
                     layoutDependency={activeKey}
                     transition={{ duration: BRAVAIS_SEAM_FLIP_IN_MS / 1000, ease: BRAVAIS_SEAM_FLIP_IN_EASING_BEZIER }}
                     type="button"
@@ -168,9 +166,9 @@ export const HomeSeamSections: React.FC<{
                                 key="label"
                                 className="is-label"
                                 aria-hidden
-                                initial={reduced ? { opacity: 0 } : { rotateY: -90, transformPerspective: 1400 }}
+                                initial={{ rotateY: -90, transformPerspective: 1400 }}
                                 animate={{ rotateY: 0, opacity: 1 }}
-                                transition={{ duration: (reduced ? BRAVAIS_SEAM_FLIP_IN_MS / 2 : BRAVAIS_SEAM_FLIP_IN_MS) / 1000, ease: BRAVAIS_SEAM_FLIP_IN_EASING_BEZIER }}
+                                transition={{ duration: BRAVAIS_SEAM_FLIP_IN_MS / 1000, ease: BRAVAIS_SEAM_FLIP_IN_EASING_BEZIER }}
                             >
                                 {labelText(section)}
                             </motion.span>
@@ -327,8 +325,7 @@ const BravaisSeamHome: React.FC<{
     // 元数据行：平时是来源（在线平台名 / 本地 / Navidrome），本地导入 / 重扫时换成扫描进度。
     // fb2：来源名与账户位（在线平台名）、当前页签（本地 / Navidrome）重复，窄缝里纵向空间最紧，平时不画，只在扫描时
     // 显示进度；页签缩成一个字时全名在页签的 title / aria-label 里。
-    const reduced = useBravaisReducedTransitions();
-    const reveal = bravaisRevealMotion(reduced);
+    const reveal = bravaisRevealMotion();
     const filterEditing = useBravaisUiStore(state => state.filterEditing);
     const meta = home?.scan ? <motion.div key="scan" className="bravais-seam-scan" data-bravais-scan {...reveal}>{home.scan}</motion.div> : null;
     // 缩减级别变了（标题隐藏、页签缩成一个字、入口挪进 / 挪出菜单）：页头与切换位淡入新的样子，不硬切。

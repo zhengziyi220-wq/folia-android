@@ -122,12 +122,7 @@ export default {
     "columnPicture": "Lyrics only",
     "columnWithAnalysis": "With music analysis",
     "columnSeparation": "Analysis speed",
-    "frameRateOff": "No frame cap",
-    "frameRateCap": "Capped at {{fps}}",
     "scale": "Resolution {{percent}}%",
-    "antialias_auto": "Anti-aliasing auto",
-    "antialias_on": "Anti-aliasing on",
-    "antialias_off": "Anti-aliasing off",
     "listSeparator": ", ",
     "fpsUnit": "fps",
     "lowFps": "At worst {{low}} fps",
@@ -551,8 +546,6 @@ export default {
     "keepProviderWordTimingOff": "Platform word-timed lyrics no longer kept",
     "lyricFallbackOn": "Anonymous lyric fallback on",
     "lyricFallbackOff": "Anonymous lyric fallback off",
-    "autoAiLyricSegmentationOn": "Automatic AI segmentation on",
-    "autoAiLyricSegmentationOff": "Automatic AI segmentation off",
     "lyricSourceChanged": "Preferred lyric source switched to {{source}}",
     "progressBarHidden": "Player bottom control bar hidden",
     "progressBarChorusMarkerOn": "Progress bar now marks the chorus",
@@ -587,22 +580,13 @@ export default {
     "macWallpaperAccessibilitySuggested": "With Stage Manager on, a click on the wallpaper also counts as a desktop click and moves your windows aside. Allow Folia in System Settings → Privacy & Security → Accessibility, then restart Folia, to stop that; desktop icons stay clickable",
     "macWallpaperAutohideDockOn": "Auto-hide Dock enabled",
     "macWallpaperAutohideDockOff": "Auto-hide Dock disabled",
-    "voiceInputPauseOn": "Pause on voice input enabled",
-    "voiceInputPauseOff": "Pause on voice input disabled",
-    "preventDisplaySleepOn": "Display will stay awake during playback",
-    "preventDisplaySleepOff": "Display sleep prevention disabled",
     "sleepTimerOn": "Sleep timer armed",
     "sleepTimerOff": "Sleep timer cancelled",
     "sleepTimerPlaybackPaused": "Sleep timer ended; playback paused",
     "taskbarHidden": "Main window taskbar icon hidden",
     "taskbarRestored": "Main window taskbar icon restored",
-    "openPlayerOnLaunch": "Launch directly to playback view",
     "autoPlayOnLaunchOn": "Playback will resume by itself on launch",
     "autoPlayOnLaunchOff": "Launch will restore the last session paused",
-    "openHomeOnLaunch": "Launch to home page by default",
-    "gpuPreferenceChanged": "Render GPU changed; restart Folia to apply it",
-    "backgroundThrottlingOn": "Background throttling on",
-    "backgroundThrottlingOff": "Background throttling off",
     "uiZoomChanged": "Interface zoom: {{percent}}%",
     "uiZoomOff": "Interface zoom off (100%)",
     "visualizerSwitchedTitle": "Lyrics",
@@ -650,15 +634,7 @@ export default {
     "trackSwitchButtonsAlwaysShown": "Track switch arrows will remain visible",
     "trackSwitchButtonsAutoHidden": "Track switch arrows will reveal on hover",
     "playerBackButtonAutoHidden": "Player back button will reveal on hover",
-    "mainWindowTitlebarAlwaysShown": "Main window control buttons will remain visible",
-    "mainWindowTitlebarAutoHidden": "Main window control buttons will reveal on hover",
-    "playerHeaderBlurOn": "Player header now has a blurred background",
     "restartToApplyWindowChrome": "Window button style applies after restarting Folia",
-    "playerHeaderBlurOff": "Player header blurred background turned off",
-    "cursorAutoHideOn": "The cursor will hide together with the player controls",
-    "cursorAutoHideOff": "The cursor will stay visible when the player controls hide",
-    "cursorIdleHideOn": "The cursor will hide on its own when idle",
-    "cursorIdleHideOff": "The cursor will stay visible",
     "stageModeOn": "Stage mode enabled",
     "stageModeOff": "Stage mode disabled",
     "queueInsertNext": "Queue insert to play next",
@@ -921,11 +897,9 @@ export default {
     "sleepTimerHoursLabel": "Hours",
     "sleepTimerMinutesLabel": "Minutes",
     "sleepTimerInputPlaceholder": "Enter minutes, --on, or --off",
-    "latticePosterTintPlaceholder": "Adjust the controls below",
     "subtitleSettingsPlaceholder": "Adjust the subtitles below",
     "subtitleSettingsMore": "More options",
     "gridViewCardsPlaceholder": "Adjust the controls below",
-    "reduceMotionPlaceholder": "Adjust the controls below",
     "lyricExportPlaceholder": "Choose what to export below",
     "sleepTimerSetPreview": "Start a {{minutes}} min timer",
     "sleepTimerOffPreview": "Press Enter to cancel the sleep timer",
@@ -1018,10 +992,6 @@ export default {
       "settings-options": {
         "title": "Open Options",
         "description": "Open the options center"
-      },
-      "settings-now-playing-card-position": {
-        "title": "Reposition song card",
-        "description": "Drag the now playing card to a new position"
       },
       "settings-ai-provider": {
         "title": "AI provider settings",
@@ -1159,10 +1129,6 @@ export default {
         "title": "OBS: keep main window animation",
         "description": "Toggle whether the main window keeps its animation while OBS is connected"
       },
-      "obs-toggle-track-card": {
-        "title": "OBS: show the now playing card",
-        "description": "Toggle whether the now playing card is drawn in the OBS browser source"
-      },
       "desktop-toggle-lyric-api": {
         "title": "Lyrics API",
         "description": "Toggle the local unauthenticated lyrics endpoint"
@@ -1219,18 +1185,6 @@ export default {
         "title": "Transparent video export",
         "description": "Choose the ffmpeg the transparent video export uses and see which formats it can write"
       },
-      "settings-update-channel": {
-        "title": "Update channel",
-        "description": "Choose the desktop app release channel"
-      },
-      "desktop-toggle-voice-input-pause": {
-        "title": "Voice input pause",
-        "description": "Toggle pausing playback during voice input"
-      },
-      "desktop-toggle-prevent-display-sleep": {
-        "title": "Prevent display sleep during playback",
-        "description": "Keep the display awake while music is playing"
-      },
       "settings-ui-zoom": {
         "title": "Interface zoom settings",
         "description": "Jump to the zoom of the whole main window"
@@ -1247,33 +1201,13 @@ export default {
         "title": "Zoom interface out",
         "description": "Make the whole main window one step smaller"
       },
-      "desktop-toggle-background-throttling": {
-        "title": "Background throttling",
-        "description": "Toggle throttling rendering and holding the lyric animation while Folia is minimised or hidden"
-      },
       "desktop-toggle-community-mods": {
         "title": "Community mods",
         "description": "Toggle installing and running mods other than official source mods"
       },
       "settings-graphics": {
         "title": "Graphics settings",
-        "description": "Open static mode, frame rate cap, Linux glow fix and reduced motion"
-      },
-      "settings-gpu-preference": {
-        "title": "Render GPU settings",
-        "description": "Jump to the choice of graphics card the app renders on"
-      },
-      "gpu-preference-auto": {
-        "title": "Render GPU: Auto",
-        "description": "Let Windows choose the graphics card; applies after a restart"
-      },
-      "gpu-preference-high-performance": {
-        "title": "Render GPU: High performance",
-        "description": "Render on the discrete GPU; applies after a restart"
-      },
-      "gpu-preference-low-power": {
-        "title": "Render GPU: Power saving",
-        "description": "Render on the integrated GPU; applies after a restart"
+        "description": "Open static mode, the home background, native blur and the lyric canvas resolution"
       },
       "settings-mods": {
         "title": "Mod settings",
@@ -1291,14 +1225,6 @@ export default {
         "title": "Player button slots",
         "description": "Arrange the two buttons beside the progress bar and the button island"
       },
-      "video-layer-toggle": {
-        "title": "Video layer behind lyrics",
-        "description": "Show or hide the muted video layer behind the lyrics"
-      },
-      "video-layer-pick": {
-        "title": "Video layer: pick a local video",
-        "description": "Choose a local video to play behind the lyrics"
-      },
       "visualizer-toggle-random-per-song": {
         "title": "Random visualizer for every song",
         "description": "Toggle a random lyric animation mode whenever the song changes"
@@ -1315,13 +1241,9 @@ export default {
         "title": "Nebbia: Switch front glass",
         "description": "Switch the glass in front of Nebbia's window between rain, dew and snow"
       },
-      "visualizer-toggle-glow-blur-quantize": {
-        "title": "Fix lyric animation freeze on Linux",
-        "description": "Change how some lyric animations draw their glow, fixing occasional freezes after long playback on Linux"
-      },
       "perf-check-run": {
         "title": "Run the performance check",
-        "description": "Measure the lyric animation's frame rate with the analysis running, and try the frame cap, resolution and anti-aliasing"
+        "description": "Measure the lyric animation's frame rate with the analysis running, and try lower resolutions"
       },
       "settings-visualizer": {
         "title": "Visualizer settings",
@@ -1720,8 +1642,8 @@ export default {
         "description": "Jump to the built-in and saved theme presets"
       },
       "settings-lyric-render-quality": {
-        "title": "Lyric canvas resolution and anti-aliasing",
-        "description": "Jump to the resolution and anti-aliasing every canvas / WebGL lyric style follows by default"
+        "title": "Lyric canvas resolution",
+        "description": "Jump to the resolution every canvas / WebGL lyric style follows by default"
       },
       "settings-lyrics-renderer": {
         "title": "Lyrics renderer",
@@ -1743,17 +1665,13 @@ export default {
         "title": "NetEase listening report",
         "description": "Turn reporting of finished NetEase plays on or off"
       },
-      "auto-ai-lyric-segmentation-toggle": {
-        "title": "Automatic AI lyric segmentation",
-        "description": "Turn on or off segmenting each new song’s lyrics into words with AI by itself"
-      },
       "keep-provider-word-timing-toggle": {
         "title": "Keep platform word-timed lyrics",
         "description": "Turn on or off keeping the word-timed lyrics a song’s own platform comes with"
       },
       "settings-audio-output": {
         "title": "Audio output",
-        "description": "Jump to the audio output device and format settings"
+        "description": "Jump to the sound settings: replay gain and the pause/resume fade"
       },
       "hifi-toggle": {
         "title": "mpv playback engine",
@@ -2135,49 +2053,9 @@ export default {
         "title": "Square grid cards",
         "description": "Toggle whether full-bleed grid cards are square instead of poster-shaped"
       },
-      "settings-toggle-lattice-vignette": {
-        "title": "Poster wall vignette",
-        "description": "Turn the edge vignette on the queue collage (Lattice) and the library wall on or off"
-      },
-      "settings-toggle-lattice-wall-form": {
-        "title": "Lattice radio wall",
-        "description": "Switch the queue collage (Lattice) between the poster wall and the radio wall; Personal FM always uses the radio wall"
-      },
-      "settings-toggle-lattice-radio-hide-upcoming": {
-        "title": "Radio wall: keep upcoming songs hidden",
-        "description": "Show the songs not played yet on the radio wall of a plain queue face down, with their titles blacked out; Personal FM always does"
-      },
-      "settings-toggle-lattice-badge-current-only": {
-        "title": "Number only the playing song",
-        "description": "Hide the corner numbers on the song cards of the queue collage (Lattice) and the Bravais wall except the playing one"
-      },
-      "settings-toggle-lattice-auto-focus": {
-        "title": "Lattice auto-focus",
-        "description": "Toggle whether the queue collage follows the playing song when tracks change"
-      },
-      "lattice-poster-tint": {
-        "title": "Poster wall tint",
-        "description": "Adjust the overlay that quiets posters outside the focus on the queue collage (Lattice) and the library wall"
-      },
-      "settings-reduce-motion": {
-        "title": "Reduce motion",
-        "description": "Turn down the animation on each surface that has one, or follow the system setting"
-      },
-      "settings-toggle-reduce-lattice-motion": {
-        "title": "Reduce queue collage motion",
-        "description": "Turn the queue collage expansion, camera flight and entrance wave down to instant"
-      },
-      "settings-toggle-follow-system-reduced-motion": {
-        "title": "Follow system reduced motion",
-        "description": "Toggle whether the system animation setting is allowed to reduce motion in the app"
-      },
       "settings-toggle-track-switch-buttons": {
         "title": "Always show track switch arrows",
         "description": "Toggle whether the progress bar track switch arrows stay visible beside the title"
-      },
-      "settings-toggle-main-window-titlebar": {
-        "title": "Always show window control buttons",
-        "description": "Toggle whether the main window control buttons stay visible"
       },
       "settings-toggle-titlebar-side": {
         "title": "Switch window controls side",
@@ -2186,10 +2064,6 @@ export default {
       "settings-toggle-progress-chorus-marker": {
         "title": "Chorus marker on progress bar",
         "description": "Toggle the thin tick on the progress bar where the chorus starts, shown when the lyric source gives the chorus position"
-      },
-      "settings-toggle-player-header-blur": {
-        "title": "Blurred player header",
-        "description": "Toggle a frosted bar behind the window titlebar on the player page so its buttons stay readable"
       },
       "settings-toggle-fullscreen-titlebar-button": {
         "title": "Toggle fullscreen button visibility",
@@ -2203,21 +2077,9 @@ export default {
         "title": "Native macOS fullscreen button",
         "description": "Toggle whether the macOS window control enters native fullscreen instead of maximizing"
       },
-      "settings-toggle-cursor-auto-hide": {
-        "title": "Hide cursor with player controls",
-        "description": "Toggle whether the mouse pointer disappears together with the auto-hidden player controls"
-      },
-      "settings-toggle-cursor-idle-hide": {
-        "title": "Hide cursor when idle",
-        "description": "Toggle whether the mouse pointer hides on its own after a pause while the controls stay visible"
-      },
       "settings-toggle-auto-play-on-launch": {
         "title": "Auto-play on launch",
         "description": "Toggle whether opening the app resumes the last session by itself"
-      },
-      "settings-toggle-transcode-fallback": {
-        "title": "Transcode unsupported audio",
-        "description": "Toggle Electron recovery for local and Navidrome audio Chromium cannot decode"
       },
       "settings-toggle-playback-fade": {
         "title": "Fade on pause and resume",
@@ -2325,10 +2187,6 @@ export default {
     "selectPlaceholder": "Select...",
     "previousTrack": "Previous track",
     "nextTrack": "Next track",
-    "stageTrackPillNext": "Next playing",
-    "stageTrackPillNow": "Now playing",
-    "stageTrackPillOpenPlayer": "Open the player",
-    "stageTrackPillOpenSongCard": "Open the song card",
     "loopingOn": "Looping On",
     "loopOff": "Loop Off",
     "toggleBackground": "Toggle Background",
@@ -3812,12 +3670,6 @@ export default {
     "daylightModeLight": "Light",
     "daylightModeDark": "Dark",
     "daylightModeSystem": "System",
-    "stageTrackPillReposition": "Reposition song card",
-    "stageTrackPillRepositionUnavailable": "Play something first — the song card has to be on screen to move it",
-    "stageTrackPillPosition": "Song card position",
-    "stageTrackPillResetPosition": "Reset position",
-    "stageTrackPillPositioningHint": "Drag the card to move it. Arrow keys fine-tune.",
-    "stageTrackPillMode": "When to show",
     "visualSettingsCardDesc": "Themes, lyric rendering modes, style entry points, and background opacity.",
     "playbackSettingsDesc": "Playback behavior, lyric sources, and audio.",
     "interactionSettingsDesc": "Command palette and keyboard shortcuts.",
@@ -4120,25 +3972,11 @@ export default {
     "r2SyncStatusIdle": "Not synced yet",
     "r2SyncStatusError": "Sync failed",
     "updateCheck": "Update Check",
-    "updateCheckDisabled": "Disabled",
     "updateChecking": "Checking",
     "updateAvailable": "Found new version",
     "updateLatest": "Up to date",
     "updateCheckFailed": "Check failed",
     "updateUnsupported": "Unavailable",
-    "enableUpdateCheck": "Enable Update Check",
-    "enableUpdateCheckDesc": "Checks for a new version when the app starts.",
-    "enableAutoUpdate": "Enable Auto Update",
-    "enableAutoUpdateDesc": "Automatically download updates after a new version is found.",
-    "manualUpdateOnlyDesc": "New versions are still found, but upgrading needs a full installer.",
-    "updateChannel": "Update Channel",
-    "updateChannelRealeco": "Realeco · Stable",
-    "updateChannelLimo": "Limo · Nightly",
-    "updateChannelCielo": "Cielo · Canary",
-    "updateChannelInternal": "Internal",
-    "updateUnsupportedSystem": "Automatic updates are unavailable on the current system.",
-    "updateUnsupportedChannel": "Automatic updates are unavailable for this internal build.",
-    "autoUpdateGithubNotice": "Auto update downloads from GitHub; if the network is unstable, keep a system proxy enabled. When GitHub can't be reached, the version check falls back to public proxies.",
     "updateCheckGithubNotice": "Version checks read GitHub, falling back to public proxies when GitHub can't be reached. When an update is found, the app links to the full installer.",
     "openReleasePage": "Open Release Page",
     "downloadChina": "CN Download",
@@ -4174,24 +4012,6 @@ export default {
     "memoryAverage": "Average",
     "memoryByProcess": "By process",
     "memorySeriesUnavailable": "Not reported on this platform",
-    "reduceMotionSection": "Reduce motion",
-    "reduceMotionSectionDesc": "Folia plays full animation by default. Turn an item on to reduce motion there.",
-    "reduceMotionFollowSystem": "Follow system setting",
-    "reduceMotionFollowSystemDesc": "The system's animation setting decides all motion",
-    "reduceMotionForcedBySystem": "Currently reduced by the system setting above.",
-    "reduceMotionForcedNotice": "The system asks for reduced motion: everything below is reduced",
-    "reduceMotionLattice": "Queue collage",
-    "reduceMotionLatticeDesc": "Poster expansion, camera flight, the opening wave, drag inertia",
-    "reduceMotionTransitionOverlay": "Mix transition",
-    "reduceMotionTransitionOverlayDesc": "The automix progress ring and the card's progress border",
-    "reduceMotionCollectionMorph": "Collection open transition",
-    "reduceMotionCollectionMorphDesc": "A home card opening into its collection",
-    "reduceMotionMonetBackground": "Monet background drift",
-    "reduceMotionMonetBackgroundDesc": "The slow drift of the cover-derived background",
-    "reduceMotionUiMicroMotion": "Interface micro-motion",
-    "reduceMotionUiMicroMotionDesc": "Small feedback animations",
-    "reduceMotionSettingsScroll": "Settings smooth scrolling",
-    "reduceMotionSettingsScrollDesc": "Gliding to a settings section instead of jumping",
     "labPerformanceSection": "Performance & Background",
     "labPlayerUiSection": "Player Page UI",
     "autoPlayOnLaunch": "Auto-play after opening the app",
@@ -4240,10 +4060,6 @@ export default {
     "alwaysShowPlayerBackButtonDesc": "Keep the back button in the top-left corner of the player page visible.",
     "alwaysShowTrackSwitchButtons": "Always show track switch arrows",
     "alwaysShowTrackSwitchButtonsDesc": "Keep the previous/next arrows on both sides of the progress bar title visible instead of revealing them on hover.",
-    "alwaysShowMainWindowTitlebar": "Always Show Window Control Buttons",
-    "alwaysShowMainWindowTitlebarDesc": "Keeps the minimize, maximize and close buttons in view.",
-    "playerHeaderBlur": "Blurred Player Header",
-    "playerHeaderBlurDesc": "Puts the home page's frosted bar behind the window buttons on the player page, so they stay readable over a dark picture in the light theme.",
     "titlebarSide": "Window controls position",
     "titlebarSideDesc": "Choose which side contains window controls. Back buttons in the top-left corner move down when controls are on the left.",
     "titlebarSideLeft": "Left",
@@ -4336,42 +4152,9 @@ export default {
     "nativeBlurBackgroundNotice": "Native glassmorphism blur is enabled; lyrics animation background settings are currently overridden.",
     "autoHidePlayerChrome": "Auto-hide player controls",
     "autoHidePlayerChromeDesc": "When enabled, the player progress bar and right side buttons will automatically hide when the mouse leaves the window for more than 3 seconds.",
-    "autoHideCursorWithPlayerChrome": "Hide the cursor as well",
-    "autoHideCursorWithPlayerChromeDesc": "Once the controls are hidden, the mouse pointer goes away with them and comes back on the next mouse move. Turn this off to auto-hide the controls but keep the pointer.",
-    "hideCursorWhenIdle": "Hide the cursor when idle",
-    "hideCursorWhenIdleDesc": "The mouse pointer hides on its own after a pause while the controls stay visible; moving the mouse brings it back.",
-    "stageTrackPill": "Now playing card",
-    "stageTrackPillDesc": "The now playing card on the player and play queue: auto-hide after a while, or keep it always visible / hidden.",
-    "stageTrackPillMode_auto": "Timed",
-    "stageTrackPillMode_always": "Always show",
-    "stageTrackPillMode_never": "Never show",
-    "stageTrackPillOnHome": "Show on the home page too",
-    "stageTrackPillOnHomeDesc": "Off keeps the card on the player and play queue. On also shows it on home, including after launch or a track change there.",
-    "stageTrackPillInObs": "Show in the browser source",
-    "stageTrackPillInObsDesc": "On also draws the card in the OBS browser source, with the display mode, duration and position above. On the web, copy the OBS link again for it to apply.",
-    "stageTrackPillTimeout": "Visible duration",
     "disableVisualizerVignette": "Disable vignette",
     "visualizerVignette": "Vignette",
     "disableVisualizerVignetteDesc": "Only removes the geometric background edge vignette. Transparent background and geometric shapes stay separate.",
-    "latticeSettings": "Tile wall appearance",
-    "latticeVignette": "Edge vignette",
-    "latticeVignetteDesc": "Darkens the edges of the queue collage and the library wall so the middle of the wall carries the eye.",
-    "latticeWallForm": "Wall form",
-    "latticeWallFormDesc": "Lay the play queue out as a full poster wall, or as a ring of cards on the radio wall. Personal FM always uses the radio wall.",
-    "latticeWallForm_poster": "Poster wall",
-    "latticeWallForm_radio": "Radio wall",
-    "latticeRadioHideUpcoming": "Keep upcoming songs hidden",
-    "latticeRadioHideUpcomingDesc": "On the radio wall, songs not played yet stay face down until their turn. Personal FM always works this way.",
-    "latticeAutoFocusOnSongChange": "Auto-focus on track change",
-    "latticeAutoFocusOnSongChangeDesc": "When the track changes, bring the playing poster back to the center of the poster wall. When off, the wall stays where you are browsing; the radio wall is not affected.",
-    "latticePosterTint": "Poster focus tint",
-    "latticePosterTintDesc": "Colour inactive posters so the playing, focused, or hovered poster stands out.",
-    "latticePosterTintCustomColor": "Force a custom colour",
-    "latticePosterTintCustomColorDesc": "Replace the theme-derived gradient with one fixed overlay colour.",
-    "latticePosterTintColor": "Overlay colour",
-    "latticePosterTintIntensity": "Overlay intensity",
-    "latticeBadgeCurrentOnly": "Number only the playing song",
-    "latticeBadgeCurrentOnlyDesc": "Keep the corner number only on the song that is playing and hide the numbers on the other song cards. Applies to both the queue collage (Lattice) and the Bravais wall; the type labels on playlist and folder cards stay.",
     "gridViewCardSettings": "Grid cards",
     "gridViewFullBleedCover": "Full-bleed cover",
     "gridViewFullBleedCoverHint": "The cover fills the whole card; title and artist sit on the cover",
@@ -4425,8 +4208,6 @@ export default {
     "remoteControlExpandCoverHint": "When idle, the cover expands into a large image",
     "remoteControlTextShade": "Text shade",
     "remoteControlTextShadeHint": "On the transparent background, idle text sits on a soft translucent black backdrop, easier to read over a bright desktop",
-    "openPlayerOnLaunch": "Open playback view on launch",
-    "openPlayerOnLaunchDesc": "Opens the playback view when the app starts. Follows \"View opened by Play\": with Lattice selected, launch opens the queue collage.",
     "wallpaperMode": "Wallpaper mode",
     "wallpaperModeDesc": "Sinks the window under the desktop as a lyrics wallpaper. No keyboard input",
     "wallpaperModeMacPermissionHint": "Mac wallpaper mode needs Input Monitoring: enable Folia in System Settings → Privacy & Security → Input Monitoring, then restart the app.",
@@ -4438,11 +4219,6 @@ export default {
     "wallpaperDisplayAuto": "Automatic",
     "wallpaperDisplayPrimary": "Primary",
     "wallpaperMacAutohideDock": "Auto-hide Dock",
-    "voiceInputSettings": "Voice input",
-    "voiceInputPause": "Pause playback during voice input",
-    "voiceInputPauseDesc": "Pauses while voice input or another app uses the microphone, then resumes.",
-    "preventDisplaySleepDuringPlayback": "Prevent display sleep during playback",
-    "preventDisplaySleepDuringPlaybackDesc": "Keeps the display awake while music plays.",
     "enableModSystem": "Mod system",
     "enableModSystemDesc": "Loads mods and adds the Mods command; while off, no mod code is loaded",
     "enableModSystemDescSub": "Mods run with the full privileges of the app.",
@@ -5051,7 +4827,7 @@ export default {
     "machiRenderScale": "Resolution",
     "machiRenderScaleHint": "Draws at a share of the screen's pixels: lower is a little softer but much faster. On high-DPI screens it counts at most 2× the layout size. Follow global uses the lyric canvas resolution in Performance & motion (now {{value}}; above 1× supersamples).",
     "machiAntialias": "Anti-aliasing",
-    "machiAntialiasHint": "FXAA is the cheapest but softens text slightly; SMAA gives clean edges and also smooths the ink lines and rain, at a little more cost; Supersampling draws at twice the resolution and scales down, the finest and the most expensive. Follow global is SMAA while the global setting is on (now {{value}}) and off while it is off.",
+    "machiAntialiasHint": "FXAA is cheapest and softens text slightly; SMAA gives clean edges and also smooths ink lines and rain, at slightly higher cost; supersampling renders at twice the resolution and scales back, the finest and most expensive. Follow global means SMAA.",
     "machiAntialiasOff": "Off",
     "machiAntialiasFxaa": "FXAA",
     "machiAntialiasSmaa": "SMAA",
@@ -5189,32 +4965,13 @@ export default {
     "previewTranslation": "Translations try the current font first, then use a safer CJK-friendly fallback stack.",
     "backgroundOpacity": "Background Opacity",
     "visualizerOpacity": "Lyrics Animation Opacity",
-    "visualizerFrameRate": "Experimental Animation FPS Limit",
-    "visualizerFrameRateDesc": "Limits the animation frame rate; may cause unexpected problems",
     "perfCheck": "Performance check",
-    "perfCheckDesc": "A one-minute test: plays a lyric animation while analysing music to see whether this computer stays smooth, and compares how much the frame cap, resolution and anti-aliasing help.",
+    "perfCheckDesc": "A one-minute test: plays a lyric animation while analysing music to see whether this computer stays smooth, and compares how much a lower resolution helps.",
     "perfCheckRun": "Start the check",
-    "glowBlurQuantize": "Fix lyric animation freeze on Linux",
-    "glowBlurQuantizeDesc": "Changes how some lyric animations draw their glow.",
-    "glowBlurQuantizeDocs": "Docs",
-    "backgroundThrottling": "Background throttling",
-    "backgroundThrottlingHint": "Throttle rendering and hold the lyric animation while Folia is minimised or hidden",
-    "backgroundThrottlingDesc": "While the window is minimised or hidden in the tray, Chromium may throttle it and the lyric animation stops, picking up from the current position when you come back. A window that is only out of focus but still on screen keeps moving. Music keeps playing. Off by default because streamers who capture the Folia window in OBS need it drawn in the background. It does nothing in wallpaper mode, during a video export, or while an OBS browser source is connected.",
-    "gpuPreference": "Render GPU",
-    "gpuPreferenceHint": "Choose which graphics card draws the app on a PC with two GPUs; applies after a restart",
-    "gpuPreferenceDesc": "Auto: Windows decides, which on a laptop is usually the integrated GPU driving the screen and uses less power. High performance: the discrete GPU, smoother animation but more power, also while music plays in the background. Power saving: the integrated GPU. A GPU chosen for Folia in Windows Graphics settings takes precedence.",
-    "gpuPreferenceAuto": "Auto",
-    "gpuPreferenceHighPerformance": "High performance",
-    "gpuPreferenceLowPower": "Power saving",
-    "gpuPreferenceRestartNotice": "Takes effect after Folia restarts",
-    "gpuPreferenceCommandLineNotice": "This launch passed a GPU switch on the command line, which takes precedence",
-    "gpuPreferenceActive": "In use",
-    "visualizerFrameRateValue": "Limit",
     "lyricRenderScale": "Lyric canvas resolution",
     "importFieldLyricRenderQuality": "Lyric canvas resolution and anti-aliasing",
     "lyricRenderScaleDesc": "Lyric styles drawn with canvas or WebGL (Machi, Hanabi, Lumiere, Nebbia and others) render at this multiple; 1× is each style's usual sharpness, above 1× supersamples for finer edges at more GPU cost. Every style follows this unless its own settings pick a value.",
     "lyricAntialias": "Lyric canvas anti-aliasing",
-    "lyricAntialiasDesc": "Auto keeps each style's own default; On smooths geometric edges (lines, cards, blocks of color) at the cost of video memory and a little frame rate. Every style follows this by default.",
     "lyricAntialiasAuto": "Auto",
     "lyricAntialiasOn": "On",
     "lyricAntialiasOff": "Off",
@@ -5262,7 +5019,7 @@ export default {
     "metaphorGrain": "Grain",
     "lyricRenderFollowGlobal": "Follow global",
     "lyricRenderScaleStyleHint": "How many times the resolution this style draws at; above 1× supersamples. Follow global uses the setting in Performance & motion (now {{value}}).",
-    "lyricAntialiasStyleHint": "Follow global uses the setting in Performance & motion (now {{value}}).",
+    "lyricAntialiasStyleHint": "Follow global uses each style's own default ({{value}}).",
     "themePresets": "Theme Presets",
     "themePresetsDefault": "Default",
     "openThemePark": "Open Theme Park",
@@ -5279,27 +5036,13 @@ export default {
     "invalidJsonFormat": "Invalid JSON format",
     "pasteJsonHere": "Paste JSON here...",
     "settingsHeadingSound": "Sound & devices",
-    "transcodeFallback": "Convert unsupported audio automatically",
-    "transcodeFallbackDesc": "Converts tracks that cannot be decoded with FFmpeg. The file is not changed.",
     "playbackFade": "Fade on pause and resume",
     "playbackFadeDesc": "Fades out before pausing and back in on resume.",
     "autoSkipUnplayable": "Skip songs that can't be played",
     "autoSkipUnplayableDesc": "When a song needs a membership or purchase, is preview-only, is blocked in your region or fails for an unknown reason, count down and skip to the next one, as with a taken-down song. Songs that need you to sign in, and network problems, are never skipped.",
     "shuffleRoundNoRepeat": "Shuffle in rounds",
     "shuffleRoundNoRepeatDesc": "When you shuffle the queue or shuffle-play, songs you've already heard this round go after the ones you haven't. With list loop on, a finished round is shuffled again on its own. Only shuffled queues are tracked; off, shuffling works as before.",
-    "audioOutputDevice": "Current Output Device",
     "audioOutputRefresh": "Refresh",
-    "audioOutputUnsupported": "This environment does not support switching audio output devices.",
-    "audioOutputLoadFailed": "Failed to load audio output devices.",
-    "audioOutputSelectFailed": "Failed to switch the audio output device.",
-    "audioOutputMissing": "The selected playback device is not found. Sound now plays on the system default device.",
-    "audioOutputNotApplied": "Could not switch to the selected playback device. Sound now plays on the system default device.",
-    "audioOutputFallbackNote": "The device may have been unplugged and plugged back in, or another app may hold it in exclusive mode. Choose the playback device again in the settings.",
-    "audioOutputUnnamed": "Output Device",
-    "audioOutputDefault": "System Default",
-    "audioOutputLoading": "Loading output devices...",
-    "audioOutputSelecting": "Switching output device...",
-    "audioOutputEmpty": "No switchable output devices were detected.",
     "saveCustomTheme": "Save Custom Theme",
     "saveAndApplyCustomTheme": "Save and Apply Custom Theme",
     "preferCustomTheme": "Prefer Custom Theme",
@@ -5533,7 +5276,6 @@ export default {
     "importGroupFonts": "Fonts",
     "importGroupBackground": "Background",
     "importGroupSongTheme": "Song theme automation",
-    "importGroupTrackCard": "Track card",
     "importGroupLibraryWall": "Library wall",
     "importDerivedUnpin": "This will also turn off \"prefer custom theme\"",
     "importDerivedUploadedFont": "Your uploaded font will be replaced and deleted — you would need to upload it again",
@@ -5569,23 +5311,6 @@ export default {
     "soraBlank": "Fully blank",
     "soraBlankDesc": "Skip the WebGL starfield and show a static solid frame: black at night, white in daylight. Pairs well with the video layer.",
     "importFieldSoraBackgroundTuning": "Sora background settings",
-    "videoLayerSettings": "Video layer",
-    "videoLayerEnabled": "Show video behind lyrics",
-    "videoLayerDesc": "A muted video between the background and the lyrics. It plays, pauses and seeks with the music.",
-    "videoLayerLocalFile": "Local video",
-    "videoLayerLocalFileDesc": "Takes priority over the URL. The pick is remembered after a restart.",
-    "videoLayerLocalFileSessionDesc": "Takes priority over the URL. This browser cannot remember the pick, so choose it again after a restart.",
-    "videoLayerPickFile": "Choose video",
-    "videoLayerRegrant": "Allow access again",
-    "videoLayerClearFile": "Clear local video",
-    "videoLayerPickFailed": "Could not open the video",
-    "videoLayerUrl": "Video URL",
-    "videoLayerUrlDesc": "Used when no local video is chosen.",
-    "videoLayerOpacity": "Opacity",
-    "videoLayerFit": "Fit",
-    "videoLayerFitCover": "Cover (crop)",
-    "videoLayerFitContain": "Contain",
-    "videoLayerNotInExport": "Not included in visual config import/export, and not shown in OBS sources: OBS runs its own browser and cannot open the local video picked here.",
     "exportThemeLabel": "Theme included in the config code",
     "exportAiTheme": "AI Theme",
     "exportCustomTheme": "Custom Theme",
@@ -5630,12 +5355,8 @@ export default {
     "lyricFilterRegex": "Lyric Filtering",
     "lyricFilterRegexDesc": "Line-by-line filter rules, and what happens to the credits at the start.",
     "settingsHeadingLyricSegmentation": "Word segmentation",
-    "autoAiLyricSegmentation": "Automatic AI segmentation",
-    "autoAiLyricSegmentationDesc": "When a song with Chinese or Japanese lyrics starts and has no saved segmentation, split its lyrics into words with AI by itself. Only affects lyric styles that lay text out by words. Runs once per song and uses AI requests.",
     "visualizerMode": "Mode",
     "noDescription": "No description available",
-    "latticePerformanceMode": "Performance first",
-    "latticePerformanceModeDesc": "On by default: drops the wall grain layer, vignette, poster stacking and hover filters, and lowers cover resolution one step.",
     "modResolutionGuard": "Mod performance",
     "modResolutionGuardDesc": "Lower mod render resolution and progressively disable expensive text effects",
     "modResolutionGuardDescSub": "One switch for resolution and effects; frame rate and built-in visualizers are untouched.",

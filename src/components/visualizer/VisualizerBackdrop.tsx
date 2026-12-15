@@ -3,16 +3,14 @@ import type { MotionValue } from 'framer-motion';
 import type { AudioBands, Theme } from '../../types';
 import type { VisualizerRegistryEntry, VisualizerSharedProps } from './definition';
 import VisualizerBackgroundRenderer from './backgrounds/VisualizerBackgroundRenderer';
-import VideoLayer from './videoLayer/VideoLayer';
 import VisualizerBackgroundTransition from './styleTransition/VisualizerBackgroundTransition';
 import type { LayerTransition } from './styleTransition/layerTransition';
 import { getSizedCoverUrl } from '../../utils/coverUrl';
-import { isMainAppSurface } from '../../utils/appSurface';
 import { FoliumStageLayerSlot } from '../../mods/folium/registries/stageLayers';
 import { useSurfaceShowing } from '../app/playback/surface/surfaceShowing';
 
 // src/components/visualizer/VisualizerBackdrop.tsx
-// What a lyric style is drawn over: the background, and the video layer above it. VisualizerRenderer
+// What a lyric style is drawn over: the background. VisualizerRenderer
 // draws them once around whichever style is on screen, so a style switch keeps them; a new copy
 // would start again from its first frame (a WebGL context, an image that fades in, cover colours
 // read again). Where no renderer is around a style (the style pictures, the mod export window), the
@@ -90,10 +88,6 @@ export const VisualizerBackdropLayers: React.FC<VisualizerBackdropLayersProps> =
                 waits={waits}
                 render={inputs => <VisualizerBackgroundRenderer {...inputs} />}
             />
-
-            {/* The built-in video layer follows the same rule as stage layers and stays out of the OBS
-                sources, which cannot open the main window's local file handle. */}
-            {!sharedProps?.isPreviewMode && !staticMode && isMainAppSurface && <VideoLayer paused={paused} />}
         </>
     );
 };

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { LyricRenderOverride, LyricRenderQuality } from '../../../types';
+import type { LyricRenderOverride, ResolvedLyricRenderQuality } from '../../../types';
 import { resolveLyricRenderQuality } from '../../../utils/lyricRenderQuality';
 import { useGlobalLyricRenderQuality, useLyricRenderQualityPin } from './lyricRenderQualityPin';
 
@@ -9,7 +9,7 @@ import { useGlobalLyricRenderQuality, useLyricRenderQualityPin } from './lyricRe
 // 只用钉住的，覆盖也不看。
 
 /** 全局挡位叠上 override（样式 tuning 里的 render 一项；没有时全跟随全局）；导出时是钉住的那一组。 */
-export const useLyricRenderQuality = (override?: LyricRenderOverride | null): LyricRenderQuality => {
+export const useLyricRenderQuality = (override?: LyricRenderOverride | null): ResolvedLyricRenderQuality => {
     const pinned = useLyricRenderQualityPin();
     const global = useGlobalLyricRenderQuality();
     const scale = pinned ? undefined : override?.scale;

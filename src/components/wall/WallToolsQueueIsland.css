@@ -55,8 +55,6 @@
     transition: opacity 110ms ease, visibility 0s linear 110ms;
 }
 
-:root[data-reduce-motion~='uiMicroMotion'] .lattice-tools-island-header-row { transition: none; }
-
 .lattice-tools.is-daylight .lattice-tools-island-header { border-bottom-color: rgb(0 0 0 / 7%); }
 
 .lattice-tools-island-heading {
@@ -282,10 +280,6 @@
 .lattice-tools-island-row.is-dragging.is-current { background: rgb(255 255 255 / 10%); }
 .lattice-tools.is-daylight .lattice-tools-island-row.is-dragging.is-current { background: rgb(0 0 0 / 7%); }
 .lattice-tools-island-row.is-drag-source { visibility: hidden; }
-
-@media (prefers-reduced-motion: reduce) {
-    .lattice-tools-island-row.is-dragging { transition: none; }
-}
 
 .lattice-tools-island-handle {
     display: grid;

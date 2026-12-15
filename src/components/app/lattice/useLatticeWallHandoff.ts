@@ -22,17 +22,14 @@ import type { ActiveLatticePoster } from './useLatticePlaybackFocus';
 //   半格），再让每张海报等到同一位置上资料库墙翻出半圈之后翻进来。
 // - 回资料库墙（这面墙离开，role = out）：登记的 peer 给出波次起点（展开 / 键盘聚焦的海报，没有就视口中心）；开翻后每张海报
 //   按到起点的距离翻出半圈，翻完 App 把整层卸掉（不再淡出）。
-// - 降低动态效果（mode = fade）：海报不翻，进来时也不跑入场波次（整层由 App 淡入淡出）。
 // 每张海报的排期按「会话 + 阶段 + 是否已对齐」缓存：同一段里重渲染拿到的是同一个对象，海报的 memo 不被打破、动画不重启。
 
 export type LatticePosterHandoff =
     | { kind: 'hold' }
     | { kind: 'in'; delay: number; direction: -1 | 1 }
-    | { kind: 'out'; delay: number; direction: -1 | 1 }
-    | { kind: 'static' };
+    | { kind: 'out'; delay: number; direction: -1 | 1 };
 
 const HOLD: LatticePosterHandoff = { kind: 'hold' };
-const STATIC: LatticePosterHandoff = { kind: 'static' };
 
 type PosterRect = Omit<ReflowTile, 'instanceId'>;
 
@@ -60,7 +57,7 @@ export const useLatticeWallHandoff = ({
 }) => {
     const session = useWallHandoffStore(state => state.session);
     const role = resolveWallHandoffRole(session, 'lattice');
-    const flip = session?.mode === 'flip';
+    const flip = session !== null;
     const phase = session?.phase ?? null;
     const sessionId = session?.id ?? null;
 
@@ -87,7 +84,7 @@ export const useLatticeWallHandoff = ({
         },
     }), [containerRef, toClient]);
 
-    // 进 Lattice · closing：量好尺寸、正在播放那首摆好之后报准备好（淡入淡出交叉也等这一步再淡入）。
+    // 进 Lattice · closing：量好尺寸、正在播放那首摆好之后报准备好。
     useEffect(() => {
         if (role !== 'in' || phase !== 'closing' || sessionId === null || !measured || waitingForFocus) return;
         useWallHandoffStore.getState().markLatticeReady(sessionId);
@@ -119,7 +116,7 @@ export const useLatticeWallHandoff = ({
     }, [activePoster, alignedId, applyCamera, cameraRef, containerRef, flip, layout, measured, metrics, role, session, toClient]);
 
     const aligned = session !== null && alignedId === session.id;
-    const cacheKey = `${sessionId ?? ''}|${phase ?? ''}|${session?.mode ?? ''}|${aligned}`;
+    const cacheKey = `${sessionId ?? ''}|${phase ?? ''}|${aligned}`;
     const cacheRef = useRef<{ key: string; box: DOMRect | null; posters: Map<string, LatticePosterHandoff | null> }>({
         key: '',
         box: null,
@@ -130,7 +127,6 @@ export const useLatticeWallHandoff = ({
     /** 一张海报此刻的交接排期；不在交接里为 null。 */
     const getPosterHandoff = (instanceId: string, rect: PosterRect): LatticePosterHandoff | null => {
         if (!session || role === null) return null;
-        if (!flip) return role === 'in' ? STATIC : null;
         const cache = cacheRef.current;
         const cached = cache.posters.get(instanceId);
         if (cached !== undefined) return cached;

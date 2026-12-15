@@ -7,7 +7,7 @@ import { installBaseState, localImportFixture, mockKugouApi, openApp } from './h
 
 const filterBox = (page: Page) => page.getByTestId('command-palette-filter');
 const filterInput = (page: Page) => filterBox(page).getByRole('combobox');
-const trackCard = (page: Page) => page.getByText('Midnight Train');
+const songCard = (page: Page) => page.getByText('Midnight Train');
 
 /** 导入固件库，再打开其中一个合集——网格视图是在这一层才出现的。 */
 const openTrackGrid = async (page: Page) => {
@@ -19,7 +19,7 @@ const openTrackGrid = async (page: Page) => {
     await page.getByRole('button', { name: 'Import Folder' }).last().click();
     await expect(page.getByText('All Songs').first()).toBeVisible();
     await page.getByRole('heading', { name: 'All Songs' }).first().click();
-    await expect(trackCard(page).first()).toBeVisible();
+    await expect(songCard(page).first()).toBeVisible();
 };
 
 /**
@@ -62,7 +62,7 @@ test('takes the caret with it when picked out of the command list', async ({ pag
 
     // 焦点真的在框里：直接打字就能筛。
     await page.keyboard.type('nothing matches this');
-    await expect(trackCard(page)).toHaveCount(0);
+    await expect(songCard(page)).toHaveCount(0);
 });
 
 test('filters the grid as the listener types, and keeps the box up on Enter', async ({ page }) => {
@@ -70,12 +70,12 @@ test('filters the grid as the listener types, and keeps the box up on Enter', as
     await typeUntilFilterOpens(page, 'm');
 
     await filterInput(page).fill('nothing matches this');
-    await expect(trackCard(page)).toHaveCount(0);
+    await expect(songCard(page)).toHaveCount(0);
 
     // Enter 在网格自己的框里也是被吞掉的：关掉框就等于筛过的网格上没有任何说明。
     await page.keyboard.press('Enter');
     await expect(filterBox(page)).toBeVisible();
-    await expect(trackCard(page)).toHaveCount(0);
+    await expect(songCard(page)).toHaveCount(0);
 });
 
 test('the primary modifier and F opens it, and Escape puts the grid back', async ({ page }) => {
@@ -83,11 +83,11 @@ test('the primary modifier and F opens it, and Escape puts the grid back', async
 
     await typeUntilFilterOpens(page, 'ControlOrMeta+f');
     await filterInput(page).fill('nothing matches this');
-    await expect(trackCard(page)).toHaveCount(0);
+    await expect(songCard(page)).toHaveCount(0);
 
     await page.keyboard.press('Escape');
     await expect(filterBox(page)).toBeHidden();
-    await expect(trackCard(page).first()).toBeVisible();
+    await expect(songCard(page).first()).toBeVisible();
 });
 
 test('the colon opens execute mode on a grid instead of the filter', async ({ page }) => {
@@ -218,7 +218,7 @@ test('gives the keyboard back when the grid is left', async ({ page }) => {
 
     // 第二下 Escape 落到网格自己的返回梯子上——筛选已清空，所以直接退出这一层。
     await page.keyboard.press('Escape');
-    await expect(trackCard(page)).toHaveCount(0);
+    await expect(songCard(page)).toHaveCount(0);
     await page.keyboard.press('m');
     await page.waitForTimeout(500);
 
@@ -278,7 +278,7 @@ test('--add appends the filtered songs and drops the flag, leaving the filter up
     await typeUntilFilterOpens(page, 'm');
 
     await filterInput(page).fill('midnight --add');
-    await expect(trackCard(page).first()).toBeVisible();
+    await expect(songCard(page).first()).toBeVisible();
     await page.keyboard.press('Enter');
 
     await expect.poll(async () => (await playbackSnapshot(page)).queueLength).toBeGreaterThan(0);
@@ -292,7 +292,7 @@ test('--play takes the play path, not the queue path', async ({ page }) => {
     await typeUntilFilterOpens(page, 'm');
 
     await filterInput(page).fill('midnight --play');
-    await expect(trackCard(page).first()).toBeVisible();
+    await expect(songCard(page).first()).toBeVisible();
     await page.keyboard.press('Enter');
 
     // 队列长度分不开两条路：播放也会把这一首放进队列。能分开的是当前曲目——播放路径会把它
@@ -307,7 +307,7 @@ test('a filter with no flag never reaches the grid with the flag token in it', a
 
     // 半截 flag 不是动作，但它也不能被当成筛选词——否则输到一半网格就空了。
     await filterInput(page).fill('--pl');
-    await expect(trackCard(page).first()).toBeVisible();
+    await expect(songCard(page).first()).toBeVisible();
 });
 
 /** 根命令列表（遮罩态），与筛选药丸是两个不同的呈现。 */
@@ -339,7 +339,7 @@ test('offers the grid commands only where a track grid is on screen', async ({ p
 
     // 进到曲目网格里，同一条查询就该命中——本地「所有歌曲」是支持排序的分支。
     await page.getByRole('heading', { name: 'All Songs' }).first().click();
-    await expect(trackCard(page).first()).toBeVisible();
+    await expect(songCard(page).first()).toBeVisible();
 
     await openRootPalette(page);
     await panel.getByRole('combobox').fill('sort by file name');

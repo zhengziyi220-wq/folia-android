@@ -356,14 +356,14 @@ export type LibraryBackdropSnapshot = {
     exit?: LibraryBackdropTween;
 };
 
-/** suite 自己解析动效设置，宿主只订阅已解析结果，不知道 suite 的设置名。 */
+/** suite 自己解析背景板状态，宿主只订阅已解析结果。 */
 export type LibrarySuiteBackdrop = {
     getSnapshot: () => LibraryBackdropSnapshot;
     subscribe: (listener: () => void) => () => void;
 };
 
 /**
- * suite 自带的集合层转场（网格的移形换影）。宿主只在「渲染当前集合层的就是这套 suite」且未关闭动态效果时调用，
+ * suite 自带的集合层转场（网格的移形换影）。宿主只在「渲染当前集合层的就是这套 suite」时调用，
  * 其它情况下 Overlay 收到 enabled=false。
  */
 export type LibrarySuiteTransitions = {

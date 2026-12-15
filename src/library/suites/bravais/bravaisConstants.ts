@@ -77,12 +77,6 @@ export const BRAVAIS_SEAM_FLIP_IN_MS = 240;
 export const BRAVAIS_TILE_FLIP_OUT_MS = 150;
 export const BRAVAIS_TILE_FLIP_IN_MS = 210;
 /**
- * 降低动态效果时（B11，bravaisMotion）翻牌换成的淡出 → 换内容 → 淡入：两段合计 0.18s（与宿主中性背景板同一个时长），
- * 所有磁贴同时、不错开；整墙波次（换页签、从搜索 / 播放页进出）也换成它。
- */
-export const BRAVAIS_REDUCED_FADE_MS = 180;
-
-/**
  * 专辑海报上封面取的尺寸。专辑墙的拼贴在大图到之前拿同一个尺寸垫着（放大后是糊的），专辑页打开时海报已经在取它，
  * 两边共用一份缓存。
  */

@@ -40,24 +40,23 @@ const readStore = (page: import('@playwright/test').Page, key: string) => page.e
     return undefined;
 }, key);
 
-const seedApp = async (page: import('@playwright/test').Page, openPlayerOnLaunch: boolean) => {
-    await page.addInitScript(([version, guideKey, onLaunch]) => {
+const seedApp = async (page: import('@playwright/test').Page) => {
+    await page.addInitScript(([version, guideKey]) => {
         localStorage.clear();
         localStorage.setItem('library_suite_prompt_seen', 'true');
         localStorage.setItem('folia_app_language', 'zh-CN');
-        localStorage.setItem('open_player_on_launch', String(onLaunch));
         localStorage.setItem('visualizer_mode', 'classic');
         localStorage.setItem('static_mode', 'true');
         localStorage.setItem('auto_use_best_lyric', 'false');
         localStorage.setItem(guideKey, version);
-    }, [APP_VERSION, GUIDE_VERSION_STORAGE_KEY, openPlayerOnLaunch] as const);
+    }, [APP_VERSION, GUIDE_VERSION_STORAGE_KEY] as const);
     await page.route('**/__mock_kugou__/**', async (route) => {
         await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
     });
 };
 
 const openPlayerPage = async (page: import('@playwright/test').Page) => {
-    await seedApp(page, true);
+    await seedApp(page);
 
     await page.goto('/');
     await waitForAppMounted(page);
@@ -75,7 +74,13 @@ const openPlayerPage = async (page: import('@playwright/test').Page) => {
     }, QUEUE_FIXTURE)).toBe(true);
     await page.reload();
     await waitForAppMounted(page);
-    // 重载后不再定长等待：下面每个入口要么轮询按键，要么轮询 store，自己会等。
+    // 启动恒落首页（「启动时打开播放页」已删）：直接切到播放视图。
+    await page.evaluate(async () => {
+        const storeModulePath = '/src/stores/useAppViewStore.ts';
+        const { useAppViewStore } = await import(storeModulePath);
+        useAppViewStore.getState().setView('player');
+    });
+    // 下面每个入口要么轮询按键，要么轮询 store，自己会等。
 };
 
 const palette = (page: import('@playwright/test').Page) => page.getByTestId('command-palette-panel');
@@ -83,7 +88,7 @@ const paletteInput = (page: import('@playwright/test').Page) => palette(page).ge
 
 // 首页没有可播放的曲目，也不需要——这几条只关心面板本身在首页能不能开、开出什么。
 const openHomePage = async (page: import('@playwright/test').Page) => {
-    await seedApp(page, false);
+    await seedApp(page);
     await page.goto('/');
     await waitForAppMounted(page);
     // 不定长等待：紧接着的 pressUntilPaletteOpens 会一直敲到面板真的响应为止。

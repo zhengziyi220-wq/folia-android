@@ -18,8 +18,6 @@ import { isPlaybackReportOffered, isPlaybackReportReady, getPlaybackReportSettin
 import { useLyricSettingsStore } from '../../../stores/useLyricSettingsStore';
 import { useLyricFallbackSettingsStore } from '../../../stores/useLyricFallbackSettingsStore';
 import { useGridViewSettingsStore } from '../../../stores/useGridViewSettingsStore';
-import { useLatticeSettingsStore } from '../../../stores/useLatticeSettingsStore';
-import { useMotionSettingsStore } from '../../../stores/useMotionSettingsStore';
 import { usePlaybackEntryViewStore } from '../../../stores/usePlaybackEntryViewStore';
 import { hasLibrarySuiteChoice } from '../../../library/registry';
 import { chooseLibrarySuite, getActiveLibrarySuiteId, listLibrarySuiteOptions } from '../../../library/app/librarySuiteChoice';
@@ -59,7 +57,6 @@ export type SettingsCommandContextDeps = {
     generateAITheme: () => void;
     themeGenerationSource: ThemeGenerationSource;
     setThemeGenerationSource: (source: ThemeGenerationSource) => void;
-    voiceInputPauseSupported: boolean;
     /** A getter: the answer changes when a model download finishes, with nothing re-rendering. */
     canUseTransitionPerformance: () => boolean;
 };
@@ -75,7 +72,6 @@ export const buildSettingsCommandContext = (
     const sleepTimer = useSleepTimerStore.getState();
     const modal = useSettingsModalStore.getState();
     const themeQuickEditor = useThemeQuickEditorStore.getState();
-    const lattice = useLatticeSettingsStore.getState();
     const entryView = usePlaybackEntryViewStore.getState();
 
     return {
@@ -152,42 +148,8 @@ export const buildSettingsCommandContext = (
             !useGridViewSettingsStore.getState().gridViewSquareCards,
         ),
         canUseGridViewSquareCards: () => useGridViewSettingsStore.getState().gridViewFullBleedCover,
-        toggleLatticeRadioHideUpcoming: () => useLatticeSettingsStore.getState().handleToggleLatticeRadioHideUpcoming(
-            !useLatticeSettingsStore.getState().latticeRadioHideUpcoming,
-        ),
-        toggleLatticeWallForm: () => useLatticeSettingsStore.getState().handleSetLatticeWallForm(
-            useLatticeSettingsStore.getState().latticeWallForm === 'radio' ? 'poster' : 'radio',
-        ),
-        toggleLatticeVignette: () => useLatticeSettingsStore.getState().handleToggleLatticeVignette(
-            !useLatticeSettingsStore.getState().latticeVignette,
-        ),
-        toggleLatticeBadgeCurrentOnly: () => useLatticeSettingsStore.getState().handleToggleLatticeBadgeCurrentOnly(
-            !useLatticeSettingsStore.getState().latticeBadgeCurrentOnly,
-        ),
-        toggleReduceLatticeMotion: () => {
-            const motion = useMotionSettingsStore.getState();
-            motion.handleToggleReducedMotionSurface('lattice', !motion.reducedMotionSurfaces.lattice);
-        },
-        toggleFollowSystemReducedMotion: () => {
-            const motion = useMotionSettingsStore.getState();
-            motion.handleToggleFollowSystemReducedMotion(!motion.followSystemReducedMotion);
-        },
-        toggleLatticeAutoFocusOnSongChange: () => useLatticeSettingsStore.getState().handleToggleAutoFocusOnSongChange(
-            !useLatticeSettingsStore.getState().autoFocusOnSongChange,
-        ),
-        latticePosterTintEnabled: lattice.latticePosterTintEnabled,
-        latticePosterTintUseCustomColor: lattice.latticePosterTintUseCustomColor,
-        latticePosterTintColor: lattice.latticePosterTintColor,
-        latticePosterTintIntensity: lattice.latticePosterTintIntensity,
-        setLatticePosterTintEnabled: lattice.handleToggleLatticePosterTint,
-        setLatticePosterTintUseCustomColor: lattice.handleToggleLatticePosterTintCustomColor,
-        setLatticePosterTintColor: lattice.handleSetLatticePosterTintColor,
-        setLatticePosterTintIntensity: lattice.handleSetLatticePosterTintIntensity,
         toggleAlwaysShowTrackSwitchButtons: () => chrome.handleToggleAlwaysShowTrackSwitchButtons(
             !usePlayerChromeSettingsStore.getState().alwaysShowTrackSwitchButtons,
-        ),
-        toggleAlwaysShowMainWindowTitlebar: () => chrome.handleToggleAlwaysShowMainWindowTitlebar(
-            !usePlayerChromeSettingsStore.getState().alwaysShowMainWindowTitlebar,
         ),
         toggleTitlebarSide: () => {
             const current = usePlayerChromeSettingsStore.getState();
@@ -195,9 +157,6 @@ export const buildSettingsCommandContext = (
         },
         toggleProgressBarChorusMarker: () => chrome.handleToggleProgressBarChorusMarker(
             !usePlayerChromeSettingsStore.getState().progressBarChorusMarker,
-        ),
-        togglePlayerHeaderBlur: () => chrome.handleTogglePlayerHeaderBlur(
-            !usePlayerChromeSettingsStore.getState().playerHeaderBlur,
         ),
         toggleHideFullscreenButton: () => chrome.handleToggleHideFullscreenButton(
             !usePlayerChromeSettingsStore.getState().hideFullscreenButton,
@@ -208,17 +167,8 @@ export const buildSettingsCommandContext = (
         toggleNativeMacTrafficLights: () => chrome.handleToggleNativeMacTrafficLights(
             !usePlayerChromeSettingsStore.getState().useNativeMacTrafficLights,
         ),
-        toggleAutoHideCursorWithPlayerChrome: () => chrome.handleToggleAutoHideCursorWithPlayerChrome(
-            !usePlayerChromeSettingsStore.getState().autoHideCursorWithPlayerChrome,
-        ),
-        toggleHideCursorWhenIdle: () => chrome.handleToggleHideCursorWhenIdle(
-            !usePlayerChromeSettingsStore.getState().hideCursorWhenIdle,
-        ),
         toggleAutoPlayOnLaunch: () => audio.handleToggleAutoPlayOnLaunch(
             !useAudioSettingsStore.getState().autoPlayOnLaunch,
-        ),
-        toggleTranscodeFallback: () => audio.handleToggleTranscodeFallback(
-            !useAudioSettingsStore.getState().enableTranscodeFallback,
         ),
         togglePlaybackFade: () => audio.handleTogglePlaybackFade(
             !useAudioSettingsStore.getState().playbackFadeEnabled,
@@ -245,29 +195,15 @@ export const buildSettingsCommandContext = (
             const providerId = getPlaybackReportSettingProviderId();
             if (providerId) audio.handleSetPlaybackReport(providerId, !isPlaybackReportEnabled(useAudioSettingsStore.getState(), providerId));
         },
-        toggleAutoAiLyricSegmentation: () => {
-            const lyric = useLyricSettingsStore.getState();
-            lyric.handleToggleAutoAiLyricSegmentation(!lyric.autoAiLyricSegmentation);
-        },
         toggleKeepProviderWordTiming: () => {
             const lyric = useLyricSettingsStore.getState();
             lyric.handleToggleKeepProviderWordTiming(!lyric.keepProviderWordTiming);
         },
         toggleLyricFallback: () => useLyricFallbackSettingsStore.getState().toggleEnabled(),
-        voiceInputPauseSupported: deps.voiceInputPauseSupported,
         modSystemEnabled: desktop.modSystemEnabled,
         toggleCommunityMods: () => {
             void desktop.handleToggleCommunityMods(!useDesktopSettingsStore.getState().modCommunityEnabled);
         },
-        toggleVoiceInputPause: () => desktop.handleToggleVoiceInputPause(
-            !useDesktopSettingsStore.getState().voiceInputPauseEnabled,
-        ),
-        togglePreventDisplaySleepDuringPlayback: () => desktop.handleTogglePreventDisplaySleepDuringPlayback(
-            !useDesktopSettingsStore.getState().preventDisplaySleepDuringPlayback,
-        ),
-        toggleBackgroundThrottling: () => desktop.handleToggleBackgroundThrottling(
-            !useDesktopSettingsStore.getState().backgroundThrottling,
-        ),
         toggleUiZoom: () => desktop.handleToggleUiZoom(
             !useDesktopSettingsStore.getState().uiZoomEnabled,
         ),
@@ -295,14 +231,9 @@ export const buildSettingsCommandContext = (
         toggleObsKeepMainWindowAnimation: () => useStageSettingsStore.getState().handleToggleObsKeepMainWindowAnimation(
             !useStageSettingsStore.getState().obsKeepMainWindowAnimation,
         ),
-        toggleTrackCardInObs: () => useStageSettingsStore.getState().handleToggleStageTrackPillInObs(
-            !useStageSettingsStore.getState().stageTrackPillInObs,
-        ),
         toggleWallpaperMacAutohideDock: () => desktop.handleToggleWallpaperMacAutohideDock(
             !useDesktopSettingsStore.getState().wallpaperMacAutohideDock,
         ),
-        gpuPreference: () => useDesktopSettingsStore.getState().gpuPreference,
-        setGpuPreference: desktop.handleSetGpuPreference,
         sleepTimerEnabled: sleepTimer.sleepTimerEnabled,
         setSleepTimerEnabled: sleepTimer.handleToggleSleepTimer,
         sleepTimerHours: sleepTimer.sleepTimerHours,

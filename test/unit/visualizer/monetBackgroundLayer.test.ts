@@ -23,7 +23,6 @@ vi.mock('@/components/visualizer/monet/monetBackgroundPipeline', () => ({
     getMonetBackgroundCacheKey: (options: unknown) => JSON.stringify(options),
     checkCanvasFilterSupport: () => true,
 }));
-vi.mock('@/hooks/useReducedMotionFor', () => ({ useReducedMotionFor: () => false }));
 
 const { default: MonetBackgroundLayer } = await import('@/components/visualizer/backgrounds/monet/MonetBackgroundLayer');
 

@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Reorder } from 'framer-motion';
 import { GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { kitTransition, useKitReducedMotion } from './motion';
+import { kitTransition } from './motion';
 import { useRowAria } from './Row';
 
 // src/components/modal/settings/kit/OrderList.tsx
@@ -19,7 +19,6 @@ type OrderListProps<T extends string> = {
 
 export const OrderList = <T extends string>({ items, onChange }: OrderListProps<T>): React.ReactElement => {
     const { t } = useTranslation();
-    const reduced = useKitReducedMotion();
     const rowAria = useRowAria();
     const listRef = useRef<HTMLUListElement>(null);
     const given = items.map(item => item.id);
@@ -107,10 +106,9 @@ export const OrderList = <T extends string>({ items, onChange }: OrderListProps<
                         event.stopPropagation();
                         moveBy(id, step);
                     }}
-                    transition={kitTransition('move', reduced)}
+                    transition={kitTransition('move')}
                     // A dropped chip settles into its place on framer-motion's own spring; this stiff
                     // one is as good as none.
-                    dragTransition={reduced ? { bounceStiffness: 1000000, bounceDamping: 10000000 } : undefined}
                     // A sideways drag is the chip's; an up or down swipe still scrolls the page.
                     style={{ touchAction: 'pan-y' }}
                     className="st-t-fast flex h-8 shrink-0 cursor-grab select-none items-center gap-2 rounded-lg bg-[var(--st-fill)] pl-2.5 pr-1.5 font-mono text-[13px] text-[color:var(--st-t1)] transition-[background-color,box-shadow] hover:bg-[var(--st-fill2)] active:cursor-grabbing active:bg-[var(--st-raise)] active:shadow-[0_6px_16px_rgba(0,0,0,0.28)]"

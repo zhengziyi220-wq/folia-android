@@ -4,7 +4,7 @@ import type { SearchKind } from '../../../stores/useSearchNavigationStore';
 // src/components/app/search/SearchComposition.tsx
 // 搜索页底下的至上主义构图（只是装饰，屏幕阅读器跳过）。几何形的站位按搜的种类换（search.css 的 data-search-kind），
 // 换种类时移过去；挂上时依次飞入。竖排的碎字是正在搜的词。换来源时整幅构图转到那个来源的站位，同时一道墨色宽带
-// 和一条强调色细线斜着扫过一次（search.css 的 .search-sweep）；降低动态效果时没有扫带，站位直接落下。
+// 和一条强调色细线斜着扫过一次（search.css 的 .search-sweep）。
 
 type SearchCompositionProps = {
     kind: SearchKind;

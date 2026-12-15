@@ -103,15 +103,10 @@
 }
 
 /* The layers that lie over a poster begin at the cover's top here, or they would fill the 16
-   units the wall shows through. The strips are quieted with their card instead: by the tint,
-   as long as the card has it, and with the lights out. */
-.lattice-poster:is(.is-kind-playlist, .is-kind-mix):not(.is-expanded) :is(.lattice-poster-shade, .lattice-poster-lights-out, .lattice-poster-tint),
+   units the wall shows through. The strips are quieted with their card when the lights are out. */
+.lattice-poster:is(.is-kind-playlist, .is-kind-mix):not(.is-expanded) :is(.lattice-poster-shade, .lattice-poster-lights-out),
 .lattice-poster:is(.is-kind-playlist, .is-kind-mix):not(.is-expanded)::after {
     top: 16px;
-}
-
-.lattice-root.has-poster-tint .lattice-poster:is(.is-kind-playlist, .is-kind-mix):not(.is-expanded, .is-focused, :hover, :focus-visible)::before {
-    opacity: calc(1 - var(--lattice-poster-tint-effective-opacity));
 }
 
 .lattice-root.is-lights-out .lattice-poster:is(.is-kind-playlist, .is-kind-mix):not(.is-expanded)::before {
@@ -186,10 +181,6 @@
 .lattice-empty strong { font-size: 17px; letter-spacing: 0.16em; }
 .lattice-empty span { font-size: 12px; opacity: 0.5; }
 
-/* The marks of the explore wall's tiles are drawn on ::before (above); with motion reduced for the
-   wall they change at once, as the rest of a poster does (components/wall/wall.css). */
-:root[data-reduce-motion~='lattice'] .lattice-poster::before { transition: none; }
-
 @media (max-width: 640px) {
     .lattice-refresh { left: 64px; }
 }
@@ -208,25 +199,22 @@
 .lattice-queue-root[data-wall-handoff-see-through]::after { transition: opacity 300ms ease; }
 
 /* 进来：常驻的返回按钮等开翻后淡入（资料库墙那颗是隐藏式的，交接期间收着）。离开：开翻时淡出。 */
-.lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-mode='flip'] .lattice-back { opacity: 0; }
-.lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-mode='flip'][data-wall-handoff-phase='flipping'] .lattice-back {
+.lattice-queue-root[data-wall-handoff='in'] .lattice-back { opacity: 0; }
+.lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-phase='flipping'] .lattice-back {
     opacity: 1;
     transition: opacity 260ms ease 220ms;
 }
-.lattice-queue-root[data-wall-handoff='out'][data-wall-handoff-mode='flip']:not([data-wall-handoff-phase='waiting']) .lattice-back {
+.lattice-queue-root[data-wall-handoff='out']:not([data-wall-handoff-phase='waiting']) .lattice-back {
     opacity: 0;
     transition: opacity 200ms ease;
 }
 
 /* 空队列的提示：与返回按钮同一拍出现 / 消失。 */
-.lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-mode='flip'] .lattice-empty { opacity: 0; }
-.lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-mode='flip'][data-wall-handoff-phase='flipping'] .lattice-empty {
+.lattice-queue-root[data-wall-handoff='in'] .lattice-empty { opacity: 0; }
+.lattice-queue-root[data-wall-handoff='in'][data-wall-handoff-phase='flipping'] .lattice-empty {
     opacity: 1;
     transition: opacity 260ms ease 220ms;
 }
-
-:root[data-reduce-motion~='lattice'] .lattice-queue-root[data-wall-handoff] .lattice-back,
-:root[data-reduce-motion~='lattice'] .lattice-queue-root[data-wall-handoff] .lattice-empty { transition: none; }
 
 /* ---------- 歌曲海报右上角悬停才出现的一颗（LatticeQuickActions）：收藏到歌单 ----------
    与左上角的序号牌同一种底：主题的遮罩色加一层半透明，不加 backdrop-filter（每张海报一个模糊会把每张都升成合成层，
@@ -274,5 +262,3 @@
 .lattice-quick-button svg { width: 15px; height: 15px; }
 .lattice-poster.is-expanded .lattice-quick-button { width: 40px; height: 40px; }
 .lattice-poster.is-expanded .lattice-quick-button svg { width: 18px; height: 18px; }
-
-:root[data-reduce-motion~='lattice'] .lattice-quick { transition: none; }

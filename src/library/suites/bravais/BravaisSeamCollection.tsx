@@ -10,7 +10,6 @@ import type {
     BravaisSeamTone,
 } from './bravaisSeamModels';
 import { BravaisSeamFlipText } from './BravaisSeamFlip';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisPopMotion, bravaisRevealMotion, seamPopAnchorFor } from './bravaisSeamMotion';
 import { planQuickCells, quickBusyIcon } from './bravaisSeamQuickCells';
 import { useBravaisSeamQuickSlots } from './useBravaisSeamQuickSlots';
@@ -179,13 +178,12 @@ export const BravaisSeamCollectionMenu: React.FC<{
 }> = ({ collection, onOpenList, fold, cellClassName = 'bravais-seam-quick-cell' }) => {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
-    const reduced = useBravaisReducedTransitions();
     const anchorRef = useRef<HTMLDivElement>(null);
     const stripRef = useRef<HTMLDivElement>(null);
     const slots = useBravaisSeamQuickSlots(stripRef);
     // 横的信息条在视口上半时菜单往下弹（按钮行一直挂着，anchorRef 在打开菜单的那次渲染里已经有值）。
-    const pop = bravaisPopMotion(seamPopAnchorFor(anchorRef.current), reduced);
-    const reveal = bravaisRevealMotion(reduced);
+    const pop = bravaisPopMotion(seamPopAnchorFor(anchorRef.current));
+    const reveal = bravaisRevealMotion();
     const subscribe = collection?.subscribe;
     const listLabel = collection?.listLabel && onOpenList ? collection.listLabel : null;
     const plan = planQuickCells(collection?.menu ?? [], slots, (subscribe ? 1 : 0) + (listLabel ? 1 : 0), Boolean(fold));

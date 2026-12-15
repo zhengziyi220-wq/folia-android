@@ -16,8 +16,6 @@ export const WALL_HANDOFF_STAGGER_MS_PER_CELL = FLIP_STAGGER_MS_PER_CELL;
 export const WALL_HANDOFF_MAX_DELAY_MS = FLIP_MAX_DELAY_MS;
 /** 一整波：最远的位置开始翻出，到它翻进落定。 */
 export const WALL_HANDOFF_WAVE_MS = WALL_HANDOFF_MAX_DELAY_MS + WALL_HANDOFF_FLIP_OUT_MS + WALL_HANDOFF_FLIP_IN_MS;
-/** 降低动态效果：整面短淡入淡出交叉，不翻牌。 */
-export const WALL_HANDOFF_FADE_MS = 180;
 /** 回到资料库墙时翻完之后，缝张开、窗打开的那一段（缝的开口补间 0.36s 加一点余量）。 */
 export const WALL_HANDOFF_OPEN_MS = 400;
 /** 进 Lattice：等两边都准备好（缝合上、窗关上；Lattice 量好尺寸）最多这么久，到点照样开翻。 */
@@ -110,7 +108,6 @@ export const resolveWallHandoffAlignment = ({
 /** 交接各段的时长（director 交给 store）。 */
 export const WALL_HANDOFF_TIMING = {
     waveMs: WALL_HANDOFF_WAVE_MS,
-    fadeMs: WALL_HANDOFF_FADE_MS,
     openMs: WALL_HANDOFF_OPEN_MS,
     closeTimeoutMs: WALL_HANDOFF_CLOSE_TIMEOUT_MS,
     waitTimeoutMs: WALL_HANDOFF_WAIT_TIMEOUT_MS,

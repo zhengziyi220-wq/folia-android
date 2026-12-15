@@ -19,7 +19,6 @@ import type { BravaisFrameState } from './useBravaisFrame';
 // 倾斜着拖动、滚动沿着纸自己的方向走（滚轮往下，整张纸顺着倾斜的竖向走），缝这一列不会被拖到一边。
 // 裁剪按反转回去的视口算（useBravaisCamera 的 getVisibleWorldBounds / bravaisFrame 的 getTiltReach）：支点跟着缝走，
 // 缝拖远了视口会整块偏开，光靠 BRAVAIS_OVERSCAN 的多渲染范围兜不住。转的途中可见范围跟着变，快到已裁剪范围的边缘时补裁剪（checkCull）。
-// 降低动态效果（lattice）时不倾斜（目标角度是 0），已经转着的直接回正。
 
 export const useBravaisTilt = ({
     frameRef,
@@ -28,7 +27,6 @@ export const useBravaisTilt = ({
     deg,
     seamFollowsTilt,
     quickOut = false,
-    reducedMotion,
 }: {
     frameRef: MutableRefObject<BravaisFrameState>;
     renderFrame: () => void;
@@ -39,7 +37,6 @@ export const useBravaisTilt = ({
     seamFollowsTilt: boolean;
     /** 回正要赶上缝合上（翻牌交接：缝一合上就量磁贴的位置，那时墙得已经回正）：回正的时长换成开口补间的时长。 */
     quickOut?: boolean;
-    reducedMotion: boolean;
 }) => {
     // 内容缩进跟着画着的内容走：与内容换上来同一次提交里写（先于绘制）。
     useLayoutEffect(() => {
@@ -62,13 +59,6 @@ export const useBravaisTilt = ({
             if (!frameRef.current.tiltSettled) settle();
             return;
         }
-        if (reducedMotion) {
-            frameRef.current.tiltDeg = to;
-            frameRef.current.tiltSettled = true;
-            renderFrame();
-            checkCull(true);
-            return;
-        }
         const turningIn = Math.abs(to) > Math.abs(from);
         frameRef.current.tiltSettled = false;
         animationRef.current = animate(from, to, {
@@ -87,6 +77,6 @@ export const useBravaisTilt = ({
                 checkCull(true);
             },
         });
-    }, [checkCull, deg, frameRef, quickOut, reducedMotion, renderFrame]);
+    }, [checkCull, deg, frameRef, quickOut, renderFrame]);
     useEffect(() => () => animationRef.current?.stop(), []);
 };

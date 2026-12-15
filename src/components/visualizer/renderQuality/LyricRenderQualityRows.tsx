@@ -1,6 +1,5 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSettingsStore';
 import type { LyricAntialias, LyricRenderOverride, LyricRenderScale } from '../../../types';
 import { formatLyricRenderScale, LYRIC_ANTIALIAS_OVERRIDES, LYRIC_RENDER_SCALES } from '../../../utils/lyricRenderQuality';
@@ -8,7 +7,7 @@ import { Row, Segmented, Select } from '../../modal/settings/kit';
 
 // src/components/visualizer/renderQuality/LyricRenderQualityRows.tsx
 // 用 canvas / WebGL 画的歌词样式在自己设置面板里的「分辨率」「抗锯齿」两行（#929）：默认「跟随全局」，说明里写着全局挡位
-// 现在是什么；选了具体值就只改这个样式。全局挡位的那两行在「动画与性能」页（GraphicsPage）。
+// 现在是什么；选了具体值就只改这个样式。全局分辨率那一行在「动画与性能」页（GraphicsPage）。
 
 export const LYRIC_ANTIALIAS_LABEL_KEYS: Record<LyricAntialias, string> = {
     auto: 'options.lyricAntialiasAuto',
@@ -18,9 +17,6 @@ export const LYRIC_ANTIALIAS_LABEL_KEYS: Record<LyricAntialias, string> = {
 
 /** 分辨率倍数的选项（全局挡位用；样式面板在最前面多一个「跟随全局」）。 */
 export const lyricRenderScaleChoices = () => LYRIC_RENDER_SCALES.map(scale => ({ value: String(scale), label: formatLyricRenderScale(scale) }));
-
-/** 全局挡位抗锯齿的选项。 */
-export const lyricAntialiasChoices = (t: TFunction) => (['auto', 'on', 'off'] as const).map(mode => ({ value: mode, label: t(LYRIC_ANTIALIAS_LABEL_KEYS[mode]) }));
 
 type LyricRenderQualityRowsProps = {
     value: LyricRenderOverride;
@@ -48,7 +44,7 @@ const LyricRenderQualityRows: React.FC<LyricRenderQualityRowsProps> = ({ value, 
             {antialias && (
                 <Row
                     label={t('options.lyricAntialias')}
-                    note={t('options.lyricAntialiasStyleHint', { value: t(LYRIC_ANTIALIAS_LABEL_KEYS[global.antialias]) })}
+                    note={t('options.lyricAntialiasStyleHint', { value: t(LYRIC_ANTIALIAS_LABEL_KEYS.auto) })}
                 >
                     <Segmented<LyricRenderOverride['antialias']>
                         value={value.antialias}

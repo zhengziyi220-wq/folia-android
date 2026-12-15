@@ -9,7 +9,7 @@ import { useLibraryAccountProviders } from '../../library/core/account/useLibrar
 import { PLAYER_BOTTOM_BAR_BASE_OFFSET_PX, resolvePlayerBottomComponentBottomPx } from '../../utils/playerBottomBarLayout';
 import { Tooltip } from '../modal/settings/kit';
 import { settingsTokens, useSettingsKitTheme } from '../modal/settings/kit/kitTheme';
-import { kitMotionTokens, useKitReducedMotion } from '../modal/settings/kit/motion';
+import { kitMotionTokens } from '../modal/settings/kit/motion';
 import { openLoginWindow, useLoginWindowStore } from './loginWindowStore';
 import { AccountPicture, PlatformMark } from './PlatformMark';
 import { pillProvider, pillSeenNext, rowStatus, type PillSeen } from './platformRows';
@@ -32,7 +32,6 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
     const { t } = useTranslation();
     const { providers, activeProviderId } = useLibraryAccountProviders(account);
     const { isDaylight, theme } = useSettingsKitTheme();
-    const reduced = useKitReducedMotion();
     const rootRef = useRef<HTMLDivElement>(null);
     const baseBottomPxRef = useRef(16);
     const provider = pillProvider(providers, activeProviderId);
@@ -112,7 +111,7 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
             ref={setRootNode}
             data-testid="online-provider-switcher"
             className="pointer-events-auto absolute bottom-4 right-4 z-[100] md:bottom-6 md:right-6"
-            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reduced), '--login-edge': 'var(--st-menu)' } as React.CSSProperties}
+            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(), '--login-edge': 'var(--st-menu)' } as React.CSSProperties}
         >
             <div className="flex items-center rounded-[26px] bg-[var(--st-menu)] p-0.5 text-[color:var(--st-t1)] shadow-lg md:p-1.5">
                 <Tooltip text={t('home.switchOnlineProvider')} className="inline-flex">

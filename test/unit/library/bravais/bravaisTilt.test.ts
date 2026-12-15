@@ -6,7 +6,7 @@ import { resolveBravaisTiltDeg, resolveBravaisTiltPage, type BravaisTiltInput } 
 
 // test/unit/library/bravais/bravaisTilt.test.ts
 // 整层的倾斜角：哪一套缝的内容算哪一种页面（首页 / 集合页 / 海报，各取 BRAVAIS_TILT_DEG 里的角度），什么时候不倾斜
-// （面板、表单、搜索框、折叠、横向的缝、合上的缝、有限拼贴、降低动态效果），以及倾斜的信息条里内容上下缩进多少。
+// （面板、表单、搜索框、折叠、横向的缝、合上的缝、有限拼贴），以及倾斜的信息条里内容上下缩进多少。
 
 const input = (patch: Partial<BravaisTiltInput> = {}): BravaisTiltInput => ({
     variant: 'poster',
@@ -14,7 +14,6 @@ const input = (patch: Partial<BravaisTiltInput> = {}): BravaisTiltInput => ({
     targetAxis: 'x',
     renderedAxis: 'x',
     finite: false,
-    reducedMotion: false,
     collectionTilt: true,
     ...patch,
 });
@@ -68,10 +67,6 @@ describe('resolveBravaisTiltDeg', () => {
         expect(tilt({ variant: 'spine', collectionTilt: false })).toBe(0);
         expect(tilt({ variant: 'poster', collectionTilt: false })).toBe(-10);
         expect(tilt({ variant: 'home', collectionTilt: false })).toBe(-4);
-    });
-
-    it('straightens with reduced motion', () => {
-        expect(tilt({ variant: 'full', reducedMotion: true })).toBe(0);
     });
 
     it('straightens on a finite wall (a filter is on)', () => {

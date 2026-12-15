@@ -16,7 +16,6 @@ const seen = vi.hoisted(() => ({ done: null as null | { playing: boolean; provid
 vi.mock('@/services/onlineMusic/omni', () => ({
     omni: { getProviderLabel: (id: string) => id, getLoginForm: () => null },
 }));
-vi.mock('@/components/modal/settings/kit/motion', async original => ({ ...(await original() as object), useKitReducedMotion: () => false }));
 vi.mock('@/components/login/PlatformMark', () => ({
     AccountPicture: () => React.createElement('i', { 'data-picture': 'account' }),
     PlatformMark: () => React.createElement('i', { 'data-picture': 'mark' }),

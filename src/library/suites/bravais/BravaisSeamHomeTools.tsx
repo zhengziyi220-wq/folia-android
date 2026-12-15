@@ -16,7 +16,6 @@ import {
 import type { BravaisHomeEntry, BravaisHomeSeam, BravaisHomeShortcut, BravaisHomeTool, BravaisHomeToolId } from './bravaisHomeModels';
 import { BRAVAIS_SPECIAL_ICONS } from './bravaisSpecialIcons';
 import { closeBravaisHomePopover, setBravaisHomeOpenRequest, setBravaisHomePopover, useBravaisHomeUiStore } from './bravaisHomeUiStore';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisPopMotion, seamPopAnchorFor } from './bravaisSeamMotion';
 import { pickQuickCells, quickBusyIcon, quickPriority } from './bravaisSeamQuickCells';
 import { BRAVAIS_PAGE_TOOLS_GAP } from './useBravaisSeamTabsFit';
@@ -31,7 +30,7 @@ import type { BravaisSeamMenuItem } from './bravaisSeamModels';
 // 书脊（64px）放不下文字菜单：一列只有搜索、设置、队列与「⋯」；点「⋯」先把缝展开成窄缝，窄缝渲染出来后再打开菜单
 // （经 bravaisHomeUiStore 的 openRequest）。
 // 各按钮的 data-bravais-seam-action 仍是工具 id / 菜单项 id（用例与探针按它找）。
-// 菜单开合是弹出动画（从工具格那一侧放大、上移、淡入，收起反过来；降低动效时只淡入淡出，bravaisSeamMotion）。
+// 菜单开合是弹出动画（从工具格那一侧放大、上移、淡入，收起反过来，bravaisSeamMotion）。
 // 用户实测（菜单透明、与账户入口叠字）：根因不是弹出动画——framer 的 motion.div 保留了 is-home 的不透明底——而是 fb4 给
 // 账户位加了 position: relative + z-index: 3，工具格（dock）没有层级，菜单的 z-index: 2 只在窄缝这一层里比，于是被账户
 // 入口盖在上面。修法：dock 的层级抬到账户位之上（bravaisHome.css）；菜单两侧比工具格各宽一些、项不折行。
@@ -125,7 +124,7 @@ const BravaisSeamHomeTools: React.FC<{
     const hasMenu = jumps.length > 0 || entries.length > 0 || page.length > 0 || local.length > 0 || app.length > 0;
     const open = menuOpen && hasMenu && !compact;
     // 横的信息条在视口上半时菜单往下弹（工具格一直挂着，dockRef 在打开菜单的那次渲染里已经有值）。
-    const pop = bravaisPopMotion(seamPopAnchorFor(dockRef.current), useBravaisReducedTransitions());
+    const pop = bravaisPopMotion(seamPopAnchorFor(dockRef.current));
 
     // 方案 C：本页的项提成格子以后「⋯」可能整个不画；菜单开着时「⋯」没了，把开着的状态一起收掉，免得「⋯」再出现时
     // 菜单自己弹出来。

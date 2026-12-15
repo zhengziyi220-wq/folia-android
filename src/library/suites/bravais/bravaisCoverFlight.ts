@@ -9,7 +9,6 @@ import { getCoverIdentity, getSizedCoverUrl } from '../../../utils/coverUrl';
 //   角点，倾斜与缩放都算在内），起点是出发那一刻量好的。
 // - 去程的起点在点磁贴时记下（noteCoverFlightSource），海报挂载时取走（1.5s 内、封面相同才算）；回程按记下的 slot 找墙上
 //   那一格（返回时墙按记忆恢复，原来那一格还是这张专辑）。
-// - 降低动态效果（lattice）时不飞。
 
 type Point = { x: number; y: number };
 /** 元素在屏幕上的样子：中心、宽高（元素自己的坐标系里，已乘上缩放）、角度（弧度）。 */
@@ -20,8 +19,6 @@ const BACK_FLIGHT_MS = 560;
 const SOURCE_TTL_MS = 1500;
 const BACK_WAIT_MS = 900;
 const BASE_PX = 512;
-
-const reducedMotion = () => (document.documentElement.dataset.reduceMotion ?? '').split(/\s+/).includes('lattice');
 
 /**
  * 元素三个角在屏幕上的位置 → 中心、宽高、角度。元素要是定位元素（探针按 absolute 放）。
@@ -293,7 +290,7 @@ export const noteCoverFlightSource = (tile: Element, cardKey: string, slotKey: s
 export const takeCoverFlightSource = (coverUrl: string | undefined): Source | null => {
     const taken = source;
     source = null;
-    if (!taken || !coverUrl || reducedMotion()) return null;
+    if (!taken || !coverUrl) return null;
     if (performance.now() - taken.at > SOURCE_TTL_MS) return null;
     return getCoverIdentity(taken.coverUrl) === getCoverIdentity(coverUrl) ? taken : null;
 };
@@ -343,7 +340,6 @@ export const flyCoverBack = ({ cover, from, shadow, slotKey, cardKey, coverUrl }
     slotKey: string;
     coverUrl: string;
 }) => {
-    if (reducedMotion()) return;
     const find = () => document.querySelector(`.bravais-tile[data-bravais-slot="${CSS.escape(slotKey)}"]`);
     const startedAt = performance.now();
     const wait = () => {

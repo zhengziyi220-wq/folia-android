@@ -11,8 +11,7 @@ import { isModsBridgeAvailable } from '../../mods/ipc';
 import { useModsStore } from '../../mods/useModsStore';
 import { omni } from '../../services/onlineMusic/omni';
 import { setStatusMessage } from '../../stores/useStatusMessageStore';
-import { useKitReducedMotion } from '../modal/settings/kit/motion';
-import { loginDoneLanding, loginDonePlays } from './done/loginDoneFrame';
+import { loginDoneLanding } from './done/loginDoneFrame';
 import { createLoginHostState } from './loginHostState';
 import { closeLoginWindow, loginHostMounted, setLoginLanding, useLoginWindowStore } from './loginWindowStore';
 import { orderRows } from './platformRows';
@@ -44,11 +43,10 @@ const LoginHost: React.FC<LoginHostProps> = ({ account }) => {
     const completion = useLibraryAccountSelector(account, selectCompletion);
     const syncingProviderId = useLibraryAccountSelector(account, selectAccountSyncProviderId);
     const setup = useLibraryAccountSelector(account, selectSetup);
-    const reducedMotion = useKitReducedMotion();
 
     // host 每次去问都拿到这一次渲染的东西。
-    const live = useRef({ account, providers, reducedMotion });
-    live.current = { account, providers, reducedMotion };
+    const live = useRef({ account, providers });
+    live.current = { account, providers };
     const host = useMemo(() => createLoginHostState({
         rows: () => live.current.providers,
         login: () => live.current.account.getSnapshot().login,
@@ -57,7 +55,6 @@ const LoginHost: React.FC<LoginHostProps> = ({ account }) => {
         hasLoginForm: providerId => omni.getLoginForm(providerId) !== null,
         submitForm: (providerId, values) => live.current.account.submitFormLogin(providerId, values),
         closeWindow: closeLoginWindow,
-        playsDone: () => loginDonePlays(live.current.reducedMotion),
         switchTo: providerId => live.current.account.requestSwitch(providerId).then(result => result.status === 'switched'),
         // 在确认框里点了取消、或者没退成，窗口留着。
         signOut: providerId => live.current.account.logout(providerId).then(result => result.status === 'logged-out'),
@@ -94,9 +91,6 @@ const LoginHost: React.FC<LoginHostProps> = ({ account }) => {
         if (completion) host.completed(completion);
     }, [completion, host]);
 
-    // 动画放着的时候动效被关掉：由 host 结束它（live 里已经是这一次渲染的开关）。
-    useEffect(() => host.motionChanged(), [reducedMotion, host]);
-
     // 画的是选中的这一行的登录。登录确认、账号读到之后 controller 收起了登录，窗口淡出和放动画的时候还画最后那一幅；
     // 换了一行就不再画它。
     const held = useRef<LibraryLoginSessionSnapshot | null>(null);
@@ -109,7 +103,7 @@ const LoginHost: React.FC<LoginHostProps> = ({ account }) => {
     // 停在配置清单上时还不算登录完成：切换器照常画它自己的头像，清单做完放动画时才交给飞过去的那一个。
     const onSetup = setup !== null && setup.providerId === providerId;
     const confirmed = (shownLogin?.phase === 'confirmed' || shownLogin?.phase === 'checking') && !onSetup;
-    const landing = loginDoneLanding({ open: isOpen, still: reducedMotion, confirmed, done, providerId });
+    const landing = loginDoneLanding({ open: isOpen, confirmed, done, providerId });
     useEffect(() => {
         setLoginLanding(landing);
         return () => setLoginLanding(null);

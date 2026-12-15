@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { MotionValue } from 'framer-motion';
 import type { Line, LyricData } from '../../../types';
 import { findLatestActiveLineIndex } from '../../../utils/appPlaybackHelpers';
-import { kitTransition, useKitReducedMotion } from './kit/motion';
+import { kitTransition } from './kit/motion';
 
 // src/components/modal/settings/GlobalLyricOffsetPreview.tsx
 // 全局时间偏移校准窗口的实时歌词预览：沿用 LyricPreviewPanel 的逐字渐变高亮做法，
@@ -77,7 +77,6 @@ const GlobalLyricOffsetPreview: React.FC<GlobalLyricOffsetPreviewProps> = ({
     draftOffsetMs,
 }) => {
     const { t } = useTranslation();
-    const reduced = useKitReducedMotion();
     const [display, setDisplay] = useState<PreviewDisplay>(EMPTY_DISPLAY);
     const displayRef = useRef(display);
     const wordRefs = useRef<HTMLElement[]>([]);
@@ -194,7 +193,7 @@ const GlobalLyricOffsetPreview: React.FC<GlobalLyricOffsetPreviewProps> = ({
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
-                        transition={kitTransition('fast', reduced)}
+                        transition={kitTransition('fast')}
                         className="w-full min-w-0 select-none px-1 text-center text-2xl font-semibold leading-9"
                     >
                         {currentLine ? (
@@ -252,7 +251,7 @@ const GlobalLyricOffsetPreview: React.FC<GlobalLyricOffsetPreviewProps> = ({
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
-                        transition={kitTransition('fast', reduced)}
+                        transition={kitTransition('fast')}
                         className={`max-w-full truncate text-center text-[13px] leading-none ${isTranslation ? 'text-[color:var(--st-t2)]' : 'text-[color:var(--st-t3)]'}`}
                     >
                         {subLineText || ' '}

@@ -26,7 +26,6 @@ import type { CommandPlatform } from './availability';
 import type { CommandPaletteSurface } from './surfaces/types';
 import type { CommandSyntaxSpec } from './syntax/types';
 import type { PlaybackEntryView } from '../../stores/usePlaybackEntryViewStore';
-import type { GpuPreference } from '../../stores/useDesktopSettingsStore';
 import type { LocalSongAutoMatchSettingKey } from '../../stores/useLocalLibrarySettingsStore';
 import type { LibraryWallLook } from '../../utils/libraryWallLook';
 import type { LibraryWallSeamStyle } from '../../utils/libraryWallSeamStyle';
@@ -350,39 +349,14 @@ export type CommandPaletteSettingsContext = {
     toggleGridViewSquareCards: () => void;
     /** A getter: the full-bleed toggle it gates on flips with nothing re-rendering the context. */
     canUseGridViewSquareCards: () => boolean;
-    toggleLatticeVignette: () => void;
-    /** Lattice 的墙面形态在海报墙和电台墙之间切换（useLatticeSettingsStore.latticeWallForm；私人 FM 下总是电台墙）。 */
-    toggleLatticeWallForm: () => void;
-    /** 普通队列的电台墙上，接下来的歌显示为问号卡（useLatticeSettingsStore.latticeRadioHideUpcoming）：翻转存着的值。 */
-    toggleLatticeRadioHideUpcoming: () => void;
-    /** Number only the playing song on the queue collage and the bravais wall (useLatticeSettingsStore.latticeBadgeCurrentOnly): flips the stored value. */
-    toggleLatticeBadgeCurrentOnly: () => void;
-    /** Motion reduction for the queue collage, the surface issue #370 was filed about. */
-    toggleReduceLatticeMotion: () => void;
-    /** Whether the OS animation setting is allowed to reduce motion in the app at all. */
-    toggleFollowSystemReducedMotion: () => void;
-    toggleLatticeAutoFocusOnSongChange: () => void;
-    latticePosterTintEnabled: boolean;
-    latticePosterTintUseCustomColor: boolean;
-    latticePosterTintColor: string;
-    latticePosterTintIntensity: number;
-    setLatticePosterTintEnabled: (enabled: boolean) => void;
-    setLatticePosterTintUseCustomColor: (enabled: boolean) => void;
-    setLatticePosterTintColor: (color: string) => void;
-    setLatticePosterTintIntensity: (intensity: number) => void;
     toggleAlwaysShowTrackSwitchButtons: () => void;
-    toggleAlwaysShowMainWindowTitlebar: () => void;
-    togglePlayerHeaderBlur: () => void;
     toggleProgressBarChorusMarker: () => void;
     toggleTitlebarSide: () => void;
     toggleHideFullscreenButton: () => void;
     toggleNativeMacFullscreenButton: () => void;
     toggleNativeMacTrafficLights: () => void;
-    toggleAutoHideCursorWithPlayerChrome: () => void;
-    toggleHideCursorWhenIdle: () => void;
     /** Lab switch: whether the restored session starts playing by itself on launch. */
     toggleAutoPlayOnLaunch: () => void;
-    toggleTranscodeFallback: () => void;
     /** Whether pause and resume fade the sound out and in. */
     togglePlaybackFade: () => void;
     /** Whether restricted songs and unknown failures count down to a skip, like taken-down ones. */
@@ -418,20 +392,13 @@ export type CommandPaletteSettingsContext = {
     /** Whether any source takes listening reports at all: without one the setting is not offered (plan §7.1). */
     offersPlaybackReport: () => boolean;
     togglePlaybackReport: () => void;
-    /** 自动 AI 分词: segment songs with no saved split by themselves (issue #960). */
-    toggleAutoAiLyricSegmentation: () => void;
     toggleKeepProviderWordTiming: () => void;
     /** 匿名歌词与信息保底的总开关（useLyricFallbackSettingsStore）。 */
     toggleLyricFallback: () => void;
-    voiceInputPauseSupported: boolean;
     /** The mod system's master switch (on by default since Folium 2.0); gates the `mods` command. */
     modSystemEnabled: boolean;
     /** Folium 2.0: flips the community mods switch; the main process confirms turning it on. */
     toggleCommunityMods: () => void;
-    toggleVoiceInputPause: () => void;
-    togglePreventDisplaySleepDuringPlayback: () => void;
-    /** 后台节流: throttle the window and hold the lyric animation while it is minimised or hidden (main process applies it). */
-    toggleBackgroundThrottling: () => void;
     /** 界面缩放（#1264）开关：主窗口按选的挡位缩放，关掉是 100%。 */
     toggleUiZoom: () => void;
     /** 放大（1）或缩小（-1）一挡，走到 100% 就关掉开关；已经到头时返回 false。 */
@@ -451,14 +418,8 @@ export type CommandPaletteSettingsContext = {
     unlockRemoteControl: () => void;
     /** OBS browser source: keep the main window's heavy animation while an OBS client is connected. */
     toggleObsKeepMainWindowAnimation: () => void;
-    /** The now playing card in the OBS browser source (local source and the web link alike). */
-    toggleTrackCardInObs: () => void;
     /** macOS-only: the wallpaper-mode Dock auto-hide override (on by default). */
     toggleWallpaperMacAutohideDock: () => void;
-    /** Windows-only: the saved render GPU choice, read when asked (it can change while the palette is open). */
-    gpuPreference: () => GpuPreference;
-    /** Saves the render GPU choice; the main process applies it on the next launch. */
-    setGpuPreference: (preference: GpuPreference) => void;
     sleepTimerEnabled: boolean;
     setSleepTimerEnabled: (enabled: boolean) => void;
     sleepTimerHours: number;
@@ -558,8 +519,6 @@ export type CommandPaletteVisualizerContext = {
     visualizerPickerKeepOpen: boolean;
     setVisualizerPickerKeepOpen: (enable: boolean) => void;
     toggleRandomVisualizerModePerSong: () => void;
-    /** Lab > Fix lyric animation freeze on Linux: the Linux renderer fd leak workaround. */
-    toggleGlowBlurQuantize: () => void;
     setVisualizerBackgroundMode: (mode: VisualizerBackgroundMode) => void;
     setMonetBackgroundTuning: (patch: Partial<MonetBackgroundTuning>) => void;
     setLatentBackgroundTuning: (patch: Partial<LatentBackgroundTuning>) => void;
@@ -567,14 +526,10 @@ export type CommandPaletteVisualizerContext = {
     /** 雾笺: the next window scene (the front glass changes to that scene's usual pair, as in its settings) and the next front glass; each returns what it switched to. */
     cycleNebbiaBehind: () => NebbiaBehind;
     cycleNebbiaGlass: () => NebbiaGlass;
-    /** The built-in video layer behind the lyrics. */
-    toggleVideoLayer: () => void;
     /** 智能动感模式 (the beat FX in every mode and background that draws them): off, stored results only, or on. */
     setSmartBeatMode: (mode: SmartBeatMode) => void;
     /** 智能动感模式 on / off, as v0.7.21 shipped it: any mode that plays goes off, off goes fully on. */
     toggleSmartBeat: () => void;
-    /** Opens the file picker for the video layer; resolves to the picked name, or null when cancelled. */
-    pickVideoLayerFile: () => Promise<string | null>;
     /**
      * Whether the active mode builds its typography from whole-line word segmentation. Resolved
      * from the registry by the context builder rather than read here: the command modules are

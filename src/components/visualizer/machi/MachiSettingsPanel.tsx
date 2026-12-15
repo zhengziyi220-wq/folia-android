@@ -376,7 +376,7 @@ const MachiSettingsPanel: React.FC<VisualizerSettingsPanelProps<MachiTuning>> = 
                         onChange={value => setQuality({ renderScale: value === MACHI_FOLLOW_GLOBAL ? MACHI_FOLLOW_GLOBAL : MACHI_RENDER_SCALES.find(scale => String(scale) === value) ?? quality.renderScale })}
                     />
                 </Row>
-                <Row label={t('options.machiAntialias')} note={format('options.machiAntialiasHint', { value: t(LYRIC_ANTIALIAS_LABEL_KEYS[globalQuality.antialias]) })}>
+                <Row label={t('options.machiAntialias')} note={format('options.machiAntialiasHint', { value: t(LYRIC_ANTIALIAS_LABEL_KEYS.auto) })}>
                     <Select<MachiQuality['antialias']>
                         value={quality.antialias}
                         options={[

@@ -5,7 +5,6 @@ import { BRAVAIS_BLOCK_SHAPE, collectShapeSlots } from './bravaisWallShape';
 import { FLIP_MAX_TILES } from '../../../components/wall/flipPlan';
 import { useDevicePixelRatio, useMediaQuery } from '../../../hooks/useMediaQuery';
 import { LIBRARY_WALL_PORTRAIT_QUERY, resolveLibraryWallSeamHorizontal } from '../../../utils/libraryWallSeamDirection';
-import { useReducedMotionFor } from '../../../hooks/useReducedMotionFor';
 import { useLatticeSettingsStore } from '../../../stores/useLatticeSettingsStore';
 import { useLibraryWallLookStore } from '../../../stores/useLibraryWallLookStore';
 import type { LibrarySuiteStageProps } from '../../core/suite/suite.contract';
@@ -47,7 +46,6 @@ import { useBravaisWallLook } from './useBravaisWallLook';
 import { opensBackdropFor } from './bravaisLook';
 import { libraryWallSeamStyleVars } from '../../../utils/libraryWallSeamStyle';
 import { setBravaisSearchOpen, useBravaisHomeUiStore } from './bravaisHomeUiStore';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import { useBravaisBeforePush } from './bravaisTransitions';
 import { useWallHandoffStore } from '../../../stores/useWallHandoffStore';
 import { usePlaybackStore } from '../../../stores/usePlaybackStore';
@@ -71,10 +69,10 @@ import './bravaisSeamLooks.css';
 // B9：首页层的目录树面板与集合层的列表面板同一种开口；首页的全局搜索框开着时窄缝临时展开（search）；管理隐藏视图里
 // 根节点挂 is-managing-hidden（歌单类磁贴的眼睛按钮常驻）。
 // B10：登录与切换确认不在缝里（共用的登录窗口与回退到的 grid 确认框）。
-// 实测反馈 1：灯光（is-lights-out）与叠色同 Lattice 一样读 useLatticeSettingsStore（一套墙面外观设置）；左上角隐藏式返回
+// 实测反馈 1：灯光（is-lights-out）同 Lattice 一样读 useLatticeSettingsStore；左上角隐藏式返回
 // 与右下角工具按钮在 BravaisStageChrome，与 Lattice 共用 components/wall 的同一套控件。左上角返回的去处（bravaisBack）：
 // 不在首页根层时与缝里的 ‹ 同一个返回，首页根层有歌时回到播放页、没有歌时不画。
-// 2026-10-09：叠色与熄灯也作用到缝（bravaisAppearance.css）；集合的叠页边由根节点的 has-stack-edges 打开（设置可关）。
+// 熄灯也作用到缝（bravaisAppearance.css）；集合的叠页边由根节点的 has-stack-edges 打开（设置可关）。
 // 2026-10-09（seam looks）：缝的材质——「始终透明」（has-clear-seam，透出 visualizer，实色墙也不报遮挡）与实色模式的预设
 // （data-bravais-seam-style + 根节点上的材质变量，bravaisSeamLooks.css）；透出画面的歌词 / 模糊经 reportPlayerBackdrop 报给宿主。
 // 实测反馈 fb3：宿主的播放开关与「进入播放视图」交给聚焦卡（正在播放的那首：暂停 / 继续 + 进入）；从墙上播放后那首的
@@ -140,18 +138,8 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     const { stateRef: frameRef, renderFrame } = useBravaisFrame(frameRefs);
     const { wallLook, seamLook } = useBravaisWallLook(reportPlayerOcclusion, reportPlayerBackdrop);
     const view = useBravaisViewport(rootRef);
-    const reducedMotion = useReducedMotionFor('lattice');
-    // B11：换层的翻牌 / 波次按「降低动态效果」降级成淡入淡出（lattice 或 collectionMorph，见 bravaisMotion）。
-    const reducedTransitions = useBravaisReducedTransitions();
     const devicePixelRatio = useDevicePixelRatio();
-    const performanceMode = useLatticeSettingsStore(state => state.latticePerformanceMode);
-    const vignette = useLatticeSettingsStore(state => state.latticeVignette);
     const lightsOn = useLatticeSettingsStore(state => state.latticeLightsOn);
-    const tintEnabled = useLatticeSettingsStore(state => state.latticePosterTintEnabled);
-    const tintCustom = useLatticeSettingsStore(state => state.latticePosterTintUseCustomColor);
-    const tintColor = useLatticeSettingsStore(state => state.latticePosterTintColor);
-    const tintIntensity = useLatticeSettingsStore(state => state.latticePosterTintIntensity);
-    const badgeCurrentOnly = useLatticeSettingsStore(state => state.latticeBadgeCurrentOnly);
     const stackEdges = useLibraryWallLookStore(state => state.collectionStackEdges);
     const seamDirection = useLibraryWallLookStore(state => state.seamDirection);
     const collectionTilt = useLibraryWallLookStore(state => state.collectionTilt);
@@ -224,8 +212,6 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     }, [seamInputFor]);
 
     // 这一层的缝落定时整层倾斜多少度（与下面交给 useBravaisTilt 的同一张表、同一套条件；排开口时据此离视口边多留一段）。
-    const reducedMotionRef = useRef(reducedMotion);
-    reducedMotionRef.current = reducedMotion;
     const collectionTiltRef = useRef(collectionTilt);
     collectionTiltRef.current = collectionTilt;
     const tiltFor = useCallback((target: BravaisLayer) => {
@@ -237,12 +223,11 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             targetAxis: axis,
             renderedAxis: axis,
             finite: target.mode === 'finite',
-            reducedMotion: reducedMotionRef.current,
             collectionTilt: collectionTiltRef.current,
         });
     }, [seamInputFor]);
 
-    const camera = useBravaisCamera({ frameRef, renderFrame, fieldRef, reducedMotion });
+    const camera = useBravaisCamera({ frameRef, renderFrame, fieldRef });
     // 墙此刻的显示（useBravaisDisplay 提交时就写进它）：形状从它读，换形状的同一次提交里各处就按新形状找 slot。
     const displayBridgeRef = useRef<BravaisDisplay | null>(null);
     const getShape = useCallback(() => displayBridgeRef.current?.shape ?? BRAVAIS_BLOCK_SHAPE, []);
@@ -258,8 +243,6 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         target: seamTarget,
         viewportWidth: view?.width ?? 0,
         contentRef: seamContentRef,
-        reducedMotion,
-        reducedTransitions,
         tweenCamera: camera.tweenTo,
         checkCull: camera.checkCull,
         tiltFor,
@@ -280,13 +263,11 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             targetAxis: seamTarget.axis,
             renderedAxis: seam.rendered.axis,
             finite: layer?.mode === 'finite',
-            reducedMotion,
             collectionTilt,
         }),
         seamFollowsTilt: renderedTiltPage !== null && renderedTiltPage !== 'poster',
         // 翻牌交接：缝一合上就量磁贴的位置，回正要赶上（useBravaisWallHandoff）。
         quickOut: handoff.seamClosed,
-        reducedMotion,
     });
 
     // 量到视口（或尺寸变了）：写进帧状态，相机保持视图中心不动，重新裁剪；跨过窄屏阈值时缝回到新宽度的默认等级。
@@ -314,7 +295,6 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         wallLook,
         slotsRef,
         navigation,
-        reducedTransitions,
         openWidthFor,
         posterFor,
         axisFor,
@@ -375,8 +355,6 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         display,
         canHandoff: isInteractive && owned && Boolean(display) && Boolean(view),
         seeThrough: backdropOpen,
-        reducedMotion,
-        reducedTransitions,
         expandedSlotKey: focus.expandedSlotKey,
         focusedRef: focus.focusedRef,
     });
@@ -392,7 +370,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     // 聚焦卡块内让位：磁贴外框与透光底板的洞同一帧逐帧写（2026-10-09 起，不再是 CSS 过渡）。
     const platesRef = useRef(plates);
     platesRef.current = plates;
-    useBravaisReflowDriver({ reflow: focus.reflow, enabled: !reducedMotion, fieldRef, platesRef, getShape });
+    useBravaisReflowDriver({ reflow: focus.reflow, fieldRef, platesRef, getShape });
 
     const active = isInteractive && owned && Boolean(layer?.isInteractive) && handoff.role === null;
     useBravaisKeyboard(active, interactions.handleAction);
@@ -562,13 +540,9 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
         'lattice-root',
         'bravais-root',
         isDaylight ? 'is-daylight' : '',
-        performanceMode ? 'is-performance' : '',
-        vignette ? 'has-vignette' : '',
+        'is-performance',
+        'has-vignette',
         lightsOn ? '' : 'is-lights-out',
-        tintEnabled ? 'has-poster-tint' : '',
-        tintCustom ? 'uses-custom-poster-tint' : '',
-        // 「只显示正在播放的序号」（#930）：歌曲序号（.is-index）只留正在播放那张，wall.css。
-        badgeCurrentOnly ? 'has-badge-current-only' : '',
         stackEdges ? 'has-stack-edges' : '',
         layer?.wall?.loading ? 'is-loading' : '',
         seeThrough ? 'is-see-through' : '',
@@ -589,8 +563,6 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             ref={rootRef}
             className={rootClassName}
             style={{
-                '--lattice-poster-tint-color': tintColor,
-                '--lattice-poster-tint-intensity': tintIntensity,
                 '--bravais-focus-reveal-delay': `${WALL_REFLOW_CONTROLS_REVEAL.delayMs}ms`,
                 '--bravais-focus-reveal-duration': `${WALL_REFLOW_CONTROLS_REVEAL.durationMs}ms`,
                 '--bravais-focus-reveal-rise': `${WALL_REFLOW_CONTROLS_REVEAL.risePx}px`,
@@ -606,7 +578,6 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             data-bravais-settling={settling || undefined}
             data-wall-handoff={handoff.role ?? undefined}
             data-wall-handoff-phase={handoff.phase ?? undefined}
-            data-wall-handoff-mode={handoff.mode ?? undefined}
             data-wall-handoff-hold={handoff.hold || undefined}
             data-wall-handoff-overlays={handoff.overlaysOff ? 'off' : undefined}
             data-wall-handoff-veil={backdropOpen && handoff.veilOn ? 'on' : undefined}
@@ -642,11 +613,8 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
                     expandedSlotKey={focus.expandedSlotKey}
                     focusedSlotKey={focus.focusedSlotKey}
                     linkedKey={panelFor !== null && panelFor === display?.layer.key ? linkedKey : null}
-                    /* 性能优先：封面按世界尺寸（而不是设备像素）取档，高 DPR 屏上不再去拉大一档的图。 */
-                    pixelScale={performanceMode
-                        ? Math.min((view?.scale ?? 1) * devicePixelRatio, 1)
-                        : (view?.scale ?? 1) * devicePixelRatio}
-                    reducedMotion={reducedTransitions}
+                    /* 封面按世界尺寸（而不是设备像素）取档，高 DPR 屏上不再去拉大一档的图。 */
+                    pixelScale={Math.min((view?.scale ?? 1) * devicePixelRatio, 1)}
                     didDragRef={camera.pointer.didDragRef}
                     handlers={interactions.handlers}
                     leftRef={leftRef}

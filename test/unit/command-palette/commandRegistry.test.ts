@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { PlayerState, type SongResult } from '../../../src/types';
 import { COMMAND_PALETTE_COMMANDS, getAvailableCommandPaletteCommands, getCommandPaletteMatches, getQueueSongMatches } from '../../../src/components/command-palette/commandRegistry';
 import { sleepTimerSurface } from '../../../src/components/command-palette/surfaces/sleepTimerSurface';
-import { latticePosterTintSurface } from '../../../src/components/command-palette/surfaces/latticePosterTintSurface';
 import type { CommandPaletteContext } from '../../../src/components/command-palette/types';
 import { buildExecuteShortcutIndex, resolveExecuteShortcut } from '../../../src/components/command-palette/executeShortcuts';
 
@@ -139,36 +138,16 @@ const createContext = (overrides: CommandPaletteContextOverrides = {}): CommandP
             toggleGridViewFullBleedCover: vi.fn(),
             toggleGridViewSquareCards: vi.fn(),
             canUseGridViewSquareCards: vi.fn(() => true),
-            toggleLatticeVignette: vi.fn(),
-            toggleLatticeWallForm: vi.fn(),
-            toggleLatticeRadioHideUpcoming: vi.fn(),
-            toggleLatticeBadgeCurrentOnly: vi.fn(),
-            toggleLatticeAutoFocusOnSongChange: vi.fn(),
-            toggleReduceLatticeMotion: vi.fn(),
-            toggleFollowSystemReducedMotion: vi.fn(),
-            latticePosterTintEnabled: true,
-            latticePosterTintUseCustomColor: false,
-            latticePosterTintColor: '#161419',
-            latticePosterTintIntensity: 0.5,
-            setLatticePosterTintEnabled: vi.fn(),
-            setLatticePosterTintUseCustomColor: vi.fn(),
-            setLatticePosterTintColor: vi.fn(),
-            setLatticePosterTintIntensity: vi.fn(),
             toggleAlwaysShowTrackSwitchButtons: vi.fn(),
             toggleAutoPlayOnLaunch: vi.fn(),
-            toggleTranscodeFallback: vi.fn(),
             togglePlaybackFade: vi.fn(),
             toggleAutoSkipUnplayable: vi.fn(),
             toggleShuffleRoundNoRepeat: vi.fn(),
-            toggleAlwaysShowMainWindowTitlebar: vi.fn(),
-            togglePlayerHeaderBlur: vi.fn(),
             toggleProgressBarChorusMarker: vi.fn(),
             toggleTitlebarSide: vi.fn(),
             toggleHideFullscreenButton: vi.fn(),
             toggleNativeMacFullscreenButton: vi.fn(),
             toggleNativeMacTrafficLights: vi.fn(),
-            toggleAutoHideCursorWithPlayerChrome: vi.fn(),
-            toggleHideCursorWhenIdle: vi.fn(),
             canAutoScanLocalLibrary: vi.fn(() => false),
             toggleLocalLibraryAutoScan: vi.fn(),
             toggleLocalLibraryAutoMatch: vi.fn(),
@@ -178,14 +157,9 @@ const createContext = (overrides: CommandPaletteContextOverrides = {}): CommandP
             canReportPlayback: vi.fn(() => false),
             offersPlaybackReport: vi.fn(() => true),
             togglePlaybackReport: vi.fn(),
-            toggleAutoAiLyricSegmentation: vi.fn(),
             toggleKeepProviderWordTiming: vi.fn(),
             toggleLyricFallback: vi.fn(),
-            voiceInputPauseSupported: false,
             modSystemEnabled: false,
-            toggleVoiceInputPause: vi.fn(),
-            togglePreventDisplaySleepDuringPlayback: vi.fn(),
-            toggleBackgroundThrottling: vi.fn(),
             toggleCommunityMods: vi.fn(),
             toggleUiZoom: vi.fn(),
             stepUiZoom: vi.fn(() => true),
@@ -197,10 +171,7 @@ const createContext = (overrides: CommandPaletteContextOverrides = {}): CommandP
             toggleRemoteLyricPairs: vi.fn(),
             unlockRemoteControl: vi.fn(),
             toggleObsKeepMainWindowAnimation: vi.fn(),
-            toggleTrackCardInObs: vi.fn(),
             toggleWallpaperMacAutohideDock: vi.fn(),
-            gpuPreference: () => 'auto',
-            setGpuPreference: vi.fn(),
             sleepTimerEnabled: false,
             setSleepTimerEnabled: vi.fn(),
             sleepTimerHours: 0,
@@ -244,17 +215,14 @@ const createContext = (overrides: CommandPaletteContextOverrides = {}): CommandP
             visualizerPickerKeepOpen: false,
             setVisualizerPickerKeepOpen: vi.fn(),
             toggleRandomVisualizerModePerSong: vi.fn(),
-            toggleGlowBlurQuantize: vi.fn(),
             setVisualizerBackgroundMode: vi.fn(),
             setMonetBackgroundTuning: vi.fn(),
             setLatentBackgroundTuning: vi.fn(),
             setNomandBackgroundTuning: vi.fn(),
             cycleNebbiaBehind: vi.fn(() => 'aquarium' as const),
             cycleNebbiaGlass: vi.fn(() => 'dew' as const),
-            toggleVideoLayer: vi.fn(),
             setSmartBeatMode: vi.fn(),
             toggleSmartBeat: vi.fn(),
-            pickVideoLayerFile: vi.fn(async () => null),
             usesWordSegmentation: true,
             lyricSegmentation: {
                 record: null,
@@ -595,11 +563,6 @@ describe('command palette registry', () => {
         expect(playerBackButtonMatch.command.id).toBe('settings-toggle-player-back-button');
         playerBackButtonMatch.command.execute(playerBackButtonMatch.input, context);
         expect(context.settings.toggleAlwaysShowPlayerBackButton).toHaveBeenCalled();
-
-        const [mainWindowTitlebarMatch] = getCommandPaletteMatches('始终显示标题栏');
-        expect(mainWindowTitlebarMatch.command.id).toBe('settings-toggle-main-window-titlebar');
-        mainWindowTitlebarMatch.command.execute(mainWindowTitlebarMatch.input, context);
-        expect(context.settings.toggleAlwaysShowMainWindowTitlebar).toHaveBeenCalled();
 
         const [matchSubtitleCycle] = getCommandPaletteMatches('字幕翻译');
         expect(matchSubtitleCycle.command.id).toBe('settings-cycle-subtitle-content-mode');
@@ -987,18 +950,6 @@ describe('command palette registry', () => {
         }
     });
 
-    it('matches and executes the desktop display sleep toggle', async () => {
-        vi.stubGlobal('window', { electron: {} });
-        try {
-            const context = createContext();
-            const [match] = getCommandPaletteMatches('播放时阻止休眠', context);
-            expect(match.command.id).toBe('desktop-toggle-prevent-display-sleep');
-            await match.command.execute('', context);
-            expect(context.settings.togglePreventDisplaySleepDuringPlayback).toHaveBeenCalled();
-        } finally {
-            vi.unstubAllGlobals();
-        }
-    });
 
     it('matches and executes the interface zoom commands', async () => {
         vi.stubGlobal('window', { electron: {} });
@@ -1017,18 +968,6 @@ describe('command palette registry', () => {
         }
     });
 
-    it('matches and executes the desktop background throttling toggle', async () => {
-        vi.stubGlobal('window', { electron: {} });
-        try {
-            const context = createContext();
-            const [match] = getCommandPaletteMatches('后台节流', context);
-            expect(match.command.id).toBe('desktop-toggle-background-throttling');
-            await match.command.execute('', context);
-            expect(context.settings.toggleBackgroundThrottling).toHaveBeenCalled();
-        } finally {
-            vi.unstubAllGlobals();
-        }
-    });
 
     it('toggles random visualizer mode for each song', () => {
         const context = createContext();
@@ -1039,14 +978,6 @@ describe('command palette registry', () => {
         expect(context.visualizer.toggleRandomVisualizerModePerSong).toHaveBeenCalled();
     });
 
-    it('toggles the stepped glow radius', () => {
-        const context = createContext();
-        const [match] = getCommandPaletteMatches('发光半径分档');
-
-        expect(match.command.id).toBe('visualizer-toggle-glow-blur-quantize');
-        match.command.execute('', context);
-        expect(context.visualizer.toggleGlowBlurQuantize).toHaveBeenCalled();
-    });
 });
 
 describe('filter-view stands in for the grids own search box', () => {
@@ -1296,15 +1227,5 @@ describe('lattice focus command', () => {
         expect(getAvailableCommandPaletteCommands(createContext({
             scope: { view: 'lattice', filter: null },
         })).some(command => command.id === 'lattice-focus-current')).toBe(false);
-    });
-});
-
-describe('lattice poster tint command', () => {
-    it('opens the dedicated control surface and is searchable in Chinese', () => {
-        const [match] = getCommandPaletteMatches('海报叠色', createContext());
-
-        expect(match.command.id).toBe('lattice-poster-tint');
-        expect(match.command.requiresInput).toBe(true);
-        expect(match.command.surface).toBe(latticePosterTintSurface);
     });
 });

@@ -6,7 +6,6 @@ import type { PlaybackRecoveryTarget } from '../types/playbackRecovery';
 import { classifyMediaElementFailure } from '../services/playbackRecovery/mediaFailureClassifier';
 import { cancelPlayableTranscode, startPlayableTranscode } from '../services/playbackRecovery/playableSourceService';
 import { registerPlaybackRepresentation } from '../services/playbackRecovery/representationRegistry';
-import { useAudioSettingsStore } from '../stores/useAudioSettingsStore';
 import { setStatusMessage } from '../stores/useStatusMessageStore';
 import { usePlaybackStore } from '../stores/usePlaybackStore';
 import { getPlaybackSongKey, isLocalPlaybackSong, isNavidromePlaybackSong } from '../utils/appPlaybackGuards';
@@ -44,7 +43,6 @@ export function useTranscodeFallback({
     handleTailEnded,
     skipAfterPlaybackFailure,
 }: UseTranscodeFallbackParams) {
-    const enabled = useAudioSettingsStore(state => state.enableTranscodeFallback);
     const generationRef = useRef(0);
     const activeRequestsRef = useRef(new Map<string, string>());
     // Keyed by the song's source revision rather than by the media element: the automix arming
@@ -76,8 +74,7 @@ export function useTranscodeFallback({
 
         const song = target.song;
         const canRecover = Boolean(
-            enabled
-            && window.electron?.requestTranscodeFallback
+            window.electron?.requestTranscodeFallback
             && classification.eligibleForTranscode
             && song
             && (isLocalPlaybackSong(song) || isNavidromePlaybackSong(song))
@@ -177,7 +174,6 @@ export function useTranscodeFallback({
         abortTransition,
         clearFailedWarmSource,
         currentTime,
-        enabled,
         getRecoveryTarget,
         handleTailEnded,
         localSongs,

@@ -1,7 +1,7 @@
 /* src/library/suites/bravais/bravaisTileKinds.css — 磁贴的种类区分（设计稿 §7.7）：集合的叠页边、歌手的双色调人像。
    只作用于 bravais 的磁贴（.bravais-tile-face）；共享的 wall.css 不动，Lattice 只有歌曲，不需要这套。
-   层级（海报内）：双色调（第一层，auto）< 底部压暗 < 叠色（3）< 正在播放的描边（4）< 熄灯（5）。叠页边画在海报外侧
-   （海报自己的 box-shadow），海报里的叠色层 / 熄灯层盖不到它，所以按同一套规则把叠色与熄灯的颜色混进页边的颜色里。 */
+   层级（海报内）：双色调（第一层，auto）< 底部压暗 < 正在播放的描边（4）< 熄灯（5）。叠页边画在海报外侧
+   （海报自己的 box-shadow），海报里的熄灯层盖不到它，所以按同一套规则把熄灯的颜色混进页边的颜色里。 */
 
 /* ---------- 集合：叠页边（专辑 / 歌单 / 文件夹 / 每日推荐） ---------- */
 
@@ -18,16 +18,14 @@
     --bravais-stack-page-near: color-mix(in srgb, var(--bg-color, #070707) 66%, var(--lattice-poster-ink));
     --bravais-stack-page-far: color-mix(in srgb, var(--bg-color, #070707) 80%, var(--lattice-poster-ink));
     --bravais-stack-page-line: color-mix(in srgb, var(--bg-color, #070707) 72%, #000);
-    /* 叠色（默认渐变的右下端那一色；自定义叠色用自定义色）与熄灯（82% 黑，日光下也是黑；全透明档改为整体压到 0.28）。 */
-    --bravais-stack-tint: 0%;
-    --bravais-stack-tint-color: color-mix(in srgb, var(--bg-color, #070707) 84%, var(--text-secondary, #6a48ff));
+    /* 熄灯（82% 黑，日光下也是黑；全透明档改为整体压到 0.28）。 */
     --bravais-stack-dim: 0%;
     --bravais-stack-dim-color: #000;
     --bravais-stack-alpha: 100%;
-    --bravais-stack-near: color-mix(in srgb, color-mix(in srgb, color-mix(in srgb, var(--bravais-stack-page-near), var(--bravais-stack-tint-color) var(--bravais-stack-tint)), var(--bravais-stack-dim-color) var(--bravais-stack-dim)) var(--bravais-stack-alpha), transparent);
-    --bravais-stack-far: color-mix(in srgb, color-mix(in srgb, color-mix(in srgb, var(--bravais-stack-page-far), var(--bravais-stack-tint-color) var(--bravais-stack-tint)), var(--bravais-stack-dim-color) var(--bravais-stack-dim)) var(--bravais-stack-alpha), transparent);
-    --bravais-stack-line: color-mix(in srgb, color-mix(in srgb, color-mix(in srgb, var(--bravais-stack-page-line), var(--bravais-stack-tint-color) var(--bravais-stack-tint)), var(--bravais-stack-dim-color) var(--bravais-stack-dim)) var(--bravais-stack-alpha), transparent);
-    /* 页边的收放与熄灯 / 叠色同节奏（海报原来的 600ms 阴影过渡在抬起时会让页边伸进邻居一会儿）。 */
+    --bravais-stack-near: color-mix(in srgb, color-mix(in srgb, var(--bravais-stack-page-near), var(--bravais-stack-dim-color) var(--bravais-stack-dim)) var(--bravais-stack-alpha), transparent);
+    --bravais-stack-far: color-mix(in srgb, color-mix(in srgb, var(--bravais-stack-page-far), var(--bravais-stack-dim-color) var(--bravais-stack-dim)) var(--bravais-stack-alpha), transparent);
+    --bravais-stack-line: color-mix(in srgb, color-mix(in srgb, var(--bravais-stack-page-line), var(--bravais-stack-dim-color) var(--bravais-stack-dim)) var(--bravais-stack-alpha), transparent);
+    /* 页边的收放与熄灯同节奏（海报原来的 600ms 阴影过渡在抬起时会让页边伸进邻居一会儿）。 */
     transition: box-shadow 300ms ease, filter 600ms ease, transform 300ms ease-out;
 }
 
@@ -65,16 +63,6 @@
         0 0 0 0 var(--bravais-stack-far),
         0 0 0 0 var(--bravais-stack-line),
         var(--lattice-focus-lift);
-}
-
-/* 叠色：与海报里的叠色层同一组豁免（悬停、键盘焦点、正在播放、列表联动、批量选中不染）；熄灯时归零；全透明档的磁贴
-   没有叠色层，页边也不染。 */
-.bravais-root.has-poster-tint:not(.is-lights-out) .bravais-tile:not(:hover) > .bravais-tile-face.is-stack:not(.is-see-through):not(.is-current):not(.is-focused):not(.is-linked):not(.is-selected) {
-    --bravais-stack-tint: calc(var(--lattice-poster-tint-effective-opacity) * 100%);
-}
-
-.bravais-root.uses-custom-poster-tint .bravais-tile-face.is-stack {
-    --bravais-stack-tint-color: var(--lattice-poster-tint-color);
 }
 
 /* 熄灯：与海报里的熄灯层同一个程度（82%）与同一组豁免；全透明档与标题、徽标同一条规则，整体压到 0.28。 */
@@ -125,7 +113,7 @@
     background-color: color-mix(in srgb, var(--text-primary, #1c1917) 82%, var(--bravais-duo-light, var(--text-accent, var(--text-primary, #1c1917))));
 }
 
-/* 悬停、键盘焦点、正在播放（以及与叠色同一组豁免：列表联动、批量选中、聚焦卡）恢复原色：双色调层淡出，露出海报本身的封面。 */
+/* 悬停、键盘焦点、正在播放、列表联动、批量选中、聚焦卡恢复原色：双色调层淡出，露出海报本身的封面。 */
 .bravais-tile:hover > .bravais-tile-face > .bravais-tile-duo,
 .bravais-tile-face:is(.is-focused, .is-current, .is-expanded, .is-linked, .is-selected) > .bravais-tile-duo {
     opacity: 0;
@@ -138,12 +126,6 @@
 }
 
 .bravais-tile-face.is-portrait > .lattice-poster-copy small { display: none; }
-
-:root[data-reduce-motion~='lattice'] .bravais-tile-duo,
-:root[data-reduce-motion~='lattice'] .bravais-tile-duo::after,
-:root[data-reduce-motion~='lattice'] .bravais-tile-face.is-stack {
-    transition: none;
-}
 
 /* ---------- 探索：section 标题（bravaisWallShape 的探索形状） ---------- */
 

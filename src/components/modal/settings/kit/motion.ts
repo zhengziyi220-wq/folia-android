@@ -1,12 +1,10 @@
 import type { CSSProperties } from 'react';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 
 // src/components/modal/settings/kit/motion.ts
 // The motion of the settings kit, written down once: a few durations and two easings. No part
 // carries a number of its own. A part that moves with CSS reads them as the --st-dur-* and
 // --st-ease-* variables the settings window sets (kitMotionTokens); a part that moves with
-// framer-motion, or draws outside the window, takes kitTransition. With the app's reduce-motion
-// setting for interface motion on, every duration is zero, so every one of them is instant.
+// framer-motion, or draws outside the window, takes kitTransition.
 
 /** Seconds. */
 export const KIT_MOTION = {
@@ -37,25 +35,22 @@ export const KIT_EASE: Record<'out' | 'standard' | 'inOut', CubicBezier> = {
     inOut: [0.65, 0, 0.35, 1],
 };
 
-const seconds = (value: number, reduced: boolean) => (reduced ? '0s' : `${value}s`);
+const seconds = (value: number) => `${value}s`;
 const bezier = (points: CubicBezier) => `cubic-bezier(${points.join(', ')})`;
 
 /** The vocabulary as CSS variables, for the `style` of the settings window. */
-export const kitMotionTokens = (reduced: boolean): CSSProperties => ({
-    '--st-dur-fast': seconds(KIT_MOTION.fast, reduced),
-    '--st-dur-move': seconds(KIT_MOTION.move, reduced),
-    '--st-dur-unfold': seconds(KIT_MOTION.unfold, reduced),
-    '--st-dur-show': seconds(KIT_MOTION.show, reduced),
+export const kitMotionTokens = (): CSSProperties => ({
+    '--st-dur-fast': seconds(KIT_MOTION.fast),
+    '--st-dur-move': seconds(KIT_MOTION.move),
+    '--st-dur-unfold': seconds(KIT_MOTION.unfold),
+    '--st-dur-show': seconds(KIT_MOTION.show),
     '--st-ease-out': bezier(KIT_EASE.out),
     '--st-ease-standard': bezier(KIT_EASE.standard),
     '--st-ease-in-out': bezier(KIT_EASE.inOut),
 } as CSSProperties);
 
-/** Whether the kit moves at all: the app's reduce-motion setting for interface motion. */
-export const useKitReducedMotion = (): boolean => useReducedMotionFor('uiMicroMotion');
-
 /** A framer-motion transition of the vocabulary. */
-export const kitTransition = (duration: 'fast' | 'move' | 'unfold', reduced: boolean) => ({
-    duration: reduced ? 0 : KIT_MOTION[duration],
+export const kitTransition = (duration: 'fast' | 'move' | 'unfold') => ({
+    duration: KIT_MOTION[duration],
     ease: KIT_EASE.out,
 });

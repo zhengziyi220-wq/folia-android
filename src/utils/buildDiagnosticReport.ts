@@ -5,7 +5,6 @@ import { usePlaybackStore } from '../stores/usePlaybackStore';
 import { readCrashDiagnostics, readDiagnosticsHeartbeats } from './crashDiagnostics';
 import { readPlaybackContinuitySnapshot } from './mediaDiagnostics';
 import { readCpuProbeForDiagnostics, readFrameTimingSnapshot, readFpsHistory } from './frameTimingDiagnostics';
-import { getGlobalVisualizerFrameRate } from './frameRateLimiter';
 import { readAppUpdateDiagnostics } from '../services/appUpdate/appUpdateDiagnostics';
 import { modelsPresent } from '../services/analysis/modelAvailability';
 import { canRunBeatThis } from '../services/analysis/beatThis';
@@ -28,11 +27,6 @@ import { getOnlinePlaybackDiagnosticLines } from './onlinePlaybackDiagnostics';
 import { readAppleMusicDiagnosticLines } from '../services/onlineMusic/appleMusic/appleMusicDiagnostics';
 import { getLyricsDiagnosticLines } from './lyricsDiagnostics';
 import { getLocalLibraryDiagnosticLines } from './localLibraryDiagnostics';
-import {
-    canPersistVideoLayerFile,
-    loadVideoLayerFileHandle,
-} from '../services/videoLayerFile';
-import { useVideoLayerSettingsStore } from '../stores/useVideoLayerSettingsStore';
 import { collectWebGL2Diagnostics, formatWebGL2DiagnosticsLine } from './webglDiagnostics';
 import { getModResolutionGuardStats } from '../mods/runtime/modResolutionGuard';
 import { readModDiagnosticLines } from '../mods/android/androidModDiagnostics';
@@ -354,8 +348,6 @@ const summarizeDisplayHistory = (journal: Array<{ ageMs: number; hz: number }>):
 };
 
 const readDisplayFrameRateLines = async (): Promise<string[]> => {
-    const setting = readLocalStorageValue('visualizer_frame_rate');
-    const limiter = getGlobalVisualizerFrameRate();
     const info = await readAndroidDisplayFrameRateInfo();
     const sample = await sampleAndroidDisplayFrameRate(2000);
     const journal = await readAndroidDisplayFrameRateJournal();
@@ -363,7 +355,6 @@ const readDisplayFrameRateLines = async (): Promise<string[]> => {
     const hz = (value: number | undefined) => (typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(1)}Hz` : 'n/a');
     const requestAction = request?.cleared ? 'clear' : 'request';
     const lines = [
-        `  setting: ${setting} limiter: ${limiter}`,
         info
             ? `  system: refresh=${hz(info.refreshRate)} mode=${info.modeWidth ?? '?'}x${info.modeHeight ?? '?'}@${hz(info.modeRefreshRate)}`
                 + ` window=${hz(info.preferredRefreshRate)} min=${hz(info.preferredMinRefreshRate)} max=${hz(info.preferredMaxRefreshRate)}`
@@ -740,29 +731,9 @@ const withDeadline = async <T>(promise: Promise<T>, ms: number, fallback: T): Pr
     }
 };
 
-/**
- * 视频层的本地视频在安卓上靠 IndexedDB 里的整份 Blob 持久化（桌面端存的是文件句柄）。
- *
- * 用户报「重启后视频没了」时，这几行能直接把范围分开：数据根本没写进去、写进去了但没被读回来、
- * 还是读回来了却没播出来 —— 这三种的修法完全不同，不该靠猜。
- */
-const readVideoLayerLines = async (): Promise<string[]> => {
-    const state = useVideoLayerSettingsStore.getState();
-    const lines: string[] = [
-        `  enabled: ${state.videoLayerEnabled} url: ${state.videoLayerUrl ? 'set' : '(none)'}`,
-        `  runtime: status=${state.localFileStatus}`
-            + ` name=${state.localFileStatus === 'none' ? '(none)' : (state.localFileName ?? '(unnamed)')}`,
-        // 存的是句柄还是整份：安卓上曾经误走句柄那条路，报告里一眼能看出用的是哪种。
-        `  pick path: ${canPersistVideoLayerFile() ? 'file-handle' : 'indexeddb-blob'}`,
-    ];
-
-    try {
-        const handle = await withDeadline(loadVideoLayerFileHandle(), 600, null);
-        lines.push(`  stored: handle=${handle ? 'yes' : 'no'}`);
-    } catch (error) {
-        lines.push(`  stored: read-error ${error instanceof Error ? error.message : 'unknown'}`);
-    }
-
+/** Origin storage quota and persistence, for reports about data not surviving a restart. */
+const readOriginStorageLines = async (): Promise<string[]> => {
+    const lines: string[] = [];
     try {
         const storage = (navigator as Navigator & { storage?: StorageManager }).storage;
         const estimate = await withDeadline(Promise.resolve(storage?.estimate?.()), 600, undefined);
@@ -778,7 +749,6 @@ const readVideoLayerLines = async (): Promise<string[]> => {
     } catch (error) {
         lines.push(`  origin storage: error ${error instanceof Error ? error.message : 'unknown'}`);
     }
-
     return lines;
 };
 
@@ -806,9 +776,8 @@ export const buildDiagnosticReport = async (): Promise<string> => {
         `  netease session: ${readLocalStorageFlag('online_provider:netease:cookie')}`,
         `  kugou session: ${readLocalStorageFlag('online_provider:kugou:cookie')}`,
         '',
-        // 视频层的本地视频重启后还在不在：写入 / 恢复 / 播放三段分开看。
-        'video layer:',
-        ...(await readVideoLayerLines()),
+        'origin storage:',
+        ...(await readOriginStorageLines()),
         '',
         // 底部控制条被误改到画面中间时，这两个值就是原因，所以一并导出。
         'ui settings:',

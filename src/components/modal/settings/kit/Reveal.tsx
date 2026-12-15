@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { KIT_MOTION, useKitReducedMotion } from './motion';
+import { KIT_MOTION } from './motion';
 
 // src/components/modal/settings/kit/Reveal.tsx
 // Unfolding. Unfold grows its children from no height to their own and back (the CSS is .st-unfold
@@ -20,7 +20,6 @@ type UnfoldProps = {
 };
 
 export const Unfold: React.FC<UnfoldProps> = ({ open, keep, instant, className, children }) => {
-    const reduced = useKitReducedMotion();
     const ref = useRef<HTMLDivElement>(null);
     // `present`: the children are in the document. `shown`: they have the open look, which children
     // just put in the document take one step later, so there is a closed state to move from.
@@ -42,9 +41,9 @@ export const Unfold: React.FC<UnfoldProps> = ({ open, keep, instant, className, 
             return;
         }
         // Out of the document once the closing has run its time.
-        const timer = window.setTimeout(() => setPresent(false), reduced ? 0 : KIT_MOTION.unfold * 1000);
+        const timer = window.setTimeout(() => setPresent(false), KIT_MOTION.unfold * 1000);
         return () => window.clearTimeout(timer);
-    }, [open, keep, reduced]);
+    }, [open, keep]);
 
     if (!keep && !present) {
         return null;

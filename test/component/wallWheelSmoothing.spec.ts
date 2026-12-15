@@ -98,16 +98,6 @@ test.describe('[lattice] wheel smoothing', () => {
         expect(await latticeX(wall)).toBeCloseTo(before - 60, 4);
     });
 
-    test('reduced queue collage motion lands a wheel notch in one frame', async ({ mount, page }) => {
-        await page.addInitScript(() => localStorage.setItem('reduce_motion_lattice', 'true'));
-        const wall = await mountLattice(mount, page);
-        const before = await latticeX(wall);
-        const landed = await wall.locator('.lattice-field').evaluate(node => {
-            node.dispatchEvent(new WheelEvent('wheel', { deltaX: 120, bubbles: true, cancelable: true }));
-            return new DOMMatrix(getComputedStyle(node.querySelector('.lattice-world')!).transform).m41;
-        });
-        expect(landed).toBeCloseTo(before - 120, 4);
-    });
 
     test('pressing on the wall stops a gliding wheel where it is', async ({ mount, page }) => {
         const wall = await mountLattice(mount, page);
@@ -219,15 +209,3 @@ test.describe('[bravais] wheel smoothing', () => {
     });
 });
 
-test.describe('[bravais] reduced motion wheel', () => {
-    test('reduced motion lands a wheel notch in one frame', async ({ mount, page }) => {
-        await page.addInitScript(() => localStorage.setItem('reduce_motion_lattice', 'true'));
-        await mountBravais(mount, page);
-        const before = await bravaisY(page);
-        const landed = await page.locator('.bravais-field').evaluate(node => {
-            node.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }));
-            return new DOMMatrix(getComputedStyle(document.querySelector('[data-bravais-half="left"]')!).transform).m42;
-        });
-        expect(landed).toBeCloseTo(before - 100, 3);
-    });
-});

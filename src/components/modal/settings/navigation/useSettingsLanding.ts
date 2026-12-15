@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { openFoldedGroup } from '../kit/FoldedGroup';
-import { KIT_MOTION, useKitReducedMotion } from '../kit/motion';
+import { KIT_MOTION } from '../kit/motion';
 import type { SettingsAnchor } from './settingsAnchorStore';
 
 // src/components/modal/settings/navigation/useSettingsLanding.ts
@@ -38,35 +38,34 @@ const afterOpening = (fold: Element | null | undefined, then: () => void) => {
 const accentOf = (node: HTMLElement) => getComputedStyle(node).getPropertyValue('--st-accent').trim() || 'currentColor';
 
 /** Shows where a landing went: `node` wears the ring `ring` for a moment, then goes back to `rest`. */
-const outline = (node: HTMLElement, ring: string, rest: string, borderRadius: string, reduced: boolean) => {
+const outline = (node: HTMLElement, ring: string, rest: string, borderRadius: string) => {
     node.animate?.([
         { boxShadow: ring, borderRadius },
         { boxShadow: ring, borderRadius, offset: 0.7 },
         { boxShadow: rest, borderRadius },
     ], {
         duration: KIT_MOTION.flash * 1000,
-        // With reduced motion the outline stays its time and goes, without fading.
-        easing: reduced ? 'steps(1, end)' : 'ease-out',
+        easing: 'ease-out',
     });
 };
 
 /** A row fills its card from edge to edge, so its ring is drawn inside it. */
-const outlineRow = (row: HTMLElement, reduced: boolean) => {
+const outlineRow = (row: HTMLElement) => {
     // The outline follows the corners of what it is drawn in: the card's for a row, and its own for
     // a smaller part such as a chip.
     const card = row.matches('.st-row') ? row.closest('.st-card') : null;
     const ring = `inset 0 0 0 2px ${accentOf(row)}`;
-    outline(row, ring, 'inset 0 0 0 2px transparent', getComputedStyle(card ?? row).borderRadius, reduced);
+    outline(row, ring, 'inset 0 0 0 2px transparent', getComputedStyle(card ?? row).borderRadius);
 };
 
 /** A group's card turns its hairline into the ring; a group drawn without a kit card is ringed whole. */
-const outlineGroup = (section: HTMLElement, reduced: boolean) => {
+const outlineGroup = (section: HTMLElement) => {
     const card = section.querySelector<HTMLElement>(':scope > .st-card');
     const node = card ?? section;
     const shadow = getComputedStyle(node).boxShadow;
     const rest = shadow && shadow !== 'none' ? shadow : '0 0 0 2px transparent';
     // 12px is the kit card's corner (rounded-xl).
-    outline(node, `0 0 0 2px ${accentOf(node)}`, rest, card ? getComputedStyle(card).borderRadius : '12px', reduced);
+    outline(node, `0 0 0 2px ${accentOf(node)}`, rest, card ? getComputedStyle(card).borderRadius : '12px');
 };
 
 export const useSettingsLanding = (
@@ -74,23 +73,20 @@ export const useSettingsLanding = (
     containerRef: React.RefObject<HTMLElement | null>,
     anchors: SettingsAnchor[],
     scrollToAnchor: (anchorId: string) => void,
-    /** Jump instead of gliding, when the settings-scroll motion surface is reduced. */
-    reducedMotion: boolean,
 ) => {
     // Keyed on the request's seq: a re-render that merely re-registers the groups must not land again.
     const servedSeqRef = useRef<number | null>(null);
     // The request that is waiting, and since when.
     const waitingRef = useRef({ seq: -1, since: 0 });
-    const reducedOutline = useKitReducedMotion();
 
     /** Scrolls to the group `anchorId` and outlines it; what a click on its tab in the page header does. */
     const landOnGroup = useCallback((anchorId: string) => {
         scrollToAnchor(anchorId);
         const section = containerRef.current?.querySelector<HTMLElement>(`[data-settings-anchor="${anchorId}"]`);
         if (section) {
-            outlineGroup(section, reducedOutline);
+            outlineGroup(section);
         }
-    }, [containerRef, reducedOutline, scrollToAnchor]);
+    }, [containerRef, scrollToAnchor]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -108,8 +104,8 @@ export const useSettingsLanding = (
         if (row) {
             servedSeqRef.current = target.seq;
             afterOpening(row.closest('[data-settings-fold]'), () => {
-                row.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
-                outlineRow(row, reducedOutline);
+                row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                outlineRow(row);
             });
             return;
         }
@@ -125,7 +121,7 @@ export const useSettingsLanding = (
             container.querySelector(`[data-settings-anchor="${groupId}"] > [data-settings-fold]`),
             () => landOnGroup(groupId),
         );
-    }, [anchors, containerRef, landOnGroup, reducedMotion, reducedOutline, target]);
+    }, [anchors, containerRef, landOnGroup, target]);
 
     return landOnGroup;
 };

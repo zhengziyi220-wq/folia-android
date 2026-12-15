@@ -7,7 +7,6 @@ import type { OnlineProviderId } from '../../../types/onlineMusic';
 import { Button, CopyButton, Segmented } from '../../modal/settings/kit';
 import { openOutsideLink } from '../../../utils/system/outsideLink';
 import { copyText } from '../../../utils/system/clipboard';
-import { useKitReducedMotion } from '../../modal/settings/kit/motion';
 import type { LibraryLoginSelfCheckView } from '../../../library/core/account/useLibraryAccount';
 import { retryWaitEndsAt, secondsLeft } from '../../../library/core/account/accountRules';
 import { LOGIN_KIND_TEXTS, loginStepText } from './loginCaseTexts';
@@ -79,7 +78,6 @@ const StepMarks: React.FC<{ marks: StepMark[]; current: number }> = ({ marks, cu
 /** 先倒数、数完变成那个操作的按钮；每过一秒它的底色往前长一格。 */
 const WaitButton: React.FC<{ failure: LoginFailure; action: MessageAction }> = ({ failure, action }) => {
     const { t } = useTranslation();
-    const reduced = useKitReducedMotion();
     const endsAt = retryWaitEndsAt(failure);
     const [now, setNow] = useState(() => Date.now());
     const left = secondsLeft(endsAt, now);
@@ -96,7 +94,7 @@ const WaitButton: React.FC<{ failure: LoginFailure; action: MessageAction }> = (
             <span
                 aria-hidden
                 // 动效关着的时候它一秒跳一格，不滑。
-                className={`absolute inset-y-0 left-0 bg-[var(--st-fill2)] ${reduced ? '' : 'transition-[width] duration-1000 ease-linear'}`}
+                className={`absolute inset-y-0 left-0 bg-[var(--st-fill2)] transition-[width] duration-1000 ease-linear`}
                 style={{ width: `${Math.min(100, ((total - left + 1) / total) * 100)}%` }}
             />
             <span className="relative tabular-nums">{t('login.retryIn', { seconds: left })}</span>
@@ -106,7 +104,6 @@ const WaitButton: React.FC<{ failure: LoginFailure; action: MessageAction }> = (
 
 export const LoginMessage: React.FC<LoginMessageProps> = ({ sceneKey, headline, note, quote, methods, actions, waitFor, details, steps }) => {
     const { t } = useTranslation();
-    const reduced = useKitReducedMotion();
     const [first, ...rest] = actions;
 
     return (
@@ -140,13 +137,13 @@ export const LoginMessage: React.FC<LoginMessageProps> = ({ sceneKey, headline, 
                     ? <WaitButton key={waitFor.at} failure={waitFor} action={first} />
                     : (
                         <Button variant={first.primary ? 'primary' : undefined} onClick={first.onClick} disabled={first.busy || first.disabled}>
-                            {first.busy && <Loader2 size={14} className={reduced ? undefined : 'animate-spin'} />}
+                            {first.busy && <Loader2 size={14} className="animate-spin" />}
                             {first.label}
                         </Button>
                     ))}
                 {rest.map(action => (
                     <Button key={action.label} variant={action.primary ? 'primary' : undefined} onClick={action.onClick} disabled={action.busy || action.disabled}>
-                        {action.busy && <Loader2 size={14} className={reduced ? undefined : 'animate-spin'} />}
+                        {action.busy && <Loader2 size={14} className="animate-spin" />}
                         {action.label}
                     </Button>
                 ))}
@@ -180,14 +177,13 @@ type LoginDetailsProps = {
 
 /** 自检的那一段：还在检查、自检本身出了错，或者结论和代理的提示。 */
 const SelfCheckNote: React.FC<{ view: LibraryLoginSelfCheckView }> = ({ view }) => {
-    const reduced = useKitReducedMotion();
     const lines = view.running ? [] : [view.verdict ?? view.error, view.proxyNote].filter((line): line is string => Boolean(line));
     return (
         <div className="mt-3 text-xs leading-[18px] text-[color:var(--st-t2)]">
             <b className="font-semibold text-[color:var(--st-t1)]">{view.title}</b>
             {view.running ? (
                 <span className="ml-2 inline-flex items-center gap-1 text-[color:var(--st-t3)]">
-                    <Loader2 size={12} className={reduced ? undefined : 'animate-spin'} />
+                    <Loader2 size={12} className="animate-spin" />
                     {view.runningText}
                 </span>
             ) : lines.map(line => <p key={line} className="mt-0.5 [overflow-wrap:anywhere]">{line}</p>)}

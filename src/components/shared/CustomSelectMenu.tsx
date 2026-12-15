@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { List, useListRef, type RowComponentProps } from 'react-window';
-import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 
 // CustomSelectMenu.tsx
 // Renders the viewport-anchored option menu used by CustomSelect.
@@ -99,7 +98,6 @@ type OptionRowProps = {
     value: string;
     activeIndex: number;
     compact: boolean;
-    reducedMotion: boolean;
     isDaylight: boolean;
     accentColor: string;
     textColor: string;
@@ -114,7 +112,7 @@ const optionBackground = (isSelected: boolean, isActive: boolean, isDaylight: bo
     return 'transparent';
 };
 
-const OptionButton: React.FC<Pick<OptionRowProps, 'compact' | 'reducedMotion' | 'isDaylight' | 'accentColor' | 'textColor' | 'onActivate' | 'onSelect'> & {
+const OptionButton: React.FC<Pick<OptionRowProps, 'compact' | 'isDaylight' | 'accentColor' | 'textColor' | 'onActivate' | 'onSelect'> & {
     id: string;
     option: CustomSelectOption;
     index: number;
@@ -123,7 +121,7 @@ const OptionButton: React.FC<Pick<OptionRowProps, 'compact' | 'reducedMotion' | 
     isSelected: boolean;
     isActive: boolean;
     fixedHeight?: number;
-}> = ({ id, option, index, setSize, isSelected, isActive, compact, reducedMotion, isDaylight, accentColor, textColor, fixedHeight, onActivate, onSelect }) => (
+}> = ({ id, option, index, setSize, isSelected, isActive, compact, isDaylight, accentColor, textColor, fixedHeight, onActivate, onSelect }) => (
     <button
         type="button"
         id={id}
@@ -137,7 +135,7 @@ const OptionButton: React.FC<Pick<OptionRowProps, 'compact' | 'reducedMotion' | 
         onClick={() => onSelect(option.value)}
         className={`${compact
             ? 'flex h-[30px] w-full cursor-pointer items-center justify-between rounded-md px-2.5 text-left text-[13px]'
-            : 'w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg text-left cursor-pointer'}${reducedMotion ? '' : ' transition-colors'}`}
+            : 'w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg text-left cursor-pointer'} transition-colors`}
         style={{
             color: textColor,
             backgroundColor: optionBackground(isSelected, isActive, isDaylight, accentColor),
@@ -211,7 +209,6 @@ export const CustomSelectMenu: React.FC<CustomSelectMenuProps> = ({
     const listRef = useListRef(null);
     // react-window has nothing to scroll until after its first commit; it reports its size then.
     const [listReady, setListReady] = useState(false);
-    const reducedMotion = useReducedMotionFor('uiMicroMotion');
 
     const rowProps = useMemo(() => ({
         listboxId,
@@ -219,13 +216,12 @@ export const CustomSelectMenu: React.FC<CustomSelectMenuProps> = ({
         value,
         activeIndex,
         compact,
-        reducedMotion,
         isDaylight,
         accentColor,
         textColor,
         onActivate,
         onSelect,
-    }), [listboxId, options, value, activeIndex, compact, reducedMotion, isDaylight, accentColor, textColor, onActivate, onSelect]);
+    }), [listboxId, options, value, activeIndex, compact, isDaylight, accentColor, textColor, onActivate, onSelect]);
 
     const listHeight = Math.max(
         rowHeight,
@@ -260,10 +256,7 @@ export const CustomSelectMenu: React.FC<CustomSelectMenuProps> = ({
         return () => cancelAnimationFrame(frame);
     }, [activeIndex, followActive, isVirtualized, listRef, listReady, menuRef, options.length]);
 
-    // With reduced motion the menu is simply there and gone.
-    const hidden = reducedMotion
-        ? { opacity: 0 }
-        : { opacity: 0, y: position.placement === 'top' ? 8 : -8, scale: 0.96 };
+    const hidden = { opacity: 0, y: position.placement === 'top' ? 8 : -8, scale: 0.96 };
 
     return (
         <motion.div
@@ -272,7 +265,7 @@ export const CustomSelectMenu: React.FC<CustomSelectMenuProps> = ({
             initial={hidden}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={hidden}
-            transition={{ duration: reducedMotion ? 0 : 0.15, ease: 'easeOut' }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
             className={`fixed z-[200] border overscroll-contain custom-scrollbar ${compact ? 'rounded-[10px]' : 'rounded-xl shadow-xl backdrop-blur-md'}${isVirtualized ? '' : ' overflow-y-auto'}`}
             data-wheel-scroll-region
             role="listbox"
@@ -330,7 +323,6 @@ export const CustomSelectMenu: React.FC<CustomSelectMenuProps> = ({
                             isSelected={option.value === value}
                             isActive={index === activeIndex}
                             compact={compact}
-                            reducedMotion={reducedMotion}
                             isDaylight={isDaylight}
                             accentColor={accentColor}
                             textColor={textColor}

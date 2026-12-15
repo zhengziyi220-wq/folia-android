@@ -176,9 +176,6 @@
 
 .lattice-sections-list button.is-current { color: var(--text-accent, var(--lattice-poster-ink)); }
 
-:root[data-reduce-motion~='lattice'] .lattice-heading::after,
-:root[data-reduce-motion~='lattice'] .lattice-sections-pill svg { transition: none; }
-
 @media (max-width: 640px) {
     .lattice-back.lattice-sections-pill {
         left: 112px;

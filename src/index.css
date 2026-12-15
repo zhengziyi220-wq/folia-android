@@ -56,17 +56,6 @@ body:lang(vi) {
   font-family: 'Inter', "Segoe UI", system-ui, var(--font-cjk-sans), sans-serif;
 }
 
-/* 播放页空闲时隐藏鼠标指针。挂点在播放页的视觉层容器上，弹窗和浮动控件都在它外面，
-   不会被波及，所以不需要 !important。
-   后代选择器压得住 Tailwind 的 cursor-* 靠的不是特异性，而是这条规则**不在任何
-   @layer 里**：Tailwind v4 的工具类全在 @layer utilities 中，无层规则整体优先于有层
-   规则，与特异性无关（作用域内有 18 处 disabled:cursor-not-allowed，特异性比这条高）。
-   别把它挪进 @layer 或改写成 @utility，那会让这些元素在指针隐藏时露出光标。 */
-.cursor-auto-hidden,
-.cursor-auto-hidden * {
-  cursor: none;
-}
-
 /* The same layer, when the visualizer is put back in it after the entrance of a collection's
    page that was opened from the wall (拼贴): it comes up in a fade and not in one frame, whatever
    is over it by then. Opacity alone, of the layer. When the class is set is wallLayer.ts's
@@ -209,14 +198,6 @@ html[data-click-through='active'] body .click-through-interactive * {
   animation: remote-progress-transition-glow 2.4s ease-in-out infinite;
 }
 
-/* 降级状态由 useMotionSettingsStore 同步到 <html data-reduce-motion>，不再直接跟随系统偏好。
-   见 stores/useMotionSettingsStore.ts。 */
-:root[data-reduce-motion~='uiMicroMotion'] .remote-progress-transition-glow {
-  animation: none;
-  opacity: 0.85;
-  box-shadow: 0 0 6px 0 var(--transition-glow-color);
-}
-
 /* Grid 顶部标题的面板开关：用户第一次进入 grid 视图时，让开关自己呼吸几下并把
    "展开"文案短暂推出来，把"标题可以点开左侧面板"这件事主动说一次。
    两段动画都有固定的结束时间，跑完自动还原成 hover 控制的静止态，不需要计时器。 */
@@ -257,17 +238,6 @@ html[data-click-through='active'] body .click-through-interactive * {
   animation: grid-panel-toggle-hint-label 4.2s ease-in-out 1;
 }
 
-/* 关掉动画的用户改为静态展示文案，仍然拿得到这条提示。 */
-:root[data-reduce-motion~='uiMicroMotion'] .grid-panel-toggle-hint {
-  animation: none;
-}
-
-:root[data-reduce-motion~='uiMicroMotion'] .grid-panel-toggle-hint-label {
-  animation: none;
-  max-width: 5rem;
-  opacity: 1;
-}
-
 /* 思索：自动进入下一章的读条。走 CSS 而不是 React state：它每帧都在变，
    进 state 等于让整个教程层按帧重渲染，正是 frontend-runtime-guardrails 要挡的形状。
    时长由内联的 animation-duration 给，因为它是 DSL 里的一个常量。 */
@@ -298,10 +268,6 @@ html[data-click-through='active'] body .click-through-interactive * {
     animation: ponder-skeleton-in var(--pd-dur-enter) var(--pd-ease-arrive) both;
 }
 
-:root[data-reduce-motion~='uiMicroMotion'] .ponder-skeleton-in {
-    animation: none;
-}
-
 /* 探索页：“换一批”时旧内容留在原地等新的，呼吸般地一明一暗表示正在读。
    其余的移动都在 src/components/app/home/explore/exploreMotion.ts。 */
 @keyframes explore-waiting {
@@ -311,11 +277,6 @@ html[data-click-through='active'] body .click-through-interactive * {
 
 .explore-waiting > * {
     animation: explore-waiting 900ms ease-in-out 300ms infinite alternate;
-}
-
-:root[data-reduce-motion~='uiMicroMotion'] .explore-waiting > *,
-:root[data-reduce-motion~='uiMicroMotion'] [data-explore-ghost] .animate-pulse {
-    animation: none;
 }
 
 /* 探索页：指针指着一个条目时，它的图片朝指针倾斜，一道高光跟着指针走。
@@ -404,12 +365,6 @@ html[data-click-through='active'] body .click-through-interactive * {
 .explore-levels i:nth-child(2) { transform: scaleY(calc(0.25 + var(--ex-mid, 0.3) * 0.75)); }
 .explore-levels i:nth-child(3) { transform: scaleY(calc(0.25 + var(--ex-high, 0.05) * 0.75)); }
 
-:root[data-reduce-motion~='uiMicroMotion'] .explore-record,
-:root[data-reduce-motion~='uiMicroMotion'] .explore-float,
-:root[data-reduce-motion~='uiMicroMotion'] .explore-levels i {
-    transition: none;
-}
-
 /* 收藏星星：按下就是新状态，弹一下表示“记下了”。向平台发的请求在后台走，不让人等。 */
 @keyframes star-pop {
     0% { transform: scale(0.55); }
@@ -419,10 +374,6 @@ html[data-click-through='active'] body .click-through-interactive * {
 
 .star-pop {
     animation: star-pop 340ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
-}
-
-:root[data-reduce-motion~='uiMicroMotion'] .star-pop {
-    animation: none;
 }
 
 /* “定位正在播放的歌”按钮：按下时一圈光从按钮上散开，准星转一下落定，表示“去找了”。
@@ -447,18 +398,4 @@ html[data-click-through='active'] body .click-through-interactive * {
 
 .locate-seeking {
     animation: locate-ring 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
-}
-
-:root[data-reduce-motion~='uiMicroMotion'] .locate-ring {
-    display: none;
-}
-
-:root[data-reduce-motion~='uiMicroMotion'] .locate-mark {
-    animation: none;
-}
-
-/* 不动的时候留一圈静止的光，仍然看得出还在找。 */
-:root[data-reduce-motion~='uiMicroMotion'] .locate-seeking {
-    animation: none;
-    opacity: 0.9;
 }

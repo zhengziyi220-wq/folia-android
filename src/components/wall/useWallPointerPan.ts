@@ -8,7 +8,7 @@ import { createWallWheelClassifier, stepWallWheel, wallWheelDelta, WALL_PAN_INER
 
 // Drag and wheel panning. Camera writes bypass React state; only the cull bounds are published.
 // 鼠标滚轮平滑、触控板直接跟手（判别与参数见 wallPanMotion.ts）。平滑滚动占用共享的 animationRef，
-// 所以 panTo / bravais 的补间、按下拖动、键盘输入一开始就会把它停在原地；降低动效时滚轮也一帧到位。
+// 所以 panTo / bravais 的补间、按下拖动、键盘输入一开始就会把它停在原地。
 
 const DRAG_THRESHOLD_PX = 7;
 const CULL_EDGE_MARGIN_PX = 180;
@@ -22,7 +22,6 @@ type WallPointerPanOptions = {
     animationRef: MutableRefObject<{ stop: () => void } | null>;
     stopPan: () => void;
     containerRef: RefObject<HTMLDivElement | null>;
-    reducedMotion: boolean | null;
     overscan: number;
     bounds: Bounds;
     cameraRef: MutableRefObject<LatticeCamera>;
@@ -31,7 +30,7 @@ type WallPointerPanOptions = {
 };
 
 export const useWallPointerPan = ({
-    applyCamera, animationRef, stopPan, containerRef, reducedMotion, overscan,
+    applyCamera, animationRef, stopPan, containerRef, overscan,
     bounds, cameraRef, getWorldBounds, viewportRef,
 }: WallPointerPanOptions) => {
     const boundsRef = useRef(bounds);
@@ -107,7 +106,7 @@ export const useWallPointerPan = ({
         if (!pointer || pointer.id !== event.pointerId) return;
         pointerRef.current = null;
         if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-        if (!pointer.dragged || reducedMotion || event.timeStamp - pointer.last.time > WALL_PAN_INERTIA.staleReleaseMs) return;
+        if (!pointer.dragged || event.timeStamp - pointer.last.time > WALL_PAN_INERTIA.staleReleaseMs) return;
         const speed = Math.hypot(pointer.vx, pointer.vy);
         if (speed < WALL_PAN_INERTIA.minSpeed) return;
         const from = cameraRef.current;
@@ -117,7 +116,7 @@ export const useWallPointerPan = ({
             restDelta: WALL_PAN_INERTIA.restDelta,
             onUpdate: distance => updateCamera(from.x + distance * pointer.vx / speed, from.y + distance * pointer.vy / speed),
         });
-    }, [animationRef, cameraRef, reducedMotion, updateCamera]);
+    }, [animationRef, cameraRef, updateCamera]);
 
     const onPointerCancel = useCallback((event: PointerEvent<HTMLDivElement>) => {
         if (pointerRef.current?.id !== event.pointerId) return;
@@ -216,7 +215,7 @@ export const useWallPointerPan = ({
             const source = classify(event);
             const { dx, dy } = wallWheelDelta(event, viewportRef.current.height);
             let wheel = wheelRef.current;
-            if (source === 'trackpad' || reducedMotion) {
+            if (source === 'trackpad') {
                 // 直接跟手：把还没走完的平滑位移一并补上，当帧到位（滚动总量与输入一致）。
                 const carry = wheel && animationRef.current === wheel.handle ? wheel.pending : { x: 0, y: 0 };
                 const from = cameraRef.current;
@@ -266,7 +265,7 @@ export const useWallPointerPan = ({
             cancel();
             stopWheel();
         };
-    }, [animationRef, cameraRef, containerRef, interrupt, reducedMotion, stopPan, updateCamera, viewportRef]);
+    }, [animationRef, cameraRef, containerRef, interrupt, stopPan, updateCamera, viewportRef]);
 
     return { didDragRef, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onClickCapture };
 };

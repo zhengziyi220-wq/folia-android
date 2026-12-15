@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSettingsKitTheme } from './kitTheme';
-import { KIT_MOTION, kitTransition, useKitReducedMotion } from './motion';
+import { KIT_MOTION, kitTransition } from './motion';
 import { POPOVER_GUTTER, placePopover, type PopoverPlace } from './popoverPlace';
 
 // src/components/modal/settings/kit/Tooltip.tsx
@@ -25,7 +25,6 @@ type TooltipProps = {
 
 export const Tooltip: React.FC<TooltipProps> = ({ text, className, children }) => {
     const { isDaylight } = useSettingsKitTheme();
-    const reduced = useKitReducedMotion();
     const anchorRef = useRef<HTMLSpanElement>(null);
     const labelRef = useRef<HTMLSpanElement>(null);
     const timerRef = useRef<number | undefined>(undefined);
@@ -110,7 +109,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ text, className, children }) =
                             // It comes the last few pixels from the part's side.
                             animate={place ? { opacity: 1, y: [place.side === 'over' ? 4 : -4, 0] } : { opacity: 0 }}
                             exit={{ opacity: 0 }}
-                            transition={kitTransition('fast', reduced)}
+                            transition={kitTransition('fast')}
                             className="pointer-events-none fixed z-[210] rounded-md px-2 py-1 text-xs leading-[18px] shadow-[0_6px_18px_rgba(0,0,0,0.3)] [overflow-wrap:anywhere]"
                             style={{
                                 left: place?.left ?? 0,

@@ -18,9 +18,9 @@ import { resolveSmartBeatSettings, type SmartBeatPatch } from '../services/beatF
 // auto-switch value can also flip "prefer custom theme" — a setting that is not in the config at
 // all and would otherwise change with no warning.
 
-export type ImportGroup = 'theme' | 'visualizer' | 'fonts' | 'background' | 'songTheme' | 'trackCard' | 'libraryWall';
+export type ImportGroup = 'theme' | 'visualizer' | 'fonts' | 'background' | 'songTheme' | 'libraryWall';
 
-export const IMPORT_GROUPS: ImportGroup[] = ['theme', 'visualizer', 'fonts', 'background', 'songTheme', 'trackCard', 'libraryWall'];
+export const IMPORT_GROUPS: ImportGroup[] = ['theme', 'visualizer', 'fonts', 'background', 'songTheme', 'libraryWall'];
 
 export interface ImportChange {
     group: ImportGroup;
@@ -136,17 +136,8 @@ const FIELD_GROUPS: Record<string, ImportGroup> = {
     themeGenerationSource: 'songTheme',
     followSystemTheme: 'theme',
 
-    // Its own group rather than folded into visualizer: the card is chrome around the picture, not
-    // part of it, and the three rows are read together — someone taking a configuration for its
-    // colours has a reason to leave the card alone, and a reason to take all three of it at once.
-    stageTrackPillMode: 'trackCard',
-    stageTrackPillTimeoutSec: 'trackCard',
-    stageTrackPillOnHome: 'trackCard',
-    stageTrackPillPosition: 'trackCard',
-    stageTrackPillInObs: 'trackCard',
-
     // The bravais wall's collection stack edges. Its own group: it styles the library wall, not the
-    // picture or the card, and someone taking a look for its colours has a reason to leave it alone.
+    // picture, and someone taking a look for its colours has a reason to leave it alone.
     libraryWallStackEdges: 'libraryWall',
     // The info strip's material and the picture behind the wall: same group, same reason.
     libraryWallSeamClear: 'libraryWall',
@@ -154,13 +145,6 @@ const FIELD_GROUPS: Record<string, ImportGroup> = {
     libraryWallBackdropLyrics: 'libraryWall',
     libraryWallBackdropBlur: 'libraryWall',
     libraryWallSeamDirection: 'libraryWall',
-    // Numbering only the playing song styles the tiles of both walls (queue collage and bravais): the
-    // library wall group is where the other tile looks are.
-    latticeBadgeCurrentOnly: 'libraryWall',
-
-    // The frosted bar behind the player page's titlebar. Under visualizer with the other player-page
-    // switch that travels (hidePlayerTranslationSubtitle): it is part of how the playing screen looks.
-    playerHeaderBlur: 'visualizer',
 };
 
 // Fields the import applies only when the incoming value is truthy, so an incoming null means "the
@@ -201,9 +185,6 @@ const TRUTHY_GUARDED_FIELDS = new Set([
     'latentBackgroundTuning',
     'soraBackgroundTuning',
     'urlBackgroundSelectedId',
-    // applyImportedConfig only applies the card's mode for the three known values, all truthy
-    // strings, so an absent one is skipped there the same as here.
-    'stageTrackPillMode',
     // applyImportedConfig only applies a known info strip preset, all of which are truthy strings.
     'libraryWallSeamStyle',
     // Likewise a known info strip direction (auto / auto-reverse / vertical / horizontal).

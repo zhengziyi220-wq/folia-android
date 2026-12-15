@@ -12,7 +12,6 @@ import { BRAVAIS_NARROW_SEAM_VIEWPORT, homeGroupTab, selectOnlinePage } from './
 // - 在线组里换页（歌单 → 专辑，点缝里的二级切换）：信息条是同一条（resolveSeamContentIdentity 给在线组的页同一个身份），
 //   整条不翻，只有里面的按钮自己过渡；
 // - 「⋯」菜单：弹出时从缩小、透明开始，收起时放完动画才卸载，Esc 后焦点回到「⋯」；
-// - 降低动态效果（reduce_motion_lattice）：换层与中段都走 fade-out → fade-in，不出现翻转；菜单只淡入、不缩放。
 // 过渡很短，轮询抓不稳：在页面里用 MutationObserver 记下标记的每一次变化，再断言顺序。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
@@ -151,46 +150,4 @@ test.describe('[bravais-only] seam motion', () => {
         await expect(more).toHaveAttribute('aria-expanded', 'false');
     });
 
-    test('with reduced motion the seam fades instead of flipping, and the menu only fades', async ({ mount, page }) => {
-        await page.addInitScript(() => localStorage.setItem('reduce_motion_lattice', 'true'));
-        await mountBravais(mount, page);
-        await recordFlips(page, { content: '.bravais-seam-content', middle: '[data-bravais-home-body]' });
-        // 在线组里换页不动整条信息条；换组才淡出淡入。
-        await selectOnlinePage(page, 'albums');
-        await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:albums');
-        await settled(page);
-        await seamStill(page);
-        expect((await flipLog(page)).content).toEqual(['still']);
-        await homeGroupTab(page, 'local').click();
-        await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:local');
-        await seamStill(page);
-        let log = await flipLog(page);
-        expect(log.content).toEqual(['still', 'fade-out', 'fade-in', 'still']);
-        expect(log.middle).toEqual(['still']);
-        await settled(page);
-        await selectOnlinePage(page, 'playlist');
-        await settled(page);
-        await seamStill(page);
-
-        await recordFlips(page, { content: '.bravais-seam-content' });
-        await openOwnedPlaylist(page);
-        await seamStill(page);
-        log = await flipLog(page);
-        expect(log.content).toEqual(['still', 'fade-out', 'fade-in', 'still']);
-        // 没有任何绕轴翻转的动画留下。
-        expect(await page.evaluate(() => document.getAnimations().some(animation => (
-            ((animation.effect as KeyframeEffect | null)?.getKeyframes() ?? []).some(frame => /rotate[XY]/.test(String(frame.transform ?? '')))
-            && (animation.effect as KeyframeEffect).target instanceof Element
-            && ((animation.effect as KeyframeEffect).target as Element).closest('[data-bravais-seam]') !== null
-        )))).toBe(false);
-
-        // 集合层的「⋯ 更多」：只淡入，不缩放、不位移。
-        await watchMenu(page);
-        await seam(page).locator('.bravais-seam-actions [data-bravais-seam-action="more"]').click();
-        await expect(seam(page).locator('[data-bravais-seam-menu]')).toBeVisible();
-        await expect.poll(async () => (await menuFrames(page)).length).toBeGreaterThan(3);
-        const frames = await menuFrames(page);
-        expect(frames[0].opacity).toBeLessThan(1);
-        expect(frames.every(frame => frame.transform === 'none')).toBe(true);
-    });
 });

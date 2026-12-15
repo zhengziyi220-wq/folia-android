@@ -21,7 +21,6 @@ interface ScrollSpyOptions {
     anchors: SettingsAnchor[];
     enabled: boolean;
     /** Jump instead of animating, when the settings-scroll motion surface is reduced. */
-    reducedMotion: boolean;
 }
 
 interface ScrollSpyResult {
@@ -39,7 +38,7 @@ interface ScrollSpyResult {
  * those goes stale and wins the comparison forever. Only the resulting id — a single string,
  * compared before it is written — reaches React state.
  */
-export const useSettingsScrollSpy = ({ containerRef, anchors, enabled, reducedMotion }: ScrollSpyOptions): ScrollSpyResult => {
+export const useSettingsScrollSpy = ({ containerRef, anchors, enabled }: ScrollSpyOptions): ScrollSpyResult => {
     const [activeAnchorId, setActiveAnchorId] = useState<string | null>(null);
     const lockRef = useRef<{ target: string; until: number } | null>(null);
     const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -172,9 +171,9 @@ export const useSettingsScrollSpy = ({ containerRef, anchors, enabled, reducedMo
 
         container.scrollTo({
             top: Math.max(0, offset - SCROLL_TOP_PADDING),
-            behavior: reducedMotion ? 'auto' : 'smooth',
+            behavior: 'smooth',
         });
-    }, [containerRef, reducedMotion, applyActiveId]);
+    }, [containerRef, applyActiveId]);
 
     useEffect(() => () => {
         if (lockTimerRef.current) {

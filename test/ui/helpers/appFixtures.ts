@@ -1,6 +1,5 @@
 import { type Page } from '@playwright/test';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../../helpers/appState';
-import { MOTION_SURFACE_IDS } from '../../../src/stores/useMotionSettingsStore';
 
 // test/ui/helpers/appFixtures.ts
 // The mocked KuGou / Navidrome / local-library world the UI specs boot the app into. KuGou is the online
@@ -210,7 +209,6 @@ export async function installBaseState(
     localImportFixture?: typeof localImportFixture;
     appVersion: string;
     guideVersionStorageKey: string;
-    motionSurfaces: string[];
     preserveNativeMediaQueries: boolean;
   }) => {
     const createMatchMediaResult = (query: string) => ({
@@ -244,12 +242,7 @@ export async function installBaseState(
     localStorage.setItem('folia_app_language', 'en');
     localStorage.setItem('default_theme_daylight', 'true');
     localStorage.setItem('static_mode', 'true');
-    // 动效不再跟随系统偏好（issue #370），所以 emulateMedia({ reducedMotion: 'reduce' }) 自己
-    // 已经冻结不了任何东西了。截图基线要的是静止画面，得把每个动效面显式降级 —— 清单直接取自
-    // MOTION_SURFACE_IDS，新增一面（例如歌单展开转场）不必再回来改这里。
-    for (const surface of payload.motionSurfaces) {
-      localStorage.setItem(`reduce_motion_${surface}`, 'true');
-    }
+    // 降低动态效果设置已删：动效恒为完整，截图静止靠 static_mode。
     localStorage.setItem('last_app_view', 'home');
     localStorage.setItem('last_home_view_tab', 'playlist');
     // 必须写当前版本：写死旧版本会让用户指引弹窗自动弹出并盖住整页，后续点击全部被拦截
@@ -439,7 +432,6 @@ export async function installBaseState(
     localImportFixture: options.localImportFixture,
     appVersion: APP_VERSION,
     guideVersionStorageKey: GUIDE_VERSION_STORAGE_KEY,
-    motionSurfaces: [...MOTION_SURFACE_IDS],
     preserveNativeMediaQueries: options.preserveNativeMediaQueries ?? false,
   });
 }

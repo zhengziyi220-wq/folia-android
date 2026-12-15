@@ -14,12 +14,6 @@ export const OVERLAY_TRANSITION = {
     ease: [0.22, 1, 0.36, 1] as const,
 };
 
-/** 关了微动效时留的那一份：只淡入淡出，不做位移和缩放。 */
-export const OVERLAY_CALM_TRANSITION = {
-    duration: 0.12,
-    ease: 'linear' as const,
-};
-
 export const overlayBackdropMotion = {
     initial: { opacity: 0 },
     animate: { opacity: 1 },
@@ -31,17 +25,3 @@ export const overlayPanelMotion = {
     animate: { opacity: 1, y: 0, scale: 1 },
     exit: { opacity: 0, y: 12, scale: 0.99 },
 };
-
-/** 微动效关掉时，内容层退化成纯淡入淡出。 */
-export const overlayPanelCalmMotion = {
-    initial: { opacity: 0 },
-    animate: { opacity: 1 },
-    exit: { opacity: 0 },
-};
-
-/** 按当前微动效设置挑一组内容层动画。 */
-export const overlayPanelMotionFor = (calm: boolean) => (
-    calm
-        ? { ...overlayPanelCalmMotion, transition: OVERLAY_CALM_TRANSITION }
-        : { ...overlayPanelMotion, transition: OVERLAY_TRANSITION }
-);

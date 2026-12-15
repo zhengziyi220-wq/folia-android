@@ -9,7 +9,6 @@ import AddToPlaylistHost from './components/app/AddToPlaylistHost';
 import { SongNotePinHost } from './components/song-notes/SongNoteProgress';
 import { useCommandPalette } from './components/command-palette/useCommandPalette';
 import { useCommandPaletteContext } from './hooks/useCommandPaletteContext';
-import { useReducedMotionFor } from './hooks/useReducedMotionFor';
 import AppShell from './components/app/AppShell';
 import Home from './components/app/Home';
 import PlayerPanel from './components/app/PlayerPanel';
@@ -49,7 +48,6 @@ import { useWallHandoffDirector } from './components/app/presentation/wallHandof
 import WallToolsDockHost from './components/wall/WallToolsDock';
 import { buildPlayerViewFlags } from './components/app/presentation/buildPlayerViewFlags';
 import { buildVisualizerTheme } from './components/app/presentation/buildVisualizerTheme';
-import { AutoLyricSegmentationHost } from './components/app/playback/AutoLyricSegmentationHost';
 import { createCoverUrlResolver } from './components/app/playback/createCoverUrlResolver';
 import { getSizedCoverUrl } from './utils/coverUrl';
 import { prewarmCoverImage } from './utils/coverPrewarm';
@@ -62,10 +60,6 @@ import { createOnlineRecoveryController } from './components/app/playback/restor
 import { notePreviewPlaying } from './components/app/playback/source/previewNotice';
 import { persistPlaybackCache } from './components/app/playback/persistPlaybackCache';
 import { useAppOverlaysModel } from './components/app/overlays/useAppOverlaysModel';
-import { resolveNextUpTrack } from './components/app/overlays/now-playing-toast/resolveNextUpTrack';
-import { shouldShowNowPlayingToast } from './components/app/overlays/now-playing-toast/nowPlayingToastVisibility';
-import { TrackEndCountdownHost } from './components/app/overlays/now-playing-toast/TrackEndCountdownHost';
-import { isWallLibrarySuite, useActiveLibrarySuiteId } from './library/app/librarySuiteChoice';
 import {
     createSearchAlbumCollection,
     createSearchArtistCollection,
@@ -81,7 +75,6 @@ import type { MediaId } from './types/onlineMusic';
 import { resolveSongCatalogRef } from './services/onlineMusic/catalogRefs';
 import { omni } from './services/onlineMusic/omni';
 import { consumeProgrammaticPause, playbackFade } from './services/playbackFade';
-import { getSongAlbumLabel, getSongArtistLabel, getSongCoverUrl } from './services/onlineMusic/songMetadata';
 import { isNavidromeEnabled } from './services/navidromeService';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import { noteLibraryStep } from './nativeBridge/api/libraryTrace.js';
@@ -111,9 +104,7 @@ import { isHifiRoute, useHifiTrackStore } from './services/hifi/hifiPlayback';
 import { useStemMixer } from './services/stemMixer/useStemMixer';
 import { hifiEngine } from './services/hifi/hifiEngine';
 import { selectHifiEngineConfig, useHifiSettingsStore } from './stores/useHifiSettingsStore';
-import { useElectronDisplaySleepBlocker } from './hooks/useElectronDisplaySleepBlocker';
-import { useBackgroundLyricHold } from './components/app/backgroundThrottling/useBackgroundLyricHold';
-import { readLiveLyricTime, useBackgroundLyricHoldStore } from './components/app/backgroundThrottling/backgroundLyricHoldStore';
+import { readLiveLyricTime, useLyricHoldStore } from './components/app/lyricHold/lyricHoldStore';
 import { useSleepTimer } from './hooks/useSleepTimer';
 import { useProviderNotices } from './components/app/useProviderNotices';
 import { useLocalLibraryAutoScan } from './hooks/useLocalLibraryAutoScan';
@@ -122,7 +113,6 @@ import { useElectronWindowPlaybackHandoff } from './components/app/playback/rest
 import { useMediaSessionBridge } from './hooks/useMediaSessionBridge';
 import { usePlayerChromeAutoHide } from './hooks/usePlayerChromeAutoHide';
 import { useMacWallpaperHitRegions } from './hooks/useMacWallpaperHitRegions';
-import { useIdleCursorHide } from './hooks/useIdleCursorHide';
 import { usePlaybackAudioBridge } from './components/app/playback/bridges/usePlaybackAudioBridge';
 import { useTranscodeFallback } from './hooks/useTranscodeFallback';
 import { useAutomixDecks, type AutomixDeckId } from './services/automix/useAutomixDecks';
@@ -150,7 +140,7 @@ import { useOnlineSongMetadataHydration } from './hooks/useOnlineSongMetadataHyd
 import { isLibrarySearchCollection, resolveCommandPaletteSearchSource, resolveSearchSource, type SearchCollectionResult, useSearchNavigationStore } from './stores/useSearchNavigationStore';
 import { useOnlineProviderAccountStore } from './stores/useOnlineProviderAccountStore';
 import { useShallow } from 'zustand/react/shallow';
-import { clampMediaVolume, describePlaybackSource, toSafeRemoteUrl } from './utils/appPlaybackHelpers';
+import { clampMediaVolume, describePlaybackSource } from './utils/appPlaybackHelpers';
 import { shownLoopMode } from './utils/loopMode';
 import { noteOnlinePlaybackOutcome } from './utils/onlinePlaybackDiagnostics';
 import { hasLoopedToStart } from './services/playedTrackCache';
@@ -172,7 +162,6 @@ import { selectThemeSettingsSnapshot, useThemeSettingsStore } from './stores/use
 import { useAutomixSettingsStore } from './stores/useAutomixSettingsStore';
 import { selectDesktopSettingsSnapshot, useDesktopSettingsStore } from './stores/useDesktopSettingsStore';
 import { selectSleepTimerSnapshot, useSleepTimerStore } from './stores/useSleepTimerStore';
-import { selectStageSettingsSnapshot, useStageSettingsStore } from './stores/useStageSettingsStore';
 import { selectAudioSettingsSnapshot, useAudioSettingsStore } from './stores/useAudioSettingsStore';
 import { useSettingsModalStore } from './stores/useSettingsModalStore';
 import { audioBands, audioPower, bass, currentTime, lowMid, lyricCurrentTime, mid, spectrum, treble, vocal } from './stores/motionSignals';
@@ -195,7 +184,6 @@ import { usePlaybackRuntimeRefs } from './components/app/playback/usePlaybackRun
 import { useElectronWindowChrome } from './hooks/useElectronWindowChrome';
 import { runTransportButtonAction, useTransportCommandRefs } from './components/app/playback/bridges/useTransportCommandRefs';
 import { useAccountReads } from './hooks/useAccountReads';
-import { useAudioOutputDevice } from './hooks/useAudioOutputDevice';
 import { useThemeQuickEditorContext } from './hooks/useThemeQuickEditorContext';
 import { usePlayerBottomBarOffset } from './hooks/usePlayerBottomBarOffset';
 import { usePlayerBottomBarPositioningEntry } from './hooks/usePlayerBottomBarPositioningEntry';
@@ -205,7 +193,6 @@ import { useFoliumHostActions } from './mods/runtime/hostActions';
 import { useFoliumAnimationIntensity } from './mods/runtime/visualizer/hostAnimationIntensity';
 import { refreshPrefetchAfterQueueEdit } from './services/prefetchService';
 import { FoliumStageLayerSlot } from './mods/folium/registries/stageLayers';
-import { runsOnWindows } from './utils/platform';
 import { useNativeBackButton } from './hooks/useNativeBackButton';
 import { useNativeMediaActions } from './hooks/useNativeMediaActions';
 import { useColorOsLyricFeed } from './hooks/useColorOsLyricFeed';
@@ -441,15 +428,10 @@ export default function App() {
         handleToggleLoopMode,
     } = useAudioSettingsStore(useShallow(selectAudioSettingsSnapshot));
     const {
-        preventDisplaySleepDuringPlayback,
         wallpaperMode,
     } = useDesktopSettingsStore(useShallow(selectDesktopSettingsSnapshot));
     // macOS wallpaper mode: click catchers over the controls, so Stage Manager ignores those clicks.
     useMacWallpaperHitRegions(wallpaperMode);
-    const {
-        stageTrackPillMode,
-        stageTrackPillOnHome,
-    } = useStageSettingsStore(useShallow(selectStageSettingsSnapshot));
     const {
         sleepTimerEnabled,
         sleepTimerHours,
@@ -468,9 +450,6 @@ export default function App() {
         enablePlayerPageNativeBlur,
         autoHidePlayerChrome,
         handleToggleAutoHidePlayerChrome,
-        autoHideCursorWithPlayerChrome,
-        hideCursorWhenIdle,
-        alwaysShowMainWindowTitlebar,
         hideFullscreenButton,
         handleToggleTransparentPlayerBackground,
     } = usePlayerChromeSettingsStore(useShallow(selectPlayerChromeSettingsSnapshot));
@@ -506,13 +485,8 @@ export default function App() {
         handleSetVisualizerMode,
     } = useVisualizerSettingsStore(useShallow(selectVisualizerSettingsSnapshot));
 
-    useElectronDisplaySleepBlocker(
-        preventDisplaySleepDuringPlayback,
-        playerState === PlayerState.PLAYING,
-    );
-    useBackgroundLyricHold();
     // The app.overlay mod layers read the same lyric clock and line the hold keeps still: paused with it.
-    const backgroundLyricHeld = useBackgroundLyricHoldStore(state => state.held);
+    const lyricHeld = useLyricHoldStore(state => state.held);
 
     const visualizerTunings = useVisualizerTunings();
 
@@ -607,12 +581,6 @@ export default function App() {
             audioRef.current.muted = isMuted;
         }
     }, [isMuted]);
-
-    const { handleAudioOutputDeviceChange } = useAudioOutputDevice({
-        audioRef,
-        audioContextRef,
-        gainNodeRef,
-    });
 
     const handlePreviewVolume = useCallback((val: number) => {
         pendingVolumePreviewRef.current = val;
@@ -744,7 +712,6 @@ export default function App() {
         popCollectionTo,
         backCollection,
     } = useAppNavigation();
-    const reduceLatticeMotion = useReducedMotionFor('lattice');
     const visualizerAroundWall = useVisualizerAroundWall();
 
     usePlayerBottomBarOffset(playerBottomBarOffset);
@@ -1224,86 +1191,6 @@ export default function App() {
     // Restores the displayed song's offset and resets its read-head, unless a blend handed it over.
     const incomingLyricTimelineOffsetMs = useLyricReadHead(globalLyricTimelineOffsetMs);
 
-    /**
-     * The now playing card is allowed on screen right now.
-     *
-     * One definition for two readers - the overlay model, which mounts the card, and the track-end
-     * countdown below, which is only worth running while something can show its result. The lyrics
-     * player and Lattice pages always allow it; the home page is opt-in, and that opt-in is the
-     * whole rule: how the app arrived at the home page does not enter into it, so a cold start that
-     * lands there and a walk back from another page behave the same.
-     */
-    const activeLibrarySuiteId = useActiveLibrarySuiteId();
-    const stageTrackPillOnScreen = shouldShowNowPlayingToast({
-        mode: stageTrackPillMode,
-        view: currentView,
-        showOnHome: stageTrackPillOnHome,
-        // bravais 的墙与 Lattice 同类：卡片在墙上常在，不看「在首页显示」（2026-10-10）。
-        homeIsWall: isWallLibrarySuite(activeLibrarySuiteId),
-    });
-
-    /**
-     * Open the right-hand panel on its song card - what clicking the now playing card does once you
-     * are already on the lyrics page. Same two calls the command palette's "Panel: cover" makes, so
-     * the card and the command land in the same place.
-     */
-    const openSongCardPanel = useCallback(() => {
-        setPanelTab('cover');
-        setIsPanelOpen(true);
-    }, []);
-
-    /**
-     * The queue track a plain track-end would advance to, or null when nothing resolvable.
-     * Mirrors handleNextTrack's index rules so the preview is always the track that will actually play.
-     */
-    const nextUpTrack = useMemo(() => resolveNextUpTrack({
-        playQueue,
-        song: currentSong,
-        loopMode: effectiveLoopMode,
-        isFmMode,
-        isStageActive: isNowPlayingStageActive,
-        fallbackToQueueHead: true,
-    }), [playQueue, currentSong, effectiveLoopMode, isFmMode, isNowPlayingStageActive]);
-
-    /**
-     * The track a running blend is bringing in: the queue successor of the DISPLAYED song.
-     * The displayed picture is frozen on the outgoing track for the whole blend, while currentSong
-     * advances asynchronously at the arm — reading the successor of the displayed song is correct
-     * from the first frame and stays correct until settle. No queue-head fallback here: mid-blend a
-     * song missing from the queue means the queue moved under the blend, and guessing would announce
-     * a track that is not arriving.
-     */
-    const blendNextUpTrack = useMemo(() => (isShowingTail ? resolveNextUpTrack({
-        playQueue,
-        song: displaySong,
-        loopMode: effectiveLoopMode,
-        isFmMode,
-        isStageActive: isNowPlayingStageActive,
-    }) : null), [isShowingTail, displaySong, playQueue, effectiveLoopMode, isFmMode, isNowPlayingStageActive]);
-
-    /**
-     * The track the card shows while announcing a switch.
-     * During a blend the arriving track comes from the queue successor of the displayed
-     * (outgoing) song — never from currentSong, which lags the arm by a few async frames and
-     * briefly made the card announce the OUTGOING song as "next".
-     */
-    const stageNextUpTrack = isShowingTail ? blendNextUpTrack : nextUpTrack;
-    const stageNextUp = useMemo(() => {
-        if (stageTrackPillMode === 'never' || !stageNextUpTrack) return null;
-        return {
-            title: stageNextUpTrack.name || '',
-            artist: getSongArtistLabel(stageNextUpTrack) || null,
-            // Same sanitising every other cover in the app goes through (see createCoverUrlResolver):
-            // upgrades the http: covers netease/kugou still hand out - blocked as mixed content in the
-            // packaged window - and keeps only the first of a comma-joined multi-value.
-            coverUrl: toSafeRemoteUrl(getSongCoverUrl(stageNextUpTrack)) ?? null,
-            album: getSongAlbumLabel(stageNextUpTrack) || null,
-        };
-    }, [stageTrackPillMode, stageNextUpTrack]);
-    // A blend's preview. The plain track-end countdown is kept by TrackEndCountdownHost and added in AppOverlays.
-    const stageIsNextUp = stageNextUp !== null && isShowingTail;
-
-
     // The duration normally arrives on `loadedmetadata`, which fires when an element is given a
     // source. A warmed deck breaks that: it is handed the next track seconds early, fires the event
     // while it is still idle - where every handler here ignores it - and then never fires again,
@@ -1667,17 +1554,6 @@ export default function App() {
         playbackRoute,
         stageActiveEntryKind,
     ]);
-    // 播放页空闲时连指针一起隐藏。复用控制栏的自动隐藏时钟（3 秒无鼠标移动），不新开计时器：
-    // 只有「自动隐藏」模式下才成立，`always-hidden` 是常驻隐藏、没有唤回时机，不参与。
-    // 点击穿透（桌面宠物）也排除：那种状态下控制栏被钉成隐藏、鼠标移动不再唤回，跟着它走会把
-    // 指针永久藏掉；而真正穿透时画的是下层窗口的指针，隐藏本来也没有收益。
-    const shouldHidePlayerCursor = isPlayerView
-        && autoHideCursorWithPlayerChrome
-        && playerChromeVisibilityMode === 'auto-hide'
-        && !isMainWindowClickThroughEnabled
-        && isPlayerChromeHidden;
-    // 独立隐藏指针：空闲一段就自己藏起来，控制栏保持显示。与控制栏的自动隐藏互不依赖，谁满足谁藏。
-    const idleCursorHidden = useIdleCursorHide(isPlayerView && hideCursorWhenIdle && !isMainWindowClickThroughEnabled);
     const isSettingsModalOpen = settingsModalState.isOpen;
     const {
         obsBrowserSourceStatus,
@@ -1830,7 +1706,6 @@ export default function App() {
         generateAITheme: generateCurrentSongTheme,
         themeGenerationSource,
         setThemeGenerationSource: handleThemeGenerationSourceChange,
-        voiceInputPauseSupported: isElectronWindow && runsOnWindows(),
         canUseTransitionPerformance,
     }, lyricSegmentationActions);
     const commandPalette = useCommandPalette({
@@ -2110,7 +1985,7 @@ export default function App() {
             return;
         }
 
-        // Not lyricCurrentTime itself: 后台节流 holds that still while the window is hidden and playback runs on.
+        // Not lyricCurrentTime itself: the performance check holds that still while playback runs on.
         const playbackTime = Math.max(0, lyricTimeSec + currentTime.get() - readLiveLyricTime());
         if (activePlaybackContext === 'stage' && stageActiveEntryKind === 'lyrics' && !audioSrc) {
             syncStageLyricsClock(playbackTime, duration, playerState, stageLyricsClockRef.current.startTimeSec);
@@ -2367,7 +2242,6 @@ export default function App() {
         stageLyricsClockRef,
         togglePlay,
         toggleLoop,
-        navigateToPlayer,
         navigateFromPlayerCapsule,
         shouldHidePlayerProgressBar,
         onSeekMainAudio: seekMainAudio,
@@ -2380,10 +2254,6 @@ export default function App() {
         isDisplaySongLiked: commandPaletteContext.playback.isSongLiked,
         invokeCommandById: commandPalette.invokeCommandById,
         canInvokeCommandById: commandPalette.canInvokeCommandById,
-        stageNextUp,
-        stageIsNextUp,
-        stageTrackPillOnScreen,
-        openSongCardPanel,
     });
     const settingsDialog = useSettingsDialogModel({
         themeController,
@@ -2405,7 +2275,6 @@ export default function App() {
         refreshObsBrowserSourceStatus,
         lyricApiStatus,
         setLyricApiEnabled,
-        onAudioOutputDeviceChange: handleAudioOutputDeviceChange,
         onReplayGainModeChange: handleChangeReplayGainMode,
         onToggleTransparentPlayerBackground: toggleTransparentModeWithHandoff,
     });
@@ -2794,7 +2663,6 @@ export default function App() {
             showTransparentWindowBorder={showTransparentWindowBorder}
             isPlayerView={isPlayerView}
             isTitlebarRevealed={isTitlebarRevealed}
-            alwaysShowMainWindowTitlebar={alwaysShowMainWindowTitlebar}
             isMainWindowClickThroughEnabled={isMainWindowClickThroughEnabled}
             showMainWindowClickThroughToggle={isMainWindowClickThroughEnabled ? isClickThroughToggleHotspotActive : isTitlebarRevealed}
             isDaylight={isDaylight}
@@ -2860,21 +2728,16 @@ export default function App() {
                         key="lattice"
                         className={`absolute inset-0 z-10 ${wallHandoff.active ? 'pointer-events-none' : 'pointer-events-auto'}`}
                         data-wall-handoff-layer="lattice"
-                        initial={wallHandoff.latticeOpacity && wallHandoff.latticeOpacity.initial !== false
-                            ? { opacity: wallHandoff.latticeOpacity.initial }
-                            : false}
-                        animate={{ opacity: wallHandoff.latticeOpacity?.animate ?? 1 }}
-                        // 交接期间：淡入淡出交叉用它自己的时长；翻牌交接时 Lattice 在翻完那一刻卸载，不再淡出。
+                        initial={false}
+                        animate={{ opacity: 1 }}
+                        // 交接期间：Lattice 在翻完那一刻卸载，不再淡出。
                         // Otherwise how long the layer takes to leave depends on what the wall is left
                         // for, which is known when it leaves and not before (wallLayer.ts).
                         variants={WALL_LAYER}
-                        custom={reduceLatticeMotion}
                         exit={wallHandoff.active ? { opacity: 0 } : 'gone'}
                         transition={{
-                            duration: wallHandoff.latticeOpacity
-                                ? wallHandoff.fadeSeconds
-                                : wallHandoff.active || reduceLatticeMotion ? 0 : 0.62,
-                            ease: wallHandoff.latticeOpacity ? 'easeInOut' : 'easeIn',
+                            duration: wallHandoff.active ? 0 : 0.62,
+                            ease: 'easeIn',
                         }}
                     >
                         <Suspense fallback={wallHandoff.active ? null : <div className="absolute inset-0 bg-[#070707]" />}>
@@ -2920,13 +2783,10 @@ export default function App() {
             <SurfacePlaybackHost visible={currentView === 'player'} />
 
             {/* --- VISUALIZER (Background Layer & Main Click Target) --- */}
-            {/* 指针隐藏跟着控制栏的空闲时钟走，不另起一套计时：控件收起时页面上已经没有可点的东西，
-                所以指针一起消失；任何鼠标移动都会同时唤回两者。class 只挂在这个视觉层容器上，
-                弹窗、命令面板、浮动控件和标题栏按钮都是它的兄弟节点，不在作用域内。 */}
             {/* The visualizer is away while the wall covers it. When it is taken down and put
                 back, and when it comes up in a fade of this layer, is wallLayer.ts's. */}
             <div
-                className={`absolute inset-0 z-0${(shouldHidePlayerCursor || idleCursorHidden) ? ' cursor-auto-hidden' : ''}${visualizerAroundWall.fadesIn ? ' visualizer-comes-up' : ''}`}
+                className={`absolute inset-0 z-0${visualizerAroundWall.fadesIn ? ' visualizer-comes-up' : ''}`}
                 data-testid="player-visual-surface"
                 data-library-backdrop-blur={blursVisualizerBackdrop || undefined}
                 style={visualizerBackdropStyle(blursVisualizerBackdrop)}
@@ -2951,7 +2811,7 @@ export default function App() {
                 slot="app.overlay"
                 theme={theme}
                 isDaylight={isDaylight}
-                paused={displayPlayerState !== PlayerState.PLAYING || backgroundLyricHeld}
+                paused={displayPlayerState !== PlayerState.PLAYING || lyricHeld}
                 className="fixed inset-0 pointer-events-none z-[1000]"
             />
 
@@ -3033,9 +2893,6 @@ export default function App() {
             <PlaybackEntryViewPrompt theme={theme} />
             <LocalFolderAccessPrompt theme={theme} />
             <QishuiRetiredPrompt />
-            {/* With 自动 AI 分词 on, segments a song that has no saved split by itself (issue #960). */}
-            <AutoLyricSegmentationHost visualizerMode={visualizerMode} isLyricsLoading={isLyricsLoading} save={lyricSegmentationActions.save} />
-            <TrackEndCountdownHost enabled={stageTrackPillOnScreen && nextUpTrack !== null} duration={displayDuration} />
         </AppShell>
     );
 }

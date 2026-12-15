@@ -1,13 +1,12 @@
 import { useEffect } from 'react';
 import type { RefObject } from 'react';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 
 // src/components/app/home/explore/exploreTilt.ts
 // A picture leans to the pointer that is over its entry, and a sheen on it follows the pointer.
 // One listener on the list follows the pointer and writes onto the picture of the entry it is
 // over where the pointer stands, once a frame, as CSS variables: nothing renders with it, and
 // index.css draws from them. An entry marks what of it leans with `data-explore-tilt`, which
-// holds how many degrees that leans at most. With reduced motion nothing leans.
+// holds how many degrees that leans at most.
 // A picture leans only while it carries `data-explore-tilting`; the variables stay written on it
 // afterwards (its sheen fades where the pointer last stood).
 
@@ -15,10 +14,9 @@ const within = (value: number) => Math.min(1, Math.max(-1, value));
 
 /** Has the pictures of the entries in `list` lean to the pointer. */
 export const useExploreTilt = (list: RefObject<HTMLElement | null>): void => {
-    const calm = useReducedMotionFor('uiMicroMotion');
     useEffect(() => {
         const element = list.current;
-        if (!element || calm) return undefined;
+        if (!element) return undefined;
         let leaning: HTMLElement | null = null;
         let frame = 0;
         let pointer = { x: 0, y: 0 };
@@ -67,5 +65,5 @@ export const useExploreTilt = (list: RefObject<HTMLElement | null>): void => {
             cancelAnimationFrame(frame);
             rest();
         };
-    }, [list, calm]);
+    }, [list]);
 };

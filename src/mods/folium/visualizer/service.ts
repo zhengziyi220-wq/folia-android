@@ -8,7 +8,6 @@ import type {
     FoliumBeatEffectsState,
     FoliumBeatEffectsWriteResult,
     FoliumContextKind,
-    FoliumLyricAntialias,
     FoliumLyricRenderQuality,
     FoliumLyricRenderScale,
     FoliumModeWriteResult,
@@ -81,20 +80,17 @@ export const registerFoliumVisualizerSource = (source: FoliumVisualizerSource | 
     visualizerSource = source;
 };
 
-/** The values the contract promises for 1.x (FoliumLyricRenderScale / FoliumLyricAntialias); setRenderQuality takes these and no others. */
+/** The values the contract promises for 1.x (FoliumLyricRenderScale); setRenderQuality takes these and no others. */
 export const FOLIUM_LYRIC_RENDER_SCALES = [0.5, 0.75, 1, 1.5, 2] as const satisfies readonly FoliumLyricRenderScale[];
-export const FOLIUM_LYRIC_ANTIALIAS_MODES = ['auto', 'on', 'off'] as const satisfies readonly FoliumLyricAntialias[];
 
 /*
- * As in equalizer/service.ts: `satisfies` only keeps out values the contract does not have; these two keep in
- * every value it does, so a value the contract gains and the lists lack would fail to compile rather than be
+ * As in equalizer/service.ts: `satisfies` only keeps out values the contract does not have; this keeps in
+ * every value it does, so a value the contract gains and the list lacks would fail to compile rather than be
  * refused as an invalid argument.
  */
 type FoliumRenderValuesMissing<All, Listed> = [Exclude<All, Listed>] extends [never] ? true : never;
 const scalesComplete: FoliumRenderValuesMissing<FoliumLyricRenderScale, typeof FOLIUM_LYRIC_RENDER_SCALES[number]> = true;
-const antialiasComplete: FoliumRenderValuesMissing<FoliumLyricAntialias, typeof FOLIUM_LYRIC_ANTIALIAS_MODES[number]> = true;
 void scalesComplete;
-void antialiasComplete;
 
 /*
  * The levels the contract promises for 1.x (FoliumAnimationIntensity); setAnimationIntensity takes these and no
@@ -161,19 +157,15 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => (
     typeof value === 'object' && value !== null && !Array.isArray(value)
 );
 
-/* The patch argument of setRenderQuality: an object whose `scale` and `antialias`, where given, are listed values. Other keys are dropped. */
+/* The patch argument of setRenderQuality: an object whose `scale`, where given, is a listed value. Other keys are dropped. */
 const patchOf = (patch: unknown): Partial<FoliumLyricRenderQuality> => {
-    if (!isPlainObject(patch)) throw invalid('patch must be { scale?, antialias? }');
-    const { scale, antialias } = patch;
+    if (!isPlainObject(patch)) throw invalid('patch must be { scale? }');
+    const { scale } = patch;
     if (scale !== undefined && !isListed(FOLIUM_LYRIC_RENDER_SCALES, scale)) {
         throw invalid(`scale must be one of ${FOLIUM_LYRIC_RENDER_SCALES.join(', ')}`);
     }
-    if (antialias !== undefined && !isListed(FOLIUM_LYRIC_ANTIALIAS_MODES, antialias)) {
-        throw invalid(`antialias must be one of ${FOLIUM_LYRIC_ANTIALIAS_MODES.join(', ')}`);
-    }
     return {
         ...(scale !== undefined ? { scale } : {}),
-        ...(antialias !== undefined ? { antialias } : {}),
     };
 };
 
@@ -333,12 +325,11 @@ export const createFoliumVisualizerService = (
             const current = source.getRenderQuality();
             const next: FoliumLyricRenderQuality = Object.freeze({
                 scale: checked.scale ?? current.scale,
-                antialias: checked.antialias ?? current.antialias,
             });
             return write(
                 'renderQuality',
                 'visualizer.setRenderQuality',
-                () => next.scale === current.scale && next.antialias === current.antialias,
+                () => next.scale === current.scale,
                 () => source.setRenderQuality(mod, next),
                 () => Object.freeze({ ok: true as const, quality: source.getRenderQuality() }),
             );

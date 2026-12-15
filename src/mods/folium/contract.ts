@@ -2067,13 +2067,6 @@ export interface FoliumEqualizerService {
 export type FoliumLyricRenderScale = 0.5 | 0.75 | 1 | 1.5 | 2;
 
 /**
- * Folium 1.8: the antialiasing of the canvas and WebGL lyric styles. `auto`: each style's own default (some
- * use multisampling, some smooth in post-processing); `on` and `off` force it. `setRenderQuality` takes each
- * of these for all of Folium 1.x; later minors may add modes: read one you do not know as `auto`.
- */
-export type FoliumLyricAntialias = 'auto' | 'on' | 'off';
-
-/**
  * Folium 1.8: the host's global lyric render quality, the one level in Settings → Performance & motion, as
  * `folium.visualizer.getRenderQuality()` and `visualizer.renderQualityChanged` give it. Frozen. The canvas and
  * WebGL lyric styles follow it unless the user set an override in a style's own settings; those overrides
@@ -2082,8 +2075,6 @@ export type FoliumLyricAntialias = 'auto' | 'on' | 'off';
 export interface FoliumLyricRenderQuality {
     /** The resolution, as a multiple of each style's own default pixel density. */
     readonly scale: FoliumLyricRenderScale;
-    /** The antialiasing. */
-    readonly antialias: FoliumLyricAntialias;
 }
 
 /**
@@ -2314,8 +2305,8 @@ export interface FoliumVisualizerService {
     /** The global lyric render quality now. Synchronous; follow changes with `visualizer.renderQualityChanged`. */
     getRenderQuality(): FoliumLyricRenderQuality;
     /**
-     * Changes the global lyric render quality: the fields `patch` has, the others as they are. A `scale` or an
-     * `antialias` this contract does not list throws a TypeError, and so does a `patch` that is no object;
+     * Changes the global lyric render quality: the fields `patch` has, the others as they are. A `scale`
+     * this contract does not list throws a TypeError, and so does a `patch` that is no object;
      * other keys are ignored, and `{}` changes nothing. Needs `visualizer.renderQuality`.
      */
     setRenderQuality(patch: Partial<FoliumLyricRenderQuality>): FoliumRenderQualityWriteResult;

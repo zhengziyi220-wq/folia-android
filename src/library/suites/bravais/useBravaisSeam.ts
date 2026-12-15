@@ -17,9 +17,8 @@ import type { BravaisWallShape } from './bravaisWallShape';
 // 缝里渲染的那套内容。换层、换等级时内容原地翻转：转到 90° 才换成新内容与新的排版宽度（翻转不重排），所以
 // 「此刻渲染的内容」是单独的 state，只在换的那一刻 setState 一次。开口变宽或恢复时，锚点还在屏内就沿用它的
 // 块边界、相机只做最小让位；不在屏内就在当前视口里另取最近的块边界（B5 的 blockSeamPlan）。
-// 缝内过渡（设计稿 §7「缝内的过渡」）：内容翻转用 bravaisSeamMotion 的半圈（与墙上磁贴同一种绕 Y 轴的翻牌），降低动效
-// （B11 的同一套判断）时换成 0.18s 淡出 → 换 → 淡入；从折叠回来时开口补间、内容随之淡入（降低动效时开口不补间，内容
-// 淡入）。过渡中内容层挂 data-bravais-seam-flip。首页换页签也整条翻（2026-10-09 起，与原型一致）。
+// 缝内过渡（设计稿 §7「缝内的过渡」）：内容翻转用 bravaisSeamMotion 的半圈（与墙上磁贴同一种绕 Y 轴的翻牌）；
+// 从折叠回来时开口补间、内容随之淡入。过渡中内容层挂 data-bravais-seam-flip。首页换页签也整条翻（2026-10-09 起，与原型一致）。
 // 信息条横向：锚点可以是块行边界的世界 y（横的缝，内容绕 X 轴翻）。缝换方向（横的信息条 ↔ 竖的面板 / 海报，或改了设置）
 // 不翻：开口先在原来的方向上合上（内容随之淡出、不可点），合上的那一刻换锚点与内容，再在新方向上张开（axis switch）。
 // 换方向途中来的目标宽度不另起补间，张开时取最新的；沿用的锚点若是按别的宽度排的（面板换成海报），张开前按新宽度重排。
@@ -50,8 +49,6 @@ export const useBravaisSeam = ({
     target,
     viewportWidth,
     contentRef,
-    reducedMotion,
-    reducedTransitions,
     tweenCamera,
     checkCull,
     getShape,
@@ -65,10 +62,6 @@ export const useBravaisSeam = ({
     target: { width: number; variant: BravaisSeamContentVariant; axis: SeamAxis | null };
     viewportWidth: number;
     contentRef: RefObject<HTMLDivElement | null>;
-    /** 开口补间降级（只看 lattice，与相机一致）。 */
-    reducedMotion: boolean;
-    /** 内容翻转降级成淡入淡出（B11 的同一套判断，bravaisMotion）。 */
-    reducedTransitions: boolean;
     tweenCamera: (center: WallViewCenter) => void;
     /** 开口变了（可见的世界范围随之变了）：让相机检查要不要重新裁剪；force = 开口落定，按含开口的范围裁剪一次。 */
     checkCull: (force?: boolean) => void;
@@ -95,7 +88,7 @@ export const useBravaisSeam = ({
     const tiltForRef = useRef(tiltFor);
     tiltForRef.current = tiltFor;
     /** 换完内容后要不要转进来（翻转的后半段）、焦点还给谁。 */
-    const pendingInRef = useRef<{ fromNone: boolean; reduced: boolean; focused: HTMLElement | null; toggleByKeyboard: boolean } | null>(null);
+    const pendingInRef = useRef<{ fromNone: boolean; focused: HTMLElement | null; toggleByKeyboard: boolean } | null>(null);
     /**
      * 换方向途中。closing：开口在原来的方向上合上，合上时换成 anchor（null = 合上时按新方向另算一个；planWidth / poster 是
      * 排 anchor 时的开口，与张开时的不同就重排）。waiting：已经合上、换好内容，等换层编排给锚点（awaitAnchor）。
@@ -112,7 +105,7 @@ export const useBravaisSeam = ({
         liftAnimationRef.current?.stop();
         liftAnimationRef.current = null;
         const from = frameRef.current.tiltLiftY;
-        if (Math.abs(from) < 0.5 || reducedMotion) {
+        if (Math.abs(from) < 0.5) {
             frameRef.current.tiltLiftY = 0;
             return;
         }
@@ -130,7 +123,7 @@ export const useBravaisSeam = ({
                 checkCull(true);
             },
         });
-    }, [checkCull, frameRef, reducedMotion, renderFrame]);
+    }, [checkCull, frameRef, renderFrame]);
 
     /** 此刻倾斜的支点在屏幕上的 x（没倾斜、没有竖的缝时是 null）。 */
     const pivotNow = useCallback(() => {
@@ -251,7 +244,7 @@ export const useBravaisSeam = ({
     const animateWidth = useCallback((to: number, from: number, onDone?: () => void) => {
         widthAnimationRef.current?.stop();
         frameRef.current.targetOpenWidth = to;
-        if (reducedMotion || Math.abs(to - from) < 0.5) {
+        if (Math.abs(to - from) < 0.5) {
             widthAnimationRef.current = null;
             const changed = Math.abs(to - frameRef.current.openWidth) >= 0.5;
             frameRef.current.openWidth = to;
@@ -275,7 +268,7 @@ export const useBravaisSeam = ({
                 onDone?.();
             },
         });
-    }, [checkCull, frameRef, reducedMotion, renderFrame]);
+    }, [checkCull, frameRef, renderFrame]);
 
     /** 开口补间到目标宽度。换方向途中不另起补间：合上之后按最新的目标张开。 */
     const tweenWidth = useCallback((to: number, from = frameRef.current.openWidth) => {
@@ -463,23 +456,22 @@ export const useBravaisSeam = ({
         const toggleByKeyboard = Boolean(focused?.hasAttribute('data-bravais-seam-toggle') && focused.matches(':focus-visible'));
         const swap = (animateIn: boolean) => {
             const next = latestTargetRef.current;
-            pendingInRef.current = animateIn ? { fromNone, reduced: reducedTransitions, focused, toggleByKeyboard } : null;
+            pendingInRef.current = animateIn ? { fromNone, focused, toggleByKeyboard } : null;
             setRendered({ variant: next.targetVariant, layer: next.layer, axis: next.targetAxis });
         };
         if (flipMode.startsWith('axis|')) {
             beginAxisSwitch(null);
             return undefined;
         }
-        // 折叠与展开之间不翻：开口从 0 补间、内容随开口淡入（frame 的 contentOpacity）。降低动效时开口不补间，
-        // 内容在折叠回来时淡入。
+        // 折叠与展开之间不翻：开口从 0 补间、内容随开口淡入（frame 的 contentOpacity）。
         if (!element || flipMode !== 'flip') {
-            swap(Boolean(element) && fromNone && reducedTransitions);
+            swap(false);
             return undefined;
         }
         inAnimationRef.current?.cancel();
         inAnimationRef.current = null;
         let swapped = false;
-        const out = playSeamFlipOut(element, rendered.axis === 'y' ? 'x' : 'y', reducedTransitions);
+        const out = playSeamFlipOut(element, rendered.axis === 'y' ? 'x' : 'y');
         outAnimationRef.current = out;
         out.onfinish = () => {
             swapped = true;
@@ -492,9 +484,9 @@ export const useBravaisSeam = ({
             }
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fromNone 与 rendered.axis 由 renderedKey / flipMode 决定
-    }, [beginAxisSwitch, contentRef, flipMode, reducedTransitions, renderedKey]);
+    }, [beginAxisSwitch, contentRef, flipMode, renderedKey]);
 
-    // 换完内容：新内容转进来（降低动效时淡入）。转进这一段不随上面的 effect 清理取消：换内容本身就会让它重跑。
+    // 换完内容：新内容转进来（从无到有时淡入）。转进这一段不随上面的 effect 清理取消：换内容本身就会让它重跑。
     useLayoutEffect(() => {
         const pending = pendingInRef.current;
         if (pending === null) return;
@@ -511,7 +503,7 @@ export const useBravaisSeam = ({
             // 再按一次 Enter 就切回去（鼠标点的不挪焦点）。
             element.querySelector<HTMLElement>('[data-bravais-seam-toggle]')?.focus({ preventScroll: true });
         }
-        inAnimationRef.current = playSeamFlipIn(element, rendered.axis === 'y' ? 'x' : 'y', pending.reduced || pending.fromNone, () => { inAnimationRef.current = null; });
+        inAnimationRef.current = playSeamFlipIn(element, rendered.axis === 'y' ? 'x' : 'y', pending.fromNone, () => { inAnimationRef.current = null; });
     }, [contentRef, rendered]);
     useEffect(() => () => {
         inAnimationRef.current?.cancel();
@@ -575,7 +567,7 @@ export const useBravaisSeam = ({
         targetWidth,
         rendered: { variant: rendered.variant, layer: renderedLayer, width: contentWidth, axis: rendered.axis },
         /**
-         * 正画着的内容正要翻走（转出的半圈、降低动效时的淡出）或随换方向合上：缝把它藏起来，不可点、不进无障碍树。
+         * 正画着的内容正要翻走（转出的半圈）或随换方向合上：缝把它藏起来，不可点、不进无障碍树。
          */
         leaving: flipMode === 'flip' || flipMode.startsWith('axis|'),
         planOpening,

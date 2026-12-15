@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import QuickEffectPicker from '../QuickEffectPicker';
 import type { PictureState } from '../../modal/settings/kit';
-import { kitTransition, useKitReducedMotion } from '../../modal/settings/kit/motion';
+import { kitTransition } from '../../modal/settings/kit/motion';
 
 // src/components/panelTab/controls/ModeStepperRow.tsx
 // 「‹ 字形 说明/当前模式⌄ 主参数 ›」一行，其余参数放在下面一行、靠右和右端箭头对齐。箭头直接换到相邻模式，
@@ -54,13 +54,12 @@ const ModeStepperRow = <Value extends string>({
     onOpenChange,
 }: ModeStepperRowProps<Value>) => {
     const canStep = options.length > 1;
-    const reduced = useKitReducedMotion();
     const triggerRef = useRef<HTMLButtonElement>(null);
     // 0 表示不是箭头触发的（从小图里选或外部改），此时只淡入不滑动。
     const [stepDirection, setStepDirection] = useState<-1 | 0 | 1>(0);
     const selectedLabel = options.find(option => option.value === value)?.label ?? value;
 
-    const enterOffset = reduced ? 0 : stepDirection * STEP_ENTER_OFFSET_PX;
+    const enterOffset = stepDirection * STEP_ENTER_OFFSET_PX;
 
     const handleSelect = (nextValue: Value) => {
         setStepDirection(0);
@@ -75,8 +74,8 @@ const ModeStepperRow = <Value extends string>({
                 onStep(direction);
             }}
             disabled={!canStep}
-            whileTap={canStep && !reduced ? { scale: 0.82, x: direction * 2 } : undefined}
-            transition={kitTransition('fast', reduced)}
+            whileTap={canStep ? { scale: 0.82, x: direction * 2 } : undefined}
+            transition={kitTransition('fast')}
             className="st-t-fast flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[color:var(--st-t3)] transition-colors hover:bg-[var(--st-fill)] hover:text-[color:var(--st-t1)] disabled:cursor-not-allowed disabled:opacity-40"
             aria-label={`${caption} ${direction === -1 ? '−' : '+'}`}
         >
@@ -104,7 +103,7 @@ const ModeStepperRow = <Value extends string>({
                         key={value}
                         initial={{ opacity: 0, x: enterOffset }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={kitTransition('move', reduced)}
+                        transition={kitTransition('move')}
                         className="flex min-w-0 flex-1 items-center gap-2.5"
                     >
                         <span className="grid h-[30px] w-12 shrink-0 place-items-center rounded-md bg-[var(--st-fill)] text-[color:var(--st-t2)] shadow-[inset_0_0_0_1px_var(--st-line)]">
@@ -126,7 +125,7 @@ const ModeStepperRow = <Value extends string>({
                         key={`${value}-aside`}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={kitTransition('move', reduced)}
+                        transition={kitTransition('move')}
                         className="flex shrink-0 items-center"
                     >
                         {aside}
@@ -144,7 +143,7 @@ const ModeStepperRow = <Value extends string>({
                         initial={{ height: 0, opacity: 0, overflow: 'hidden' }}
                         animate={{ height: 'auto', opacity: 1, transitionEnd: { overflow: 'visible' } }}
                         exit={{ height: 0, opacity: 0, overflow: 'hidden' }}
-                        transition={kitTransition('move', reduced)}
+                        transition={kitTransition('move')}
                     >
                         {/* 和按钮之间留一道缝：按钮悬停、展开时整块铺底色，贴着或压上去会和参数叠在一起。
                             按钮和参数的焦点框都画在自己里面（st-focus-inside），不伸进这道缝。 */}
@@ -152,7 +151,7 @@ const ModeStepperRow = <Value extends string>({
                             key={value}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            transition={kitTransition('move', reduced)}
+                            transition={kitTransition('move')}
                             className="flex min-h-7 flex-wrap items-center justify-end gap-1.5 pt-1"
                         >
                             {params}

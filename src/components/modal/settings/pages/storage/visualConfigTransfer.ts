@@ -2,10 +2,7 @@ import { applyVisualizerTuningsToSettings } from '../../../../visualizer/tuningR
 import { importFoliumParams, snapshotFoliumParams } from '../../../../../mods/params/paramStore';
 import { buildVisualSettingsConfig } from '../../../../../services/obs/visualSettingsConfig';
 import { isThemeGenerationSource, type ThemeGenerationSource } from '../../../../../services/themePreferences';
-import { useLatticeSettingsStore } from '../../../../../stores/useLatticeSettingsStore';
 import { useLibraryWallLookStore } from '../../../../../stores/useLibraryWallLookStore';
-import { usePlayerChromeSettingsStore } from '../../../../../stores/usePlayerChromeSettingsStore';
-import { useStageSettingsStore } from '../../../../../stores/useStageSettingsStore';
 import { useThemeSettingsStore } from '../../../../../stores/useThemeSettingsStore';
 import { normalizeLyricRenderQuality } from '../../../../../utils/lyricRenderQuality';
 import { useTypographySettingsStore } from '../../../../../stores/useTypographySettingsStore';
@@ -108,7 +105,6 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
     const storeVisualizer = useVisualizerSettingsStore.getState();
     const storeTypographySettings = useTypographySettingsStore.getState();
     const storeThemeSettings = useThemeSettingsStore.getState();
-    const storeStageSettings = useStageSettingsStore.getState();
 
     // 1. Restore Theme, per side: taking someone's night colours must not drag their day
     // ones along, so the side that was not picked keeps whatever is saved now.
@@ -142,9 +138,6 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
     }
     if (has('lyricRenderQuality')) {
         storeVisualizer.handleSetLyricRenderQuality(normalizeLyricRenderQuality((config as { lyricRenderQuality?: unknown }).lyricRenderQuality));
-    }
-    if (has('playerHeaderBlur')) {
-        usePlayerChromeSettingsStore.getState().handleTogglePlayerHeaderBlur(Boolean(config.playerHeaderBlur));
     }
     if (has('hidePlayerTranslationSubtitle')) {
         storeTypographySettings.handleToggleHidePlayerTranslationSubtitle(Boolean(config.hidePlayerTranslationSubtitle));
@@ -312,32 +305,6 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
         storeThemeSettings.setFollowSystemTheme(Boolean(config.followSystemTheme));
     }
 
-    // The now playing card. Applied through the store's own setters, the ones its three controls
-    // on the 播放页 page use, so an import and a click land in the same place.
-    //
-    // The mode is checked against the three known values rather than handed straight to the
-    // setter: it is persisted verbatim, so an unknown string would be stored and only fall
-    // back to 'auto' on the next read - a setting that says one thing and behaves another.
-    // A malformed timeout is skipped rather than defaulted, so the import never applies a
-    // number that was in neither configuration; the setter clamps the rest to 3-60 itself.
-    if (has('stageTrackPillMode')
-        && (config.stageTrackPillMode === 'auto'
-            || config.stageTrackPillMode === 'always'
-            || config.stageTrackPillMode === 'never')) {
-        storeStageSettings.handleSetStageTrackPillMode(config.stageTrackPillMode);
-    }
-    if (has('stageTrackPillTimeoutSec') && Number.isFinite(Number(config.stageTrackPillTimeoutSec))) {
-        storeStageSettings.handleSetStageTrackPillTimeoutSec(Number(config.stageTrackPillTimeoutSec));
-    }
-    if (has('stageTrackPillPosition')) {
-        storeStageSettings.handleSetStageTrackPillPosition(config.stageTrackPillPosition);
-    }
-    if (has('stageTrackPillOnHome')) {
-        storeStageSettings.handleToggleStageTrackPillOnHome(Boolean(config.stageTrackPillOnHome));
-    }
-    if (has('stageTrackPillInObs')) {
-        storeStageSettings.handleToggleStageTrackPillInObs(Boolean(config.stageTrackPillInObs));
-    }
     // The bravais wall: the collections' stack edges, the seam's material and direction, and the picture behind
     // the wall, through the setters the Bravais group on the 主页与歌单 page uses. The seam style
     // is taken only when it is a known preset, as the import plan's guard does.
@@ -359,9 +326,5 @@ export const applyImportedConfig = (config: any, keys: string[], theme: ConfigTh
     }
     if (has('libraryWallSeamDirection') && isLibraryWallSeamDirection(config.libraryWallSeamDirection)) {
         storeLibraryWall.setSeamDirection(config.libraryWallSeamDirection);
-    }
-    // Numbering only the playing song, on both tile walls (the 播放页 page's tile wall group writes it).
-    if (has('latticeBadgeCurrentOnly')) {
-        useLatticeSettingsStore.getState().handleToggleLatticeBadgeCurrentOnly(Boolean(config.latticeBadgeCurrentOnly));
     }
 };

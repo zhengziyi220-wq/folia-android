@@ -58,7 +58,6 @@ type RadioCardProps = {
     /** 正在拖动浏览：卡的倾斜按压收回去。 */
     dragging: boolean;
     pixelRatio: number;
-    reducedMotion: boolean;
     /** 播放这一首（私人 FM 里仍在电台里播放）。 */
     onPlay: (tile: LatticeSongTile) => void;
     /** 双击正中这张：播放它；正在播放的那张暂停着就继续，从不暂停。 */
@@ -108,7 +107,6 @@ function RadioCard({
     entering,
     dragging,
     pixelRatio,
-    reducedMotion,
     onPlay,
     onPlayFromWall,
     onTogglePlayback,
@@ -142,13 +140,13 @@ function RadioCard({
     const [spin, setSpin] = useState<{ count: number; direction: 1 | -1 }>({ count: 0, direction: 1 });
     const [shown, setShown] = useState({ role, revealed });
     // 揭开分两步：revealed 变 true 后先留在背面，让涂黑条滑开、字显出来（背面动画播完），
-    // 卡才翻到正面；翻过去之后封面再从模糊对焦到清晰。reduced-motion 或卡本来就正面朝上
+    // 卡才翻到正面；翻过去之后封面再从模糊对焦到清晰。卡本来就正面朝上
     // （played → now 的半圈翻不经过背面）时直接翻，不等。
     // 揭开的阶段：back = 留在背面跑显字与对焦；flip = 正在翻面；done = 落定（背面的对焦层卸掉）。
     const [revealStage, setRevealStage] = useState<'back' | 'flip' | 'done'>(revealed ? 'done' : 'back');
     if (shown.role !== role || shown.revealed !== revealed) {
         setShown({ role, revealed });
-        if (revealed && !shown.revealed && !reducedMotion) {
+        if (revealed && !shown.revealed) {
             // 从盖着到揭开：先在背面跑涂黑条动画，播完才放行翻面。
             setRevealStage('back');
         }
@@ -158,17 +156,16 @@ function RadioCard({
     }
     useEffect(() => {
         if (!revealed || revealStage === 'done') return;
-        // 减弱动效下直接落定：之后再关掉减弱动效，已揭开的卡也不会翻回背面重来一遍。
-        const delay = reducedMotion ? 0 : revealStage === 'back' ? BACK_REVEAL_MS : FLIP_MS;
-        const timer = setTimeout(() => setRevealStage(revealStage === 'back' && !reducedMotion ? 'flip' : 'done'), delay);
+        const delay = revealStage === 'back' ? BACK_REVEAL_MS : FLIP_MS;
+        const timer = setTimeout(() => setRevealStage(revealStage === 'back' ? 'flip' : 'done'), delay);
         return () => clearTimeout(timer);
-    }, [reducedMotion, revealStage, revealed]);
-    const flipReady = revealStage !== 'back' || reducedMotion;
+    }, [revealStage, revealed]);
+    const flipReady = revealStage !== 'back';
     // 已经正面朝上的卡升为正在播放时翻半圈（不经过背面），放行条件直接满足。
     const flipAngle = revealed && flipReady ? 0 : 180;
     const [spinScope, animateSpin] = useAnimate<HTMLDivElement>();
     useEffect(() => {
-        if (spin.count === 0 || reducedMotion) return;
+        if (spin.count === 0) return;
         const element = spinScope.current;
         const edge = 90 * spin.direction;
         const run = { stopped: false, current: animateSpin(element, { rotateY: edge }, { duration: 0.26, ease: 'easeIn' }) };
@@ -182,13 +179,12 @@ function RadioCard({
             run.current.stop();
             element.style.transform = '';
         };
-    }, [animateSpin, reducedMotion, spin, spinScope]);
+    }, [animateSpin, spin, spinScope]);
     // Metro 式的倾斜按压：指针所在的那一点往里压。正中那张大卡上有歌词和控制条，压得浅一些。
     const tilt = useRadioCardTilt({
         maxDeg: expanded ? 2.5 : 7,
         hoverScale: expanded ? 0.995 : 0.98,
         pressScale: expanded ? 0.99 : 0.97,
-        disabled: reducedMotion,
     });
     // 一开始拖动浏览，指针就不归这张卡了：按下去的倾斜收回来。
     const releaseTilt = tilt.handlers.onPointerLeave;
@@ -196,9 +192,9 @@ function RadioCard({
         if (dragging) releaseTilt();
     }, [dragging, releaseTilt]);
     // 从左边补回来的卡（往回退时）背面朝上进场，落位时翻开；只在挂上时读。
-    const entersFaceDown = !reducedMotion && entry.kind === 'deal' && offset < 0 && revealed;
+    const entersFaceDown = entry.kind === 'deal' && offset < 0 && revealed;
     // 歌词是按卡的大小排版的 Pixi 场景：等打开时的浮入结束、轨道也停稳了再挂，不在卡变大的每一帧重排。
-    const [settled, onAnimationComplete] = useLatticeExpansionSettled(expanded, reducedMotion);
+    const [settled, onAnimationComplete] = useLatticeExpansionSettled(expanded);
     // 卡长大不再是这张卡自己的动画（是轨道在动）：轨道从动到停的那一刻也算长完。只认「动 → 停」，打开时轨道本来
     // 就是停着的，那时仍等浮入动画结束。
     // 打开时那一波跑完之前也算没停稳：歌词场景（WebGL、着色器、量字）留到它之后再挂。
@@ -216,26 +212,20 @@ function RadioCard({
     const redaction = radioRedactionWidths(tile.title, tile.artist);
 
     // 进场、离场只动这一层（位置在外层，由轨道管）。
-    const poseInitial: TargetAndTransition | false = reducedMotion
-        ? false
-        : entry.kind === 'opening'
-            ? { y: 48, opacity: 0, scale: 0.92 }
-            : entry.kind === 'deal' ? { opacity: 0 } : false;
-    const poseExit: TargetAndTransition = reducedMotion
-        ? { opacity: 0, transition: { duration: 0 } }
-        : {
-            rotateY: offset < 0 ? -180 : 180,
-            scale: 0.82,
-            opacity: [1, 1, 0],
-            transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1], opacity: { duration: 0.5, times: [0, 0.6, 1] } },
-        };
-    const poseTransition = reducedMotion
-        ? { duration: 0 }
-        : {
-            ...DEAL_SPRING,
-            delay: entry.kind === 'opening' ? entry.delay : 0,
-            opacity: { duration: 0.28, delay: entry.kind === 'opening' ? entry.delay : 0 },
-        };
+    const poseInitial: TargetAndTransition | false = entry.kind === 'opening'
+        ? { y: 48, opacity: 0, scale: 0.92 }
+        : entry.kind === 'deal' ? { opacity: 0 } : false;
+    const poseExit: TargetAndTransition = {
+        rotateY: offset < 0 ? -180 : 180,
+        scale: 0.82,
+        opacity: [1, 1, 0],
+        transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1], opacity: { duration: 0.5, times: [0, 0.6, 1] } },
+    };
+    const poseTransition = {
+        ...DEAL_SPRING,
+        delay: entry.kind === 'opening' ? entry.delay : 0,
+        opacity: { duration: 0.28, delay: entry.kind === 'opening' ? entry.delay : 0 },
+    };
 
     // 和队列墙的海报一样（LatticePoster 的 handleClick / handleDoubleClick，wallDoubleClick 的判定）：单击只把卡
     // 带到正中，双击才播放，而且两下都要点在同一张卡上。双击的第一下点在不在正中的卡上时只记一个空记号：这一下把卡
@@ -311,7 +301,7 @@ function RadioCard({
                             className="lattice-radio-card-inner"
                             initial={entersFaceDown ? { rotateY: flipAngle + 180 } : false}
                             animate={{ rotateY: flipAngle }}
-                            transition={reducedMotion ? { duration: 0 } : FLIP_TRANSITION}
+                            transition={FLIP_TRANSITION}
                         >
                             <article
                                 ref={chrome.articleRef}
@@ -320,8 +310,8 @@ function RadioCard({
                                 aria-hidden={!revealed}
                             >
                                 {/* 揭开那一下：封面叠一层高斯模糊、略放大的自己，落定后对焦到清晰。
-                                    只在揭开（背面 → 正面）时跑这一次；reduced-motion 下不叠。 */}
-                                {revealed && revealStage === 'flip' && !reducedMotion && coverUrl && (
+                                    只在揭开（背面 → 正面）时跑这一次。 */}
+                                {revealed && revealStage === 'flip' && coverUrl && (
                                     <span
                                         key={`focus-${tile.id}`}
                                         className="lattice-radio-focus"
@@ -331,11 +321,10 @@ function RadioCard({
                                 )}
                                 <span className="lattice-poster-shade" />
                                 <span className="lattice-poster-lights-out" />
-                                <span className="lattice-poster-tint" />
                                 {revealed && <LatticeQuickActions tile={tile} width={rest.width} expanded={expanded} />}
                                 {showsLyrics ? (
                                     <Suspense fallback={<span className="lattice-poster-copy"><WallTitle title={tile.title} expanded targetPosterWidth={rest.width} {...EXPANDED_TITLE} /><small>{tile.artist}</small></span>}>
-                                        <LatticeLyrics key={tile.id} tile={tile} reducedMotion={reducedMotion} />
+                                        <LatticeLyrics key={tile.id} tile={tile} />
                                     </Suspense>
                                 ) : (
                                     <span className="lattice-poster-copy">
@@ -374,7 +363,7 @@ function RadioCard({
                                 {/* 揭开那一下，真封面在模糊封面上淡入：隔着棱纹玻璃慢慢看清的是真正的封面
                                     内容，不是一团颜色。翻到正面时已经清晰，正面的对焦层只收尾。
                                     只走 opacity，不挂滤镜（卡逐帧变尺寸，滤镜每帧都要重算）。 */}
-                                {revealed && !reducedMotion && coverUrl && (
+                                {revealed && coverUrl && (
                                     <span
                                         key={`unveil-${tile.id}`}
                                         className="lattice-radio-unveil"

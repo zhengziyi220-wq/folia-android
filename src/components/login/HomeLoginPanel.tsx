@@ -4,7 +4,7 @@ import type { LibraryAccountController } from '../../library/core/account/accoun
 import { useLibraryAccountProviders } from '../../library/core/account/useLibraryAccount';
 import { providerDisplayName } from '../../i18n/providerName';
 import { settingsTokens, useSettingsKitTheme } from '../modal/settings/kit/kitTheme';
-import { kitMotionTokens, useKitReducedMotion } from '../modal/settings/kit/motion';
+import { kitMotionTokens } from '../modal/settings/kit/motion';
 import { openLoginWindow } from './loginWindowStore';
 import { PlatformMark } from './PlatformMark';
 import { orderRows, rowStatus } from './platformRows';
@@ -22,7 +22,6 @@ type HomeLoginPanelProps = {
 const HomeLoginPanel: React.FC<HomeLoginPanelProps> = ({ account }) => {
     const { t } = useTranslation();
     const { isDaylight, theme } = useSettingsKitTheme();
-    const reduced = useKitReducedMotion();
     const { providers, activeProviderId } = useLibraryAccountProviders(account);
     const rows = orderRows(providers, activeProviderId);
     const active = rows.find(row => row.providerId === activeProviderId);
@@ -33,7 +32,7 @@ const HomeLoginPanel: React.FC<HomeLoginPanelProps> = ({ account }) => {
     return (
         <div
             className="flex w-full flex-1 flex-col items-center justify-center px-4 text-center text-[color:var(--st-t1)]"
-            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reduced) }}
+            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens() }}
         >
             <h2 className="login-rise text-xl font-semibold leading-7 [text-wrap:balance]">
                 {ranOut ? t('status.loginExpired') : t('home.guestTitle')}

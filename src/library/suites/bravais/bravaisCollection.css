@@ -571,7 +571,6 @@
 
 .bravais-tile-remove svg { width: 17px; height: 17px; stroke-width: 2.5; }
 .bravais-tile-remove:hover { background: #dc2626; }
-:root[data-reduce-motion~='lattice'] .bravais-tile-remove { transition: none; }
 
 /* ---------- 聚焦卡的「⋯」 ---------- */
 
@@ -632,7 +631,6 @@
 .bravais-tile-quick .bravais-chrome-button svg { width: 16px; height: 16px; }
 .lattice-poster.is-expanded .bravais-tile-quick .bravais-chrome-button { width: 44px; min-height: 44px; }
 .lattice-poster.is-expanded .bravais-tile-quick .bravais-chrome-button svg { width: 18px; height: 18px; }
-:root[data-reduce-motion~='lattice'] .bravais-tile-quick { transition: none; }
 
 /* 右上角这排（悬浮按钮与「⋯」）静止时也垫一层底：压在封面最亮的地方，图标要看得清（用户定，2026-11-05）。
    原来靠外层的两层 drop-shadow，那层影子会连底色一起晕开、看着发糊，现在不要影子，也不要描边（用户定），只用边缘清楚的底色，
@@ -681,8 +679,6 @@
         0 0 0 5px rgb(255 255 255 / 45%);
 }
 
-.bravais-tile > .lattice-poster.bravais-tile-face.is-linked .lattice-poster-tint { opacity: 0; }
-
 @keyframes bravais-wall-breathe {
     0%, 100% { opacity: 0.55; }
     50% { opacity: 1; }
@@ -691,5 +687,3 @@
 .bravais-root.is-loading .lattice-poster.bravais-tile-face.is-wall {
     animation: bravais-wall-breathe 2.4s ease-in-out infinite;
 }
-
-:root[data-reduce-motion~='lattice'] .bravais-root.is-loading .lattice-poster.bravais-tile-face.is-wall { animation: none; }

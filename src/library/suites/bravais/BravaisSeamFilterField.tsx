@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ListFilter, X } from 'lucide-react';
 import type { BravaisSeamFilter } from './bravaisSeamModels';
 import { BravaisSeamFlipText } from './BravaisSeamFlip';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisRevealMotion } from './bravaisSeamMotion';
 import { registerBravaisFilterInput, setBravaisFilterComposing, setBravaisFilterEditing, useBravaisUiStore } from './bravaisUiStore';
 import { focusBravaisFilterInput } from './useBravaisSeamFilter';
@@ -25,7 +24,7 @@ const BravaisSeamFilterField: React.FC<{ filter: BravaisSeamFilter; variant?: 's
     const [draft, setDraft] = useState<string | null>(null);
     const value = draft ?? filter.query;
     const editing = useBravaisUiStore(state => state.filterEditing);
-    const reveal = bravaisRevealMotion(useBravaisReducedTransitions());
+    const reveal = bravaisRevealMotion();
 
     useLayoutEffect(() => {
         const input = inputRef.current;

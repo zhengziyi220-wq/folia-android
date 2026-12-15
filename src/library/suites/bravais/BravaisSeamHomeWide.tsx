@@ -13,7 +13,6 @@ import BravaisSeamFilterField from './BravaisSeamFilterField';
 import { BravaisSeamFlipText } from './BravaisSeamFlip';
 import { BRAVAIS_SPECIAL_ICONS } from './bravaisSpecialIcons';
 import { pickQuickCells, quickBusyIcon, quickPriority } from './bravaisSeamQuickCells';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisRevealMotion } from './bravaisSeamMotion';
 import { useBravaisUiStore } from './bravaisUiStore';
 import './bravaisHomeWide.css';
@@ -186,7 +185,7 @@ const BravaisSeamHomeWide: React.FC<{
     const { t } = useTranslation();
     const { seam } = layer;
     const home = seam.home;
-    const reveal = bravaisRevealMotion(useBravaisReducedTransitions());
+    const reveal = bravaisRevealMotion();
     const filterEditing = useBravaisUiStore(state => state.filterEditing);
     if (!home) return null;
     const tabs = seam.tabs ?? [];

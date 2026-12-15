@@ -26,7 +26,6 @@ type BravaisWallProps = {
     /** B7：列表面板里悬停的那一项。 */
     linkedKey?: string | null;
     pixelScale: number;
-    reducedMotion: boolean;
     didDragRef: MutableRefObject<boolean>;
     handlers: BravaisTileHandlers;
     leftRef: RefObject<HTMLDivElement | null>;
@@ -45,7 +44,6 @@ const BravaisWall: React.FC<BravaisWallProps> = ({
     focusedSlotKey,
     linkedKey = null,
     pixelScale,
-    reducedMotion,
     didDragRef,
     handlers,
     leftRef,
@@ -75,7 +73,6 @@ const BravaisWall: React.FC<BravaisWallProps> = ({
                 queued={expanded && Boolean(item && display?.layer.queuedKeys.has(item.key))}
                 linked={Boolean(item && linkedKey !== null && item.key === linkedKey)}
                 pixelScale={pixelScale}
-                reducedMotion={reducedMotion}
                 entrance={display?.entrance ?? null}
                 didDragRef={didDragRef}
                 handlers={handlers}

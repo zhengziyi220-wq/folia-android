@@ -19,7 +19,6 @@ const openPlayerPage = async (page: import('@playwright/test').Page, bottomBarOf
         localStorage.clear();
         localStorage.setItem('library_suite_prompt_seen', 'true');
         localStorage.setItem('folia_app_language', 'zh-CN');
-        localStorage.setItem('open_player_on_launch', 'true');
         localStorage.setItem('visualizer_mode', 'classic');
         localStorage.setItem('static_mode', 'true');
         localStorage.setItem('player_bottom_bar_offset', String(offset));
@@ -35,6 +34,12 @@ const openPlayerPage = async (page: import('@playwright/test').Page, bottomBarOf
 
     await page.goto('/');
     await waitForAppMounted(page);
+    // 启动恒落首页：直接切到播放视图。
+    await page.evaluate(async () => {
+        const storeModulePath = '/src/stores/useAppViewStore.ts';
+        const { useAppViewStore } = await import(storeModulePath);
+        useAppViewStore.getState().setView('player');
+    });
     await page.waitForTimeout(2000);
 };
 

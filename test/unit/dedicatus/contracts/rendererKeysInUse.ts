@@ -4,7 +4,7 @@ import { scanStorageKeys, storageKeysInFiles } from '../../../../dev/dedicatus/s
 
 // test/unit/dedicatus/contracts/rendererKeysInUse.ts
 // 渲染进程正在用的存储键，供 D507 和全部设置的覆盖率测试共用：D507 的全仓扫描，加上各 store 文件自己的扫描。
-// 后者看得见只在 store 里经 helper 拼出来的键（library_wall_*、reduce_motion_* 等，D501 的快照也管它们）。
+// 后者看得见只在 store 里经 helper 拼出来的键（library_wall_* 等，D501 的快照也管它们）。
 
 const STORE_COMPANION_FILES = [
     // The stores read their persisted visualizer values through this file; several keys are written in it.

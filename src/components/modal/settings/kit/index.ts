@@ -10,7 +10,7 @@ export { KeyCapture, Keys } from './KeyCapture';
 export { SAMPLE_COVERS, useSettingsKitTheme } from './kitTheme';
 export { Link } from './Link';
 export { Menu, type MenuItem } from './Menu';
-export { kitTransition, useKitReducedMotion } from './motion';
+export { kitTransition } from './motion';
 export { NumberField } from './NumberField';
 export { parseNumberText } from './numberText';
 export { option, type SettingsGroupDef, type SettingsOptionDef } from './options';

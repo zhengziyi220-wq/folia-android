@@ -14,7 +14,7 @@ import { setStatusMessage } from '../../stores/useStatusMessageStore';
 import { Button, Row, Segmented, Select } from '../modal/settings/kit';
 import { GROUP_CARD_CLASS } from '../modal/settings/kit/Group';
 import { settingsTokens } from '../modal/settings/kit/kitTheme';
-import { kitMotionTokens, useKitReducedMotion } from '../modal/settings/kit/motion';
+import { kitMotionTokens } from '../modal/settings/kit/motion';
 import { percent, SliderRow } from '../visualizer/panelRows';
 import { changesOf, ratioSide, snapRatio } from './preferenceDraft';
 import { selectPreferencesAccountKey, useRecommendationPreferencesStore } from './useRecommendationPreferencesStore';
@@ -37,7 +37,6 @@ type RecommendationPreferencesPanelProps = {
 
 export default function RecommendationPreferencesPanel({ isDaylight, theme, onClose }: RecommendationPreferencesPanelProps) {
     const { t } = useTranslation();
-    const reducedMotion = useKitReducedMotion();
     const panelRef = useRef<HTMLDivElement>(null);
     const pressedSlider = useRef<HTMLInputElement | null>(null);
     const [draggedSlider, setDraggedSlider] = useState<HTMLInputElement | null>(null);
@@ -164,7 +163,7 @@ export default function RecommendationPreferencesPanel({ isDaylight, theme, onCl
             onKeyDownCapture={closeFromOpenSelect}
             // 和字幕调节一样，是命令面板里的一个小设置窗：kit 的颜色、动效和焦点框都挂在 st-window 上。
             className="st-window flex h-full justify-center overflow-y-auto px-4 py-6 text-[color:var(--st-t1)]"
-            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reducedMotion) }}
+            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens() }}
             data-testid="recommendation-preferences-surface"
         >
             <div className="w-full max-w-lg self-start">

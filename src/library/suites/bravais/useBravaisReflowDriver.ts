@@ -13,7 +13,6 @@ import { BRAVAIS_REFLOW_MS, bravaisReflowEase } from './bravaisReflowMotion';
 //   React 提交后、绘制前（useLayoutEffect）就把外框拉回起点，所以没有闪一下终点。放完写回终点（与 React 渲染的
 //   样式是同一个字符串），摘掉标记。
 // - 动着的磁贴挂 data-bravais-reflowing，正在逐帧重画的底板挂 data-bravais-plate-live（用例据此等落定）。
-// - 降低动态效果时不动：直接是 React 渲染的落定矩形。
 // - 轨迹记着排它时墙的形状。墙换了形状（探索页签与别的页签互换、探索页换形状）时，旧形状上还没放完的轨迹作废，
 //   磁贴写回 React 此刻渲染的矩形：同一个 slot 键在新形状上是另一块矩形，磁贴也已按新形状重新挂载，接着写会把旧形状
 //   的矩形写进新磁贴，React 之后不会改回来。收起的归位（约 650ms）与换形状的整墙出场（约 660ms）几乎一样长，晚一帧
@@ -117,15 +116,12 @@ const findPlate = (plates: PlateBlockSet, blockKey: string): PlateBlock | undefi
 
 export const useBravaisReflowDriver = ({
     reflow,
-    enabled,
     fieldRef,
     platesRef,
     getShape,
 }: {
     /** 聚焦卡所在块的让位矩形（slot key → 落定矩形）；空表示没有聚焦卡。 */
     reflow: BravaisReflowRects;
-    /** false = 降低动态效果：不动，直接落定。 */
-    enabled: boolean;
     fieldRef: RefObject<HTMLElement | null>;
     /** 此刻渲染的块底板（每次渲染更新）；实色档为空。 */
     platesRef: MutableRefObject<PlateBlockSet>;
@@ -205,12 +201,6 @@ export const useBravaisReflowDriver = ({
         previousRef.current = reflow;
         if (previous === reflow) return;
         const now = performance.now();
-        if (!enabled) {
-            // 落定：还在动的写到终点（React 已渲染终点，这里只摘内联样式的中间值与标记）。
-            for (const track of tracksRef.current.values()) track.start = now - BRAVAIS_REFLOW_MS;
-            draw(now);
-            return;
-        }
         // 换了形状时旧形状上还在动的先作废，不并进这次的规划。
         if (fieldRef.current) dropStaleTracks(fieldRef.current);
         tracksRef.current = planReflowTracks(tracksRef.current, previous, reflow, now, getShape());
@@ -219,7 +209,7 @@ export const useBravaisReflowDriver = ({
         if (tracksRef.current.size > 0 && rafRef.current === 0) rafRef.current = requestAnimationFrame(tick);
     // tick / draw 只读 ref。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [enabled, reflow]);
+    }, [reflow]);
 
     useLayoutEffect(() => () => {
         if (rafRef.current) cancelAnimationFrame(rafRef.current);

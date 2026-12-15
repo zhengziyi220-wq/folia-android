@@ -264,7 +264,7 @@ describe('culling a tilted wall: wiring', () => {
         const seen: Bounds[] = [];
         const handle: { camera: ReturnType<typeof useBravaisCamera> | null } = { camera: null };
         const Probe = () => {
-            const camera = useBravaisCamera({ frameRef, renderFrame: () => undefined, fieldRef, reducedMotion: false });
+            const camera = useBravaisCamera({ frameRef, renderFrame: () => undefined, fieldRef });
             handle.camera = camera;
             if (camera.bounds && seen[seen.length - 1] !== camera.bounds) seen.push(camera.bounds);
             return null;
@@ -318,7 +318,7 @@ describe('culling a tilted wall: wiring', () => {
         const renderFrame = vi.fn();
         const checkCull = vi.fn();
         const Probe = ({ deg }: { deg: number }) => {
-            useBravaisTilt({ frameRef, renderFrame, checkCull, deg, seamFollowsTilt: false, reducedMotion: false });
+            useBravaisTilt({ frameRef, renderFrame, checkCull, deg, seamFollowsTilt: false });
             return null;
         };
         act(() => root.render(createElement(Probe, { deg: 0 })));
@@ -364,7 +364,7 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
             animateCalls.length = 0;
             const frameRef: MutableRefObject<BravaisFrameState> = { current: stateAt({ tiltDeg: -4, tiltTargetDeg: -4 }) };
             const Probe = ({ deg }: { deg: number }) => {
-                useBravaisTilt({ frameRef, renderFrame: () => undefined, checkCull: () => undefined, deg, seamFollowsTilt: false, quickOut: deg === 0 && quickOut, reducedMotion: false });
+                useBravaisTilt({ frameRef, renderFrame: () => undefined, checkCull: () => undefined, deg, seamFollowsTilt: false, quickOut: deg === 0 && quickOut });
                 return null;
             };
             act(() => root.render(createElement(Probe, { deg: -4 })));
@@ -388,8 +388,6 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
                 target: { width: 0, variant: 'none', axis: null },
                 viewportWidth: view.width,
                 contentRef,
-                reducedMotion: false,
-                reducedTransitions: false,
                 tweenCamera: () => undefined,
                 checkCull,
                 getShape: () => BRAVAIS_BLOCK_SHAPE,
@@ -475,14 +473,14 @@ describe('straightening and re-anchoring a tilted wall: wiring', () => {
     it('waits for the wall to straighten before a handoff measures the tiles', () => {
         const seamMs = BRAVAIS_SEAM_TWEEN_S * 1000;
         // 没倾斜：只等缝合上（与改动前一样）；倾斜着：回正与缝合上同一个时长，再多等不到三帧。
-        expect(handoffCloseWaitMs({ openWidth: 300, tiltDeg: 0, seeThrough: false, reducedMotion: false })).toBe(seamMs);
-        const tilted = handoffCloseWaitMs({ openWidth: 300, tiltDeg: -4, seeThrough: false, reducedMotion: false });
+        expect(handoffCloseWaitMs({ openWidth: 300, tiltDeg: 0, seeThrough: false })).toBe(seamMs);
+        const tilted = handoffCloseWaitMs({ openWidth: 300, tiltDeg: -4, seeThrough: false });
         expect(tilted).toBeGreaterThan(seamMs);
         expect(tilted).toBeLessThanOrEqual(seamMs + 50);
-        expect(handoffCloseWaitMs({ openWidth: 300, tiltDeg: -10, seeThrough: false, reducedMotion: false })).toBe(tilted);
-        // 缝已经合上、也没倾斜：不等；降低动态效果：都不等。
-        expect(handoffCloseWaitMs({ openWidth: 0, tiltDeg: 0, seeThrough: false, reducedMotion: false })).toBe(0);
-        expect(handoffCloseWaitMs({ openWidth: 300, tiltDeg: -4, seeThrough: true, reducedMotion: true })).toBe(0);
+        expect(handoffCloseWaitMs({ openWidth: 300, tiltDeg: -10, seeThrough: false })).toBe(tilted);
+        // 缝已经合上、也没倾斜：不等；全透明档的纱要等它淡完。
+        expect(handoffCloseWaitMs({ openWidth: 0, tiltDeg: 0, seeThrough: false })).toBe(0);
+        expect(handoffCloseWaitMs({ openWidth: 0, tiltDeg: 0, seeThrough: true })).toBe(200);
     });
 });
 
@@ -517,7 +515,7 @@ describe('dressing a tilted seam', () => {
             handle.frame = frame;
             // 第一次渲染就把视口与缝放进帧状态（stage 在量到视口后写）。
             if (!frame.stateRef.current.view) Object.assign(frame.stateRef.current, stateAt({ tiltDeg: 0, tiltTargetDeg: 0 }));
-            useBravaisTilt({ frameRef: frame.stateRef, renderFrame: frame.renderFrame, checkCull: () => undefined, deg, seamFollowsTilt: follows, reducedMotion: false });
+            useBravaisTilt({ frameRef: frame.stateRef, renderFrame: frame.renderFrame, checkCull: () => undefined, deg, seamFollowsTilt: follows });
             return null;
         };
         const render = (deg: number, follows: boolean) => act(() => root.render(createElement(Probe, { deg, follows })));

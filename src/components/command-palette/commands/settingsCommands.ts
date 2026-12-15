@@ -3,18 +3,14 @@ import { isSyncConfigured } from '../../../services/sync/syncConfig';
 import { buildObsCustomCss } from '../../../services/obs/obsCustomCss';
 import { hasUploadedObsAsset } from '../../../services/obs/visualSettingsConfig';
 import type { CommandPaletteCommand, CommandPaletteContext } from '../types';
-import type { GpuPreference } from '../../../stores/useDesktopSettingsStore';
 import { createToggleCommand, createAppLanguageCommand, createSettingsCommand, createSettingsAnchorCommand, defineCommand } from '../commandFactories';
-import { nowPlayingCardPositionCommand } from './nowPlayingCardPositionCommand';
 import { sleepTimerCommand } from './sleepTimerCommand';
 import { providerSetupCommand } from './providerSetupCommand';
 import { subtitleSettingsCommand } from './subtitleSettingsCommand';
 import { lyricExportCommands } from './lyricExportCommands';
 import { localLibraryCommands } from './localLibraryCommands';
-import { Gauge, Images, Languages, Layers3, Library } from 'lucide-react';
-import { latticePosterTintSurface } from '../surfaces/latticePosterTintSurface';
+import { Images, Languages, Library } from 'lucide-react';
 import { gridViewCardsSurface } from '../surfaces/gridViewCardsSurface';
-import { reduceMotionSurface } from '../surfaces/reduceMotionSurface';
 import { librarySuitePickerSurface } from '../surfaces/librarySuitePickerSurface';
 import { libraryWallLookCommands } from './libraryWallLookCommands';
 import { copyText } from '../../../utils/system/clipboard';
@@ -31,27 +27,8 @@ const isGridOnlyCommandAvailable = (context?: CommandPaletteContext): boolean =>
 );
 const GRID_ONLY = { isAvailable: isGridOnlyCommandAvailable };
 
-/** One command per render GPU choice (Windows only), hidden while it is the saved one. */
-function gpuPreferenceCommand(preference: GpuPreference, title: string, description: string, keywords: string[]): CommandPaletteCommand {
-    return defineCommand({
-        id: `gpu-preference-${preference}`,
-        platform: ['win'],
-        isAvailable: context => (context ? context.settings.gpuPreference() !== preference : true),
-        group: 'settings',
-        title,
-        description,
-        keywords,
-        execute: (_input, context) => {
-            if (context.settings.gpuPreference() === preference) return false;
-            context.settings.setGpuPreference(preference);
-            return true;
-        },
-    });
-}
-
 export const settingsCommands: CommandPaletteCommand[] = [
     sleepTimerCommand,
-    nowPlayingCardPositionCommand,
     providerSetupCommand,
     createSettingsCommand('settings-options', 'Open Options', 'Open the options center', ['settings', 'options', '设置', '选项'], 'options', null, { executeShortcut: 'o' }),
     createSettingsCommand('settings-appearance', 'Appearance settings', 'Open visual and appearance settings', ['appearance', 'visual settings', '外观', '视觉'], 'options', 'appearance'),
@@ -138,17 +115,9 @@ export const settingsCommands: CommandPaletteCommand[] = [
         // signing out has to close the command off while the palette is already open.
         { isAvailable: context => context?.settings.canReportPlayback() ?? true },
     ),
-    createSettingsAnchorCommand('settings-audio-output', 'Audio output', 'Jump to the audio output device and format settings', ['output device', 'audio device', 'sound card', '输出设备'], 'audioOutputSettings'),
+    createSettingsAnchorCommand('settings-audio-output', 'Audio output', 'Jump to the sound settings: replay gain and the pause/resume fade', ['audio output', 'sound settings', 'replay gain', '音频输出', '声音设置', '音量均衡'], 'audioOutputSettings'),
     createSettingsAnchorCommand('settings-transition', 'Smart transition', 'Jump to the FOLIA transition settings', ['automix', 'crossfade', 'transition', '智能过渡', '转场'], 'transitionSettings'),
     createSettingsAnchorCommand('settings-local-lyrics-priority', 'Local song lyrics priority', 'Choose whether local songs prefer local or online lyrics', ['local lyrics priority', 'online lyrics first', 'local song lyrics', '本地歌曲歌词优先级', '在线优先', '本地歌词', 'bendigeciyouxianji', 'bdgcyxj'], 'lyrics'),
-    createToggleCommand(
-        'auto-ai-lyric-segmentation-toggle',
-        'settings',
-        'Automatic AI lyric segmentation',
-        'Turn on or off segmenting each new song’s lyrics into words with AI by itself',
-        ['auto segmentation', 'ai word split', 'auto ai segmentation', '自动分词', '自动AI分词', 'AI分词'],
-        context => context.settings.toggleAutoAiLyricSegmentation(),
-    ),
     createToggleCommand(
         'keep-provider-word-timing-toggle',
         'settings',
@@ -267,15 +236,6 @@ export const settingsCommands: CommandPaletteCommand[] = [
         context => context.settings.toggleObsKeepMainWindowAnimation(),
         { platform: ['electron'] },
     ),
-    // Both browser sources draw the card (the local one and the web link), so no platform filter.
-    createToggleCommand(
-        'obs-toggle-track-card',
-        'settings',
-        'OBS: show the now playing card',
-        'Toggle whether the now playing card is drawn in the OBS browser source',
-        ['obs card', 'now playing card', 'browser source card', 'track card', 'obs 卡片', '歌曲信息卡片', '浏览器源卡片', '直播卡片'],
-        context => context.settings.toggleTrackCardInObs(),
-    ),
     {
         id: 'desktop-toggle-lyric-api',
         platform: ['electron'],
@@ -362,32 +322,6 @@ export const settingsCommands: CommandPaletteCommand[] = [
     createSettingsCommand('settings-desktop', 'Desktop settings', 'Open desktop app settings', ['desktop', 'electron', '桌面', '桌面端'], 'options', 'desktop', { platform: ['electron'] }),
     createSettingsCommand('settings-sources', 'Sources settings', 'Open the online sources: enable each, use it only for matching, or disable it', ['sources', 'online sources', 'providers', 'platforms', 'disable source', 'matching only', '音源', '音源设置', '平台', '停用音源', '只用于匹配'], 'options', 'localLibrary', { platform: ['electron', 'android'] }),
     createSettingsCommand('settings-remote', 'Remote Control settings', 'Open the Remote Control window settings: its switches and lyric rows', ['remote control', 'remote window', 'mini player', 'remote lyrics', '遥控窗口', '遥控窗口设置', '妙控窗', '迷你播放器', '遥控歌词'], 'options', 'remote', { platform: ['electron'] }),
-    createSettingsAnchorCommand('settings-update-channel', 'Update channel', 'Choose the desktop app release channel', ['release channel', 'realeco', 'limo', 'cielo', '更新通道', '发布通道'], 'updateCheck', { platform: ['electron'] }),
-    {
-        id: 'desktop-toggle-voice-input-pause',
-        platform: ['win'],
-        isAvailable: context => context?.settings.voiceInputPauseSupported ?? true,
-        group: 'settings',
-        title: 'Voice input pause',
-        description: 'Toggle pausing playback while system voice input uses the microphone',
-        keywords: ['voice input', 'dictation', 'voice typing', 'microphone pause', '语音输入', '语音键入', '语音转文字', '麦克风', 'yyzw'],
-        execute: (_input, context) => {
-            context.settings.toggleVoiceInputPause();
-            return true;
-        },
-    },
-    {
-        id: 'desktop-toggle-prevent-display-sleep',
-        platform: ['electron'],
-        group: 'settings',
-        title: 'Prevent display sleep during playback',
-        description: 'Toggle keeping the display awake while music is playing',
-        keywords: ['prevent display sleep', 'keep display awake', 'keep screen on', '播放时阻止休眠', '保持屏幕唤醒', '屏幕常亮', 'bfzzxm'],
-        execute: (_input, context) => {
-            context.settings.togglePreventDisplaySleepDuringPlayback();
-            return true;
-        },
-    },
     // 界面缩放（#1264）：开关，和一挡一挡地放大缩小（走到 100% 就是关掉）。
     createSettingsAnchorCommand('settings-ui-zoom', 'Interface zoom settings', 'Jump to the zoom of the whole main window', ['interface zoom', 'ui scale', 'page zoom', 'interface size', '界面缩放', '界面大小', '缩放'], 'uiZoom', { platform: ['electron'] }),
     createToggleCommand(
@@ -417,15 +351,6 @@ export const settingsCommands: CommandPaletteCommand[] = [
         platform: ['electron'],
         execute: (_input, context) => context.settings.stepUiZoom(-1),
     }),
-    createToggleCommand(
-        'desktop-toggle-background-throttling',
-        'settings',
-        'Background throttling',
-        'Toggle throttling rendering and holding the lyric animation while Folia is minimised or hidden',
-        ['throttle when hidden', 'pause lyrics when minimized', 'stop animation in background', 'power saving', '后台节流', '后台暂停歌词', '最小化停止动画', '省电'],
-        context => context.settings.toggleBackgroundThrottling(),
-        { platform: ['electron'] },
-    ),
     // Folium 2.0: the community mods switch. The main process asks before turning it on, so this only asks it.
     createToggleCommand(
         'desktop-toggle-community-mods',
@@ -520,14 +445,10 @@ export const settingsCommands: CommandPaletteCommand[] = [
             return true;
         },
     },
-    gpuPreferenceCommand('auto', 'Render GPU: Auto', 'Let Windows choose the graphics card; applies after a restart', ['render gpu auto', 'default gpu', '渲染显卡自动', '显卡自动']),
-    gpuPreferenceCommand('high-performance', 'Render GPU: High performance', 'Render on the discrete GPU; applies after a restart', ['render gpu high performance', 'discrete gpu', 'dedicated gpu', 'dgpu', 'nvidia', '渲染显卡高性能', '独显', '独立显卡']),
-    gpuPreferenceCommand('low-power', 'Render GPU: Power saving', 'Render on the integrated GPU; applies after a restart', ['render gpu power saving', 'integrated gpu', 'igpu', 'battery', '渲染显卡省电', '核显', '集成显卡']),
     createSettingsCommand('settings-mods', 'Mod settings', 'Open the mod system switch and the installed mods', ['mod manager', 'mod system', 'plugins', '模组设置', '模组系统', '插件'], 'options', 'mods', { platform: ['electron'] }),
     // The lab category is gone; its largest group, the player page switches, keeps the command.
-    createSettingsCommand('settings-graphics', 'Graphics settings', 'Open static mode, frame rate cap, Linux glow fix and reduced motion', ['graphics', 'performance', 'frame rate', 'fps', 'rendering', '图形', '图形设置', '性能', '帧率', '渲染'], 'options', 'appearance'),
-    createSettingsAnchorCommand('settings-lyric-render-quality', 'Lyric canvas resolution and anti-aliasing', 'Jump to the resolution and anti-aliasing every canvas / WebGL lyric style follows by default', ['render quality', 'resolution', 'supersampling', 'anti-aliasing', 'msaa', 'dpr', 'pixel ratio', '分辨率', '超采样', '抗锯齿', '渲染倍率', '画质'], 'lyricRenderScale'),
-    createSettingsAnchorCommand('settings-gpu-preference', 'Render GPU settings', 'Jump to the choice of graphics card the app renders on', ['render gpu', 'graphics card', 'discrete gpu', 'integrated gpu', 'dual gpu', '渲染显卡', '显卡', '独显', '核显', '双显卡'], 'gpuPreference', { platform: ['win'] }),
+    createSettingsCommand('settings-graphics', 'Graphics settings', 'Open static mode, the home background, native blur and the lyric canvas resolution', ['graphics', 'performance', 'rendering', 'static mode', '图形', '图形设置', '性能', '渲染', '静态模式'], 'options', 'appearance'),
+    createSettingsAnchorCommand('settings-lyric-render-quality', 'Lyric canvas resolution', 'Jump to the resolution every canvas / WebGL lyric style follows by default', ['render quality', 'resolution', 'supersampling', 'dpr', 'pixel ratio', '分辨率', '超采样', '渲染倍率', '画质'], 'lyricRenderScale'),
     createSettingsAnchorCommand('settings-lab', 'Player page interface', 'Jump to the switches that hide or pin parts of the player page', ['player interface', 'hide player controls', 'lab', 'experimental', '播放页界面', '实验', '实验室'], 'labPlayerUi'),
     {
         id: 'settings-player-bottom-bar-position',
@@ -668,11 +589,6 @@ export const settingsCommands: CommandPaletteCommand[] = [
     createToggleCommand('settings-toggle-transparent', 'settings', 'Toggle transparency', 'Toggle transparent player background', ['transparent', 'transparency', '透明', '透明化'], context => context.settings.toggleTransparentBackground()),
     createToggleCommand('settings-toggle-daylight', 'settings', 'Toggle light/dark', 'Toggle theme daylight/midnight mode', ['daylight', 'midnight', 'light', 'dark', '明暗', '切换明暗', '日夜', '日间', '夜间'], context => context.settings.toggleDaylightMode(), { executeShortcut: 'd' }),
     createToggleCommand('settings-toggle-player-back-button', 'settings', 'Always show player back button', 'Toggle whether the player page back button stays visible', ['always show back button', 'player back button', 'back button', '返回按钮', '始终显示返回按钮', '播放页返回按钮', 'fanhui annniu', 'bofangye fanhui annniu', 'fh', 'bfyfh'], context => context.settings.toggleAlwaysShowPlayerBackButton()),
-    createToggleCommand('settings-toggle-lattice-wall-form', 'settings', 'Lattice radio wall', 'Switch the queue collage (Lattice) between the poster wall and the radio wall; Personal FM always uses the radio wall', ['lattice', 'radio wall', 'poster wall', 'lattice radio', 'wall form', 'queue collage', 'card ring', '电台墙', '海报墙', '墙面形态', '队列拼贴', '卡牌', '切换墙面'], context => context.settings.toggleLatticeWallForm()),
-    createToggleCommand('settings-toggle-lattice-radio-hide-upcoming', 'settings', 'Radio wall question marks', 'Show the songs not played yet on the radio wall of a plain queue face down, as question marks; Personal FM always does', ['lattice', 'radio wall', 'question mark', 'hide upcoming', 'face down', 'card back', 'queue collage', '电台墙', '问号', '问号卡', '隐藏接下来', '背面朝上', '翻牌', '队列拼贴'], context => context.settings.toggleLatticeRadioHideUpcoming()),
-    createToggleCommand('settings-toggle-lattice-vignette', 'settings', 'Poster wall vignette', 'Turn the edge vignette on the queue collage (Lattice) and the library wall on or off', ['lattice', 'vignette', 'lattice vignette', 'queue collage vignette', 'collage vignette', 'library wall vignette', 'tile wall appearance', 'bravais', '暗角', '边缘暗角', '队列拼贴', '队列拼贴暗角', '拼贴暗角', '资料库墙', '海报墙暗角', '拼贴墙外观'], context => context.settings.toggleLatticeVignette()),
-    createToggleCommand('settings-toggle-lattice-badge-current-only', 'settings', 'Number only the playing song', 'Hide the corner numbers on the song cards of the queue collage (Lattice) and the Bravais wall except the playing one', ['lattice', 'bravais', 'badge', 'number badge', 'track number', 'now playing badge', 'hide numbers', 'queue collage', 'library wall', 'tile wall appearance', '序号', '角标', '序号角标', '正在播放', '只显示正在播放', '隐藏序号', '队列拼贴', '资料库墙', '拼贴墙外观'], context => context.settings.toggleLatticeBadgeCurrentOnly()),
-    createToggleCommand('settings-toggle-lattice-auto-focus', 'settings', 'Lattice auto-focus', 'Toggle whether the queue collage follows the playing song when tracks change', ['lattice', 'lattice auto focus', 'queue collage', 'follow playing song', 'follow track changes', 'poster wall follow', '队列拼贴', '切歌自动聚焦', '自动聚焦当前歌曲', '海报墙跟随'], context => context.settings.toggleLatticeAutoFocusOnSongChange()),
     defineCommand({
         id: 'settings-gridview-cards',
         group: 'settings',
@@ -698,47 +614,13 @@ export const settingsCommands: CommandPaletteCommand[] = [
         // once the artwork owns it. A getter, because the parent toggle flips without a re-render.
         { isAvailable: context => (context ? context.settings.isGridLibraryActive() && context.settings.canUseGridViewSquareCards() : false) },
     ),
-    defineCommand({
-        id: 'lattice-poster-tint',
-        group: 'settings',
-        title: 'Poster wall tint',
-        description: 'Adjust the overlay that quiets posters outside the focus on the queue collage (Lattice) and the library wall',
-        keywords: ['lattice', 'lattice tint', 'lattice poster tint', 'poster overlay', 'focus tint', 'queue collage', 'queue collage tint', 'library wall tint', 'tile wall appearance', 'bravais', '队列拼贴', '海报叠色', '聚焦叠层', '队列拼贴叠层', '资料库墙', '海报墙叠色', '拼贴墙外观'],
-        icon: Layers3,
-        requiresInput: true,
-        surface: latticePosterTintSurface,
-        placeholder: context => context.shared.t('commandPalette.latticePosterTintPlaceholder', 'Adjust the controls below'),
-        execute: () => false,
-    }),
-    defineCommand({
-        id: 'settings-reduce-motion',
-        group: 'settings',
-        title: 'Reduce motion',
-        description: 'Turn down the animation on each surface that has one, or follow the system setting',
-        keywords: ['reduced motion', 'animation', 'disable animation', 'motion', 'accessibility motion',
-            '降低动态效果', '减少动画', '关闭动画', '动效', '动画效果', '动态效果'],
-        icon: Gauge,
-        requiresInput: true,
-        surface: reduceMotionSurface,
-        placeholder: context => context.shared.t('commandPalette.reduceMotionPlaceholder', 'Adjust the controls below'),
-        execute: () => false,
-    }),
-    // The queue collage is the surface #370 was filed about, so it gets a direct toggle as well as
-    // a row on the panel above: the listener who lost its animation should not have to find it.
-    createToggleCommand('settings-toggle-reduce-lattice-motion', 'settings', 'Reduce queue collage motion', 'Turn the queue collage expansion, camera flight and entrance wave down to instant', ['reduce lattice motion', 'lattice animation', 'queue collage animation', 'collage motion', 'poster wall animation', '队列拼贴动画', '拼贴动效', '降低拼贴动态效果', '海报墙动画'], context => context.settings.toggleReduceLatticeMotion()),
-    createToggleCommand('settings-toggle-follow-system-reduced-motion', 'settings', 'Follow system reduced motion', 'Toggle whether the system animation setting is allowed to reduce motion in the app', ['system animation setting', 'os reduced motion', 'system motion preference', '跟随系统动画设置', '跟随系统减少动画', '系统动效偏好'], context => context.settings.toggleFollowSystemReducedMotion()),
     createToggleCommand('settings-toggle-track-switch-buttons', 'settings', 'Always show track switch arrows', 'Toggle whether the progress bar track switch arrows stay visible beside the title', ['track switch buttons', 'previous next arrows', 'progress bar arrows', 'song switch buttons', '切歌箭头', '切换箭头', '始终显示切歌按钮', '进度条切歌按钮', '上一首下一首按钮', 'jinduting qiege', 'sysqgan'], context => context.settings.toggleAlwaysShowTrackSwitchButtons()),
-    createToggleCommand('settings-toggle-main-window-titlebar', 'settings', 'Always show window control buttons', 'Toggle whether the main window control buttons stay visible', ['always show window controls', 'window control buttons', 'always show titlebar', 'main window titlebar', 'titlebar', '标题栏', '控制按钮', '始终显示标题栏', '始终显示控制按钮', '主窗口标题栏', 'kongzhi annniu', 'bt', 'zckbt'], context => context.settings.toggleAlwaysShowMainWindowTitlebar()),
     createToggleCommand('settings-toggle-progress-chorus-marker', 'settings', 'Chorus marker on progress bar', 'Toggle the small tick on the progress bar where the chorus starts, shown when the lyric source marks the chorus', ['chorus marker', 'progress bar chorus', 'chorus start', 'highlight marker', 'seek bar tick', '副歌标记', '进度条副歌', '副歌起点', '高潮标记', '进度条标记'], context => context.settings.toggleProgressBarChorusMarker()),
-    createToggleCommand('settings-toggle-player-header-blur', 'settings', 'Blurred player header', 'Toggle a frosted bar behind the window titlebar on the player page so its buttons stay readable', ['player header blur', 'titlebar blur', 'frosted titlebar', 'header background', 'window controls visibility', '播放页顶栏模糊背景', '顶栏模糊', '标题栏模糊', '标题栏背景', '磨砂标题栏'], context => context.settings.togglePlayerHeaderBlur(), { platform: ['electron'] }),
     createToggleCommand('settings-toggle-titlebar-side', 'settings', 'Switch window controls side', 'Move window controls between left and right', ['window buttons placement', 'titlebar side', '窗口按钮位置', '左右切换'], context => context.settings.toggleTitlebarSide(), { platform: ['electron'] }),
     createToggleCommand('settings-toggle-fullscreen-titlebar-button', 'settings', 'Toggle fullscreen button visibility', 'Show or hide the fullscreen button in the desktop window controls', ['fullscreen button', 'titlebar fullscreen', 'window fullscreen button', 'show fullscreen control', 'hide fullscreen button', 'fullscreen button visibility', '全屏按钮', '标题栏全屏按钮', '显示全屏按钮', '隐藏全屏按钮', '窗口全屏控制', 'quanping annniu', 'biaotilan quanping'], context => context.settings.toggleHideFullscreenButton(), { platform: ['electron'] }),
     createToggleCommand('settings-toggle-native-mac-traffic-lights', 'settings', 'Native macOS traffic lights', 'Toggle the system traffic lights in place of the drawn minimize, maximize and close buttons (after a restart)', ['mac window control', 'traffic lights', 'window buttons', 'macOS 红绿灯', '原生红绿灯', '窗口按钮'], context => context.settings.toggleNativeMacTrafficLights(), { platform: ['mac'] }),
     createToggleCommand('settings-toggle-native-mac-fullscreen-button', 'settings', 'Native macOS fullscreen button', 'Toggle whether the macOS window control enters native fullscreen instead of maximizing', ['mac window control', 'native fullscreen', 'maximize button', 'macOS 全屏', '原生全屏', '窗口按钮'], context => context.settings.toggleNativeMacFullscreenButton(), { platform: ['mac'] }),
-    createToggleCommand('settings-toggle-cursor-auto-hide', 'settings', 'Hide cursor with player controls', 'Toggle whether the mouse pointer disappears together with the auto-hidden player controls', ['cursor', 'mouse pointer', 'hide cursor', 'hide mouse', 'pointer', '鼠标', '鼠标指针', '隐藏鼠标', '隐藏指针', '指针自动隐藏'], context => context.settings.toggleAutoHideCursorWithPlayerChrome()),
-    createToggleCommand('settings-toggle-cursor-idle-hide', 'settings', 'Hide cursor when idle', 'Toggle hiding the mouse pointer after a pause while the player controls stay visible', ['idle cursor', 'auto hide cursor', 'hide mouse pointer', 'cursor idle', '鼠标空闲隐藏', '空闲隐藏鼠标', '单独隐藏鼠标', '自动隐藏鼠标'], context => context.settings.toggleHideCursorWhenIdle()),
     createToggleCommand('settings-toggle-auto-play-on-launch', 'settings', 'Auto-play on launch', 'Toggle whether opening the app resumes the last session by itself', ['autoplay', 'auto play', 'resume on open', 'play on startup', '自动播放', '启动自动播放', '进入应用自动播放', '续播'], context => context.settings.toggleAutoPlayOnLaunch()),
-    createToggleCommand('settings-toggle-transcode-fallback', 'settings', 'Transcode unsupported audio', 'Toggle Electron recovery for local and Navidrome audio Chromium cannot decode', ['ffmpeg', 'unsupported audio', 'decode fallback', '无法解码', '转码恢复'], context => context.settings.toggleTranscodeFallback(), { platform: ['electron'] }),
     createToggleCommand('settings-toggle-playback-fade', 'settings', 'Fade on pause and resume', 'Toggle the short fade when pausing and resuming playback', ['fade', 'fade in', 'fade out', 'pause fade', 'smooth pause', 'crossfade pause', '淡入淡出', '暂停淡出', '播放淡入', '渐入渐出'], context => context.settings.togglePlaybackFade()),
     createToggleCommand('settings-toggle-auto-skip-unplayable', 'settings', 'Skip unplayable songs', 'Toggle counting down to a skip when a song is restricted or fails for an unknown reason', ['auto skip', 'skip unavailable', 'skip restricted songs', 'cannot play', 'unplayable', 'vip only', '自动跳过', '跳过无法播放', '无法播放', '跳过会员歌曲', '跳过灰色歌曲', '播放失败跳过'], context => context.settings.toggleAutoSkipUnplayable()),
     createToggleCommand('settings-toggle-shuffle-round-no-repeat', 'settings', 'Shuffle in rounds', 'Toggle keeping songs heard this round after the rest when shuffling, and reshuffling a finished round under list loop', ['shuffle round', 'no repeat', 'shuffle without repeats', '一轮不重复', '洗牌不重复', '随机不重复', '打乱不重复'], context => context.settings.toggleShuffleRoundNoRepeat()),

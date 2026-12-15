@@ -9,7 +9,7 @@ import './bravaisCrumbs.css';
 // 缝里可点的面包屑（B11，规则在 bravaisCrumbs）：根与中间层点了经层描述的 onPopTo 跳层（宿主走浏览器历史退回，
 // beforeBack 由弹栈通知跑一次，这里不跑、也不先关面板——导航层会越过面板记录）；当前层在面板开着时点它 = 关面板；
 // 「…」原地展开折叠的中间层。导航快照（深度、来源、各层名字）由 BravaisSeam 经 context 给，不再沿着缝的各套内容逐层传。
-// 展开时折起来的那几层依次淡入、从左边滑一点进来（CSS，只动 transform / opacity，降低动效时只淡入）；焦点原本在「…」上
+// 展开时折起来的那几层依次淡入、从左边滑一点进来（CSS，只动 transform / opacity）；焦点原本在「…」上
 // 的，落到展开出来的第一层（「…」随展开卸载）。收起只随换层发生，由缝的整条翻转带过。
 
 const EMPTY_NAVIGATION: LibraryNavigationContext = { depth: 0, origin: null, activeType: null };

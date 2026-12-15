@@ -1,5 +1,4 @@
 import { animate } from 'framer-motion';
-import { useLatticeSettingsStore } from '../../../stores/useLatticeSettingsStore';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent, type RefObject } from 'react';
 import type { Bounds } from '../../../components/wall/layout';
 import type { LatticeCamera } from '../../../components/wall/useWallCameraPan';
@@ -24,7 +23,6 @@ import { seamBoundsOf } from './bravaisAnchor';
 // 只在快到已渲染范围的边缘时才更新一次，补间开始时预留目的地的范围（与 Lattice 的 reserveBounds 同理）。
 
 // 一次补间最多预留几屏的范围，再大就只留目的地（渲染上限装不下）。
-const MAX_RESERVED_VIEWPORTS = 3;
 
 const area = (bounds: Bounds) => (bounds.right - bounds.left) * (bounds.bottom - bounds.top);
 
@@ -99,17 +97,14 @@ export const useBravaisCamera = ({
     frameRef,
     renderFrame,
     fieldRef,
-    reducedMotion,
 }: {
     frameRef: MutableRefObject<BravaisFrameState>;
     renderFrame: () => void;
     fieldRef: RefObject<HTMLDivElement | null>;
-    reducedMotion: boolean;
 }) => {
     // 已裁剪（渲染了 slot）的可见范围；墙渲染它外扩 overscan 的 slot。
-    // 性能优先：相机补间最多只预留一屏，少画一倍的片。
-    const performanceMode = useLatticeSettingsStore(state => state.latticePerformanceMode);
-    const reservedViewports = performanceMode ? 1 : MAX_RESERVED_VIEWPORTS;
+    // 相机补间最多只预留一屏，少画一倍的片。
+    const reservedViewports = 1;
     const [bounds, setBounds] = useState<Bounds | null>(null);
     const boundsRef = useRef<Bounds | null>(null);
     boundsRef.current = bounds;
@@ -178,7 +173,7 @@ export const useBravaisCamera = ({
                 return area(merged) > area(destination) * reservedViewports ? destination : merged;
             });
         }
-        if (reducedMotion || duration <= 0) {
+        if (duration <= 0) {
             moveTo(target, true);
             return;
         }
@@ -198,7 +193,7 @@ export const useBravaisCamera = ({
                 moveTo(target, true);
             },
         });
-    }, [frameRef, moveTo, reducedMotion, renderFrame, reservedViewports, stopCamera, syncPointerCamera]);
+    }, [frameRef, moveTo, renderFrame, reservedViewports, stopCamera, syncPointerCamera]);
 
     // B7 有限拼贴的相机范围：拖动中超出范围按阻尼走（弹性），惯性与滚轮硬钳制，松手后补间回范围里。
     const rangeRef = useRef<WallCameraRange | null>(null);
@@ -247,7 +242,6 @@ export const useBravaisCamera = ({
         animationRef,
         stopPan: stopCamera,
         containerRef: fieldRef,
-        reducedMotion,
         overscan: BRAVAIS_OVERSCAN,
         bounds: bounds ?? { left: 0, right: 0, top: 0, bottom: 0 },
         cameraRef,

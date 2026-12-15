@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { COMMAND_PALETTE_COMMANDS } from '@/components/command-palette/commandRegistry';
 import type { CommandPaletteContext } from '@/components/command-palette/types';
-import { resolvePlayerCapsuleNavigationTarget, resolveStartupView, isStartupLatticeDeferred } from '@/hooks/useAppNavigation';
+import { resolvePlayerCapsuleNavigationTarget } from '@/hooks/useAppNavigation';
 import {
     isPlaybackEntryView,
     resolvePlaybackSurface,
@@ -106,11 +106,6 @@ describe('explicitly opening the playback view', () => {
         expect(resolvePlayerCapsuleNavigationTarget('lattice', 'stay')).toBeNull();
     });
 
-    it('launches stay into the player and never defers a Lattice launch for it', () => {
-        expect(resolveStartupView({ openPlayerOnLaunch: true, playbackEntryView: 'stay', queueLength: 3 })).toBe('player');
-        expect(resolveStartupView({ openPlayerOnLaunch: false, playbackEntryView: 'stay', queueLength: 3 })).toBe('home');
-        expect(isStartupLatticeDeferred({ openPlayerOnLaunch: true, playbackEntryView: 'stay' })).toBe(false);
-    });
 });
 
 describe('playback entry view commands', () => {

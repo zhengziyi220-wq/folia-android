@@ -16,7 +16,7 @@ import type { LibraryNavigationContext } from '../../core/suite/suite.contract';
 // 渲染的内容换了时渲染。内容层按「此刻渲染的这一套」的宽度排版、居中，被变窄的缝裁掉（翻转不重排）；底部内边距
 // 绑在播放条安全区的 MotionValue 上。标签：自动出屏收起时点它在当前视口裂开新缝，手动折叠时点它恢复。
 // 登录与切换确认不在缝里：登录是共用的登录窗口（src/components/login），确认框是回退到的 grid account surface。
-// fb4（缝内的过渡）：每一次整条翻走——转出的半圈（降低动效时的淡出）里旧内容一律 inert + aria-hidden，
+// fb4（缝内的过渡）：每一次整条翻走——转出的半圈里旧内容一律 inert + aria-hidden，
 // 读屏与用例只看得到要换上的那一层。
 // 当前页过滤（设计稿 §7.6）：输入位在缝的内容里（BravaisSeamFilterField，随内容翻牌），不再给命令面板的内联框留锚点。
 // 信息条横向（axis 'y'）：缝是一道横条（data-bravais-seam-axis="y"，bravaisSeamRow.css），内容按「此刻渲染的这一套」的

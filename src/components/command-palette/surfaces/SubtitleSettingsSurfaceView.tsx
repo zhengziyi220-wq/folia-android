@@ -7,7 +7,7 @@ import { useTypographySettingsStore } from '../../../stores/useTypographySetting
 import { Reveal, Row, Select, Toggle } from '../../modal/settings/kit';
 import { GROUP_CARD_CLASS } from '../../modal/settings/kit/Group';
 import { settingsTokens } from '../../modal/settings/kit/kitTheme';
-import { kitMotionTokens, useKitReducedMotion } from '../../modal/settings/kit/motion';
+import { kitMotionTokens } from '../../modal/settings/kit/motion';
 import { percent, SliderRow } from '../../visualizer/panelRows';
 import SubtitleOverlayRowsSetting from '../../visualizer/window/SubtitleOverlayRowsSetting';
 
@@ -28,7 +28,6 @@ type SubtitleSettingsSurfaceViewProps = {
 
 export default function SubtitleSettingsSurfaceView({ isDaylight, theme, onOpenMoreSettings }: SubtitleSettingsSurfaceViewProps) {
     const { t } = useTranslation();
-    const reducedMotion = useKitReducedMotion();
     const subtitles = useTypographySettingsStore(useShallow(state => ({
         isOverlayHidden: state.hidePlayerTranslationSubtitle,
         layout: state.subtitleOverlayLayout,
@@ -51,7 +50,7 @@ export default function SubtitleSettingsSurfaceView({ isDaylight, theme, onOpenM
             // A settings window of its own inside the palette: the kit's colours, motion and focus ring
             // all hang off `st-window` and these variables, which the palette does not set.
             className="st-window flex h-full justify-center overflow-y-auto px-4 py-6 text-[color:var(--st-t1)]"
-            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reducedMotion) }}
+            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens() }}
             data-testid="subtitle-settings-surface"
         >
             <div className="w-full max-w-lg self-start">

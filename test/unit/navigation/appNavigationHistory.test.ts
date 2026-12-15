@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-    isStartupLatticeDeferred,
-    resolveStartupView,
     resolvePlayerCapsuleNavigationTarget,
     shouldNavigatePlayerBackThroughHistory,
     shouldReplacePlayerNavigation,
@@ -54,28 +52,3 @@ describe('player capsule navigation', () => {
     });
 });
 
-describe('startup view resolution', () => {
-    const base = { openPlayerOnLaunch: true, playbackEntryView: 'player' as const, queueLength: 3 };
-
-    it('opens home when the setting is off, whatever the entry preference is', () => {
-        expect(resolveStartupView({ ...base, openPlayerOnLaunch: false, playbackEntryView: 'lattice' })).toBe('home');
-    });
-
-    it('opens the player when the preference is player', () => {
-        expect(resolveStartupView(base)).toBe('player');
-    });
-
-    it('opens Lattice when the preference is Lattice and the queue has songs', () => {
-        expect(resolveStartupView({ ...base, playbackEntryView: 'lattice' })).toBe('lattice');
-    });
-
-    it('falls back to the player on an empty queue', () => {
-        expect(resolveStartupView({ ...base, playbackEntryView: 'lattice', queueLength: 0 })).toBe('player');
-    });
-
-    it('marks only a Lattice launch as deferrable', () => {
-        expect(isStartupLatticeDeferred({ openPlayerOnLaunch: true, playbackEntryView: 'lattice' })).toBe(true);
-        expect(isStartupLatticeDeferred({ openPlayerOnLaunch: true, playbackEntryView: 'player' })).toBe(false);
-        expect(isStartupLatticeDeferred({ openPlayerOnLaunch: false, playbackEntryView: 'lattice' })).toBe(false);
-    });
-});

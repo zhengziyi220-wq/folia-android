@@ -8,7 +8,6 @@ import {
     type TransitionCue,
 } from '../../../services/automix/transitionCue';
 import { useAutomixSettingsStore } from '../../../stores/useAutomixSettingsStore';
-import { readReducedMotion } from '../../../stores/useMotionSettingsStore';
 
 // src/components/app/overlays/AutomixTransitionAnimation.tsx
 // What a mix looks like while it is happening: one ring, shared by two tracks.
@@ -184,7 +183,6 @@ const AutomixTransitionAnimation: React.FC<AutomixTransitionAnimationProps> = ({
         const tick = tickRef.current;
         if (!root || !bloom || !pulse || !outgoing || !incoming || !head || !tick) return;
 
-        const calm = readReducedMotion('transitionOverlay');
         const total = cue.seconds * 1000;
         const swap = total * cue.crossover;
 
@@ -195,15 +193,13 @@ const AutomixTransitionAnimation: React.FC<AutomixTransitionAnimationProps> = ({
         const timeline = createTimeline({ defaults: { ease: 'linear' } });
         timelineRef.current = timeline;
 
-        timeline.add(root, calm
-            ? { opacity: [0, 1], duration: ENTER_MS, ease: 'outQuad' }
-            : {
-                opacity: [0, 1],
-                scale: [0.86, 1],
-                filter: ['blur(9px)', 'blur(0px)'],
-                duration: ENTER_MS,
-                ease: 'outExpo',
-            }, 0);
+        timeline.add(root, {
+            opacity: [0, 1],
+            scale: [0.86, 1],
+            filter: ['blur(9px)', 'blur(0px)'],
+            duration: ENTER_MS,
+            ease: 'outExpo',
+        }, 0);
 
         // Linear, all three, and that is deliberate: between them they are a clock. The outgoing
         // arc gives up exactly the length the incoming arc takes, so the two always tile the ring
@@ -232,20 +228,18 @@ const AutomixTransitionAnimation: React.FC<AutomixTransitionAnimationProps> = ({
         // it arrives rather than appearing out of nowhere when the seam reaches it.
         timeline.add(tick, {
             opacity: [0.22, 0.85, 0.28],
-            scale: calm ? 1 : [1, 1.35, 1],
+            scale: [1, 1.35, 1],
             duration: 900,
             ease: 'outQuad',
         }, Math.max(swap - 220, 0));
 
-        timeline.add(root, calm
-            ? { opacity: 0, duration: EXIT_MS, ease: 'inOutQuad' }
-            : {
-                opacity: 0,
-                scale: 1.06,
-                filter: 'blur(6px)',
-                duration: EXIT_MS,
-                ease: 'inOutQuad',
-            }, total);
+        timeline.add(root, {
+            opacity: 0,
+            scale: 1.06,
+            filter: 'blur(6px)',
+            duration: EXIT_MS,
+            ease: 'inOutQuad',
+        }, total);
 
         timeline.onComplete = () => setRun(null);
 
@@ -260,7 +254,7 @@ const AutomixTransitionAnimation: React.FC<AutomixTransitionAnimationProps> = ({
         // Free-running rather than on the timeline: this is a tempo, not a position in the blend,
         // and nothing here knows where the downbeats are. Kept small enough that being out of
         // phase with the music reads as breathing rather than as a beat in the wrong place.
-        if (!calm && cue.periodSec && cue.periodSec > 0.2 && cue.periodSec < 2) {
+        if (cue.periodSec && cue.periodSec > 0.2 && cue.periodSec < 2) {
             pulseAnimationRef.current = animate(pulse, {
                 scale: [1, 1.018, 1],
                 duration: cue.periodSec * 1000,

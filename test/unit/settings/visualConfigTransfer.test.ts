@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { applyImportedConfig, buildCurrentConfig, type ConfigThemeControls } from '@/components/modal/settings/pages/storage/visualConfigTransfer';
-import { useStageSettingsStore } from '@/stores/useStageSettingsStore';
-import { useLatticeSettingsStore } from '@/stores/useLatticeSettingsStore';
 import { useThemeSettingsStore } from '@/stores/useThemeSettingsStore';
 import { useVisualizerSettingsStore } from '@/stores/useVisualizerSettingsStore';
 import type { DualTheme } from '@/types';
@@ -12,7 +10,7 @@ import { ACTIVATE_CUSTOM_THEME_KEY, THEME_DARK_KEY } from '@/utils/appearanceImp
 // Applying an imported config: which picked field ends up in which store, and what is left alone.
 // Nobody sees this by looking: a field applied to the wrong place, or one applied without being
 // picked, only shows up later as a setting that changed by itself. The cases are the ones that
-// differ in where a value goes: a settings store, the now playing card's store, the app shell.
+// differ in where a value goes: a settings store, the app shell.
 
 const dual = (name: string) => ({ light: { name: `${name} light` }, dark: { name: `${name} dark` } }) as unknown as DualTheme;
 
@@ -41,38 +39,16 @@ describe('applyImportedConfig', () => {
         expect(useVisualizerSettingsStore.getState().backgroundOpacity).toBe(before);
     });
 
-    it('writes the now playing card to its store', () => {
-        applyImportedConfig(
-            { stageTrackPillMode: 'always', stageTrackPillTimeoutSec: 20, stageTrackPillOnHome: true },
-            ['stageTrackPillMode', 'stageTrackPillTimeoutSec', 'stageTrackPillOnHome'],
-            controls(),
-        );
 
-        const card = useStageSettingsStore.getState();
-        expect([card.stageTrackPillMode, card.stageTrackPillTimeoutSec, card.stageTrackPillOnHome]).toEqual(['always', 20, true]);
-    });
 
-    it('skips a card mode it does not know and a timeout that is not a number', () => {
-        useStageSettingsStore.getState().handleSetStageTrackPillMode('never');
-        useStageSettingsStore.getState().handleSetStageTrackPillTimeoutSec(12);
-
-        applyImportedConfig(
-            { stageTrackPillMode: 'sometimes', stageTrackPillTimeoutSec: 'soon' },
-            ['stageTrackPillMode', 'stageTrackPillTimeoutSec'],
-            controls(),
-        );
-
-        const card = useStageSettingsStore.getState();
-        expect([card.stageTrackPillMode, card.stageTrackPillTimeoutSec]).toEqual(['never', 12]);
-    });
-
-    // 用户 2026-11-08 定：歌词画布的分辨率与抗锯齿进外观配置（OBS 页面看得到）；导出带上，导入读成合法值
+    // 用户 2026-11-08 定：歌词画布的分辨率进外观配置（OBS 页面看得到）；导出带上，导入读成合法值。
+    // 旧配置里的全局抗锯齿字段已删，导入时丢掉。
     it('exports and imports the lyric render quality', () => {
-        useVisualizerSettingsStore.getState().handleSetLyricRenderQuality({ scale: 1.5, antialias: 'on' });
-        expect((buildCurrentConfig(controls(), 'none') as Record<string, unknown>).lyricRenderQuality).toEqual({ scale: 1.5, antialias: 'on' });
-        applyImportedConfig({ lyricRenderQuality: { scale: 0.75, antialias: 'sharp' } }, ['lyricRenderQuality'], controls());
-        expect(useVisualizerSettingsStore.getState().lyricRenderQuality).toEqual({ scale: 0.75, antialias: 'auto' });
-        useVisualizerSettingsStore.getState().handleSetLyricRenderQuality({ scale: 1, antialias: 'auto' });
+        useVisualizerSettingsStore.getState().handleSetLyricRenderQuality({ scale: 1.5 });
+        expect((buildCurrentConfig(controls(), 'none') as Record<string, unknown>).lyricRenderQuality).toEqual({ scale: 1.5 });
+        applyImportedConfig({ lyricRenderQuality: { scale: 0.75, antialias: 'on' } }, ['lyricRenderQuality'], controls());
+        expect(useVisualizerSettingsStore.getState().lyricRenderQuality).toEqual({ scale: 0.75 });
+        useVisualizerSettingsStore.getState().handleSetLyricRenderQuality({ scale: 1 });
     });
 
     it('turns following the system theme on and off', () => {
@@ -83,17 +59,6 @@ describe('applyImportedConfig', () => {
         expect(useThemeSettingsStore.getState().followSystemTheme).toBe(false);
     });
 
-    it('writes numbering only the playing song to the tile wall store, and only when picked', () => {
-        onTestFinished(() => useLatticeSettingsStore.getState().handleToggleLatticeBadgeCurrentOnly(false));
-        applyImportedConfig({ latticeBadgeCurrentOnly: true }, ['latticeBadgeCurrentOnly'], controls());
-        expect(useLatticeSettingsStore.getState().latticeBadgeCurrentOnly).toBe(true);
-
-        applyImportedConfig({ latticeBadgeCurrentOnly: false }, [], controls());
-        expect(useLatticeSettingsStore.getState().latticeBadgeCurrentOnly).toBe(true);
-
-        applyImportedConfig({ latticeBadgeCurrentOnly: false }, ['latticeBadgeCurrentOnly'], controls());
-        expect(useLatticeSettingsStore.getState().latticeBadgeCurrentOnly).toBe(false);
-    });
 
     it('takes the picked side of an incoming theme and keeps the saved other side', () => {
         const saved = dual('saved');

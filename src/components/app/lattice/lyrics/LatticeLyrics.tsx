@@ -8,12 +8,12 @@ import type { LatticeTile } from '../latticeModel';
 import './LatticeLyrics.css';
 
 // src/components/app/lattice/lyrics/LatticeLyrics.tsx
-export default function LatticeLyrics({ tile, reducedMotion }: { tile: LatticeTile; reducedMotion: boolean }) {
+export default function LatticeLyrics({ tile }: { tile: LatticeTile }) {
     const source = useLatticeLyrics();
     const fontsEpoch = useFontsEpoch();
     const host = useRef<HTMLDivElement>(null);
     const input = useMemo(() => source && source.songKey === tile.id
-        ? { ...source, fontsEpoch, reducedMotion } : null, [source, tile.id, fontsEpoch, reducedMotion]);
+        ? { ...source, fontsEpoch } : null, [source, tile.id, fontsEpoch]);
     const ready = useLatticeLyricCanvas(host, input);
     const line = input?.lines[input.currentLineIndex];
     return <>
@@ -21,10 +21,10 @@ export default function LatticeLyrics({ tile, reducedMotion }: { tile: LatticeTi
             <motion.span
                 key={ready ? 'lyrics-ready' : 'lyrics-loading'}
                 className={`lattice-poster-copy ${ready ? 'lattice-lyric-metadata' : ''}`}
-                initial={{ opacity: reducedMotion ? 1 : 0 }}
+                initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: reducedMotion ? 1 : 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.24, ease: 'easeInOut' }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.24, ease: 'easeInOut' }}
             >
                 <strong>{tile.title}</strong><small>{tile.artist}</small>
             </motion.span>

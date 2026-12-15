@@ -25,7 +25,7 @@ export const remoteCoverImage = (url: string | null): string | undefined => (
  * 被取消）就从停下的位置缓回 1。不能在交接停下时直接从 style 里拿掉那个 MotionValue：
  * framer-motion 不会清掉它最后写到元素上的值，面就一直停在半透明（取消过渡后封面变暗）。
  */
-const useHandoffFade = (follow: MotionValue<number> | undefined, reduceMotion: boolean): MotionValue<number> => {
+const useHandoffFade = (follow: MotionValue<number> | undefined): MotionValue<number> => {
     const opacity = useMotionValue(follow ? follow.get() : 1);
     useEffect(() => {
         if (follow) {
@@ -33,25 +33,24 @@ const useHandoffFade = (follow: MotionValue<number> | undefined, reduceMotion: b
             return follow.on('change', latest => opacity.set(latest));
         }
         const back = animate(opacity, 1, {
-            duration: reduceMotion ? 0 : HANDOFF_RETURN_SECONDS * (1 - opacity.get()),
+            duration: HANDOFF_RETURN_SECONDS * (1 - opacity.get()),
             ease: 'easeOut',
         });
         return () => back.stop();
-    }, [follow, opacity, reduceMotion]);
+    }, [follow, opacity]);
     return opacity;
 };
 
 type HandoffFadeProps = {
     follow: MotionValue<number> | undefined;
-    reduceMotion: boolean;
     className: string;
     shade?: string;
     backgroundImage?: string;
     children?: React.ReactNode;
 };
 
-const HandoffFade: React.FC<HandoffFadeProps> = ({ follow, reduceMotion, className, shade, backgroundImage, children }) => {
-    const opacity = useHandoffFade(follow, reduceMotion);
+const HandoffFade: React.FC<HandoffFadeProps> = ({ follow, className, shade, backgroundImage, children }) => {
+    const opacity = useHandoffFade(follow);
     return (
         <motion.div className={className} data-remote-shade={shade} style={{ backgroundImage, opacity }}>
             {children}
@@ -63,11 +62,10 @@ type RemoteCoverFacesProps = {
     handoff: RemoteTrackHandoff;
     /** The class of each picture layer: the small cover and the blurred card background share this component. */
     imageClassName: string;
-    reduceMotion: boolean;
 };
 
 /** One picture per face. During an audio hand-off the two pictures trade opacity on the hand-off's own clock. */
-export const RemoteCoverFaces: React.FC<RemoteCoverFacesProps> = ({ handoff, imageClassName, reduceMotion }) => (
+export const RemoteCoverFaces: React.FC<RemoteCoverFacesProps> = ({ handoff, imageClassName }) => (
     // 交接的不透明度单独挂在内层：外层只管进出场，两层 opacity 天然相乘，
     // 本地 MotionValue 就不会和 initial/animate/exit 抢同一个 opacity。
     <AnimatePresence initial={false}>
@@ -84,11 +82,11 @@ export const RemoteCoverFaces: React.FC<RemoteCoverFacesProps> = ({ handoff, ima
                     exit={{ opacity: 0 }}
                     transition={face.mode === 'incoming'
                         ? HANDOFF_TRANSITION
-                        : { duration: reduceMotion ? 0 : SWITCH_SECONDS, ease: 'easeInOut' }}
+                        : { duration: SWITCH_SECONDS, ease: 'easeInOut' }}
                 >
                     <HandoffFade
                         follow={handoffOpacity}
-                        reduceMotion={reduceMotion}
+                       
                         className={imageClassName}
                         backgroundImage={remoteCoverImage(face.coverUrl)}
                     />
@@ -107,7 +105,6 @@ const toRecedeBlur = (opacity: number): string => {
 
 type RemoteOutgoingRecedeProps = {
     handoff: RemoteTrackHandoff;
-    reduceMotion: boolean;
     children: React.ReactNode;
 };
 
@@ -115,13 +112,13 @@ type RemoteOutgoingRecedeProps = {
  * 交接期跟着上一首的封面和标题一起退场的部分（歌词行）：同一条退场曲线上的不透明度和柔焦，
  * 从外面套上，里面的组件不用知道交接。平时这一层不带任何样式，和直接放在舞台上一样。
  */
-export const RemoteOutgoingRecede: React.FC<RemoteOutgoingRecedeProps> = ({ handoff, reduceMotion, children }) => {
-    const opacity = useHandoffFade(handoff.isHandoffActive ? handoff.handoffOutgoingOpacity : undefined, reduceMotion);
+export const RemoteOutgoingRecede: React.FC<RemoteOutgoingRecedeProps> = ({ handoff, children }) => {
+    const opacity = useHandoffFade(handoff.isHandoffActive ? handoff.handoffOutgoingOpacity : undefined);
     const blur = useTransform(opacity, toRecedeBlur);
     return (
         <motion.div
             className="remote-recede"
-            style={{ opacity, filter: reduceMotion ? 'none' : blur }}
+            style={{ opacity, filter: blur }}
         >
             {children}
         </motion.div>
@@ -132,13 +129,12 @@ type RemoteSongLineProps = {
     /** 'line': a lyric line is on screen and the song is the small line. 'card': the song is the title card. */
     mode: 'line' | 'card';
     handoff: RemoteTrackHandoff;
-    reduceMotion: boolean;
     /** The switch "text shade" with the transparent background: the text showing marks itself for the shade. */
     shade: boolean;
 };
 
-const RemoteSongLine: React.FC<RemoteSongLineProps> = ({ mode, handoff, reduceMotion, shade }) => {
-    const enterOffset = reduceMotion ? 0 : handoff.trackEnterOffset;
+const RemoteSongLine: React.FC<RemoteSongLineProps> = ({ mode, handoff, shade }) => {
+    const enterOffset = handoff.trackEnterOffset;
     const renderFaces = (form: 'line' | 'card') => (
         <AnimatePresence initial={false}>
             {handoff.faces.map(face => {
@@ -156,15 +152,15 @@ const RemoteSongLine: React.FC<RemoteSongLineProps> = ({ mode, handoff, reduceMo
                         exit={{ opacity: 0, x: -enterOffset }}
                         transition={face.mode === 'incoming'
                             ? HANDOFF_TRANSITION
-                            : { duration: reduceMotion ? 0 : SWITCH_SECONDS, ease: 'easeInOut' }}
+                            : { duration: SWITCH_SECONDS, ease: 'easeInOut' }}
                     >
                         {form === 'line' ? (
-                            <HandoffFade follow={handoffOpacity} reduceMotion={reduceMotion} className="remote-song__row" shade={shadeMark}>
+                            <HandoffFade follow={handoffOpacity} className="remote-song__row" shade={shadeMark}>
                                 <span className="remote-song__title">{face.title}</span>
                                 {face.artist && <span className="remote-song__artist">{face.artist}</span>}
                             </HandoffFade>
                         ) : (
-                            <HandoffFade follow={handoffOpacity} reduceMotion={reduceMotion} className="remote-song__cardtext" shade={shadeMark}>
+                            <HandoffFade follow={handoffOpacity} className="remote-song__cardtext" shade={shadeMark}>
                                 <div className="remote-song__cardtitle">{face.title}</div>
                                 {face.artist && <div className="remote-song__cardartist">{face.artist}</div>}
                             </HandoffFade>
@@ -180,7 +176,7 @@ const RemoteSongLine: React.FC<RemoteSongLineProps> = ({ mode, handoff, reduceMo
             {/* Not under the transparent background's shade: large, it carries its own shadow. */}
             <div className="remote-cover">
                 {!handoff.currentCoverUrl && <div className="remote-cover__blank">F</div>}
-                <RemoteCoverFaces handoff={handoff} imageClassName="remote-cover__image" reduceMotion={reduceMotion} />
+                <RemoteCoverFaces handoff={handoff} imageClassName="remote-cover__image" />
             </div>
             <div className="remote-song__line" aria-hidden={mode !== 'line'}>{renderFaces('line')}</div>
             <div className="remote-song__card" aria-hidden={mode !== 'card'}>{renderFaces('card')}</div>

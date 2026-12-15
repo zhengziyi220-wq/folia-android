@@ -23,7 +23,7 @@ import type { BravaisBackStep } from './bravaisBack';
 //   components/wall 从 App 的墙面工具宿主（wallToolsHost）组装，这里只给 bravais 自己的三样——
 //   1. above：工具按钮正上方的定位按钮（GridLocateButton，与网格集合页、Lattice 的同一颗；按下走外观动作 locate-playing）；
 //   2. destination：前往 Lattice（宿主的 onOpenLattice，首页工具格「队列拼贴」同一个入口；私人 FM 下禁用并写原因）；
-//   3. entries：「墙面外观」与透光（循环三档，面板不收起）；共享的叠色开关、开灯 / 关灯在 wall 里；帮助行在 bravaisHelp。
+//   3. entries：「墙面外观」与透光（循环三档，面板不收起）；共享的开灯 / 关灯在 wall 里；帮助行在 bravaisHelp。
 //   滑动打开命令面板。不碰相机与显示：定位走外观动作的同一个实现，透光写 app 层偏好（与命令面板的 wall-look 同一条路）。
 
 const LOOK_LABEL_KEYS: Record<LibraryWallLook, string> = {

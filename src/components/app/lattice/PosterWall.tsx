@@ -26,9 +26,7 @@ import {
 import { setLatticeCurrentSongPosterVisible } from '../../../stores/useLatticeControlsStore';
 import { getPlaybackSongKey } from '../../../utils/appPlaybackGuards';
 import { useDevicePixelRatio } from '../../../hooks/useMediaQuery';
-import { useReducedMotionFor } from '../../../hooks/useReducedMotionFor';
 import { EXPANSION_SPAN } from '../../wall/blockTemplates';
-import { useLatticeSettingsStore } from '../../../stores/useLatticeSettingsStore';
 import { resolveWallHandoffRole, useWallHandoffStore } from '../../../stores/useWallHandoffStore';
 import { useLatticeWallHandoff } from './useLatticeWallHandoff';
 import { wallIsLeftForPage } from './wallLayer';
@@ -60,11 +58,8 @@ type PosterWallProps = {
 
 const CELL_SIZE = 128;
 const GAP = 8;
-const OVERSCAN = 500;
-// 性能优先时只多画一屏多一点：手机上一次滚动的海报量小一半，滚动更顺。
-const PERFORMANCE_OVERSCAN = 140;
-// How much of the flight path may stay rendered while the camera travels, in viewports.
-const MAX_RESERVED_VIEWPORTS = 3;
+// 只多画一屏多一点：手机上一次滚动的海报量小一半，滚动更顺。
+const OVERSCAN = 140;
 // Metro tile landing: the wave starts at the top-left of the viewport and runs down the diagonal.
 const ENTRANCE_STAGGER = 0.03;
 const ENTRANCE_MAX_DELAY = 0.34;
@@ -128,14 +123,10 @@ export default function PosterWall({
     // Camera scale, mirrored into state only so posters can size their artwork. It follows the
     // width breakpoints, so this settles after the first measure and then only moves on a resize.
     const [cameraScale, setCameraScale] = useState(() => cameraRef.current.scale);
-    const reducedMotion = useReducedMotionFor('lattice');
     // 从资料库墙翻牌交接进来（或淡入交叉）：入场由交接代替，不跑抬起落下的波次。
     const entranceSuppressed = useWallHandoffStore(state => resolveWallHandoffRole(state.session, 'lattice') === 'in');
-    const autoFocusOnSongChange = useLatticeSettingsStore(state => state.autoFocusOnSongChange);
-    const performanceMode = useLatticeSettingsStore(state => state.latticePerformanceMode);
-    // 性能优先：overscan 收窄、相机最多预留一屏，少挂一半的片。
-    const overscan = performanceMode ? PERFORMANCE_OVERSCAN : OVERSCAN;
-    const reservedViewports = performanceMode ? 1 : MAX_RESERVED_VIEWPORTS;
+    const overscan = OVERSCAN;
+    const reservedViewports = 1;
     const devicePixelRatio = useDevicePixelRatio();
     const pixelScale = cameraScale * devicePixelRatio;
 
@@ -214,27 +205,27 @@ export default function PosterWall({
         });
     }, [reservedViewports]);
 
-    const { panTo, stopPan, animationRef } = useWallCameraPan({ cameraRef, viewportRef, reducedMotion, applyCamera, reserveBounds });
+    const { panTo, stopPan, animationRef } = useWallCameraPan({ cameraRef, viewportRef, applyCamera, reserveBounds });
     const wallSections = useWallSections({ layout: wallLayout, cameraRef, viewportRef, animationRef, panTo, corner: CAMERA_HOME });
     cameraWatchRef.current = wallSections.watchCamera;
 
     useEffect(() => {
         if (!measured || entranceDone) return;
-        if (reducedMotion || entranceSuppressed) {
+        if (entranceSuppressed) {
             setEntranceDone(true);
             return;
         }
         const timer = setTimeout(() => setEntranceDone(true), ENTRANCE_WINDOW);
         return () => clearTimeout(timer);
-    }, [entranceDone, entranceSuppressed, measured, reducedMotion]);
+    }, [entranceDone, entranceSuppressed, measured]);
 
     // Posters landing in the opening wave are held back by their distance from that corner; once
     // the wave is over every poster mounts in place, so panning never replays it.
     const getEntranceDelay = useCallback((rect: { x: number; y: number }) => {
-        if (entranceDone || reducedMotion || entranceSuppressed) return null;
+        if (entranceDone || entranceSuppressed) return null;
         const steps = Math.max(0, rect.x - bounds.left) + Math.max(0, rect.y - bounds.top);
         return Math.min(ENTRANCE_MAX_DELAY, (steps / (CELL_SIZE + GAP)) * ENTRANCE_STAGGER);
-    }, [bounds.left, bounds.top, entranceDone, entranceSuppressed, reducedMotion]);
+    }, [bounds.left, bounds.top, entranceDone, entranceSuppressed]);
 
     // The entry wave reaches the top-left first; leaving reverses that order while cards retrace
     // their upward flight, so the wall empties back toward the corner it entered from.
@@ -244,14 +235,13 @@ export default function PosterWall({
     // down as a changing number, and the corner moves with every pan - which defeated
     // LatticePoster's memo and re-rendered every mounted card on each re-cull. The card calls this
     // when it actually leaves, so the wave is still measured against the corner of the moment.
-    const exitWaveRef = useRef({ bounds, reducedMotion });
-    exitWaveRef.current = { bounds, reducedMotion };
+    const exitWaveRef = useRef({ bounds });
+    exitWaveRef.current = { bounds };
     // No wave where the wall is left for a collection's page: it fades as a whole then, in a
     // moment (wallLayer.ts), under the cover that flies from its tile.
     const getExitDelay = useCallback((rect: { x: number; y: number }) => {
         if (wallIsLeftForPage()) return null;
-        const { bounds: corner, reducedMotion: reduced } = exitWaveRef.current;
-        if (reduced) return 0;
+        const { bounds: corner } = exitWaveRef.current;
         const steps = Math.max(0, rect.x - corner.left) + Math.max(0, rect.y - corner.top);
         const entranceDelay = Math.min(ENTRANCE_MAX_DELAY, (steps / (CELL_SIZE + GAP)) * ENTRANCE_STAGGER);
         return ENTRANCE_MAX_DELAY - entranceDelay;
@@ -283,7 +273,6 @@ export default function PosterWall({
         animationRef,
         stopPan,
         containerRef,
-        reducedMotion,
         overscan,
         bounds,
         cameraRef,
@@ -395,7 +384,7 @@ export default function PosterWall({
         activePoster,
         layout,
         focused,
-        waitingForFocus: autoFocusOnSongChange && !activePoster && currentSongKey !== null
+        waitingForFocus: !activePoster && currentSongKey !== null
             && tiles.some(tile => tile.id === currentSongKey),
     });
     // After the effects of the hook above, which put the camera on the start tile and grow it.
@@ -459,7 +448,6 @@ export default function PosterWall({
                             entranceDelay={getEntranceDelay(heading)}
                             mountsInPlace={!hasDrawnRef.current}
                             getExitDelay={getExitDelay}
-                            reducedMotion={reducedMotion}
                         />
                     );
                 })}
@@ -483,7 +471,6 @@ export default function PosterWall({
                             getExitDelay={getExitDelay}
                             handoff={handoff.getPosterHandoff(instance.instanceId, rect)}
                             expanded={expanded}
-                            reducedMotion={reducedMotion}
                             didDragRef={didDragRef}
                             onExpand={expandPoster}
                             onPlay={onPlay}

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { listLibrarySuites } from '../registry';
 import { useActiveLibrarySuiteId } from './librarySuiteChoice';
 import { switchLibrarySuite } from './switchLibrarySuite';
-import { resolveReducedMotion, useMotionSettingsStore } from '../../stores/useMotionSettingsStore';
 import { useIsBottomLayoutCompact } from '../../stores/useBottomDockStore';
 
 // src/library/app/DevLibraryRendererSwitch.tsx
@@ -28,7 +27,6 @@ const DevLibraryRendererSwitch: React.FC<{ sessionKey: string; placement?: keyof
 }) => {
     const { t } = useTranslation();
     const activeSuite = useActiveLibrarySuiteId();
-    const reduceMotion = useMotionSettingsStore(state => resolveReducedMotion(state, 'uiMicroMotion'));
     // 紧凑档（窗口窄于 960，progress-bar v3）底部只留进度条胶囊，这条挪到左上角（标题栏和墙的返回按钮下面）。
     const isCompact = useIsBottomLayoutCompact();
 
@@ -51,7 +49,7 @@ const DevLibraryRendererSwitch: React.FC<{ sessionKey: string; placement?: keyof
                     data-suite={suite.id}
                     aria-pressed={activeSuite === suite.id}
                     onClick={() => switchLibrarySuite(sessionKey, suite.id)}
-                    className={`rounded-full px-2 py-0.5 ${reduceMotion ? 'transition-none' : 'transition-[background-color,opacity] duration-150'} ${activeSuite === suite.id ? 'bg-current/15 font-bold' : 'opacity-60 hover:opacity-100'}`}
+                    className={`rounded-full px-2 py-0.5 transition-[background-color,opacity] duration-150 ${activeSuite === suite.id ? 'bg-current/15 font-bold' : 'opacity-60 hover:opacity-100'}`}
                 >
                     {t(suite.labelKey)}
                 </button>

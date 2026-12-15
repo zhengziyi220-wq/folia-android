@@ -5,7 +5,7 @@ import type { WallSlot } from '../../../components/wall/wallSlots';
 import type { WallCameraRange } from '../../../components/wall/finiteWall';
 import type { SeamAxis } from '../../../components/wall/seamPlan';
 import type { LibraryNavigationContext } from '../../core/suite/suite.contract';
-import { BRAVAIS_METRICS, BRAVAIS_REDUCED_FADE_MS } from './bravaisConstants';
+import { BRAVAIS_METRICS } from './bravaisConstants';
 import {
     isGrownExploreShape,
     moveStartSlotKey,
@@ -61,8 +61,7 @@ import { isSourceOrigin, layerMatchesNavigation, resolveShiftKind, type BravaisS
 // B9：换首页页签（首页层之间的 replace）不从缝翻牌，而是整墙出场 → 入场（bravaisWallWave，沿用 Lattice 的 lift wave）。
 // B11：换层种类加上来源（bravaisShift）——从搜索 / 播放页打开集合是整墙入场（enter，没有起点磁贴，相机直接就位），
 // 回到来源是整墙出场（exit，下面的首页层在搜索页 / 淡出的首页之下落回）；栈里有重复的集合时「同一个键、深度变了」
-// 也算换层（面包屑跳回同名的那一层）。降低动态效果（reducedTransitions）时波次换成从起点 / 缝开始的翻牌、由磁贴淡入淡出，
-// 落定时刻按 0.18s 算。每次换层在显示上记一个 shift（种类 + 序号），stage 根节点据此标记。
+// 也算换层（面包屑跳回同名的那一层）。每次换层在显示上记一个 shift（种类 + 序号），stage 根节点据此标记。
 // 信息条横向：锚点可以是块行边界的世界 y（bravaisAnchor）。这里算出的锚点都先放在本地，最后交给 setAnchor 一次——缝换
 // 方向时 setAnchor 先合上再换（useBravaisSeam），不能先把帧状态改了。新层的方向由 axisFor 给；记忆里的锚点方向不同
 // （设置改过）就不沿用，按相机另取。
@@ -86,8 +85,6 @@ export type BravaisDisplayControls = {
     slotsRef: MutableRefObject<readonly WallSlot[]>;
     /** 导航快照（深度、来源、各层的键）。 */
     navigation: LibraryNavigationContext;
-    /** 换层转场降级成淡入淡出、不放整墙波次（bravaisMotion）。 */
-    reducedTransitions: boolean;
     /** 这一层此刻的开口宽度（等级、面板、表单、过滤框都算进去了）。 */
     openWidthFor: (layer: BravaisLayer) => number;
     /** 这一层的缝是不是歌手海报（planOpening 换成把缝带到最左边的相机）。 */
@@ -213,8 +210,7 @@ export const useBravaisDisplay = (layer: BravaisLayer | null, controls: BravaisD
     const settleUntilRef = useRef(0);
     const markSettling = useCallback((planned: number | undefined) => {
         if (!planned || planned <= 0) return;
-        // 降低动态效果：磁贴不错开、各自淡出淡入，0.18s 就落定。
-        const durationMs = latestControls.current.reducedTransitions ? BRAVAIS_REDUCED_FADE_MS : planned;
+        const durationMs = planned;
         setIsSettling(true);
         const now = performance.now();
         const until = Math.max(settleUntilRef.current, now + durationMs + REMOVAL_SETTLE_MS * 2);
@@ -289,15 +285,15 @@ export const useBravaisDisplay = (layer: BravaisLayer | null, controls: BravaisD
         return { steps: toWaveSteps(flipTokenRef.current, plan), durationMs: plan.durationMs };
     }, []);
 
-    /** 整墙入场（B11）：从此刻视口的左上角量错开，入场窗口 = 最大错开 + 落回时长（降低动效时是 0.18s 的淡入）。 */
+    /** 整墙入场（B11）：从此刻视口的左上角量错开，入场窗口 = 最大错开 + 落回时长。 */
     const planEntrance = useCallback((): BravaisEntrance | null => {
-        const { frameRef, reducedTransitions } = latestControls.current;
+        const { frameRef } = latestControls.current;
         const bounds = getFlipRanges(frameRef.current, FLIP_OVERSCAN)?.viewport;
         if (!bounds) return null;
         flipTokenRef.current += 1;
         const startedAt = performance.now();
-        const durationMs = reducedTransitions ? BRAVAIS_REDUCED_FADE_MS : WALL_WAVE_MAX_DELAY_MS + WALL_WAVE_IN_MS;
-        return { token: flipTokenRef.current, corner: { left: bounds.left, top: bounds.top }, startedAt, until: startedAt + durationMs, reduced: reducedTransitions };
+        const durationMs = WALL_WAVE_MAX_DELAY_MS + WALL_WAVE_IN_MS;
+        return { token: flipTokenRef.current, corner: { left: bounds.left, top: bounds.top }, startedAt, until: startedAt + durationMs };
     }, []);
 
     /**
@@ -349,11 +345,11 @@ export const useBravaisDisplay = (layer: BravaisLayer | null, controls: BravaisD
     }, []);
 
     /**
-     * 换形状的第一段：旧形状上整墙出场（目标全是墙面；降低动效时是淡出），按住到出场放完，再由 effect 换上新形状。
+     * 换形状的第一段：旧形状上整墙出场（目标全是墙面），按住到出场放完，再由 effect 换上新形状。
      * shift 给了就是一次换层（种类记在这一次上，第二段沿用它）。
      */
     const beginShapeChange = useCallback((previous: BravaisDisplay, layer: BravaisLayer, depth: number, change: ShapeChange, shift?: BravaisShiftKind) => {
-        const { reducedTransitions, frameRef, collapseFocusCard } = latestControls.current;
+        const { frameRef, collapseFocusCard } = latestControls.current;
         collapseFocusCard();
         // 移除放完时记下的翻牌起点是旧形状上的：丢掉。
         releasedOriginRef.current = null;
@@ -365,7 +361,7 @@ export const useBravaisDisplay = (layer: BravaisLayer | null, controls: BravaisD
             entrance: null,
         };
         const seam = pointOrigin(seamPointOf(frameRef.current));
-        const flips = reducedTransitions ? planFlipFor(previous, outgoing, seam) : planWaveFor(previous, outgoing);
+        const flips = planWaveFor(previous, outgoing);
         waveUntilRef.current = 0;
         commit({ ...outgoing, flips: flips?.steps ?? outgoing.flips, flipToken: flipTokenRef.current }, depth, shift);
         markSettling(flips?.durationMs);
@@ -378,7 +374,7 @@ export const useBravaisDisplay = (layer: BravaisLayer | null, controls: BravaisD
             release();
             return;
         }
-        const holdMs = reducedTransitions ? BRAVAIS_REDUCED_FADE_MS / 2 : WALL_WAVE_EXIT_TOTAL_MS;
+        const holdMs = WALL_WAVE_EXIT_TOTAL_MS;
         holdRef.current = { origin: seam, timer: setTimeout(release, holdMs + REMOVAL_SETTLE_MS) };
     }, [commit, markSettling, planFlipFor, planWaveFor]);
 
@@ -652,13 +648,12 @@ export const useBravaisDisplay = (layer: BravaisLayer | null, controls: BravaisD
         if (kind === 'enter') controlsNow.moveTo(center, true);
         const draft = { ...createBravaisDisplay(layer, startSlotKey, undefined, wallLook), finite: resolveFinite(layer, null, anchor) };
         const isHomeTabSwitch = kind === 'replace' && layer.surface === 'home' && previous.layer.surface === 'home';
-        // 整墙波次：换首页页签（出场 → 入场）、歌手页 ↔ 专辑页与回到来源（出场；首页层在遮盖之下落回）。降低动效时换成
-        // 普通翻牌（磁贴淡入淡出）。
+        // 整墙波次：换首页页签（出场 → 入场）、歌手页 ↔ 专辑页与回到来源（出场；首页层在遮盖之下落回）。
         // 歌手页 ↔ 专辑页：同样整墙波次（歌手墙按对角线抬起淡出、曲目墙再按对角线落进来），封面另外从墙上飞到海报上
         // （bravaisCoverFlight）。
         const isArtistAlbumHop = (kind === 'push' && previous.layer.surface === 'artist' && Boolean(layer.seam.album))
             || (kind === 'back' && layer.surface === 'artist' && Boolean(previous.layer.seam.album));
-        const waves = (isHomeTabSwitch || isArtistAlbumHop || kind === 'exit') && !controlsNow.reducedTransitions;
+        const waves = isHomeTabSwitch || isArtistAlbumHop || kind === 'exit';
         const entrance = kind === 'enter' ? planEntrance() : null;
         const flips = entrance ? null : waves ? planWaveFor(previous, draft) : planFlipFor(previous, draft, origin);
         waveUntilRef.current = waves && flips ? performance.now() + flips.durationMs : 0;

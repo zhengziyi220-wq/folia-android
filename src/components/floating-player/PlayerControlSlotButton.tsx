@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { resolvePlayerControlSlot, type PlayerControlSlotActionId, type PlayerControlSlotContext } from './playerControlSlotActions';
 
@@ -47,7 +47,6 @@ const PlayerControlSlotButton: React.FC<PlayerControlSlotButtonProps> = ({
     const suppressClickRef = useRef(false);
     // 正在按住、还没到长按：只在按下、松开、取消、触发时翻转，不跟指针移动。
     const [isPressing, setIsPressing] = useState(false);
-    const reduceMotion = useReducedMotion();
 
     const cancelLongPress = () => {
         if (longPressRef.current) {
@@ -133,12 +132,10 @@ const PlayerControlSlotButton: React.FC<PlayerControlSlotButtonProps> = ({
                 color: primaryColor,
                 // 按住时按钮慢慢缩一点、亮起来，和外圈一起读作「再按一会儿就会有事发生」；松开很快弹回。
                 ...(isPressing ? { opacity: 1 } : null),
-                ...(reduceMotion ? null : {
-                    transform: isPressing ? 'scale(0.88)' : 'scale(1)',
-                    transition: isPressing
-                        ? `transform ${LONG_PRESS_MS - PRESS_FEEDBACK_DELAY_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1) ${PRESS_FEEDBACK_DELAY_MS}ms, background-color 150ms`
-                        : 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms',
-                }),
+                transform: isPressing ? 'scale(0.88)' : 'scale(1)',
+                transition: isPressing
+                    ? `transform ${LONG_PRESS_MS - PRESS_FEEDBACK_DELAY_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1) ${PRESS_FEEDBACK_DELAY_MS}ms, background-color 150ms`
+                    : 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms',
             }}
             title={canCustomize ? `${label}\n${t('player.slotCustomizeHint')}` : label}
             aria-label={label}
@@ -150,7 +147,7 @@ const PlayerControlSlotButton: React.FC<PlayerControlSlotButtonProps> = ({
             />
             {/* 蓄力圈：从顶上顺时针画满，画满时浮层打开。 */}
             <AnimatePresence>
-                {isPressing && !reduceMotion && (
+                {isPressing && (
                     <motion.svg
                         key="press-ring"
                         aria-hidden="true"

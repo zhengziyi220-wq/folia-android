@@ -8,7 +8,7 @@ import { type StoredCustomLyricsFont, type SubtitleContentMode, type SubtitleOve
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { selectVisualizerSettingsSnapshot, useVisualizerSettingsStore } from '../../../stores/useVisualizerSettingsStore';
 import { PictureGrid, Tooltip } from '../../modal/settings/kit';
-import { kitTransition, useKitReducedMotion } from '../../modal/settings/kit/motion';
+import { kitTransition } from '../../modal/settings/kit/motion';
 import StudioWindow from '../../shared/StudioWindow';
 import { visualizersRegistry } from '@/mods/folium/registries/visualizers';
 import { useFoliumRegistryEntries } from '@/mods/runtime/registry';
@@ -298,7 +298,6 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
     ), [t, foliumVisualizerEntries]);
     // The window's own split: under it the column lies under the stage and the shelf is narrow.
     const isWideWindow = useMediaQuery('(min-width: 1024px)');
-    const reducedKitMotion = useKitReducedMotion();
     const currentFontLabel = customFontLabel || customFontFamily || t('options.customFont');
     const fontStyleOptions: PresetOption<Theme['fontStyle'] | 'custom'>[] = useMemo(() => ([
         ...builtinFontOptions,
@@ -497,7 +496,7 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
                         key={shown.key}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={kitTransition('move', reducedKitMotion)}
+                        transition={kitTransition('move')}
                         className="absolute inset-0"
                     >
                         <VisualizerRenderer

@@ -3,7 +3,6 @@ import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { PlayerState } from '../../types';
 import { idleVideoExportState } from '../../types/videoExport';
-import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 import { isRemoteExportBusy } from './RemoteExportTab';
 import RemoteKeyRow from './RemoteKeyRow';
 import RemoteLyricBlock from './RemoteLyricBlock';
@@ -27,7 +26,6 @@ import { useRemoteExportChoices } from './useRemoteExportChoices';
 import { useRemoteLyricLine } from './useRemoteLyricLine';
 import { useRemoteQueue } from './useRemoteQueue';
 import { useRemoteSheet } from './useRemoteSheet';
-import { useRemoteSleeve } from './useRemoteSleeve';
 import { useRemoteTextShade } from './useRemoteTextShade';
 import { useRemoteTrackHandoff } from './useRemoteTrackHandoff';
 import './remote.css';
@@ -58,7 +56,6 @@ const readStoredBackgroundMode = (): RemoteBackgroundMode => {
 
 const RemoteControlApp: React.FC = () => {
     const { t } = useTranslation();
-    const reduceMotion = useReducedMotionFor('uiMicroMotion');
     const snapshot = useRemoteSnapshot();
     const presentation = useRemoteWindowPresentation();
     const pointerInside = useRemotePointerInside(presentation.clickThrough);
@@ -118,7 +115,7 @@ const RemoteControlApp: React.FC = () => {
     });
     // An open sheet is the card in use too: it stands where the sleeve's song and line would be.
     // So is an open queue: it hangs off the card in use.
-    const isIdle = useRemoteSleeve(!isLit && !sheet.isOpen && !queue.isOpen, reduceMotion, cardRef);
+    const isIdle = !isLit && !sheet.isOpen && !queue.isOpen;
     // Idle puts the line where the keys were; the switch "expand cover" decides whether it also opens the sleeve.
     const isSleeve = isIdle && presentation.expandCover;
     // The switch "text shade", off by default: without it the idle type stands on what is behind the window with only its thin shadow.
@@ -168,7 +165,7 @@ const RemoteControlApp: React.FC = () => {
                 <div className="remote-paper">
                     {backgroundMode === 'cover' && (
                         <>
-                            <RemoteCoverFaces handoff={handoff} imageClassName="remote-wash" reduceMotion={reduceMotion} />
+                            <RemoteCoverFaces handoff={handoff} imageClassName="remote-wash" />
                             <div className="remote-wash-shade" />
                         </>
                     )}
@@ -179,8 +176,8 @@ const RemoteControlApp: React.FC = () => {
                     {backgroundMode === 'transparent' && <div className="remote-glass" />}
 
                     <div ref={stageRef} className="remote-stage" aria-hidden={sheet.isOpen}>
-                        <RemoteSongLine mode={shownLine ? 'line' : 'card'} handoff={handoff} reduceMotion={reduceMotion} shade={hasTextShade} />
-                        <RemoteOutgoingRecede handoff={handoff} reduceMotion={reduceMotion}>
+                        <RemoteSongLine mode={shownLine ? 'line' : 'card'} handoff={handoff} shade={hasTextShade} />
+                        <RemoteOutgoingRecede handoff={handoff}>
                             <RemoteLyricBlock
                                 line={shownLine}
                                 nextLine={lyricGivesWay ? null : lyric.nextLine}
@@ -189,7 +186,7 @@ const RemoteControlApp: React.FC = () => {
                                 layout={lyricLayout}
                                 clock={clock}
                                 lyricOffsetSec={lyricOffsetSec}
-                                reduceMotion={reduceMotion}
+                               
                                 shade={hasTextShade}
                             />
                         </RemoteOutgoingRecede>
@@ -204,7 +201,7 @@ const RemoteControlApp: React.FC = () => {
                                 alwaysOnTopSupported={presentation.alwaysOnTopSupported}
                                 choices={choices}
                                 primaryDisabled={primaryDisabled}
-                                reduceMotion={reduceMotion}
+                               
                                 onTabChange={sheet.setTab}
                                 onClose={sheet.close}
                             />
@@ -259,7 +256,7 @@ const RemoteControlApp: React.FC = () => {
                         disabled={snapshot.controlsDisabled}
                         query={queue.query}
                         onQueryChange={queue.setQuery}
-                        reduceMotion={reduceMotion}
+                       
                     />
                 )}
             </AnimatePresence>

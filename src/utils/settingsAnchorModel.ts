@@ -16,10 +16,7 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
 
     // pages/PlayerPage
     playbackEntryView: { section: 'appearance' },
-    latticeSettings: { section: 'appearance' },
     bottomUiSettings: { section: 'appearance' },
-    stageTrackPill: { section: 'appearance' },
-    videoLayerSettings: { section: 'appearance' },
     labPlayerUi: { section: 'appearance' },
 
 
@@ -70,10 +67,8 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     alphaVideoExport: { section: 'remote' },
 
 
-    // pages/GraphicsPage; the render GPU row only in the Windows desktop app.
+    // pages/GraphicsPage
     graphicsPerformance: { section: 'appearance' },
-    graphicsMotion: { section: 'appearance' },
-    gpuPreference: { section: 'appearance' },
     lyricRenderScale: { section: 'appearance' },
 
     // pages/SourcesPage (desktop app only)

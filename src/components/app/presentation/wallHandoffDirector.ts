@@ -3,7 +3,6 @@ import { WALL_HANDOFF_TIMING } from '../../wall/wallHandoff';
 import { libraryStageHandsOffWall } from '../../../library/registry';
 import { useLibrarySuiteStore } from '../../../library/core/suite/useLibrarySuiteStore';
 import { useAppViewStore, type AppView } from '../../../stores/useAppViewStore';
-import { resolveReducedMotion, useMotionSettingsStore } from '../../../stores/useMotionSettingsStore';
 import { useWallHandoffStore } from '../../../stores/useWallHandoffStore';
 
 // src/components/app/presentation/wallHandoffDirector.ts
@@ -13,9 +12,7 @@ import { useWallHandoffStore } from '../../../stores/useWallHandoffStore';
 //   设置弹窗盖着）照旧。
 // - Lattice → 首页：生效 suite 的 stage 声明了 stageWallHandoff、Lattice 正挂着才开；grid / TUI 照旧（Lattice 整层淡出）。
 // - 交接途中视图又切走（回到原处、去播放页）：放弃这次交接，两边各自复原，不在途中再开一次。
-// 播放页 ↔ Lattice 不经过这里。降低动态效果（Lattice 一面，或首页墙自己的换层转场降级）时会话是淡入淡出交叉。
-
-const isLatticeReduced = () => resolveReducedMotion(useMotionSettingsStore.getState(), 'lattice');
+// 播放页 ↔ Lattice 不经过这里。
 
 /** 一次视图切换（from → to）要不要开 / 放弃交接。 */
 export const handleWallHandoffViewChange = (from: AppView, to: AppView) => {
@@ -31,7 +28,6 @@ export const handleWallHandoffViewChange = (from: AppView, to: AppView) => {
         if (!peer?.canHandoff()) return;
         store.begin({
             direction: 'to-lattice',
-            mode: isLatticeReduced() || peer.reduced() ? 'fade' : 'flip',
             seeThrough: peer.seeThrough(),
             timing: WALL_HANDOFF_TIMING,
         });
@@ -41,7 +37,6 @@ export const handleWallHandoffViewChange = (from: AppView, to: AppView) => {
         if (!store.latticePeer || !libraryStageHandsOffWall(useLibrarySuiteStore.getState().suite)) return;
         store.begin({
             direction: 'from-lattice',
-            mode: isLatticeReduced() ? 'fade' : 'flip',
             seeThrough: null,
             timing: WALL_HANDOFF_TIMING,
         });

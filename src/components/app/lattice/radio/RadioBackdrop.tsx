@@ -2,7 +2,6 @@ import { memo, useRef } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { PlayerState } from '../../../../types';
 import { useLatticeTransport } from '../LatticeTransportContext';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import RadioOrbits from './RadioOrbits';
 import RadioSpectrum from './RadioSpectrum';
 import { RADIO_WAVE_TURN_DEG, radioCardRect, radioStationRadius, radioUpperRings, radioWaveCenter, type RadioMetrics } from './radioWallModel';
@@ -14,7 +13,7 @@ import { RADIO_WAVE_TURN_DEG, radioCardRect, radioStationRadius, radioUpperRings
 // 指针指着正在播放的那张：左右浏览时卡沿弧走开，指针跟着它沿刻度滑过去，滑出刻度窗就淡掉。
 // 上半屏另有几道淡一些的轨道，信号包沿着它们滑，发射点一圈圈往外发电波、外面有卫星绕行（RadioOrbits 的 canvas）。
 // 同心圆和刻度跟着卡牌的轨道同向轻转（卡往左走一格就逆时针转 RADIO_WAVE_TURN_DEG）。以黑白（墨色）为主，主题色
-// 只用在发射点、指针、一颗轨道点和一小段短条上，不铺大面积的色块。挂上时依次浮入；降低动态效果时没有动画。
+// 只用在发射点、指针、一颗轨道点和一小段短条上，不铺大面积的色块。挂上时依次浮入。
 // 转动、指针都由轨道（MotionValue）直接驱动，转的是常驻合成层的外层，不经过 React、也不重画 SVG。
 
 /** 和卡牌那一圈同心的几道电波：半径相对卡牌弧的半径。 */
@@ -67,7 +66,6 @@ type RadioBackdropProps = {
 function RadioBackdrop({ metrics, rail, anchor, word, entering }: RadioBackdropProps) {
     const { playerState } = useLatticeTransport();
     const animates = playerState === PlayerState.PLAYING && !entering;
-    const reducedMotion = useReducedMotionFor('lattice');
     const center = radioWaveCenter(metrics);
     const turn = useTransform(rail, value => -value * RADIO_WAVE_TURN_DEG);
     const origin = `${center.x}px ${center.y}px`;
@@ -149,7 +147,6 @@ function RadioBackdrop({ metrics, rail, anchor, word, entering }: RadioBackdropP
                 metrics={metrics}
                 rail={rail}
                 playing={animates}
-                reducedMotion={reducedMotion}
                 transmitterRef={transmitterRef}
             />
             {/* 刻度窗：外层不转、两端渐隐（CSS 遮罩），里面的刻度跟着同心圆一起转。 */}
@@ -180,7 +177,7 @@ function RadioBackdrop({ metrics, rail, anchor, word, entering }: RadioBackdropP
             <div className="lattice-radio-figure is-hatch"><i /></div>
             <div ref={transmitterRef} className="lattice-radio-figure is-transmitter">
                 <i className="is-ring" />
-                <RadioSpectrum playing={animates} reducedMotion={reducedMotion} />
+                <RadioSpectrum playing={animates} />
                 <i className="is-ring is-base" />
                 <i className="is-core" />
             </div>

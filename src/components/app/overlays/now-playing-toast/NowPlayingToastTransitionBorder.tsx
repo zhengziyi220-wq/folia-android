@@ -4,28 +4,25 @@ import PulsingBorderProgress from './PulsingBorderProgress';
 import type { TransitionCue } from '../../../../services/automix/transitionCue';
 import type { Theme } from '../../../../types';
 import { clamp01, hexToHsl, hslToHex, normalizeHue } from '../../../../utils/themeColorMath';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 
 // src/components/app/overlays/now-playing-toast/NowPlayingToastTransitionBorder.tsx
-// automix 过渡的进度描边，长在 now playing 卡片的边框上。
+// automix 过渡的进度描边，长在紧凑档胶囊的边框上。
 //
-// 这是 AutomixTransitionAnimation（屏幕正中那个圆环）的替代形态：卡片在场时那个全屏动画不再
-// 挂载，混音的进度改画在卡片周围。两者说的是同一件事——描边从 0 走到 1 的时间就是这次混音的
-// 长度，1:1，不是一个「转一会儿」的装饰。
+// 这是 AutomixTransitionAnimation（屏幕正中那个圆环）的替代形态：混音的进度改画在胶囊周围。
+// 两者说的是同一件事——描边从 0 走到 1 的时间就是这次混音的长度，1:1，不是一个「转一会儿」的装饰。
 //
-// 不吃任何输入（pointer-events 一路 none），也不因为点击而消失：全屏那版按任意键消失是因为它
-// 盖在人正在看的东西上，这一版只占卡片那一圈，没挡着谁。
+// 不吃任何输入（pointer-events 一路 none），也不因为点击而消失。
 //
-// 「有没有在混音」由卡片经 useTransitionBorderCue 决定并传进来，这里只负责画。
+// 「有没有在混音」由调用方经 useTransitionBorderCue 决定并传进来，这里只负责画。
 
-/** 画布比卡片大一圈，留给辉光，否则描边外侧会被画布裁掉 */
+/** 画布比胶囊大一圈，留给辉光，否则描边外侧会被画布裁掉 */
 const GLOW_PAD = 22;
 /**
- * 描边路径相对卡片边缘的外扩量（px）。
+ * 描边路径相对胶囊边缘的外扩量（px）。
  *
- * 0 = 正好压在卡片边框上。之前留了 3px，结果卡片边框和描边之间夹着一圈暗缝，读起来是好几层
- * 边框套在一起——正是要避免的那个。压在边上意味着描边内侧那一半被卡片背景盖掉，看得见的是外
- * 侧和辉光，也就是卡片边框自己在发光。
+ * 0 = 正好压在胶囊边框上。之前留了 3px，结果胶囊边框和描边之间夹着一圈暗缝，读起来是好几层
+ * 边框套在一起——正是要避免的那个。压在边上意味着描边内侧那一半被胶囊背景盖掉，看得见的是外
+ * 侧和辉光，也就是胶囊边框自己在发光。
  */
 const STROKE_OFFSET = 0;
 
@@ -40,7 +37,7 @@ const ENTER_SEC = 0.45;
  * 其余各项（thickness/softness/spots/spotSize/pulse/smoke/fade/speed）保持探针上的值。
  */
 const TUNING = {
-    // 比探针默认的 0.015 粗一倍：描边压在卡片边框上（STROKE_OFFSET = 0），内侧那一半被卡片背景
+    // 比探针默认的 0.015 粗一倍：描边压在胶囊边框上（STROKE_OFFSET = 0），内侧那一半被胶囊背景
     // 盖掉，能看见的只有外侧——照原来的粗细就只剩边缘上一丝。
     thickness: 0.032,
     intensity: 0.3,
@@ -82,10 +79,10 @@ type NowPlayingToastTransitionBorderProps = {
     cue: TransitionCue;
     /** 这次混音已经走过的毫秒数。中途接手时不为 0，描边从对应的进度起步。 */
     startAtMs?: number;
-    /** 卡片的 CSS 尺寸（px）；量出来才知道画布要多大 */
+    /** 胶囊的 CSS 尺寸（px）；量出来才知道画布要多大 */
     cardWidth: number;
     cardHeight: number;
-    /** 卡片圆角（px），描边圆角会在它外面再加 STROKE_OFFSET */
+    /** 胶囊圆角（px），描边圆角会在它外面再加 STROKE_OFFSET */
     cardRadius: number;
     isDaylight: boolean;
     theme?: Theme;
@@ -120,7 +117,6 @@ const NowPlayingToastTransitionBorder: React.FC<NowPlayingToastTransitionBorderP
 
     const canvasWidth = cardWidth + GLOW_PAD * 2;
     const canvasHeight = cardHeight + GLOW_PAD * 2;
-    const calm = useReducedMotionFor('transitionOverlay');
 
     // 和全屏圆环取同一个颜色和同一个回退，两种形态说的是同一件事，不该是两个颜色。
     const accent = theme?.accentColor || (isDaylight ? '#27272a' : '#fafafa');
@@ -149,7 +145,7 @@ const NowPlayingToastTransitionBorder: React.FC<NowPlayingToastTransitionBorderP
                 // 轨道色得跟着宿主翻：发光描边在白底上很容易被冲淡
                 trackColor={isDaylight ? '#000000' : '#ffffff'}
                 // 减弱动效时把着色器的时间停住，只留进度推进这一件必要的事
-                tuning={calm ? { ...TUNING, speed: 0, pulse: 0, smoke: 0 } : TUNING}
+                tuning={TUNING}
             />
         </motion.div>
     );

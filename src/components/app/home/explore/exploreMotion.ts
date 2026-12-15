@@ -16,7 +16,6 @@ import type { Transition, Variants } from 'framer-motion';
 // A picture is uncovered in 0.7 s and has its colours 0.3 s later, counted from its own turn
 // (longer than the half second everything kept to before: it is the one thing here that is
 // meant to be watched); an entry turns away quickly.
-// With reduced motion (the app's own setting, `calm`) everything fades in place.
 
 /** What a moving thing is told through `custom`. */
 export interface Arrival {
@@ -24,8 +23,6 @@ export interface Arrival {
     order: number;
     /** Seconds before the first of them starts. */
     base: number;
-    /** Reduced motion: fade in place. */
-    calm: boolean;
     /** A section joining a page that is already there: it opens its room before it shows. */
     late?: boolean;
     /** Such a section, joining after the page's last one: nothing stands under it, and its room is there at once. */
@@ -56,14 +53,12 @@ const EASE_OUT = [0.2, 0.7, 0.2, 1] as const;
 export const SETTLE: Transition = { type: 'spring', stiffness: 320, damping: 31, mass: 1 };
 /** Slower: for what is large, and for room that opens or closes. */
 export const SOFT: Transition = { type: 'spring', stiffness: 210, damping: 27, mass: 1 };
-const FADE: Transition = { duration: 0.14, ease: 'linear' };
 
 const wait = ({ order, base }: Arrival) => base + Math.min(order, MAX_STEPS) * STEP;
-const arriving = (arrival: Arrival, spring: Transition = SETTLE): Transition => (arrival.calm
-    ? { ...FADE, delay: arrival.base }
-    : { ...spring, delay: wait(arrival), opacity: { duration: 0.18, ease: 'easeOut', delay: wait(arrival) } });
+const arriving = (arrival: Arrival, spring: Transition = SETTLE): Transition => (
+    { ...spring, delay: wait(arrival), opacity: { duration: 0.18, ease: 'easeOut', delay: wait(arrival) } });
 /** Whether something of an entry is where it rests from the start: nothing of it is drawn in. */
-const rests = ({ calm, there, turns }: Arrival) => Boolean(calm || there || turns);
+const rests = ({ there, turns }: Arrival) => Boolean(there || turns);
 
 // What holds a section's entries. It is told how long they wait before they leave (`custom`, in
 // seconds: `sectionLeave`), and has them leave one after another from then on, in the order they
@@ -78,17 +73,13 @@ const about = (axis: Axis, degrees: number) => (axis === 'x' ? { rotateX: degree
 
 // An entry as a whole. It is there in its place (from a little lower, with `rise`) while its
 // picture is uncovered; where a read takes another one's place it turns about `axis`, away and in.
-// When it leaves is its body's to say (`BODY`), which is why `gone` names no delay; with reduced
-// motion it names one, of nothing: the entries then fade together.
+// When it leaves is its body's to say (`BODY`), which is why `gone` names no delay.
 const entry = (axis: Axis, spring: Transition, rise = 0): Variants => ({
-    away: ({ calm, there, turns }: Arrival) => (there ? { opacity: 1, y: 0, ...about(axis, 0) }
-        : calm ? { opacity: 0 }
-            : turns ? { opacity: 0, ...about(axis, -EDGE_ON) }
-                : { opacity: 0, y: rise }),
+    away: ({ there, turns }: Arrival) => (there ? { opacity: 1, y: 0, ...about(axis, 0) }
+        : turns ? { opacity: 0, ...about(axis, -EDGE_ON) }
+            : { opacity: 0, y: rise }),
     here: (arrival: Arrival) => ({ opacity: 1, y: 0, ...about(axis, 0), transition: arriving(arrival, spring) }),
-    gone: ({ calm }: Arrival) => (calm
-        ? { opacity: 0, transition: { ...FADE, delay: 0 } }
-        : { opacity: 0, ...about(axis, EDGE_ON), transition: { duration: TURN_AWAY, ease: EASE_IN } }),
+    gone: () => ({ opacity: 0, ...about(axis, EDGE_ON), transition: { duration: TURN_AWAY, ease: EASE_IN } }),
 });
 
 /**
@@ -130,14 +121,14 @@ export const CAPTION: Variants = {
 
 /** A section's title: it comes up from under its own line (the heading cuts it off there). */
 export const TITLE: Variants = {
-    away: ({ calm }: Arrival) => (calm ? {} : { y: '110%' }),
-    here: (arrival: Arrival) => (arrival.calm ? {} : { y: '0%', transition: { duration: 0.6, ease: EASE_OUT, delay: wait(arrival) } }),
+    away: () => ({ y: '110%' }),
+    here: (arrival: Arrival) => ({ y: '0%', transition: { duration: 0.6, ease: EASE_OUT, delay: wait(arrival) } }),
 };
 
 /** The rule after a section's title: it runs out from the title to the row's buttons. */
 export const RULE: Variants = {
-    away: ({ calm }: Arrival) => (calm ? {} : { scaleX: 0 }),
-    here: (arrival: Arrival) => (arrival.calm ? {} : { scaleX: 1, transition: { duration: 0.8, ease: EASE_OUT, delay: wait(arrival) + 0.1 } }),
+    away: () => ({ scaleX: 0 }),
+    here: (arrival: Arrival) => ({ scaleX: 1, transition: { duration: 0.8, ease: EASE_OUT, delay: wait(arrival) + 0.1 } }),
 };
 
 /** Whether a section opens its room: it joins a page already there, among its sections. */
@@ -150,19 +141,19 @@ const opens = ({ late, last }: Arrival) => Boolean(late && !last);
 export const SECTION: Variants = {
     away: (arrival: Arrival) => (opens(arrival) ? { opacity: 0, height: 0, overflow: 'clip' } : { opacity: 0 }),
     here: (arrival: Arrival) => (opens(arrival)
-        ? { opacity: 1, height: 'auto', transition: arrival.calm ? { duration: 0 } : { ...SOFT, opacity: { duration: 0.3, delay: 0.12 } }, transitionEnd: { overflow: 'visible' } }
-        : { opacity: 1, transition: arrival.calm ? { ...FADE, delay: arrival.base } : { duration: 0.3, ease: 'easeOut', delay: wait(arrival) } }),
-    gone: ({ calm }: Arrival) => ({ opacity: 0, height: 0, overflow: 'clip', transition: calm ? { duration: 0 } : { ...SOFT, opacity: { duration: TURN_AWAY } } }),
+        ? { opacity: 1, height: 'auto', transition: { ...SOFT, opacity: { duration: 0.3, delay: 0.12 } }, transitionEnd: { overflow: 'visible' } }
+        : { opacity: 1, transition: { duration: 0.3, ease: 'easeOut', delay: wait(arrival) } }),
+    gone: () => ({ opacity: 0, height: 0, overflow: 'clip', transition: { ...SOFT, opacity: { duration: TURN_AWAY } } }),
 };
 
 /** Seconds a section waits for those before it: its entries start with it. */
-export const sectionBase = (order: number, calm: boolean): number => (calm ? 0 : Math.min(order, 6) * 0.06);
+export const sectionBase = (order: number): number => Math.min(order, 6) * 0.06;
 
 /** Seconds a section's entries wait before they leave for the ones of the next read: the sections empty one after another down the page, each filling again as soon as it is empty. */
-export const sectionLeave = (order: number, calm: boolean): number => (calm ? 0 : Math.min(order, 6) * 0.05);
+export const sectionLeave = (order: number): number => Math.min(order, 6) * 0.05;
 
 /** Arriving alone and at once. */
-export const atOnce = (calm: boolean): Arrival => ({ order: 0, base: 0, calm });
+export const atOnce = (): Arrival => ({ order: 0, base: 0 });
 
 // What each of `keys` is told when it arrives: its place among the keys that came with it. The
 // ones of the first render count from the first of them and wait `base`; the ones a later
@@ -170,16 +161,16 @@ export const atOnce = (calm: boolean): Arrival => ({ order: 0, base: 0, calm });
 // told for as long as it stays, wherever it is moved; one that left and comes back arrives anew.
 // With `there`, the ones of the first render are of a page come back to and arrive from nowhere;
 // with `turns`, they take the place of another read's and turn in.
-export const useArrivals = (keys: string[], base: number, calm: boolean, laterBase = 0, there = false, turns = false): ((key: string) => Arrival) => {
+export const useArrivals = (keys: string[], base: number, laterBase = 0, there = false, turns = false): ((key: string) => Arrival) => {
     const told = useRef<Map<string, Arrival> | null>(null);
     const before = told.current;
     const now = new Map<string, Arrival>();
     let arrivals = 0;
     for (const key of keys) {
-        now.set(key, before?.get(key) ?? (before ? { order: arrivals++, base: calm ? 0 : laterBase, calm } : { order: arrivals++, base, calm, there, turns }));
+        now.set(key, before?.get(key) ?? (before ? { order: arrivals++, base: laterBase } : { order: arrivals++, base, there, turns }));
     }
     told.current = now;
-    return key => now.get(key) ?? atOnce(calm);
+    return key => now.get(key) ?? atOnce();
 };
 
 // Calls `reveal` when a body is asked to grow at its end: when the places held for further

@@ -9,7 +9,6 @@ import BravaisSeamHomeTools, { homePageLayout } from './BravaisSeamHomeTools';
 import BravaisSeamAccountSwitcher from './BravaisSeamAccountSwitcher';
 import { BravaisSeamAccountSlot, HomeSeamSections, HomeSeamShortcuts, seamTabClassName } from './BravaisSeamHome';
 import { BravaisSeamFlipText, useBravaisSeamFade } from './BravaisSeamFlip';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisRevealMotion } from './bravaisSeamMotion';
 import { abbreviateSeamTabLabels } from './bravaisSeamTabLabels';
 import BravaisSeamFilterField from './BravaisSeamFilterField';
@@ -86,7 +85,7 @@ const BravaisSeamHomeRow: React.FC<{
     const rowShortcuts = compact ? null : shortcuts;
     const rowEntries = !compact && home?.entries && home.entries.length > 0 ? home.entries : null;
     const hasRowJumps = rowShortcuts !== null || rowEntries !== null;
-    const reveal = bravaisRevealMotion(useBravaisReducedTransitions());
+    const reveal = bravaisRevealMotion();
     const filterEditing = useBravaisUiStore(state => state.filterEditing);
     const labelsKey = tabs.map(tab => tab.label).join('\u0000');
     const shortLabels = useMemo(() => abbreviateSeamTabLabels(labelsKey.split('\u0000')), [labelsKey]);

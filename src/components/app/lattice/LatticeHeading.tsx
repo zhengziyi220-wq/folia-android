@@ -32,7 +32,6 @@ type LatticeHeadingProps = {
     mountsInPlace: boolean;
     /** As a poster's: the reverse-wave delay for the moment the wall leaves; identity must stay stable. */
     getExitDelay: (rect: { x: number; y: number }) => number | null;
-    reducedMotion: boolean | null;
 };
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
@@ -57,7 +56,6 @@ function LatticeHeading({
     entranceDelay,
     mountsInPlace,
     getExitDelay,
-    reducedMotion,
 }: LatticeHeadingProps) {
     const { t } = useTranslation();
     const position = `${twoDigits(number)} / ${twoDigits(count)}`;
@@ -71,7 +69,7 @@ function LatticeHeading({
         <motion.article
             className={`lattice-heading ${section.heading ? '' : 'is-untitled'}`}
             // The landing, the fade-up outside the wave and the leaving are a poster's (LatticePoster).
-            initial={reducedMotion || mountsInPlace
+            initial={mountsInPlace
                 ? false
                 : landing === null
                     ? { ...box, opacity: 0, scale: 0.94 }
@@ -79,12 +77,10 @@ function LatticeHeading({
             animate={{ ...box, opacity: 1, scale: 1 }}
             variants={LEAVING}
             custom={() => ({ y: rect.y - ENTRANCE_LIFT, delay: getExitDelay(rect) })}
-            exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : 'leaving'}
-            transition={reducedMotion
-                ? { duration: 0 }
-                : landing === null
-                    ? { type: 'spring', stiffness: 300, damping: 34, opacity: { duration: 0.26, ease: 'easeOut' } }
-                    : { type: 'spring', stiffness: 360, damping: 24, delay: landing, opacity: { duration: 0.24, delay: landing } }}
+            exit="leaving"
+            transition={landing === null
+                ? { type: 'spring', stiffness: 300, damping: 34, opacity: { duration: 0.26, ease: 'easeOut' } }
+                : { type: 'spring', stiffness: 360, damping: 24, delay: landing, opacity: { duration: 0.24, delay: landing } }}
             aria-label={section.heading || position}
         >
             <span className="lattice-poster-badge">{position}</span>

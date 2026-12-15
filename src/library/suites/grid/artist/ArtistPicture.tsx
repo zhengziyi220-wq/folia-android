@@ -17,11 +17,9 @@ const COMES_IN_MS = 300;
 
 interface ArtistPictureProps {
     url: string | null;
-    /** A picture that has loaded is on show at once, with nothing seen of its coming (reduced motion). */
-    instant?: boolean;
 }
 
-export const ArtistPicture: React.FC<ArtistPictureProps> = ({ url, instant = false }) => {
+export const ArtistPicture: React.FC<ArtistPictureProps> = ({ url }) => {
     // The picture on show. The first one given is, from the first render: a cover that has just
     // flown here is loaded already, and one that is not shows when it has.
     const [shown, setShown] = useState(url);
@@ -39,10 +37,6 @@ export const ArtistPicture: React.FC<ArtistPictureProps> = ({ url, instant = fal
         // One that is no longer wanted has been taken off the page meanwhile.
         const isIn = () => { if (image.isConnected) setShown(picture); };
         image.style.opacity = '1';
-        if (instant) {
-            isIn();
-            return;
-        }
         image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: COMES_IN_MS, easing: 'ease-out' }).finished.then(isIn, () => {});
     };
 

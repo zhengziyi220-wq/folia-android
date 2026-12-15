@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Loader2, Plus } from 'lucide-react';
 import type { SongResult } from '../../../../types';
 import type { OmniCollection, OmniExploreItem, OmniExploreSection } from '../../../../types/onlineMusic';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { LeadBody } from './ExploreLead';
 import { EXPLORE_PILL, EXPLORE_SERIF, keysOf } from './ExploreParts';
 import { RowBody, SoloBody } from './ExploreRow';
@@ -73,7 +72,7 @@ const Shelf: React.FC<ShelfProps> = ({ section, form, batch, arrival, base, leav
     const firstBatch = useRef(batch);
     const isFirstBatch = batch === firstBatch.current;
     const body = {
-        items: section.items, keys, base: isFirstBatch ? base : 0, leave, calm: arrival.calm, there: !enters && isFirstBatch, turns: !isFirstBatch, isLoadingMore,
+        items: section.items, keys, base: isFirstBatch ? base : 0, leave, there: !enters && isFirstBatch, turns: !isFirstBatch, isLoadingMore,
         onSelect: (item: OmniExploreItem) => onSelect(item, section),
     };
 
@@ -169,7 +168,6 @@ interface ExploreSectionsProps {
 }
 
 export const ExploreSections: React.FC<ExploreSectionsProps> = ({ page, sections, batches, ownSectionIds, isStale, loadingSectionIds, onPlaySong, onOpenCollection, onLoadMoreOf, pageControls }) => {
-    const calm = useReducedMotionFor('uiMicroMotion');
     const [rises] = useState(() => page !== risenPage);
     useEffect(() => { risenPage = page; }, [page]);
     const names = namesOf(sections, ownSectionIds);
@@ -182,7 +180,7 @@ export const ExploreSections: React.FC<ExploreSectionsProps> = ({ page, sections
     // (The ones after the last section that was there join at the list's end.)
     const lastThere = names.reduce((last, name, index) => (before?.has(name) ? index : last), -1);
     names.forEach((name, index) => {
-        arrivals.set(name, before?.get(name) ?? (before ? { order: late++, base: 0, calm, late: true, last: index > lastThere } : { order: index, base: sectionBase(index, calm), calm }));
+        arrivals.set(name, before?.get(name) ?? (before ? { order: late++, base: 0, late: true, last: index > lastThere } : { order: index, base: sectionBase(index) }));
     });
     told.current = arrivals;
     const select = useCallback((item: OmniExploreItem, section: OmniExploreSection) => {
@@ -212,8 +210,8 @@ export const ExploreSections: React.FC<ExploreSectionsProps> = ({ page, sections
                             batch={isOwn ? 'own' : String(batches[section.id]?.batch ?? 0)}
                             arrival={arrival}
                             // (One that opens its room shows its entries once the room is there.)
-                            base={arrival.last ? sectionBase(arrival.order, calm) : arrival.late ? 0.14 : sectionBase(index, calm)}
-                            leave={sectionLeave(index, calm)}
+                            base={arrival.last ? sectionBase(arrival.order) : arrival.late ? 0.14 : sectionBase(index)}
+                            leave={sectionLeave(index)}
                             enters={rises || Boolean(arrival.late)}
                             isStale={isStale && !isOwn}
                             isLoadingMore={loadingSectionIds.includes(section.id)}

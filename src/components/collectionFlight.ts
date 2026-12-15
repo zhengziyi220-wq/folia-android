@@ -58,10 +58,9 @@ export interface CollectionFlight {
     sourceKeyOfTile: (tileId: string) => string;
     /**
      * Readies the morph for the page the wall is about to open, before the navigation (the page
-     * reads its plan at its first render): with `flies`, the wall's grown tile is the card that
-     * flies to the page; without, the page comes up as it does with motion reduced.
+     * reads its plan at its first render): the wall's grown tile is the card that flies to the page.
      */
-    planPageFromWall: (flies: boolean) => void;
+    planPageFromWall: () => void;
 }
 
 const NO_FLIGHT: CollectionFlight = {

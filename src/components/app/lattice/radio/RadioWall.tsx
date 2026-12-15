@@ -12,7 +12,6 @@ import {
 } from 'react';
 import { AnimatePresence, animate, useMotionValue, type AnimationPlaybackControls } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { setLatticeCurrentSongPosterVisible } from '../../../../stores/useLatticeControlsStore';
 import { usePlayingSongLocatorStore } from '../../../../stores/usePlayingSongLocatorStore';
 import { hasBlockingWindow } from '../../../../utils/keyboardTargets';
@@ -35,8 +34,8 @@ import { useRadioWallHandoff } from './useRadioWallHandoff';
 import './RadioWall.css';
 
 // src/components/app/lattice/radio/RadioWall.tsx
-// 电台墙：Lattice 的第二种形态（私人 FM 下总是它），播放队列画成一圈带轻微弧度的卡牌（radioWallModel.ts 定哪几张、
-// 摆在哪）。正在播放的那张在中间揭开；接下来的几首在私人 FM 里（或设置要求时）背面朝上。往前走时，右边补发新卡，
+// 电台墙：私人 FM 的墙，播放队列画成一圈带轻微弧度的卡牌（radioWallModel.ts 定哪几张、
+// 摆在哪）。正在播放的那张在中间揭开；接下来的几首背面朝上。往前走时，右边补发新卡，
 // 左边最旧的那张翻回背面销毁。手势和队列墙一样：单击一张卡把它带到正中（只看不播），双击才播放它：私人 FM 里
 // 仍在电台里播放（不变成普通队列）。
 // 卡都排在一条「轨道」上（rail，一个 MotionValue）：切歌是轨道滑到新的正在播放那张；左右浏览（拖动、滚轮、方向键）
@@ -46,12 +45,6 @@ import './RadioWall.css';
 type RadioWallProps = {
     /** 队列墙的磁贴（Lattice 已经按队列和当前曲目算好）。 */
     tiles: LatticeTile[];
-    /** 私人 FM（背景上的字、墙的名字跟着它）。 */
-    isFm: boolean;
-    /** 接下来的歌背面朝上，轮到或这次打开以来播过才翻开。 */
-    hidesUpcoming: boolean;
-    /** 列表循环：右边的卡放到队尾之后接上队首。 */
-    wrapsAround: boolean;
     onPlay: (tile: LatticeTile) => void;
     onPlayFromWall: (tile: LatticeTile) => void;
     onTogglePlayback: () => void;
@@ -113,9 +106,6 @@ type DragState = {
 
 export default function RadioWall({
     tiles,
-    isFm,
-    hidesUpcoming,
-    wrapsAround,
     onPlay,
     onPlayFromWall,
     onTogglePlayback,
@@ -125,7 +115,6 @@ export default function RadioWall({
 }: RadioWallProps) {
     const { t } = useTranslation();
     const containerRef = useRef<HTMLDivElement>(null);
-    const reducedMotion = useReducedMotionFor('lattice');
     const [size, setSize] = useState<{ width: number; height: number } | null>(null);
     // 尺寸只在窗口大小变时变：卡的位置由它算，不跟着任何逐帧的值走。
     useLayoutEffect(() => {
@@ -145,8 +134,8 @@ export default function RadioWall({
 
     const metrics = useMemo(() => (size ? resolveRadioMetrics(size.width, size.height) : null), [size]);
     const nowKey = useMemo(() => tiles.find(tile => tile.kind === 'song' && tile.section === 'now')?.id ?? null, [tiles]);
-    // 浏览能走多远：队列里已有的歌（列表循环时绕一圈），不为浏览去要新歌。
-    const range = useMemo(() => radioBrowseRange(tiles, { wrap: wrapsAround }), [tiles, wrapsAround]);
+    // 浏览能走多远：队列里已有的歌，不为浏览去要新歌。
+    const range = useMemo(() => radioBrowseRange(tiles), [tiles]);
 
     // 浏览：离正在播放那张走了几格。正在播放那张一换（切歌、换队列）就回到它。
     const browseKey = nowKey ?? '';
@@ -188,8 +177,8 @@ export default function RadioWall({
     const viewFrom = Math.min(span.from, browse, dragging ? railSpan.low - settledAnchor : browse);
     const viewTo = Math.max(span.to, browse, dragging ? railSpan.high - settledAnchor : browse);
     const cards = useMemo(
-        () => buildRadioBrowseCards(tiles, { from: viewFrom, to: viewTo, wrap: wrapsAround }),
-        [tiles, viewFrom, viewTo, wrapsAround],
+        () => buildRadioBrowseCards(tiles, { from: viewFrom, to: viewTo }),
+        [tiles, viewFrom, viewTo],
     );
 
     // 这次打开以来播过的歌：往回点了一首听过的之后，它后面那些也已经听过，仍是正面朝上。
@@ -223,21 +212,20 @@ export default function RadioWall({
         railAnimation.current = null;
         const from = rail.get();
         if (Math.abs(to - from) > RAIL_JUMP_STEPS) rail.set(to + Math.sign(from - to) * RAIL_JUMP_LANDING);
-        if (reducedMotion || rail.get() === to) {
+        if (rail.get() === to) {
             rail.set(to);
             setResting(true);
             return;
         }
         setResting(false);
         railAnimation.current = animate(rail, to, { ...RAIL_SPRING, onComplete: () => setResting(true) });
-    }, [rail, reducedMotion]);
+    }, [rail]);
     useEffect(() => {
         if (!dragging) settleRail(target);
     }, [dragging, settleRail, target]);
     useEffect(() => () => railAnimation.current?.stop(), []);
     // 轨道从动到停的那一刻，浏览经过的范围收回到停下的那一格：沿途的卡这时都已经在画面外了。只认「动 → 停」：
-    // 刚点了浏览的那一下 resting 还是旧的 true（轨道下一步才开动），那时收回就把沿途的卡提前卸掉了。降低动态效果时
-    // 轨道直接跳到位，没有「动」的那一段，范围就留到下次换歌（多出来的卡在画面外，不挂）。
+    // 刚点了浏览的那一下 resting 还是旧的 true（轨道下一步才开动），那时收回就把沿途的卡提前卸掉了。
     const restedRef = useRef(resting);
     useEffect(() => {
         if (resting && !restedRef.current) setBrowseSpan({ key: browseKey, from: browse, to: browse });
@@ -265,17 +253,13 @@ export default function RadioWall({
     useEffect(() => {
         if (dealt) setOpening(false);
     }, [dealt]);
-    // 这一波还没跑完（见 OPENING_SETTLE_MS）。降低动态效果时没有这一波，一发出来就算完。
+    // 这一波还没跑完（见 OPENING_SETTLE_MS）。
     const [entering, setEntering] = useState(true);
     useEffect(() => {
         if (!dealt) return;
-        if (reducedMotion) {
-            setEntering(false);
-            return;
-        }
         const timer = window.setTimeout(() => setEntering(false), OPENING_SETTLE_MS);
         return () => window.clearTimeout(timer);
-    }, [dealt, reducedMotion]);
+    }, [dealt]);
 
     // ---------- 浏览：拖动 ----------
     const dragRef = useRef<DragState | null>(null);
@@ -486,7 +470,7 @@ export default function RadioWall({
             onClickCapture={handleClickCapture}
             onWheel={handleWheel}
             role="group"
-            aria-label={t(isFm ? 'home.latticeRadioLabel' : 'home.latticeRadioQueueLabel')}
+            aria-label={t('home.latticeRadioLabel')}
         >
             {metrics && (
                 <RadioBackdrop
@@ -494,7 +478,7 @@ export default function RadioWall({
                     rail={rail}
                     anchor={nowKey === null ? null : anchor}
                     entering={entering}
-                    word={t(isFm ? 'home.latticeRadioBackdropWord' : 'home.latticeRadioBackdropQueueWord')}
+                    word={t('home.latticeRadioBackdropWord')}
                 />
             )}
             <AnimatePresence>
@@ -516,13 +500,12 @@ export default function RadioWall({
                             slot={slot}
                             rail={rail}
                             metrics={metrics}
-                            revealed={card.role !== 'upcoming' || !hidesUpcoming || seen.has(card.tile.id)}
+                            revealed={card.role !== 'upcoming' || seen.has(card.tile.id)}
                             entry={entryFor(card, index)}
                             resting={resting}
                             entering={entering}
                             dragging={dragging}
                             pixelRatio={pixelRatio}
-                            reducedMotion={reducedMotion}
                             onPlay={onPlay}
                             onPlayFromWall={onPlayFromWall}
                             onTogglePlayback={onTogglePlayback}

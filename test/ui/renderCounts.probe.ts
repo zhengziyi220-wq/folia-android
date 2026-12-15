@@ -44,17 +44,16 @@ const show = (label: string, counts: Counts) => {
 };
 
 const openApp = async (page: import('@playwright/test').Page, view: 'player' | 'home') => {
-    await page.addInitScript(([version, guideKey, startView]) => {
+    await page.addInitScript(([version, guideKey]) => {
         localStorage.clear();
         localStorage.setItem('library_suite_prompt_seen', 'true');
         localStorage.setItem('folia_app_language', 'zh-CN');
-        localStorage.setItem('open_player_on_launch', startView === 'player' ? 'true' : 'false');
         localStorage.setItem('visualizer_mode', 'classic');
         localStorage.setItem('static_mode', 'true');
         localStorage.setItem(guideKey, version);
         // Armed from the first script so the mount itself is counted; see the wait after goto.
         (window as unknown as { __renderCounts: Counts }).__renderCounts = {};
-    }, [APP_VERSION, GUIDE_VERSION_STORAGE_KEY, view]);
+    }, [APP_VERSION, GUIDE_VERSION_STORAGE_KEY]);
     await page.route('**/__mock_kugou__/**', async (route) => {
         await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
     });
@@ -69,6 +68,14 @@ const openApp = async (page: import('@playwright/test').Page, view: 'player' | '
     await page.waitForFunction(() => (
         ((window as unknown as { __renderCounts: Counts }).__renderCounts.App ?? 0) > 0
     ));
+    // Launches land on home now; the player case switches view before the settle wait.
+    if (view === 'player') {
+        await page.evaluate(async () => {
+            const storeModulePath = '/src/stores/useAppViewStore.ts';
+            const { useAppViewStore } = await import(storeModulePath);
+            useAppViewStore.getState().setView('player');
+        });
+    }
     await page.waitForTimeout(1500);
 };
 

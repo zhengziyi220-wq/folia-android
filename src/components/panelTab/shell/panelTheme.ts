@@ -18,10 +18,10 @@ export const panelEdgeColor = (isDaylight: boolean) => (
 );
 
 /** The variables, for the `style` of the panel's surface. */
-export const panelTokens = (isDaylight: boolean, theme: Theme, reduced: boolean): CSSProperties => ({
+export const panelTokens = (isDaylight: boolean, theme: Theme): CSSProperties => ({
     '--text-primary': theme.primaryColor,
     ...settingsTokens(isDaylight, theme),
-    ...kitMotionTokens(reduced),
+    ...kitMotionTokens(),
     // The kit's raised colour in the dark is a fixed grey for its own dark window. Here the page
     // shows through the glass, and under a bright page that grey is no lighter than what it lies
     // on. A white veil is that same grey on dark glass and stays lighter on any page.

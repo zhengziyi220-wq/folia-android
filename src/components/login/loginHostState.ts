@@ -39,8 +39,6 @@ export interface LoginHostPorts {
     submitForm(providerId: OnlineProviderId, values: Record<string, string>): Promise<LibraryLoginCompletion>;
     /** 关掉窗口：窗口只有这一个关法（loginWindowStore 的 closeLoginWindow）。 */
     closeWindow(): void;
-    /** 读到账号之后放不放登录成功的动画：动效关着就不放，窗口当场关。 */
-    playsDone(): boolean;
     /** 切到这个平台，回切没切成；此刻切不了是 null。 */
     switchTo(providerId: OnlineProviderId): Promise<boolean> | null;
     /** 退出这个平台的登录，回它是不是真的退出了（用的人可以在确认框里取消）；此刻退不了是 null。 */
@@ -192,29 +190,18 @@ export const createLoginHostState = (ports: LoginHostPorts) => {
 
         /**
          * controller 报了一次登录的结局（每一声只报一次）。是选中的这一行这一轮的登录、账号读到了（切没切过去都算）：
-         * 放登录成功的动画（窗口留到动画让它走），动效关着就当场关窗。没读到账号窗口留着，说没读到。
+         * 放登录成功的动画（窗口留到动画让它走）。没读到账号窗口留着，说没读到。
          */
         completed(completion: LibraryLoginCompletion): void {
             const chosen = state.chosen;
             if (!open || state.done || !chosen || chosen.lead !== 'sign-in' || chosen.providerId !== completion.providerId) return;
             if (completion.outcome === 'refresh-failed') return;
-            if (ports.playsDone()) set({ ...state, done: true });
-            else ports.closeWindow();
+            set({ ...state, done: true });
         },
 
         /** 动画放完了，或者被跳过了（读到账号之后关窗）：它不再画。窗口由调用的人关。 */
         doneEnded(): void {
             if (state.done) set({ ...state, done: false });
-        },
-
-        /**
-         * 动效的开关变了。动画放着的时候被关掉：没有人再画它，也就没有人来说它放完了，所以当场结束，
-         * 窗口照常关。别的时候什么都不做。
-         */
-        motionChanged(): void {
-            if (!state.done || ports.playsDone()) return;
-            set({ ...state, done: false });
-            ports.closeWindow();
         },
     };
 };

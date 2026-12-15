@@ -65,14 +65,10 @@ const setQuery = (page: Page, query: string) => page.evaluate(async value => {
 }, query);
 
 /**
- * 导入本地曲库，停在网格首页的本地页签上。collectionMorph：打开歌单展开转场（基线把所有动效面都降级了，
- * 这里在它的初始化脚本之后再撤掉这一面）。
+ * 导入本地曲库，停在网格首页的本地页签上。
  */
-const openLocalHome = async (page: Page, options: { collectionMorph?: boolean } = {}) => {
+const openLocalHome = async (page: Page) => {
     await installBaseState(page, { kugouMode: 'guest', localImportFixture });
-    if (options.collectionMorph) {
-        await page.addInitScript(() => localStorage.removeItem('reduce_motion_collectionMorph'));
-    }
     await mockKugouApi(page);
     await openApp(page);
     await page.getByRole('button', { name: 'Folder' }).last().click();
@@ -369,7 +365,7 @@ for (const suite of ['grid', 'tui', 'bravais'] as const) {
 // P4.5：浏览器后退（popstate）与应用内返回一样先跑渲染这一层的 suite 的 beforeBack——网格的反向移形换影（嵌套返回时
 // hero 收回、卡片散开）。以前 popstate 绕过宿主，网格直接切走、没有转场。这一条要打开歌单展开转场（基线默认把动效全关了）。
 test('[grid] browser back from a nested album plays the reverse transition', async ({ page }) => {
-    await openLocalHome(page, { collectionMorph: true });
+    await openLocalHome(page);
     await page.getByRole('heading', { name: 'All Songs' }).first().click();
     await expect(grid(page)).toHaveCount(1);
     await expect(grid(page).getByText('Midnight Train').first()).toBeVisible();
@@ -397,7 +393,7 @@ test('[grid] browser back from a nested album plays the reverse transition', asy
 // 应用内返回（history.back()），栈深保持 2–3。返回（应用内或浏览器后退）落到上一个不同的集合，网格的反向转场每次
 // 返回只跑一次（折回也算一次返回）。要打开歌单展开转场才有反向转场可数。
 test('[grid] bouncing between an artist and an album keeps the depth at 2–3, and each back reverses once', async ({ page }) => {
-    await openLocalHome(page, { collectionMorph: true });
+    await openLocalHome(page);
     await page.getByRole('heading', { name: 'All Songs' }).first().click();
     await expect(grid(page)).toHaveCount(1);
     await expect(grid(page).getByText('Midnight Train').first()).toBeVisible();

@@ -47,7 +47,6 @@ export type SettingsDialogDeps = {
     nowPlayingConnectionStatus?: NowPlayingConnectionStatus;
     playerCapConnectionStatus?: PlayerCapConnectionStatus;
     playerCapPlayers?: string[];
-    onAudioOutputDeviceChange: (deviceId: string) => Promise<boolean> | boolean;
     onReplayGainModeChange: (mode: ReplayGainMode) => void;
     onToggleTransparentPlayerBackground: (enabled: boolean) => Promise<void> | void;
     obsBrowserSourceStatus?: ObsBrowserSourceStatus | null;
@@ -80,7 +79,6 @@ export const buildSettingsDialogModel = ({
     nowPlayingConnectionStatus,
     playerCapConnectionStatus,
     playerCapPlayers,
-    onAudioOutputDeviceChange,
     replayGainMode,
     onReplayGainModeChange,
     onToggleTransparentPlayerBackground,
@@ -140,7 +138,6 @@ export const buildSettingsDialogModel = ({
                 await refreshObsBrowserSourceStatus?.();
             }
         },
-        onAudioOutputDeviceChange,
         replayGainMode,
         onReplayGainModeChange,
         onToggleTransparentPlayerBackground,

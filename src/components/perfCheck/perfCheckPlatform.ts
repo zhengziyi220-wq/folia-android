@@ -23,8 +23,7 @@ export const applyPerfCheckChoice = async (settings: PerfCheckSettings): Promise
     }
     if (!IS_ANDROID_WEBVIEW) return false;
     const store = useVisualizerSettingsStore.getState();
-    store.handleSetVisualizerFrameRate(settings.frameRate);
-    store.handleSetLyricRenderQuality({ scale: settings.scale, antialias: settings.antialias });
+    store.handleSetLyricRenderQuality({ scale: settings.scale });
     return true;
 };
 

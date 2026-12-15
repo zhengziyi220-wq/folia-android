@@ -40,7 +40,7 @@ const LeadLine: React.FC<{ item: OmniExploreItem; place: number; hasWideSlot: bo
         <motion.button
             ref={own}
             type="button"
-            layout={arrival.calm ? false : 'position'}
+            layout="position"
             transition={{ layout: SETTLE }}
             variants={LINE}
             custom={arrival}
@@ -134,17 +134,17 @@ const LargeEntry: React.FC<{ item: OmniExploreItem; arrival: Arrival; onSelect: 
 };
 
 export const LeadBody: React.FC<RowBodyProps> = props => {
-    const { items, keys, base, leave, calm, there, turns, isLoadingMore, onSelect } = props;
+    const { items, keys, base, leave, there, turns, isLoadingMore, onSelect } = props;
     const { t } = useTranslation();
     const { own, onScroll } = useRow(props);
     // Lines that take the places held for them come at once.
     const wasLoading = useRef(isLoadingMore);
-    const arrivalOf = useArrivals(keys, base, calm, wasLoading.current ? 0 : JOIN_WAIT, there, turns);
+    const arrivalOf = useArrivals(keys, base, wasLoading.current ? 0 : JOIN_WAIT, there, turns);
     useLayoutEffect(() => { wasLoading.current = isLoadingMore; }, [isLoadingMore]);
     // The large entry the body was first shown with arrives with the rest; one that takes its place
     // later (a song just played) waits for nothing: it is there, and its picture is uncovered.
     const firstShown = useRef(keys[0]);
-    const largeArrival = keys[0] === firstShown.current ? arrivalOf(keys[0]) : atOnce(calm);
+    const largeArrival = keys[0] === firstShown.current ? arrivalOf(keys[0]) : atOnce();
     const [first, ...others] = items;
     const hasWideSlot = others.some(item => faceOf(item, t).shape === 'wide');
     const places = others.length + (isLoadingMore ? LEAD_LISTED : 0);
@@ -152,7 +152,7 @@ export const LeadBody: React.FC<RowBodyProps> = props => {
     // Places held only: entries also join this list unasked (a song that was just played here).
     useRevealGrowth(keys, isLoadingMore, before => {
         own.current?.querySelectorAll('[data-explore-post]')[Math.floor((before - 1) / LEAD_LISTED)]
-            ?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+            ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
     }, true);
 
     return (
@@ -183,7 +183,7 @@ export const LeadBody: React.FC<RowBodyProps> = props => {
                         <LeadLine key={keys[index + 1]} item={item} place={index} hasWideSlot={hasWideSlot} arrival={arrivalOf(keys[index + 1])} onSelect={() => onSelect(item)} />
                     ))}
                     {isLoadingMore && Array.from({ length: LEAD_LISTED }, (_, index) => (
-                        <GhostLine key={`ghost-${index}`} place={others.length + index} hasWideSlot={hasWideSlot} arrival={{ order: index, base: 0, calm }} />
+                        <GhostLine key={`ghost-${index}`} place={others.length + index} hasWideSlot={hasWideSlot} arrival={{ order: index, base: 0 }} />
                     ))}
                 </motion.div>
                 </div>

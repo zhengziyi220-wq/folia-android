@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { BottomLayout } from '../utils/playerBottomBarLayout';
 
 // src/stores/useBottomDockStore.ts
-// 底部那一排（进度条胶囊、面板按钮、墙工具按钮、歌曲卡片、字幕）共用的离散状态，progress-bar v3：
+// 底部那一排（进度条胶囊、面板按钮、墙工具按钮、字幕）共用的离散状态，progress-bar v3：
 // 现在是紧凑档还是桌面档、胶囊收着还是展开、有几颗按钮挂在胶囊右端、它们的面板开着没有、哪面墙能定位当前歌。
 // 只放离散值，不放几何：位置由 CSS 按 <html data-bottom-layout / data-capsule> 摆，没人量元素。
 
@@ -21,8 +21,6 @@ export type WallLocateAction = {
 
 type BottomDockState = {
     layout: BottomLayout;
-    /** 最近一次换档的时刻（performance.now）；卡片据此判断自己是不是因为换档才出现的。 */
-    layoutChangedAt: number;
     /** 换档追踪开着（只在主窗口）；没开时不往 <html> 写属性，OBS 之类的页面不受影响。 */
     isTracking: boolean;
     capsule: DockCapsuleState;
@@ -51,7 +49,6 @@ const withKey = (record: Record<string, true>, id: string, on: boolean): Record<
 
 export const useBottomDockStore = create<BottomDockState>(set => ({
     layout: 'desktop',
-    layoutChangedAt: 0,
     isTracking: false,
     capsule: 'none',
     companions: {},
@@ -60,7 +57,7 @@ export const useBottomDockStore = create<BottomDockState>(set => ({
     wallLocates: [],
     setLayout: layout => set(state => (state.layout === layout
         ? state
-        : { layout, layoutChangedAt: typeof performance === 'undefined' ? 0 : performance.now() })),
+        : { layout })),
     setTracking: isTracking => set(state => (state.isTracking === isTracking ? state : { isTracking })),
     setCapsule: capsule => set(state => (state.capsule === capsule ? state : { capsule })),
     setCompanion: (id, attached) => set(state => {

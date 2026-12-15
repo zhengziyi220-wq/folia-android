@@ -8,9 +8,8 @@ import { submitSourcesOnboarding } from './sourcesOnboarding';
 import { openModsWindowOn, SOURCE_MODS_QUERY } from '../../external-sources/externalSourceInstall';
 import { usePlaybackEntryViewStore, type StartupPromptPage } from '../../../stores/usePlaybackEntryViewStore';
 import { useThemeSettingsStore } from '../../../stores/useThemeSettingsStore';
-import { resolveReducedMotion, useMotionSettingsStore } from '../../../stores/useMotionSettingsStore';
 import { confirmOnboardingLibrarySuite } from '../../../library/app/librarySuiteChoice';
-import { OVERLAY_CALM_TRANSITION, OVERLAY_TRANSITION } from '../../shared/overlayEntranceMotion';
+import { OVERLAY_TRANSITION } from '../../shared/overlayEntranceMotion';
 import { openSettings } from '../../../stores/useSettingsModalStore';
 import { settingsAnchorSubview } from '../../../utils/settingsAnchorModel';
 import type { Theme } from '../../../types';
@@ -37,16 +36,15 @@ import type { Theme } from '../../../types';
 
 type PromptPage = StartupPromptPage;
 
-type PageMotionContext = { direction: 1 | -1; calm: boolean };
+type PageMotionContext = { direction: 1 | -1 };
 
 const PAGE_OFFSET_PX = 28;
 
-// Next slides the new page in from the right, Back from the left; with micro-motion reduced it
-// only cross-fades, the same fallback the other overlays use.
+// Next slides the new page in from the right, Back from the left.
 const pageMotion = {
-    enter: ({ direction, calm }: PageMotionContext) => ({ opacity: 0, x: calm ? 0 : direction * PAGE_OFFSET_PX }),
+    enter: ({ direction }: PageMotionContext) => ({ opacity: 0, x: direction * PAGE_OFFSET_PX }),
     center: { opacity: 1, x: 0 },
-    exit: ({ direction, calm }: PageMotionContext) => ({ opacity: 0, x: calm ? 0 : -direction * PAGE_OFFSET_PX }),
+    exit: ({ direction }: PageMotionContext) => ({ opacity: 0, x: -direction * PAGE_OFFSET_PX }),
 };
 
 export const PlaybackEntryViewPrompt: React.FC<{ theme?: Theme | null }> = ({ theme }) => {
@@ -84,7 +82,6 @@ const PromptPanel: React.FC<{ theme?: Theme | null; pages: readonly PromptPage[]
     const playbackEntryView = usePlaybackEntryViewStore(state => state.playbackEntryView);
     const setPlaybackEntryView = usePlaybackEntryViewStore(state => state.setPlaybackEntryView);
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
-    const calm = useMotionSettingsStore(state => resolveReducedMotion(state, 'uiMicroMotion'));
 
     // Fixed for one opening (the store sets them when it opens).
     const [pageIndex, setPageIndex] = useState(0);
@@ -108,7 +105,7 @@ const PromptPanel: React.FC<{ theme?: Theme | null; pages: readonly PromptPage[]
         ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
         : 'bg-white/[0.06] hover:bg-white/10 text-zinc-200';
     const namespace = page === 'sources' ? 'sourcesOnboarding' : page === 'library-suite' ? 'librarySuiteOnboarding' : 'playbackEntryView';
-    const motionContext: PageMotionContext = { direction, calm };
+    const motionContext: PageMotionContext = { direction };
 
     return (
         <motion.div
@@ -132,7 +129,7 @@ const PromptPanel: React.FC<{ theme?: Theme | null; pages: readonly PromptPage[]
                     initial="enter"
                     animate="center"
                     exit="exit"
-                    transition={calm ? OVERLAY_CALM_TRANSITION : OVERLAY_TRANSITION}
+                    transition={OVERLAY_TRANSITION}
                 >
                     <div id="playback-entry-view-prompt-title" className={`text-lg font-semibold ${textPrimary}`}>
                         {t(`${namespace}.title`)}

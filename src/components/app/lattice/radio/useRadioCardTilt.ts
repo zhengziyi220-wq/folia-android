@@ -15,10 +15,9 @@ export type RadioCardTiltOptions = {
     /** 悬停时的缩放与按下时的缩放。 */
     hoverScale: number;
     pressScale: number;
-    disabled: boolean;
 };
 
-export function useRadioCardTilt({ maxDeg, hoverScale, pressScale, disabled }: RadioCardTiltOptions) {
+export function useRadioCardTilt({ maxDeg, hoverScale, pressScale }: RadioCardTiltOptions) {
     const rotateXTarget = useMotionValue(0);
     const rotateYTarget = useMotionValue(0);
     const scaleTarget = useMotionValue(1);
@@ -45,8 +44,7 @@ export function useRadioCardTilt({ maxDeg, hoverScale, pressScale, disabled }: R
         scaleTarget.set(pressed ? pressScale : hoverScale);
     };
 
-    const skip = (event: PointerEvent<HTMLElement>) => disabled
-        || event.pointerType === 'touch'
+    const skip = (event: PointerEvent<HTMLElement>) => event.pointerType === 'touch'
         || (event.target instanceof Element && event.target.closest('button, input, [role="slider"]') !== null);
 
     return {

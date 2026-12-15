@@ -5,7 +5,6 @@ import type { ProviderSetupAction, ProviderSetupStep, ProviderSetupView } from '
 import { Button } from '../../modal/settings/kit/Button';
 import { Status } from '../../modal/settings/kit/Status';
 import { TextField } from '../../modal/settings/kit/TextField';
-import { useKitReducedMotion } from '../../modal/settings/kit/motion';
 
 // src/components/login/window/SetupChecklist.tsx
 // 平台的配置清单，画在登录窗口那一块画和话的下面：一步一行，前面是序号（做完的是对勾，警告和出错各有记号），
@@ -40,7 +39,6 @@ const SetupStepRow: React.FC<{
     run: (step: ProviderSetupStep, action: ProviderSetupAction, value?: string) => Promise<boolean>;
 }> = ({ step, index, busy, running, run }) => {
     const { t } = useTranslation();
-    const reduced = useKitReducedMotion();
     const [secret, setSecret] = useState('');
     // 已经存过一份：框里只画掩码，按「更换」才能填新的。
     const [changing, setChanging] = useState(false);
@@ -116,7 +114,7 @@ const SetupStepRow: React.FC<{
                                     icon={running === key ? undefined : Icon}
                                     onClick={() => void press(action)}
                                 >
-                                    {running === key && <Loader2 size={14} className={reduced ? undefined : 'animate-spin'} />}
+                                    {running === key && <Loader2 size={14} className="animate-spin" />}
                                     {t(action.labelKey)}
                                 </Button>
                             );

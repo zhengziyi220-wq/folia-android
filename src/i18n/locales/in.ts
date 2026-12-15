@@ -122,12 +122,7 @@ export default {
     "columnPicture": "Hanya lirik",
     "columnWithAnalysis": "Dengan analisis musik",
     "columnSeparation": "Kecepatan analisis",
-    "frameRateOff": "Tanpa batas bingkai",
-    "frameRateCap": "Dibatasi {{fps}}",
     "scale": "Resolusi {{percent}}%",
-    "antialias_auto": "Anti-aliasing otomatis",
-    "antialias_on": "Anti-aliasing aktif",
-    "antialias_off": "Anti-aliasing mati",
     "listSeparator": ", ",
     "fpsUnit": "fps",
     "lowFps": "Terburuk {{low}} fps",
@@ -551,8 +546,6 @@ export default {
     "keepProviderWordTimingOff": "Lirik per kata bawaan platform tidak lagi dipertahankan",
     "lyricFallbackOn": "Cadangan lirik anonim diaktifkan",
     "lyricFallbackOff": "Cadangan lirik anonim dimatikan",
-    "autoAiLyricSegmentationOn": "Segmentasi AI otomatis aktif",
-    "autoAiLyricSegmentationOff": "Segmentasi AI otomatis nonaktif",
     "lyricSourceChanged": "Sumber lirik utama diganti ke {{source}}",
     "progressBarHidden": "Bilah kontrol bawah pemutar disembunyikan",
     "progressBarChorusMarkerOn": "Bilah progres kini menandai reff",
@@ -587,22 +580,13 @@ export default {
     "macWallpaperAccessibilitySuggested": "Saat Stage Manager aktif, klik pada wallpaper juga dihitung sebagai klik desktop dan menyingkirkan jendela Anda. Izinkan Folia di Pengaturan Sistem → Privasi & Keamanan → Aksesibilitas lalu mulai ulang Folia untuk mencegahnya; ikon desktop tetap bisa diklik",
     "macWallpaperAutohideDockOn": "Sembunyikan Dock otomatis diaktifkan",
     "macWallpaperAutohideDockOff": "Sembunyikan Dock otomatis dimatikan",
-    "voiceInputPauseOn": "Fitur jeda saat input suara diaktifkan",
-    "voiceInputPauseOff": "Fitur jeda saat input suara dimatikan",
-    "preventDisplaySleepOn": "Layar akan tetap menyala selama pemutaran",
-    "preventDisplaySleepOff": "Pencegahan tidur layar dimatikan",
     "sleepTimerOn": "Timer tidur diaktifkan",
     "sleepTimerOff": "Timer tidur dibatalkan",
     "sleepTimerPlaybackPaused": "Timer tidur selesai; pemutaran dijeda",
     "taskbarHidden": "Ikon jendela utama di taskbar disembunyikan",
     "taskbarRestored": "Ikon jendela utama di taskbar dipulihkan",
-    "openPlayerOnLaunch": "Langsung buka tampilan pemutaran saat dibuka",
     "autoPlayOnLaunchOn": "Pemutaran akan dilanjutkan sendiri saat aplikasi dibuka",
     "autoPlayOnLaunchOff": "Sesi terakhir akan dipulihkan dalam keadaan dijeda",
-    "openHomeOnLaunch": "Buka halaman beranda secara default saat dibuka",
-    "gpuPreferenceChanged": "GPU render diubah; mulai ulang Folia untuk menerapkannya",
-    "backgroundThrottlingOn": "Pembatasan latar belakang aktif",
-    "backgroundThrottlingOff": "Pembatasan latar belakang nonaktif",
     "uiZoomChanged": "Zoom antarmuka: {{percent}}%",
     "uiZoomOff": "Zoom antarmuka nonaktif (100%)",
     "visualizerSwitchedTitle": "Lirik",
@@ -650,15 +634,7 @@ export default {
     "trackSwitchButtonsAlwaysShown": "Panah pengganti trek akan selalu terlihat",
     "trackSwitchButtonsAutoHidden": "Panah pengganti trek akan muncul saat diarahkan",
     "playerBackButtonAutoHidden": "Tombol kembali pemutar akan muncul saat diarahkan",
-    "mainWindowTitlebarAlwaysShown": "Tombol kontrol jendela utama akan selalu terlihat",
-    "mainWindowTitlebarAutoHidden": "Tombol kontrol jendela utama akan muncul saat diarahkan",
-    "playerHeaderBlurOn": "Header pemutar kini memakai latar buram",
     "restartToApplyWindowChrome": "Gaya tombol jendela berlaku setelah memulai ulang Folia",
-    "playerHeaderBlurOff": "Latar buram header pemutar dimatikan",
-    "cursorAutoHideOn": "Kursor akan ikut tersembunyi bersama kontrol pemutar",
-    "cursorAutoHideOff": "Kursor tetap terlihat saat kontrol pemutar tersembunyi",
-    "cursorIdleHideOn": "Kursor akan menghilang sendiri saat diam",
-    "cursorIdleHideOff": "Kursor akan tetap terlihat",
     "stageModeOn": "Mode Stage diaktifkan",
     "stageModeOff": "Mode Stage dimatikan",
     "queueInsertNext": "Masukkan ke antrean untuk diputar berikutnya",
@@ -921,11 +897,9 @@ export default {
     "sleepTimerHoursLabel": "Jam",
     "sleepTimerMinutesLabel": "Menit",
     "sleepTimerInputPlaceholder": "Masukkan menit, --on, atau --off",
-    "latticePosterTintPlaceholder": "Sesuaikan kontrol di bawah",
     "subtitleSettingsPlaceholder": "Atur subtitel di bawah",
     "subtitleSettingsMore": "Opsi lainnya",
     "gridViewCardsPlaceholder": "Sesuaikan kontrol di bawah",
-    "reduceMotionPlaceholder": "Sesuaikan kontrol di bawah",
     "lyricExportPlaceholder": "Pilih yang ingin diekspor di bawah",
     "sleepTimerSetPreview": "Mulai timer {{minutes}} menit",
     "sleepTimerOffPreview": "Tekan Enter untuk membatalkan timer tidur",
@@ -1018,10 +992,6 @@ export default {
       "settings-options": {
         "title": "Buka Opsi",
         "description": "Buka pusat opsi"
-      },
-      "settings-now-playing-card-position": {
-        "title": "Atur posisi kartu lagu",
-        "description": "Seret kartu yang sedang diputar ke posisi baru"
       },
       "settings-ai-provider": {
         "title": "Pengaturan penyedia AI",
@@ -1159,10 +1129,6 @@ export default {
         "title": "OBS: pertahankan animasi jendela utama",
         "description": "Aktifkan atau nonaktifkan animasi jendela utama saat OBS terhubung"
       },
-      "obs-toggle-track-card": {
-        "title": "OBS: tampilkan kartu lagu yang diputar",
-        "description": "Aktifkan atau nonaktifkan kartu lagu yang diputar di sumber browser OBS"
-      },
       "desktop-toggle-lyric-api": {
         "title": "API Lirik",
         "description": "Alihkan endpoint lirik lokal tanpa autentikasi"
@@ -1219,18 +1185,6 @@ export default {
         "title": "Ekspor video transparan",
         "description": "Pilih ffmpeg untuk ekspor video transparan dan lihat format yang bisa ditulisnya"
       },
-      "settings-update-channel": {
-        "title": "Saluran pembaruan",
-        "description": "Pilih saluran rilis aplikasi desktop"
-      },
-      "desktop-toggle-voice-input-pause": {
-        "title": "Jeda input suara",
-        "description": "Alihkan jeda pemutaran saat input suara aktif"
-      },
-      "desktop-toggle-prevent-display-sleep": {
-        "title": "Cegah layar tidur saat pemutaran",
-        "description": "Jaga layar tetap menyala selama musik diputar"
-      },
       "settings-ui-zoom": {
         "title": "Pengaturan zoom antarmuka",
         "description": "Lompat ke zoom seluruh jendela utama"
@@ -1247,33 +1201,13 @@ export default {
         "title": "Perkecil antarmuka",
         "description": "Perkecil seluruh jendela utama satu tingkat"
       },
-      "desktop-toggle-background-throttling": {
-        "title": "Pembatasan latar belakang",
-        "description": "Alihkan pembatasan rendering dan penghentian animasi lirik saat Folia diminimalkan atau disembunyikan"
-      },
       "desktop-toggle-community-mods": {
         "title": "Mod komunitas",
         "description": "Alihkan pemasangan dan menjalankan mod selain mod sumber resmi"
       },
       "settings-graphics": {
         "title": "Pengaturan grafis",
-        "description": "Buka mode statis, batas frame rate, perbaikan glow Linux, dan pengurangan gerak"
-      },
-      "settings-gpu-preference": {
-        "title": "Pengaturan GPU render",
-        "description": "Langsung ke pilihan kartu grafis yang dipakai aplikasi untuk merender"
-      },
-      "gpu-preference-auto": {
-        "title": "GPU render: Otomatis",
-        "description": "Biarkan Windows memilih kartu grafis; berlaku setelah dimulai ulang"
-      },
-      "gpu-preference-high-performance": {
-        "title": "GPU render: Performa tinggi",
-        "description": "Render dengan GPU diskrit; berlaku setelah dimulai ulang"
-      },
-      "gpu-preference-low-power": {
-        "title": "GPU render: Hemat daya",
-        "description": "Render dengan GPU terintegrasi; berlaku setelah dimulai ulang"
+        "description": "Buka mode statis, latar beranda, blur asli, dan resolusi kanvas lirik"
       },
       "settings-mods": {
         "title": "Pengaturan mod",
@@ -1291,14 +1225,6 @@ export default {
         "title": "Slot tombol pemutar",
         "description": "Tata dua tombol di samping bilah progres dan pulau tombol"
       },
-      "video-layer-toggle": {
-        "title": "Lapisan video di belakang lirik",
-        "description": "Tampilkan atau sembunyikan lapisan video tanpa suara di belakang lirik"
-      },
-      "video-layer-pick": {
-        "title": "Lapisan video: pilih video lokal",
-        "description": "Pilih video lokal untuk diputar di belakang lirik"
-      },
       "visualizer-toggle-random-per-song": {
         "title": "Visualizer acak tiap lagu",
         "description": "Alihkan mode animasi lirik acak tiap pergantian lagu"
@@ -1315,13 +1241,9 @@ export default {
         "title": "Nebbia: Ganti kaca depan",
         "description": "Ganti kaca di depan jendela Nebbia antara hujan, embun, dan salju"
       },
-      "visualizer-toggle-glow-blur-quantize": {
-        "title": "Perbaiki animasi lirik macet di Linux",
-        "description": "Ubah cara beberapa animasi lirik menggambar glow, memperbaiki macet yang sesekali terjadi setelah pemutaran lama di Linux"
-      },
       "perf-check-run": {
         "title": "Jalankan pemeriksaan performa",
-        "description": "Ukur laju bingkai animasi lirik saat analisis berjalan, dan coba batas bingkai, resolusi, dan anti-aliasing"
+        "description": "Ukur laju bingkai animasi lirik saat analisis berjalan, dan coba resolusi lebih rendah"
       },
       "settings-visualizer": {
         "title": "Pengaturan visualizer",
@@ -1720,8 +1642,8 @@ export default {
         "description": "Langsung ke prasetel tema bawaan dan tersimpan"
       },
       "settings-lyric-render-quality": {
-        "title": "Resolusi dan anti-aliasing kanvas lirik",
-        "description": "Langsung ke resolusi dan anti-aliasing yang diikuti semua gaya lirik canvas / WebGL secara bawaan"
+        "title": "Resolusi kanvas lirik",
+        "description": "Langsung ke resolusi yang diikuti semua gaya lirik canvas / WebGL secara bawaan"
       },
       "settings-lyrics-renderer": {
         "title": "Perender lirik",
@@ -1743,17 +1665,13 @@ export default {
         "title": "Laporan dengar NetEase",
         "description": "Aktifkan atau matikan pelaporan pemutaran ke NetEase Cloud Music"
       },
-      "auto-ai-lyric-segmentation-toggle": {
-        "title": "Segmentasi lirik AI otomatis",
-        "description": "Aktifkan atau matikan segmentasi otomatis lirik lagu baru menjadi kata dengan AI"
-      },
       "keep-provider-word-timing-toggle": {
         "title": "Pertahankan lirik per kata bawaan platform",
         "description": "Aktifkan atau matikan mempertahankan lirik per kata bawaan Apple Music dan platform serupa"
       },
       "settings-audio-output": {
         "title": "Keluaran audio",
-        "description": "Langsung ke pengaturan perangkat dan format keluaran audio"
+        "description": "Langsung ke pengaturan suara: replay gain dan fade jeda/lanjut"
       },
       "hifi-toggle": {
         "title": "Mesin pemutaran mpv",
@@ -2135,49 +2053,9 @@ export default {
         "title": "Kartu grid persegi",
         "description": "Aktifkan atau matikan bentuk persegi untuk kartu grid sampul penuh"
       },
-      "settings-toggle-lattice-vignette": {
-        "title": "Vignette dinding poster",
-        "description": "Aktifkan atau matikan vignette tepi pada kolase antrean (Lattice) dan dinding pustaka"
-      },
-      "settings-toggle-lattice-wall-form": {
-        "title": "Dinding radio Lattice",
-        "description": "Ganti kolase antrean (Lattice) antara dinding poster dan dinding radio; FM Pribadi selalu memakai dinding radio"
-      },
-      "settings-toggle-lattice-radio-hide-upcoming": {
-        "title": "Sembunyikan lagu berikutnya di dinding radio",
-        "description": "Tampilkan lagu yang belum diputar di dinding radio antrean biasa dalam keadaan tertutup dengan judul disamarkan; FM Pribadi selalu begini"
-      },
-      "settings-toggle-lattice-badge-current-only": {
-        "title": "Hanya beri nomor lagu yang diputar",
-        "description": "Sembunyikan nomor sudut pada kartu lagu di kolase antrean (Lattice) dan dinding Bravais kecuali yang sedang diputar"
-      },
-      "settings-toggle-lattice-auto-focus": {
-        "title": "Lattice fokus otomatis",
-        "description": "Alihkan apakah kolase antrean mengikuti lagu yang diputar saat lagu berganti"
-      },
-      "lattice-poster-tint": {
-        "title": "Warna dinding poster",
-        "description": "Sesuaikan lapisan warna pada poster di luar fokus di kolase antrean (Lattice) dan dinding pustaka"
-      },
-      "settings-reduce-motion": {
-        "title": "Kurangi gerakan",
-        "description": "Turunkan animasi pada tiap permukaan yang memilikinya, atau ikuti pengaturan sistem"
-      },
-      "settings-toggle-reduce-lattice-motion": {
-        "title": "Kurangi gerakan kolase antrean",
-        "description": "Ubah ekspansi, penerbangan kamera dan gelombang masuk kolase antrean menjadi seketika"
-      },
-      "settings-toggle-follow-system-reduced-motion": {
-        "title": "Ikuti pengurangan gerakan sistem",
-        "description": "Alihkan apakah pengaturan animasi sistem boleh mengurangi gerakan di aplikasi"
-      },
       "settings-toggle-track-switch-buttons": {
         "title": "Selalu tampilkan panah pengganti trek",
         "description": "Alihkan apakah panah pengganti trek tetap terlihat di samping judul"
-      },
-      "settings-toggle-main-window-titlebar": {
-        "title": "Selalu tampilkan tombol kontrol jendela",
-        "description": "Alihkan apakah tombol kontrol jendela tetap terlihat"
       },
       "settings-toggle-titlebar-side": {
         "title": "Ganti sisi tombol jendela",
@@ -2186,10 +2064,6 @@ export default {
       "settings-toggle-progress-chorus-marker": {
         "title": "Penanda reff di bilah progres",
         "description": "Alihkan garis tipis di bilah progres yang menandai awal reff, tampil bila sumber lirik memberi posisi reff"
-      },
-      "settings-toggle-player-header-blur": {
-        "title": "Header pemutar buram",
-        "description": "Alihkan bilah buram di belakang bilah judul jendela di halaman pemutar agar tombolnya tetap terbaca"
       },
       "settings-toggle-fullscreen-titlebar-button": {
         "title": "Alihkan visibilitas tombol layar penuh",
@@ -2203,21 +2077,9 @@ export default {
         "title": "Tombol layar penuh asli macOS",
         "description": "Alihkan kontrol jendela macOS ke layar penuh asli alih-alih memaksimalkan"
       },
-      "settings-toggle-cursor-auto-hide": {
-        "title": "Sembunyikan kursor bersama kontrol pemutar",
-        "description": "Alihkan apakah penunjuk tetikus ikut menghilang bersama kontrol pemutar yang tersembunyi otomatis"
-      },
-      "settings-toggle-cursor-idle-hide": {
-        "title": "Sembunyikan kursor saat diam",
-        "description": "Alihkan apakah penunjuk tetikus menghilang sendiri setelah diam sementara kontrol tetap tampil"
-      },
       "settings-toggle-auto-play-on-launch": {
         "title": "Putar otomatis saat dibuka",
         "description": "Alihkan apakah membuka aplikasi langsung melanjutkan sesi terakhir"
-      },
-      "settings-toggle-transcode-fallback": {
-        "title": "Konversi audio yang tidak didukung",
-        "description": "Alihkan pemulihan Electron untuk audio lokal dan Navidrome yang tidak dapat didekode Chromium"
       },
       "settings-toggle-playback-fade": {
         "title": "Fade saat jeda dan lanjut",
@@ -2325,10 +2187,6 @@ export default {
     "selectPlaceholder": "Pilih...",
     "previousTrack": "Lagu sebelumnya",
     "nextTrack": "Lagu berikutnya",
-    "stageTrackPillNext": "Selanjutnya diputar",
-    "stageTrackPillNow": "Sedang diputar",
-    "stageTrackPillOpenPlayer": "Buka halaman pemutar",
-    "stageTrackPillOpenSongCard": "Buka kartu lagu",
     "loopingOn": "Loop Aktif",
     "loopOff": "Loop Mati",
     "toggleBackground": "Alihkan Latar Belakang",
@@ -3812,12 +3670,6 @@ export default {
     "daylightModeLight": "Terang",
     "daylightModeDark": "Gelap",
     "daylightModeSystem": "Sistem",
-    "stageTrackPillReposition": "Atur posisi kartu lagu",
-    "stageTrackPillRepositionUnavailable": "Putar lagu dulu — kartu lagu harus tampil untuk bisa dipindahkan",
-    "stageTrackPillPosition": "Posisi kartu lagu",
-    "stageTrackPillResetPosition": "Setel ulang posisi",
-    "stageTrackPillPositioningHint": "Seret kartu untuk memindahkannya. Tombol panah untuk menyesuaikan.",
-    "stageTrackPillMode": "Cara tampil",
     "visualSettingsCardDesc": "Tema, mode rendering lirik, titik masuk gaya, dan opasitas latar belakang.",
     "playbackSettingsDesc": "Perilaku pemutaran, sumber lirik, dan audio.",
     "interactionSettingsDesc": "Panel perintah dan pintasan papan ketik.",
@@ -4120,25 +3972,11 @@ export default {
     "r2SyncStatusIdle": "Belum disinkronkan",
     "r2SyncStatusError": "Sinkronisasi gagal",
     "updateCheck": "Periksa Pembaruan",
-    "updateCheckDisabled": "Dinonaktifkan",
     "updateChecking": "Memeriksa",
     "updateAvailable": "Ditemukan versi baru",
     "updateLatest": "Terbaru",
     "updateCheckFailed": "Pemeriksaan gagal",
     "updateUnsupported": "Tidak tersedia",
-    "enableUpdateCheck": "Aktifkan Periksa Pembaruan",
-    "enableUpdateCheckDesc": "Memeriksa versi baru saat aplikasi dimulai.",
-    "enableAutoUpdate": "Aktifkan Pembaruan Otomatis",
-    "enableAutoUpdateDesc": "Unduh pembaruan secara otomatis setelah versi baru ditemukan.",
-    "manualUpdateOnlyDesc": "Versi baru tetap diperiksa, tetapi pembaruan memerlukan installer lengkap.",
-    "updateChannel": "Saluran Pembaruan",
-    "updateChannelRealeco": "Realeco · Stabil",
-    "updateChannelLimo": "Limo · Nightly",
-    "updateChannelCielo": "Cielo · Canary",
-    "updateChannelInternal": "Internal",
-    "updateUnsupportedSystem": "Pembaruan otomatis tidak tersedia di sistem saat ini.",
-    "updateUnsupportedChannel": "Pembaruan otomatis tidak tersedia untuk build internal ini.",
-    "autoUpdateGithubNotice": "Pembaruan otomatis mengunduh dari GitHub; jika jaringan tidak stabil, pastikan proxy sistem tetap aktif. Jika GitHub tidak dapat dijangkau, pemeriksaan versi beralih ke proxy publik.",
     "updateCheckGithubNotice": "Pemeriksaan versi membaca GitHub dan beralih ke proxy publik jika GitHub tidak dapat dijangkau. Saat pembaruan ditemukan, aplikasi akan menautkan installer lengkap.",
     "openReleasePage": "Buka Halaman Rilis",
     "downloadChina": "Unduh CN",
@@ -4174,24 +4012,6 @@ export default {
     "memoryAverage": "Rata-rata",
     "memoryByProcess": "Per proses",
     "memorySeriesUnavailable": "Tidak dilaporkan di platform ini",
-    "reduceMotionSection": "Kurangi gerakan",
-    "reduceMotionSectionDesc": "Folia memutar animasi penuh secara bawaan. Aktifkan satu butir untuk mengurangi gerakan di bagian itu.",
-    "reduceMotionFollowSystem": "Ikuti pengaturan sistem",
-    "reduceMotionFollowSystemDesc": "Pengaturan animasi sistem menentukan semua gerakan",
-    "reduceMotionForcedBySystem": "Saat ini dikurangi oleh pengaturan sistem di atas.",
-    "reduceMotionForcedNotice": "Sistem meminta gerakan dikurangi: semua di bawah ini dikurangi",
-    "reduceMotionLattice": "Kolase antrean",
-    "reduceMotionLatticeDesc": "Ekspansi poster, penerbangan kamera, gelombang pembuka, inersia seret",
-    "reduceMotionTransitionOverlay": "Transisi mix",
-    "reduceMotionTransitionOverlayDesc": "Cincin progres automix dan garis progres pada kartu",
-    "reduceMotionCollectionMorph": "Transisi membuka koleksi",
-    "reduceMotionCollectionMorphDesc": "Kartu beranda yang membuka menjadi koleksinya",
-    "reduceMotionMonetBackground": "Hanyutan latar Monet",
-    "reduceMotionMonetBackgroundDesc": "Hanyutan lambat latar yang berasal dari sampul",
-    "reduceMotionUiMicroMotion": "Mikro-gerakan antarmuka",
-    "reduceMotionUiMicroMotionDesc": "Animasi umpan balik kecil",
-    "reduceMotionSettingsScroll": "Gulir mulus pengaturan",
-    "reduceMotionSettingsScrollDesc": "Meluncur ke sebuah bagian pengaturan, bukan melompat",
     "labPerformanceSection": "Performa & Latar Belakang",
     "labPlayerUiSection": "Antarmuka Halaman Pemutar",
     "autoPlayOnLaunch": "Putar otomatis setelah membuka aplikasi",
@@ -4240,10 +4060,6 @@ export default {
     "alwaysShowPlayerBackButtonDesc": "Pertahankan tombol kembali di pojok kiri atas halaman pemutar tetap terlihat.",
     "alwaysShowTrackSwitchButtons": "Selalu tampilkan panah pengganti trek",
     "alwaysShowTrackSwitchButtonsDesc": "Pertahankan panah sebelumnya/berikutnya di kedua sisi judul bilah progres tetap terlihat alih-alih muncul saat diarahkan.",
-    "alwaysShowMainWindowTitlebar": "Selalu Tampilkan Tombol Kontrol Jendela",
-    "alwaysShowMainWindowTitlebarDesc": "Tombol minimalkan, maksimalkan, dan tutup selalu terlihat.",
-    "playerHeaderBlur": "Header Pemutar Buram",
-    "playerHeaderBlurDesc": "Memasang bilah buram seperti di beranda di belakang tombol jendela pada halaman pemutar, agar tetap terbaca di atas gambar gelap saat tema terang.",
     "titlebarSide": "Posisi tombol jendela",
     "titlebarSideDesc": "Pilih sisi tombol jendela. Tombol kembali di pojok kiri atas turun saat tombol jendela di kiri.",
     "titlebarSideLeft": "Kiri",
@@ -4336,42 +4152,9 @@ export default {
     "nativeBlurBackgroundNotice": "Blur glassmorphism asli diaktifkan; pengaturan latar belakang animasi lirik saat ini ditimpa.",
     "autoHidePlayerChrome": "Sembunyikan otomatis kontrol pemutar",
     "autoHidePlayerChromeDesc": "Saat diaktifkan, bilah progres pemutar dan tombol sisi kanan akan otomatis tersembunyi saat mouse meninggalkan jendela lebih dari 3 detik.",
-    "autoHideCursorWithPlayerChrome": "Sembunyikan kursor juga",
-    "autoHideCursorWithPlayerChromeDesc": "Setelah kontrol tersembunyi, penunjuk tetikus ikut menghilang dan muncul lagi begitu tetikus digerakkan. Matikan untuk tetap menampilkan penunjuk.",
-    "hideCursorWhenIdle": "Sembunyikan kursor saat diam",
-    "hideCursorWhenIdleDesc": "Penunjuk tetikus menghilang sendiri setelah diam sejenak sementara kontrol tetap tampil; menggerakkan tetikus memunculkannya kembali.",
-    "stageTrackPill": "Kartu lagu",
-    "stageTrackPillDesc": "Kartu now playing di pemutar dan antrean putar: sembunyi otomatis setelah beberapa saat, atau selalu tampil / tersembunyi.",
-    "stageTrackPillMode_auto": "Berwaktu",
-    "stageTrackPillMode_always": "Selalu tampil",
-    "stageTrackPillMode_never": "Jangan tampilkan",
-    "stageTrackPillOnHome": "Tampilkan juga di halaman utama",
-    "stageTrackPillOnHomeDesc": "Saat nonaktif, kartu tetap tampil di pemutar dan antrean putar. Aktifkan untuk menampilkannya juga di halaman utama.",
-    "stageTrackPillInObs": "Tampilkan di sumber browser",
-    "stageTrackPillInObsDesc": "Aktifkan untuk menampilkan kartu juga di sumber browser OBS, dengan mode tampilan, durasi, dan posisi di atas. Di versi web, salin ulang tautan OBS agar berlaku.",
-    "stageTrackPillTimeout": "Durasi tampil",
     "disableVisualizerVignette": "Nonaktifkan vignette",
     "visualizerVignette": "Vignette",
     "disableVisualizerVignetteDesc": "Hanya menghapus vignette tepi latar belakang geometris. Latar belakang transparan dan bentuk geometris tetap terpisah.",
-    "latticeSettings": "Tampilan dinding kolase",
-    "latticeVignette": "Vignette tepi",
-    "latticeVignetteDesc": "Gelapkan tepi kolase antrean dan dinding pustaka agar poster di tengah lebih menonjol.",
-    "latticeWallForm": "Bentuk dinding",
-    "latticeWallFormDesc": "Tampilkan antrean putar sebagai dinding poster penuh, atau sebagai lingkaran kartu di dinding radio. FM Pribadi selalu memakai dinding radio.",
-    "latticeWallForm_poster": "Dinding poster",
-    "latticeWallForm_radio": "Dinding radio",
-    "latticeRadioHideUpcoming": "Sembunyikan lagu berikutnya",
-    "latticeRadioHideUpcomingDesc": "Di dinding radio, lagu yang belum diputar tetap tertutup sampai gilirannya. FM Pribadi selalu begini.",
-    "latticeAutoFocusOnSongChange": "Fokus otomatis saat lagu berganti",
-    "latticeAutoFocusOnSongChangeDesc": "Saat lagu berganti, bawa poster yang diputar kembali ke tengah dinding poster. Jika mati, dinding tetap di tempat Anda menjelajah; dinding radio tidak terpengaruh.",
-    "latticePosterTint": "Warna fokus poster",
-    "latticePosterTintDesc": "Warnai poster nonaktif agar poster yang diputar, difokuskan, atau disorot lebih menonjol.",
-    "latticePosterTintCustomColor": "Paksa warna khusus",
-    "latticePosterTintCustomColorDesc": "Ganti gradien dari tema dengan satu warna lapisan tetap.",
-    "latticePosterTintColor": "Warna lapisan",
-    "latticePosterTintIntensity": "Intensitas lapisan",
-    "latticeBadgeCurrentOnly": "Hanya beri nomor lagu yang diputar",
-    "latticeBadgeCurrentOnlyDesc": "Pertahankan label nomor di sudut hanya pada lagu yang sedang diputar dan sembunyikan nomor pada kartu lagu lain. Berlaku untuk kolase antrean (Lattice) maupun dinding Bravais; label jenis pada kartu daftar putar dan folder tetap ada.",
     "gridViewCardSettings": "Kartu grid",
     "gridViewFullBleedCover": "Sampul penuh",
     "gridViewFullBleedCoverHint": "Sampul memenuhi seluruh kartu; judul dan artis di atas sampul",
@@ -4425,8 +4208,6 @@ export default {
     "remoteControlExpandCoverHint": "Saat tidak dipakai, sampul membesar menjadi gambar besar",
     "remoteControlTextShade": "Latar teks gelap",
     "remoteControlTextShadeHint": "Di latar transparan, teks saat tidak dipakai diberi latar hitam tembus pandang agar mudah dibaca di desktop terang",
-    "openPlayerOnLaunch": "Buka tampilan pemutaran saat diluncurkan",
-    "openPlayerOnLaunchDesc": "Membuka tampilan pemutaran saat aplikasi dimulai. Mengikuti \"Tampilan yang dibuka Putar\": jika Lattice dipilih, peluncuran membuka kolase antrean.",
     "wallpaperMode": "Mode wallpaper",
     "wallpaperModeDesc": "Jendela diturunkan ke dasar desktop sebagai wallpaper lirik. Keyboard tidak tersedia",
     "wallpaperModeMacPermissionHint": "Mode wallpaper Mac memerlukan Input Monitoring: aktifkan Folia di Pengaturan Sistem → Privasi & Keamanan → Input Monitoring, lalu mulai ulang aplikasi.",
@@ -4438,11 +4219,6 @@ export default {
     "wallpaperDisplayAuto": "Otomatis",
     "wallpaperDisplayPrimary": "Utama",
     "wallpaperMacAutohideDock": "Sembunyikan Dock otomatis",
-    "voiceInputSettings": "Input suara",
-    "voiceInputPause": "Jeda pemutaran saat input suara",
-    "voiceInputPauseDesc": "Menjeda saat input suara atau aplikasi lain memakai mikrofon, lalu melanjutkan.",
-    "preventDisplaySleepDuringPlayback": "Cegah layar tidur saat pemutaran",
-    "preventDisplaySleepDuringPlaybackDesc": "Menjaga layar tetap menyala selama musik diputar.",
     "enableModSystem": "Sistem mod",
     "enableModSystemDesc": "Memuat mod dan menambahkan perintah Mod; saat nonaktif tidak ada kode mod yang dimuat",
     "enableModSystemDescSub": "Mod berjalan dengan hak penuh aplikasi.",
@@ -5051,7 +4827,7 @@ export default {
     "machiRenderScale": "Resolusi",
     "machiRenderScaleHint": "Menggambar dengan sebagian piksel layar: lebih rendah sedikit lebih lembut tetapi jauh lebih cepat. Di layar DPI tinggi paling banyak dihitung 2× ukuran tata letak. Ikuti global memakai resolusi kanvas lirik di Performa & gerakan (sekarang {{value}}; di atas 1× melakukan supersampling).",
     "machiAntialias": "Anti-aliasing",
-    "machiAntialiasHint": "FXAA paling hemat tetapi sedikit melunakkan teks; SMAA memberi tepi yang bersih dan juga menghaluskan garis tinta serta hujan, dengan biaya sedikit lebih besar; Supersampling menggambar dengan resolusi dua kali lalu diperkecil, paling halus dan paling mahal. Ikuti global berarti SMAA selama pengaturan global aktif (sekarang {{value}}) dan mati saat global mati.",
+    "machiAntialiasHint": "FXAA paling hemat tetapi sedikit melunakkan teks; SMAA memberi tepi yang bersih dan juga menghaluskan garis tinta serta hujan, dengan biaya sedikit lebih besar; Supersampling menggambar dengan resolusi dua kali lalu diperkecil, paling halus dan paling mahal. Ikuti global berarti SMAA.",
     "machiAntialiasOff": "Mati",
     "machiAntialiasFxaa": "FXAA",
     "machiAntialiasSmaa": "SMAA",
@@ -5189,32 +4965,13 @@ export default {
     "previewTranslation": "Terjemahan mencoba font saat ini terlebih dahulu, lalu menggunakan tumpukan cadangan CJK yang lebih aman.",
     "backgroundOpacity": "Opasitas Latar Belakang",
     "visualizerOpacity": "Opasitas Animasi Lirik",
-    "visualizerFrameRate": "Batas FPS Animasi Eksperimental",
-    "visualizerFrameRateDesc": "Membatasi laju bingkai animasi; dapat menyebabkan masalah tak terduga",
     "perfCheck": "Pemeriksaan performa",
-    "perfCheckDesc": "Uji satu menit: memutar animasi lirik sambil menganalisis musik untuk melihat apakah komputer ini tetap mulus, dan membandingkan seberapa membantu batas bingkai, resolusi, dan anti-aliasing.",
+    "perfCheckDesc": "Tes satu menit: memutar animasi lirik sambil menganalisis musik untuk melihat apakah komputer ini tetap lancar, dan membandingkan seberapa besar resolusi lebih rendah membantu.",
     "perfCheckRun": "Mulai pemeriksaan",
-    "glowBlurQuantize": "Perbaiki animasi lirik macet di Linux",
-    "glowBlurQuantizeDesc": "Mengubah cara beberapa animasi lirik menggambar glow.",
-    "glowBlurQuantizeDocs": "Dokumentasi",
-    "backgroundThrottling": "Pembatasan latar belakang",
-    "backgroundThrottlingHint": "Batasi rendering dan hentikan animasi lirik saat Folia diminimalkan atau disembunyikan",
-    "backgroundThrottlingDesc": "Saat jendela diminimalkan atau disembunyikan ke baki, Chromium boleh membatasinya dan animasi lirik berhenti, lalu lanjut dari posisi saat ini ketika Anda kembali. Jendela yang hanya kehilangan fokus tetapi masih terlihat tetap bergerak. Musik tetap diputar. Nonaktif secara bawaan karena streamer yang menangkap jendela Folia di OBS membutuhkannya tetap tergambar di latar belakang. Tidak berlaku dalam mode wallpaper, saat mengekspor video, atau saat sumber browser OBS terhubung.",
-    "gpuPreference": "GPU render",
-    "gpuPreferenceHint": "Pilih kartu grafis yang menggambar aplikasi di PC dengan dua GPU; berlaku setelah dimulai ulang",
-    "gpuPreferenceDesc": "Otomatis: Windows yang memilih; di laptop biasanya GPU terintegrasi yang terhubung ke layar dan lebih hemat daya. Performa tinggi: GPU diskrit, animasi lebih mulus tetapi lebih boros daya, juga saat musik diputar di latar belakang. Hemat daya: GPU terintegrasi. GPU yang dipilih untuk Folia di Pengaturan Grafis Windows lebih diutamakan.",
-    "gpuPreferenceAuto": "Otomatis",
-    "gpuPreferenceHighPerformance": "Performa tinggi",
-    "gpuPreferenceLowPower": "Hemat daya",
-    "gpuPreferenceRestartNotice": "Berlaku setelah Folia dimulai ulang",
-    "gpuPreferenceCommandLineNotice": "Peluncuran ini memakai parameter GPU di baris perintah, yang lebih diutamakan",
-    "gpuPreferenceActive": "Sedang dipakai",
-    "visualizerFrameRateValue": "Batas",
     "lyricRenderScale": "Resolusi kanvas lirik",
     "importFieldLyricRenderQuality": "Resolusi dan anti-aliasing kanvas lirik",
     "lyricRenderScaleDesc": "Gaya lirik yang digambar dengan canvas atau WebGL (Machi, Hanabi, Lumiere, Nebbia, dan lainnya) dirender pada kelipatan ini; 1× adalah ketajaman bawaan tiap gaya, di atas 1× melakukan supersampling untuk tepi lebih halus dengan beban GPU lebih besar. Setiap gaya mengikuti ini kecuali pengaturannya sendiri memilih nilai lain.",
     "lyricAntialias": "Anti-aliasing kanvas lirik",
-    "lyricAntialiasDesc": "Otomatis memakai bawaan tiap gaya; Aktif menghaluskan tepi geometris (garis, kartu, blok warna) dengan biaya memori video dan sedikit laju bingkai. Setiap gaya mengikuti ini secara bawaan.",
     "lyricAntialiasAuto": "Otomatis",
     "lyricAntialiasOn": "Aktif",
     "lyricAntialiasOff": "Mati",
@@ -5262,7 +5019,7 @@ export default {
     "metaphorGrain": "Butiran",
     "lyricRenderFollowGlobal": "Ikuti global",
     "lyricRenderScaleStyleHint": "Berapa kali resolusi gaya ini digambar; di atas 1× melakukan supersampling. Ikuti global memakai pengaturan di Performa & gerakan (sekarang {{value}}).",
-    "lyricAntialiasStyleHint": "Ikuti global memakai pengaturan di Performa & gerakan (sekarang {{value}}).",
+    "lyricAntialiasStyleHint": "Ikuti global memakai bawaan tiap gaya ({{value}}).",
     "themePresets": "Preset Tema",
     "themePresetsDefault": "Bawaan",
     "openThemePark": "Buka Taman Tema",
@@ -5279,27 +5036,13 @@ export default {
     "invalidJsonFormat": "Format JSON tidak valid",
     "pasteJsonHere": "Tempel JSON di sini...",
     "settingsHeadingSound": "Suara & perangkat",
-    "transcodeFallback": "Konversi audio yang tidak didukung secara otomatis",
-    "transcodeFallbackDesc": "Mengonversi trek yang tidak dapat didekode dengan FFmpeg. Berkas tidak diubah.",
     "playbackFade": "Fade saat jeda dan lanjut",
     "playbackFadeDesc": "Fade keluar sebelum jeda dan masuk kembali saat lanjut.",
     "autoSkipUnplayable": "Lewati lagu yang tidak dapat diputar",
     "autoSkipUnplayableDesc": "Bila lagu memerlukan langganan atau pembelian, hanya tersedia pratinjau, diblokir di wilayah Anda, atau gagal diputar tanpa alasan yang jelas, hitung mundur lalu lewati ke lagu berikutnya, seperti lagu yang telah dihapus. Lagu yang memerlukan login dan masalah jaringan tidak pernah dilewati.",
     "shuffleRoundNoRepeat": "Acak per putaran",
     "shuffleRoundNoRepeatDesc": "Saat mengacak antrean atau memutar acak, lagu yang sudah didengar di putaran ini ditaruh setelah lagu yang belum. Dengan putar ulang daftar, putaran yang selesai diacak lagi otomatis. Hanya antrean yang diacak yang dilacak; jika mati, pengacakan seperti biasa.",
-    "audioOutputDevice": "Perangkat Output Saat Ini",
     "audioOutputRefresh": "Segarkan",
-    "audioOutputUnsupported": "Lingkungan ini tidak mendukung penggantian perangkat output audio.",
-    "audioOutputLoadFailed": "Gagal memuat perangkat output audio.",
-    "audioOutputSelectFailed": "Gagal mengganti perangkat output audio.",
-    "audioOutputMissing": "Perangkat pemutaran yang dipilih tidak ditemukan. Suara sekarang diputar di perangkat bawaan sistem.",
-    "audioOutputNotApplied": "Tidak bisa beralih ke perangkat pemutaran yang dipilih. Suara sekarang diputar di perangkat bawaan sistem.",
-    "audioOutputFallbackNote": "Perangkat mungkin dicabut lalu dipasang lagi, atau sedang dipakai eksklusif oleh aplikasi lain. Pilih lagi perangkat pemutaran di pengaturan.",
-    "audioOutputUnnamed": "Perangkat Output",
-    "audioOutputDefault": "Bawaan Sistem",
-    "audioOutputLoading": "Memuat perangkat output...",
-    "audioOutputSelecting": "Mengganti perangkat output...",
-    "audioOutputEmpty": "Tidak ada perangkat output yang dapat diganti terdeteksi.",
     "saveCustomTheme": "Simpan Tema Kustom",
     "saveAndApplyCustomTheme": "Simpan dan Terapkan Tema Kustom",
     "preferCustomTheme": "Utamakan Tema Kustom",
@@ -5533,7 +5276,6 @@ export default {
     "importGroupFonts": "Font",
     "importGroupBackground": "Latar Belakang",
     "importGroupSongTheme": "Otomatisasi tema lagu",
-    "importGroupTrackCard": "Kartu lagu",
     "importGroupLibraryWall": "Dinding pustaka",
     "importDerivedUnpin": "Ini juga akan mematikan \"utamakan tema kustom\"",
     "importDerivedUploadedFont": "Font yang Anda unggah akan diganti dan dihapus — Anda perlu mengunggahnya lagi",
@@ -5569,23 +5311,6 @@ export default {
     "soraBlank": "Kosong sepenuhnya",
     "soraBlankDesc": "Lewati langit berbintang WebGL dan tampilkan bingkai polos statis: hitam saat malam, putih saat siang. Cocok dipadukan dengan lapisan video.",
     "importFieldSoraBackgroundTuning": "Pengaturan latar belakang Sora",
-    "videoLayerSettings": "Lapisan video",
-    "videoLayerEnabled": "Tampilkan video di belakang lirik",
-    "videoLayerDesc": "Video tanpa suara di antara latar belakang dan lirik. Diputar, dijeda, dan dilompati mengikuti musik.",
-    "videoLayerLocalFile": "Video lokal",
-    "videoLayerLocalFileDesc": "Diutamakan daripada URL. Pilihan diingat setelah aplikasi dimulai ulang.",
-    "videoLayerLocalFileSessionDesc": "Diutamakan daripada URL. Browser ini tidak dapat mengingat pilihan, jadi pilih lagi setelah dimulai ulang.",
-    "videoLayerPickFile": "Pilih video",
-    "videoLayerRegrant": "Izinkan akses lagi",
-    "videoLayerClearFile": "Hapus video lokal",
-    "videoLayerPickFailed": "Tidak dapat membuka video",
-    "videoLayerUrl": "URL video",
-    "videoLayerUrlDesc": "Dipakai saat tidak ada video lokal yang dipilih.",
-    "videoLayerOpacity": "Opasitas",
-    "videoLayerFit": "Penyesuaian",
-    "videoLayerFitCover": "Penuh (dipotong)",
-    "videoLayerFitContain": "Utuh",
-    "videoLayerNotInExport": "Tidak ikut impor/ekspor konfigurasi visual dan tidak tampil di sumber OBS: OBS memakai browser sendiri dan tidak dapat membuka video lokal yang dipilih di sini.",
     "exportThemeLabel": "Tema disertakan dalam kode konfigurasi",
     "exportAiTheme": "Tema AI",
     "exportCustomTheme": "Tema Kustom",
@@ -5630,12 +5355,8 @@ export default {
     "lyricFilterRegex": "Filter Lirik",
     "lyricFilterRegexDesc": "Aturan filter per baris, dan penanganan kredit di awal lirik.",
     "settingsHeadingLyricSegmentation": "Segmentasi kata",
-    "autoAiLyricSegmentation": "Segmentasi AI otomatis",
-    "autoAiLyricSegmentationDesc": "Saat lagu dengan lirik Tionghoa atau Jepang diputar dan belum punya segmentasi tersimpan, pisahkan liriknya menjadi kata dengan AI secara otomatis. Hanya berlaku untuk gaya lirik yang menata teks per kata. Berjalan sekali per lagu dan memakai permintaan AI.",
     "visualizerMode": "Mode",
     "noDescription": "Tidak ada deskripsi tersedia",
-    "latticePerformanceMode": "Prioritas performa",
-    "latticePerformanceModeDesc": "Aktif secara default: menghapus lapisan grain, vignette, tumpukan poster, dan filter hover pada dinding.",
     "modResolutionGuard": "Performa mod",
     "modResolutionGuardDesc": "Turunkan resolusi render mod dan matikan efek teks berat secara bertahap",
     "modResolutionGuardDescSub": "Satu sakelar untuk resolusi dan efek; frame rate dan visualizer bawaan tidak diubah.",

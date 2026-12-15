@@ -54,8 +54,6 @@
     }
 }
 
-:root[data-reduce-motion~='lattice'] .lattice-back.is-concealed { transition: none; }
-
 @media (max-width: 640px) {
     .lattice-back { top: calc(14px + var(--window-buttons-drop, 0px)); left: 16px; }
 }

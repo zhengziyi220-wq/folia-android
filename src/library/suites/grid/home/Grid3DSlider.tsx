@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { formatGridMapFolderTitle } from '../../../../utils/gridMapFolderPath';
 import { getSizedCoverUrl } from '../../../../utils/coverUrl';
 import { useHomeLayoutSettingsStore } from '../../../../stores/useHomeLayoutSettingsStore';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { hasBlockingWindow } from '../../../../utils/keyboardTargets';
 import { CARD_TITLE_ATTR, MORPH_FRAME_ATTR } from '../transitions/gridMorphContract';
 
@@ -173,7 +172,7 @@ export type Grid3DTransitionMode = 'none' | 'direct' | 'leap';
 
 /**
  * Resolves the transition mode for external focus changes:
- * - 'none': Immediate jump (list change, same index, or reduced motion).
+ * - 'none': Immediate jump (list change or same index).
  * - 'direct': Continuous smooth scroll within the rendered window radius.
  * - 'leap': Distant jump that stages cards near the destination before smoothly gliding in.
  */
@@ -181,14 +180,12 @@ export const resolveGrid3DTransitionMode = ({
     isListChanged,
     prevIndex,
     nextIndex,
-    reduceMicroMotion = false,
 }: {
     isListChanged: boolean;
     prevIndex: number;
     nextIndex: number;
-    reduceMicroMotion?: boolean;
 }): Grid3DTransitionMode => {
-    if (reduceMicroMotion || isListChanged || prevIndex === nextIndex) {
+    if (isListChanged || prevIndex === nextIndex) {
         return 'none';
     }
     if (Math.abs(nextIndex - prevIndex) <= GRID3D_WINDOW_RADIUS) {
@@ -230,7 +227,6 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
 }) => {
     const { t } = useTranslation();
     const grid3dCardStyle = useHomeLayoutSettingsStore(state => state.grid3dCardStyle);
-    const reduceMicroMotion = useReducedMotionFor('uiMicroMotion');
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -570,7 +566,6 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
             isListChanged,
             prevIndex,
             nextIndex,
-            reduceMicroMotion,
         });
 
         const frameId = requestAnimationFrame(() => {
@@ -589,7 +584,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
             }
         });
         return () => cancelAnimationFrame(frameId);
-    }, [centerIndex, focusedIndex, isLoading, items.length, itemsSignature, reduceMicroMotion, updateCardTransforms]);
+    }, [centerIndex, focusedIndex, isLoading, items.length, itemsSignature, updateCardTransforms]);
 
     const handleScroll = useCallback(() => {
         if (!isInteractive) {

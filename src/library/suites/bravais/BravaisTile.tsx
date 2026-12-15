@@ -8,7 +8,6 @@ import { getSizedCoverUrl } from '../../../utils/coverUrl';
 import {
     BRAVAIS_ALBUM_COVER_PX,
     BRAVAIS_METRICS,
-    BRAVAIS_REDUCED_FADE_MS,
     BRAVAIS_TILE_FLIP_IN_MS,
     BRAVAIS_TILE_FLIP_OUT_MS,
 } from './bravaisConstants';
@@ -35,7 +34,7 @@ import { getWaveStagger, WALL_WAVE_IN_MS, WALL_WAVE_LIFT, WALL_WAVE_OUT_MS } fro
 // 所以换档时开窗、关窗、变透明的磁贴也会翻。
 // B9：换首页页签是整墙出场 → 入场（step.wave）：内容层先抬起淡出，换内容，等到自己的入场时刻再落回；首页卡片右上角
 // 的眼睛按钮与批量选中的勾（BravaisTileMarks），批量模式里没选中的、管理隐藏视图里已隐藏的灰度 + 半透明（is-dimmed）。
-// B11：降低动态效果时翻牌（含整墙波次）换成淡出 → 换内容 → 淡入（合计 0.18s，不错开）；从搜索 / 播放页打开集合的
+// B11：从搜索 / 播放页打开集合的
 // 整墙入场（entrance）没有出场段，磁贴立刻换成新内容、保持抬起，按离视口左上角的距离错开落回（刚挂载的同样）。
 // fb2：窗上按下鼠标不抢焦点（不把 DOM 焦点挪到窗上）；点窗由 activate 判定为无反应，拖动后的残余点击照常在外面吞掉。
 // 种类区分（设计稿 §7.7，样式在 bravaisTileKinds.css）：集合（专辑 / 歌单 / 文件夹 / 每日推荐）右下边缘露出一叠错开的
@@ -88,8 +87,6 @@ type BravaisTileProps = {
     /** B7：列表面板里悬停的那一项（墙上它的所有可见副本高亮，is-linked）。 */
     linked?: boolean;
     pixelScale: number;
-    /** 换层转场降级成淡入淡出（bravaisMotion）。 */
-    reducedMotion: boolean;
     /** B11：整墙入场（来源是搜索 / 播放页）；没有时为 null。 */
     entrance?: BravaisEntrance | null;
     didDragRef: MutableRefObject<boolean>;
@@ -100,10 +97,6 @@ const rotation = (degrees: number) => `perspective(1400px) rotateY(${degrees}deg
 /** 整墙出场 / 入场（lift wave）里内容层离开时的样子：往上抬、缩小、淡出。 */
 const LIFTED: Keyframe = { transform: `translate3d(0, -${WALL_WAVE_LIFT}px, 0) scale(0.88)`, opacity: 0 };
 const SETTLED: Keyframe = { transform: 'none', opacity: 1 };
-/** 降低动态效果的淡出 / 淡入（各占一半时长）。 */
-const FADED: Keyframe = { opacity: 0 };
-const SHOWN: Keyframe = { opacity: 1 };
-const FADE_HALF_MS = BRAVAIS_REDUCED_FADE_MS / 2;
 
 /** 窗上按下鼠标：不让浏览器把焦点挪到这张窗上（拖动走 pointer 事件，不受影响）。 */
 const preventFocus = (event: MouseEvent<HTMLElement>) => event.preventDefault();
@@ -143,7 +136,6 @@ function BravaisTile({
     queued,
     linked = false,
     pixelScale,
-    reducedMotion,
     entrance = null,
     didDragRef,
     handlers,
@@ -157,13 +149,13 @@ function BravaisTile({
     const outAnimationRef = useRef<Animation | null>(null);
     const inAnimationRef = useRef<Animation | null>(null);
     /** 转出段放完、等新内容渲染出来再转进的方向；整墙入场时是落回前还要等多久（毫秒）。 */
-    const pendingInRef = useRef<{ direction: number; waveGap: number | null; fade: boolean } | null>(null);
+    const pendingInRef = useRef<{ direction: number; waveGap: number | null } | null>(null);
     /** 整墙出场已经放完的那一次（token）：之后同一次里目标又变了，只换内容，不打断正在等着落回的入场。 */
     const waveOutDoneRef = useRef<number | null>(null);
 
     const targetKey = faceKeyOf(target);
     const shownKey = faceKeyOf(shown);
-    const transition = resolveTileTransition(shownKey, targetKey, step, reducedMotion);
+    const transition = resolveTileTransition(shownKey, targetKey, step);
     // 同一项的数据更新就地刷新；翻牌途中（转到 90° 之前）仍画旧内容。
     const face = transition === 'flip' ? shown : target;
     const display = face.item;
@@ -185,12 +177,8 @@ function BravaisTile({
         }
         inAnimationRef.current?.cancel();
         inAnimationRef.current = null;
-        // 降低动态效果：不错开、不抬起，原地淡出（整墙波次同样）。
-        const fade = transition === 'fade';
-        const wave = fade ? undefined : step.wave;
-        const out = fade
-            ? face.animate([SHOWN, FADED], { duration: FADE_HALF_MS, easing: 'ease-in', fill: 'forwards' })
-            : wave
+        const wave = step.wave;
+        const out = wave
             ? face.animate([SETTLED, LIFTED], { duration: WALL_WAVE_OUT_MS, delay: step.delay, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
             : face.animate(
                 [{ transform: rotation(0) }, { transform: rotation(90 * step.direction) }],
@@ -201,7 +189,6 @@ function BravaisTile({
             pendingInRef.current = {
                 direction: step.direction,
                 waveGap: wave ? Math.max(0, wave.inDelay - step.delay - WALL_WAVE_OUT_MS) : null,
-                fade,
             };
             if (wave) waveOutDoneRef.current = step.token;
             setShown(latestFaceRef.current);
@@ -225,9 +212,7 @@ function BravaisTile({
         // 整墙入场：落回之前保持抬起、看不见（fill backwards 覆盖等待的那一段）。入场不随内容再换而取消
         // （由下一次出场 / 翻牌或卸载取消）。
         inAnimationRef.current?.cancel();
-        const back = pending.fade
-            ? face.animate([FADED, SHOWN], { duration: FADE_HALF_MS, easing: 'ease-out' })
-            : pending.waveGap !== null
+        const back = pending.waveGap !== null
             ? face.animate([LIFTED, SETTLED], {
                 duration: WALL_WAVE_IN_MS,
                 delay: pending.waveGap,
@@ -256,15 +241,13 @@ function BravaisTile({
         if (entrance.mountsOnly && entrance.token !== mountEntranceTokenRef.current) return;
         const now = performance.now();
         if (now >= entrance.until) return;
-        const stagger = entrance.reduced ? 0 : getWaveStagger(rect, entrance.corner, BRAVAIS_METRICS);
+        const stagger = getWaveStagger(rect, entrance.corner, BRAVAIS_METRICS);
         const delay = Math.max(0, entrance.startedAt + stagger - now);
         outAnimationRef.current?.cancel();
         outAnimationRef.current = null;
         pendingInRef.current = null;
         inAnimationRef.current?.cancel();
-        const land = entrance.reduced
-            ? face.animate([FADED, SHOWN], { duration: BRAVAIS_REDUCED_FADE_MS, delay, easing: 'ease-out', fill: 'backwards' })
-            : face.animate([LIFTED, SETTLED], { duration: WALL_WAVE_IN_MS, delay, easing: 'cubic-bezier(.2,.9,.3,1.04)', fill: 'backwards' });
+        const land = face.animate([LIFTED, SETTLED], { duration: WALL_WAVE_IN_MS, delay, easing: 'cubic-bezier(.2,.9,.3,1.04)', fill: 'backwards' });
         inAnimationRef.current = land;
         land.onfinish = () => {
             if (inAnimationRef.current === land) inAnimationRef.current = null;
@@ -415,7 +398,6 @@ function BravaisTile({
                         <span className="lattice-poster-shade" />
                         {/* 实测反馈 1：熄灯层（wall.css；全透明档的窗与聚焦卡等豁免在 bravais.css）。 */}
                         <span className="lattice-poster-lights-out" />
-                        {!face.seeThrough && <span className="lattice-poster-tint" />}
                         <BravaisTileBadge item={display} current={isCurrent} />
                         {(display.hideable || display.selected || display.removable) && (
                             <BravaisTileMarks

@@ -9,7 +9,7 @@
        浮岛头部按钮的点击）+ 16px 间距。标题栏高度没有现成的 CSS 变量，这里写死并与 AppShell 的 h-8 对应；
        浏览器与壁纸模式没有标题栏，多留 32px 无妨。 */
     --wall-tools-top-reserve: 48px;
-    /* 面板里除帮助列表（ul）以外的高度上限（快捷排、音量、两面墙各自的条目、叠色、灯光行、帮助区的边距与 ul 外的间隔），
+    /* 面板里除帮助列表（ul）以外的高度上限（快捷排、音量、两面墙各自的条目、灯光行、帮助区的边距与 ul 外的间隔），
        浮岛打开时给帮助列表算预算用；两面墙都是「小标题 + 一行」，Lattice 实测 267px，留些余量。 */
     --wall-tools-panel-chrome: 300px;
     position: absolute;
@@ -342,10 +342,6 @@
 @keyframes lattice-tools-busy {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.35; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .lattice-tools-quick-action.is-busy svg { animation: none; }
 }
 
 /* 滑条一行（音量）：左侧图标（可点：静音）、轨道、右侧数值，一块浅底。 */

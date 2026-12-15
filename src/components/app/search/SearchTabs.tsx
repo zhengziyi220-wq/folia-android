@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { SearchKind, SearchSource } from '../../../stores/useSearchNavigationStore';
-import { useReducedMotionFor } from '../../../hooks/useReducedMotionFor';
 import { omni } from '../../../services/onlineMusic/omni';
 
 // src/components/app/search/SearchTabs.tsx
@@ -37,8 +36,7 @@ type SearchTabsProps = {
 const SearchTabs: React.FC<SearchTabsProps> = ({ sources, source, kinds, kind, onSelectSource, onSelectKind }) => {
     const { t } = useTranslation();
     const getSourceLabel = useSearchSourceLabel();
-    const calm = useReducedMotionFor('uiMicroMotion');
-    const transition = calm ? { duration: 0 } : MARK_SPRING;
+    const transition = MARK_SPRING;
 
     return (
         <>

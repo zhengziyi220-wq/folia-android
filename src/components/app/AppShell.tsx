@@ -35,7 +35,6 @@ type AppShellProps = {
     showTransparentWindowBorder: boolean;
     isPlayerView: boolean;
     isTitlebarRevealed: boolean;
-    alwaysShowMainWindowTitlebar: boolean;
     isMainWindowClickThroughEnabled: boolean;
     showMainWindowClickThroughToggle: boolean;
     onToggleMainWindowClickThrough: () => void;
@@ -66,7 +65,6 @@ const AppShell: React.FC<AppShellProps> = ({
     showTransparentWindowBorder,
     isPlayerView,
     isTitlebarRevealed,
-    alwaysShowMainWindowTitlebar,
     isMainWindowClickThroughEnabled,
     showMainWindowClickThroughToggle,
     onToggleMainWindowClickThrough,
@@ -86,7 +84,6 @@ const AppShell: React.FC<AppShellProps> = ({
     const [isWindowMaximized, setIsWindowMaximized] = useState(false);
     const [isWindowFullscreen, setIsWindowFullscreen] = useState(false);
     const hasFullscreenTitlebarButton = isElectronWindow && !hideFullscreenButton;
-    const playerHeaderBlur = usePlayerChromeSettingsStore(state => state.playerHeaderBlur);
     // 窗口按钮靠左时，锁和切歌按钮照镜像排在它们右边，离窗口左缘的距离与靠右时离右缘的一样。
     const titlebarSide = usePlayerChromeSettingsStore(state => state.titlebarSide);
     const leftControls = titlebarSide === 'left';
@@ -181,29 +178,18 @@ const AppShell: React.FC<AppShellProps> = ({
     }, [useCustomWindowRadius]);
 
     const shouldApplyWindowRadius = useCustomWindowRadius && !isWindowMaximized && !isWindowFullscreen;
-    const areTitlebarControlsVisible = isTitlebarRevealed || alwaysShowMainWindowTitlebar;
-    // 播放页顶栏模糊背景：浅色主题压在深色画面上时，标题栏按钮看不清，开了就给播放页也垫上主页那层磨砂底。
-    // 跟着按钮一起出现（悬停顶部或「始终显示标题栏控制按钮」），点击穿透时按钮都藏了，底也不画。
-    const showsPlayerHeaderBlur = isPlayerView && playerHeaderBlur && !isMainWindowClickThroughEnabled;
-    const shouldRenderTitlebarBackdrop = !isPlayerView || showsPlayerHeaderBlur || (useCustomWindowRadius && !isMainWindowClickThroughEnabled);
-    const isTitlebarBackdropVisible = isTitlebarRevealed || (showsPlayerHeaderBlur && alwaysShowMainWindowTitlebar);
-    // 开了顶栏模糊时用更实的一层：0.18 的白在深色画面上只会混成深灰，浅色主题的深色按钮照样看不清，
-    // 得把底色抬到接近浅色主题的底；深色主题同理压暗。透明窗口原有的 0.18 样式不变。
-    const titlebarBackdropClassName = showsPlayerHeaderBlur
-        ? `absolute inset-0 backdrop-blur-md border-b ${
-            isDaylight
-                ? 'bg-white/65 border-black/5 shadow-[0_8px_28px_rgba(0,0,0,0.06)]'
-                : 'bg-black/40 border-white/10 shadow-[0_8px_28px_rgba(0,0,0,0.20)]'
-        }`
-        : `absolute inset-0 backdrop-blur-sm ${
-            isDaylight
-                ? isPlayerView
-                    ? 'bg-white/[0.18] border-b border-white/25 shadow-[0_8px_28px_rgba(0,0,0,0.06)]'
-                    : 'bg-white/[0.12] border-b border-white/15'
-                : isPlayerView
-                    ? 'bg-black/[0.18] border-b border-white/10 shadow-[0_8px_28px_rgba(0,0,0,0.20)]'
-                    : ''
-        }`;
+    const areTitlebarControlsVisible = isTitlebarRevealed;
+    const shouldRenderTitlebarBackdrop = !isPlayerView || (useCustomWindowRadius && !isMainWindowClickThroughEnabled);
+    const isTitlebarBackdropVisible = isTitlebarRevealed;
+    const titlebarBackdropClassName = `absolute inset-0 backdrop-blur-sm ${
+        isDaylight
+            ? isPlayerView
+                ? 'bg-white/[0.18] border-b border-white/25 shadow-[0_8px_28px_rgba(0,0,0,0.06)]'
+                : 'bg-white/[0.12] border-b border-white/15'
+            : isPlayerView
+                ? 'bg-black/[0.18] border-b border-white/10 shadow-[0_8px_28px_rgba(0,0,0,0.20)]'
+                : ''
+    }`;
 
     // mac 系统红绿灯跟标题栏按钮同节奏：平时和点击穿透时藏掉，悬停顶部或常驻设置时放出。
     // 全屏由系统自动隐藏/唤出，这里照常联动不会打架。不画自绘标题栏时（壁纸模式）一律藏着。

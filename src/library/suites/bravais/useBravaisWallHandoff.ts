@@ -16,7 +16,6 @@ import { cameraFromViewCenter } from '../../../components/wall/wallView';
 import {
     resolveWallHandoffRole,
     useWallHandoffStore,
-    type WallHandoffMode,
     type WallHandoffPhase,
     type WallHandoffSession,
 } from '../../../stores/useWallHandoffStore';
@@ -34,13 +33,11 @@ import type { BravaisFrameState } from './useBravaisFrame';
 //   准备好（同时报有没有窗，visualizer 赶在窗打开之前装上）；flipping 时每张磁贴等到「同一位置上 Lattice 翻出半圈之后」
 //   翻进来（fill backwards 在等待期间保持侧立）；opening 时缝张开、veil 淡出，正在播放那首（fb3）同时展开（2026-10-10，
 //   之前等会话结束才展开，节奏拖沓）；会话结束后墙才算落定。
-// - 降低动态效果（mode = fade）：这面墙什么都不做，Lattice 整层淡入盖上 / 淡出露出。
 // 交接期间墙不接指针、不接键盘（stage 据 role 关掉 active），根节点挂 data-wall-handoff 与阶段，stage 视为 settling。
 // 动画只动 transform / opacity；DOM 读写只在阶段切换的那一刻各一次（量起点、给视口里的磁贴排动画），没有逐帧工作。
 
 export type BravaisWallHandoffState = {
     role: 'in' | 'out' | null;
-    mode: WallHandoffMode | null;
     phase: WallHandoffPhase | null;
     /** 缝的开口此刻要合上（stage 把开口目标换成 0）。 */
     seamClosed: boolean;
@@ -59,17 +56,15 @@ export type BravaisWallHandoffState = {
  */
 export const resolveBravaisWallHandoffState = (session: WallHandoffSession | null): BravaisWallHandoffState => {
     const role = resolveWallHandoffRole(session, 'home');
-    const flip = session?.mode === 'flip';
     const phase = session?.phase ?? null;
-    const closed = flip && (role === 'out' || (role === 'in' && phase !== 'opening'));
+    const closed = role === 'out' || (role === 'in' && phase !== 'opening');
     return {
         role,
-        mode: session?.mode ?? null,
         phase,
         seamClosed: closed,
         veilOn: closed,
-        overlaysOff: flip && (phase === 'flipping' || (role === 'in' && phase === 'waiting')),
-        hold: flip && role === 'in' && phase === 'waiting',
+        overlaysOff: session !== null && (phase === 'flipping' || (role === 'in' && phase === 'waiting')),
+        hold: role === 'in' && phase === 'waiting',
     };
 };
 
@@ -91,10 +86,9 @@ const TILT_SETTLE_SLACK_MS = 34;
 /**
  * 进 Lattice · closing 要等多久再量磁贴的位置：缝合上（开口补间）、veil 盖上，以及整层回正——歌单的信息条、海报在场时
  * 整层倾斜着，缝合上时一起回正（useBravaisTilt 的 quickOut，同一个时长），多等两帧让它落定；量位置、给对齐点都按没倾斜的
- * 墙算。降低动态效果时都不等。
+ * 墙算。
  */
-export const handoffCloseWaitMs = ({ openWidth, tiltDeg, seeThrough, reducedMotion }: { openWidth: number; tiltDeg: number; seeThrough: boolean; reducedMotion: boolean }) => {
-    if (reducedMotion) return 0;
+export const handoffCloseWaitMs = ({ openWidth, tiltDeg, seeThrough }: { openWidth: number; tiltDeg: number; seeThrough: boolean }) => {
     const seamMs = openWidth > 0.5 ? BRAVAIS_SEAM_TWEEN_S * 1000 : 0;
     const veilMs = seeThrough ? VEIL_FADE_MS : 0;
     const tiltMs = Math.abs(tiltDeg) >= 0.001 ? BRAVAIS_SEAM_TWEEN_S * 1000 + TILT_SETTLE_SLACK_MS : 0;
@@ -126,8 +120,6 @@ export const useBravaisWallHandoff = ({
     display,
     canHandoff,
     seeThrough,
-    reducedMotion,
-    reducedTransitions,
     expandedSlotKey,
     focusedRef,
 }: {
@@ -140,25 +132,20 @@ export const useBravaisWallHandoff = ({
     canHandoff: boolean;
     /** 墙上有窗（部分透明 / 全透明档）。 */
     seeThrough: boolean;
-    /** 相机与缝的补间降级（lattice 一面）。 */
-    reducedMotion: boolean;
-    /** 换层转场降级（bravaisMotion）：交接也换成淡入淡出交叉。 */
-    reducedTransitions: boolean;
     expandedSlotKey: string | null;
     focusedRef: MutableRefObject<string | null>;
 }): void => {
     const role = resolveWallHandoffRole(session, 'home');
-    const flip = session?.mode === 'flip';
+    const flip = session !== null;
     const phase = session?.phase ?? null;
     const sessionId = session?.id ?? null;
 
     // 首页墙的 peer：director 在视图切换那一刻问它（读最新的值，不随渲染重登记）。
-    const latestRef = useRef({ canHandoff, seeThrough, reducedTransitions, expandedSlotKey });
-    latestRef.current = { canHandoff, seeThrough, reducedTransitions, expandedSlotKey };
+    const latestRef = useRef({ canHandoff, seeThrough, expandedSlotKey });
+    latestRef.current = { canHandoff, seeThrough, expandedSlotKey };
     useEffect(() => useWallHandoffStore.getState().registerHomePeer({
         canHandoff: () => latestRef.current.canHandoff,
         seeThrough: () => latestRef.current.seeThrough,
-        reduced: () => latestRef.current.reducedTransitions,
     }), []);
 
     const animationsRef = useRef<Animation[]>([]);
@@ -172,7 +159,7 @@ export const useBravaisWallHandoff = ({
     // 进 Lattice · closing：等缝合上、veil 盖上，量好起点与对齐信息报回去。
     useEffect(() => {
         if (role !== 'out' || !flip || phase !== 'closing' || sessionId === null) return undefined;
-        const waitMs = handoffCloseWaitMs({ openWidth: frameRef.current.openWidth, tiltDeg: frameRef.current.tiltDeg, seeThrough, reducedMotion });
+        const waitMs = handoffCloseWaitMs({ openWidth: frameRef.current.openWidth, tiltDeg: frameRef.current.tiltDeg, seeThrough });
         let frame: number | null = null;
         const timer = setTimeout(() => {
             frame = requestAnimationFrame(() => {
@@ -205,7 +192,7 @@ export const useBravaisWallHandoff = ({
             clearTimeout(timer);
             if (frame !== null) cancelAnimationFrame(frame);
         };
-    }, [flip, focusedRef, frameRef, phase, reducedMotion, role, rootRef, seeThrough, sessionId]);
+    }, [flip, focusedRef, frameRef, phase, role, rootRef, seeThrough, sessionId]);
 
     // 回资料库墙 · waiting：一挂上就报有没有窗（visualizer 早一点装上）；画好了（层不在加载，或等够了）报准备好。
     useEffect(() => {
@@ -224,7 +211,6 @@ export const useBravaisWallHandoff = ({
                 frame = null;
                 useWallHandoffStore.getState().markHomeReady(sessionId, {
                     seeThrough: latestRef.current.seeThrough,
-                    reduced: latestRef.current.reducedTransitions,
                 });
             });
         };

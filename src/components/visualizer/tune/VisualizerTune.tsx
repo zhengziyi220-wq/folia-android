@@ -1,7 +1,5 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useVideoLayerSettingsStore } from '../../../stores/useVideoLayerSettingsStore';
-import { isMainAppSurface } from '../../../utils/appSurface';
 import { useSurfaceShowing } from '../../app/playback/surface/surfaceShowing';
 import type { Line } from '../../../types';
 import { resolveThemeFontStack, resolveThemeFontWeight } from '../../../utils/fontStacks';
@@ -47,10 +45,8 @@ const VisualizerTune: React.FC<VisualizerSharedProps & TuneTuning> = (props) => 
     const hostRef = useRef<HTMLDivElement>(null);
     const [runtimeFailed, setRuntimeFailed] = useState(false);
     const surface = useSurfaceShowing();
-    const video = useVideoLayerSettingsStore(state => state.videoLayerEnabled && state.videoLayerOpacity > 0
-        && Boolean(state.localFileUrl ?? state.videoLayerUrl));
     const transparent = !props.isPreviewMode && (!!props.background?.transparent
-        || (!staticMode && (surface || (isMainAppSurface && video))));
+        || (!staticMode && surface));
     // The shared harmony line sits over the top of the stage; banners start below it in songs that have one.
     const harmonyTop = useContext(HarmonyTopContext);
     const hasHarmony = useMemo(() => getLyricsBackgroundVocals(lines).length > 0, [lines]);

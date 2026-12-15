@@ -484,7 +484,6 @@ button.bravais-album-artist:focus-visible {
  * 0.3s 起 标题每个词从不同方向拼上来（每词错开 70ms），立体残影晚半拍
  * 0.5s 起 小标签、下划线（从左拉出）、信息、简介、按钮依次浮上来
  * 0.8s    胶带啪地贴上；碎字与网纹淡入
- * 降低动态效果：整张只淡入。
  * 关键帧都只写起点（终点就是元素自己的样子），所以只填 backwards：放完就不再「生效」。填 both 的话放完了动画仍算
  * 在场，透明度 / 缩放动画让元素一直单独成合成层，压在它上面的字被挤进跟着倾斜整块旋转的层里，转糊了。 */
 @keyframes bravais-album-paper-in {
@@ -545,14 +544,6 @@ button.bravais-album-artist:focus-visible {
 .bravais-album-bottom > :nth-child(3) { animation-delay: 680ms; }
 .bravais-album-bottom > :nth-child(n + 4) { animation-delay: 740ms; }
 .bravais-album-poster .bravais-poster-top { animation: bravais-album-fade-in 400ms ease-out 200ms backwards; }
-
-:root[data-reduce-motion~='lattice'] .bravais-album-poster,
-:root[data-reduce-motion~='lattice'] .bravais-album-poster * {
-    animation: none !important;
-}
-:root[data-reduce-motion~='lattice'] .bravais-album-poster {
-    animation: bravais-album-fade-in 180ms ease-out backwards !important;
-}
 
 /* 封面从墙上飞过来：飞的时候自己的先藏着，落地同一帧露出；两种状态都不放「落下」的入场（不然落地后又播一遍）。 */
 .bravais-album-cover[data-flight] {

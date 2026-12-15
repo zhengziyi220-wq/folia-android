@@ -1,17 +1,14 @@
 import type { LatticeSongTile, LatticeTile } from '../latticeModel';
 
 // src/components/app/lattice/radio/radioWallModel.ts
-// 电台墙（Lattice 的第二种形态；私人 FM 下总是它）摆哪几张卡、每张摆在哪：一圈带轻微弧度的卡牌，正在播放的
-// 那张在弧顶揭开，左边是刚听过的几张，右边是接下来的几首（私人 FM 时是已经拉到的、背面朝上）；越往两边越低、
+// 电台墙（私人 FM 的墙）摆哪几张卡、每张摆在哪：一圈带轻微弧度的卡牌，正在播放的
+// 那张在弧顶揭开，左边是刚听过的几张，右边是接下来的几首（已经拉到的、背面朝上）；越往两边越低、
 // 越斜。左右浏览时这一圈整体沿弧挪动（位置可以是小数）。纯函数，不碰 React 和 store。
 
 export type RadioCardRole = 'played' | 'now' | 'upcoming';
 
 export type RadioCard = {
-    /**
-     * 这张卡的身份（React key、轨道上的位置都按它）。通常就是歌的 id；列表循环时浏览得比一圈还远，同一首歌会在
-     * 另一圈再出现一张，那一张带上圈数（`id@圈`）。
-     */
+    /** 这张卡的身份（React key、轨道上的位置都按它）：歌的 id。 */
     key: string;
     tile: LatticeSongTile;
     role: RadioCardRole;
@@ -24,34 +21,19 @@ export const RADIO_PLAYED_CARDS = 2;
 /** 右边摆几张接下来的；电台拉回来的更多的先不发，轮到时再补。 */
 export const RADIO_UPCOMING_CARDS = 3;
 
-/**
- * 从队列墙的磁贴（buildLatticeTiles，按队列顺序、标好了 played / now / upcoming）里挑出这一行卡。
- * 正在播放的不在队列里时（FM 刚开、还没对上）没有中间那张，右边从队首起摆。
- * wrap（普通队列开着列表循环）：两边都按播放会走的顺序绕过去——右边放到队尾之后接上队首，左边在队首之前接上队尾
- * （「上一首」会放的就是它），和切歌时卡的移动方向一致。先排右边，左边只取右边没用到的（队列很短时右边优先；
- * prefer 为 played 时反过来，算往左最远能走到哪时用），同一首不出现两次。
- */
+/** 从队列墙的磁贴里挑出这一行卡：正在播放的不在队列里时没有中间那张，右边从队首起摆。 */
 export const buildRadioCards = (
     tiles: readonly LatticeTile[],
-    {
-        played = RADIO_PLAYED_CARDS,
-        upcoming = RADIO_UPCOMING_CARDS,
-        wrap = false,
-        prefer = 'upcoming',
-    }: { played?: number; upcoming?: number; wrap?: boolean; prefer?: 'played' | 'upcoming' } = {},
+    { played = RADIO_PLAYED_CARDS, upcoming = RADIO_UPCOMING_CARDS, prefer = 'upcoming' }:
+    { played?: number; upcoming?: number; prefer?: 'played' | 'upcoming' } = {},
 ): RadioCard[] => {
     const songs = tiles.filter((tile): tile is LatticeSongTile => tile.kind === 'song');
     const currentIndex = songs.findIndex(tile => tile.section === 'now');
-    // 不在队列里时把「正在播放」放在队首之前，右边从第一首起算。
     const anchor = currentIndex >= 0 ? currentIndex : -1;
     const used = new Set<number>(anchor >= 0 ? [anchor] : []);
-
     const upcomingIndices: number[] = [];
     const takeUpcoming = () => {
-        for (let step = 1; step < songs.length + 1 && upcomingIndices.length < upcoming; step += 1) {
-            const raw = anchor + step;
-            if (raw >= songs.length && !(wrap && anchor >= 0)) break;
-            const index = raw % songs.length;
+        for (let index = anchor + 1; index < songs.length && upcomingIndices.length < upcoming; index += 1) {
             if (used.has(index)) break;
             upcomingIndices.push(index);
             used.add(index);
@@ -59,10 +41,7 @@ export const buildRadioCards = (
     };
     const playedIndices: number[] = [];
     const takePlayed = () => {
-        for (let step = 1; step < songs.length + 1 && playedIndices.length < played; step += 1) {
-            const raw = anchor - step;
-            if (raw < 0 && !(wrap && anchor >= 0)) break;
-            const index = (raw + songs.length) % songs.length;
+        for (let index = anchor - 1; index >= 0 && playedIndices.length < played; index -= 1) {
             if (used.has(index)) break;
             playedIndices.unshift(index);
             used.add(index);
@@ -75,7 +54,6 @@ export const buildRadioCards = (
         takeUpcoming();
         takePlayed();
     }
-
     return [
         ...playedIndices.map((index, position) => ({ key: songs[index].id, tile: songs[index], role: 'played' as const, offset: position - playedIndices.length })),
         ...(anchor >= 0 ? [{ key: songs[anchor].id, tile: songs[anchor], role: 'now' as const, offset: 0 }] : []),
@@ -126,13 +104,10 @@ export const radioRedactionWidths = (title: string, artist: string) => ({
 /** 浏览时视野两边各多摆几张卡（正中那张之外）：再宽的窗口也够看到两边的边。 */
 const BROWSE_REACH = 3;
 
-/**
- * 左右浏览能走到哪（相对正在播放那张的格数）：队列里已有的歌都能看（列表循环时往两边都能绕整整一圈），
- * 但只是队列里已有的——私人 FM 不为浏览去向电台要新歌。
- */
-export const radioBrowseRange = (tiles: readonly LatticeTile[], { wrap = false }: { wrap?: boolean } = {}) => {
-    const right = buildRadioCards(tiles, { wrap, played: 0, upcoming: Number.POSITIVE_INFINITY });
-    const left = buildRadioCards(tiles, { wrap, played: Number.POSITIVE_INFINITY, upcoming: 0, prefer: 'played' });
+/** 左右浏览能走到哪（相对正在播放那张的格数）：队列里已有的歌都能看，但不为浏览去向电台要新歌。 */
+export const radioBrowseRange = (tiles: readonly LatticeTile[]) => {
+    const right = buildRadioCards(tiles, { played: 0, upcoming: Number.POSITIVE_INFINITY });
+    const left = buildRadioCards(tiles, { played: Number.POSITIVE_INFINITY, upcoming: 0, prefer: 'played' });
     // 两边的偏移都是按顺序排的：最左一张、最右一张就是两头（不用展开求最值，很长的队列会撑爆参数）。
     return {
         min: Math.min(0, left[0]?.offset ?? 0),
@@ -140,53 +115,14 @@ export const radioBrowseRange = (tiles: readonly LatticeTile[], { wrap = false }
     };
 };
 
-/**
- * 浏览到 from..to 之间（相对正在播放那张的格数，拖动时轨道可能横跨几格）时这一行要摆哪些卡：平时左边两张听过的、
- * 右边三张接下来的；往哪边看，哪边就多摆到视野之外 BROWSE_REACH 张。
- * 浏览时平常那一行的卡一张都不动（同一张卡不换位置、不换角色），只在浏览的那一边往外接。列表循环时按播放顺序
- * 一格一格往外接（第 k 格是队列里 current + k 那首，绕过队头队尾），比一圈还远时同一首歌会再出现一张，带上圈数
- * 作 key。圈数按「平常那一行右端往左数一整圈」那一段算：这一段里每首歌各一张（就是平常那一行，以及往左接的、
- * 平常没摆的那些），段外的是别的圈。另一圈里那张的角色跟着它在这一段里的那张走：右边接下来的歌在左边再出现时
- * 仍算「接下来的」，盖着的不会因为往左浏览而揭开。
- */
+/** 浏览到 from..to 之间时这一行要摆哪些卡：往哪边看，哪边就多摆到视野之外 BROWSE_REACH 张。 */
 export const buildRadioBrowseCards = (
     tiles: readonly LatticeTile[],
-    { from, to, wrap = false }: { from: number; to: number; wrap?: boolean },
+    { from, to }: { from: number; to: number },
 ): RadioCard[] => {
     const played = from < 0 ? Math.max(RADIO_PLAYED_CARDS, BROWSE_REACH - from) : RADIO_PLAYED_CARDS;
     const upcoming = to > 0 ? Math.max(RADIO_UPCOMING_CARDS, BROWSE_REACH + to) : RADIO_UPCOMING_CARDS;
-    const row = buildRadioCards(tiles, { wrap });
-    const now = row.find(card => card.role === 'now');
-    // 不循环时两边各是队列的一头，不会撞上：直接多取。
-    if (!wrap || !now) return buildRadioCards(tiles, { wrap, played, upcoming });
-
-    const songs = tiles.filter((tile): tile is LatticeSongTile => tile.kind === 'song');
-    const count = songs.length;
-    const current = songs.indexOf(now.tile);
-    const low = row[0].offset;
-    const high = row[row.length - 1].offset;
-    const first = from < 0 ? Math.min(low, -played) : low;
-    const last = to > 0 ? Math.max(high, upcoming) : high;
-    const firstOfLap = high - count + 1;
-    const byOffset = new Map(row.map(card => [card.offset, card]));
-    const cards: RadioCard[] = [];
-    for (let offset = first; offset <= last; offset += 1) {
-        const kept = byOffset.get(offset);
-        if (kept) {
-            cards.push(kept);
-            continue;
-        }
-        const tile = songs[(((current + offset) % count) + count) % count];
-        const lap = Math.floor((offset - firstOfLap) / count);
-        const home = offset - lap * count;
-        cards.push({
-            key: lap === 0 ? tile.id : `${tile.id}@${lap}`,
-            tile,
-            role: offset > 0 || home > 0 ? 'upcoming' : 'played',
-            offset,
-        });
-    }
-    return cards;
+    return buildRadioCards(tiles, { played, upcoming });
 };
 
 /** 卡的外框（容器坐标，未旋转时的位置）和顺着弧的倾斜角（度）。 */

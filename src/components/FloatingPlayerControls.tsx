@@ -36,11 +36,8 @@ import { CAPSULE_ISLAND_MAX } from '../types/playerControlSlots';
 import {
     COMPACT_CAPSULE_RADIUS_PX,
     CompactCapsuleBorder,
-    type CompactCapsuleCard,
-    type CompactCapsuleInfo,
 } from './floating-player/compact/CompactCapsuleViews';
 import CompactCapsuleContent from './floating-player/compact/CompactCapsuleContent';
-import { useNowPlayingCardVisibility } from './app/overlays/now-playing-toast/useNowPlayingCardVisibility';
 import { useTransitionBorderCue } from './app/overlays/now-playing-toast/useTransitionBorderCue';
 import './floating-player/bottomDock.css';
 
@@ -136,11 +133,6 @@ interface FloatingPlayerControlsProps {
     slotContext: SlotContextFromApp;
     /** 提交定位结果；由 App 写回持久化设置。 */
     onCommitBottomBarOffset: (offsetPx: number) => void;
-    /**
-     * 这一页的歌曲卡片（卡片能在这一页出现时才有）。紧凑档（窗口窄于 960，progress-bar v3）里卡片收进胶囊左端，
-     * 胶囊按它画封面和歌名；宽屏不用，卡片还是 NowPlayingToast 自己画。
-     */
-    card?: CompactCapsuleCard | null;
 }
 
 /**
@@ -184,7 +176,6 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     slotSecondary,
     slotContext,
     onCommitBottomBarOffset,
-    card = null,
 }) => {
     const { t } = useTranslation();
     // 紧凑档（progress-bar v3）：卡片收进胶囊左端，面板按钮或墙工具按钮挂到右端（它们各自登记成“挂件”）。
@@ -339,9 +330,9 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     const showExpanded = isPositioning || hoverExpands || (isTouchRevealed && currentView === 'player') || slotPicker !== null || showSlotSuggestion || slotCustomization.isShowingChange || (canAutoExpand && playerState !== PlayerState.PLAYING && currentView !== 'home' && !isHoverSuppressed);
     showExpandedRef.current = showExpanded;
 
-    // 胶囊的离散状态写进 store（再写到 <html data-capsule>）：挂件、卡片让位、字幕按它摆，不量胶囊。
+    // 胶囊的离散状态写进 store（再写到 <html data-capsule>）：挂件、字幕按它摆，不量胶囊。
     // 胶囊淡出了（播放页控件自动隐藏、或者它正当着命令面板）就算收着：暂停时它虽然“展开”，
-    // 但看不见，字幕和卡片不该为它让位；挂件仍算挂着，免得控件一隐一现时右下角的按钮来回跳。
+    // 但看不见，字幕不该为它让位；挂件仍算挂着，免得控件一隐一现时右下角的按钮来回跳。
     const isCapsuleVisible = !isHidden && !isMorphedIntoPalette;
     const dockCapsuleState: DockCapsuleState = hideControlBar
         ? 'none'
@@ -394,24 +385,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     }, [compactPhase]);
     const renderCompactExpanded = showExpanded || compactPhase === 'close';
 
-    // 紧凑档胶囊左端的那一份歌曲卡片：显示与否和宽屏卡片同一套计时（限时、常驻、不显示，预告和混音时按住）。
     const transitionCue = useTransitionBorderCue();
-    const isCardVisible = useNowPlayingCardVisibility({
-        mode: card?.mode ?? 'never',
-        timeoutSec: card?.timeoutSec ?? 10,
-        trackKey: card?.trackKey ?? '',
-        isNextUp: card?.isNextUp ?? false,
-        isMixing: transitionCue !== null,
-    });
-    const cardSong = card ? (card.isNextUp && card.nextUp ? card.nextUp : card.song) : null;
-    const compactInfo: CompactCapsuleInfo | null = isCompact && card && cardSong && isCardVisible
-        ? {
-            title: cardSong.title,
-            artist: cardSong.artist,
-            coverUrl: cardSong.coverUrl,
-            label: card.isNextUp && card.nextUp ? t('ui.stageTrackPillNext') : null,
-        }
-        : null;
     // 墙上（首页的资料库墙、Lattice）封面就是定位按钮，原来叠在墙工具按钮上方的那颗紧凑档里不画。
     const compactLocate = isCompact && currentView !== 'player' ? wallLocate : null;
 
@@ -791,7 +765,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                     </div>
                     {/* 包一层是为了紧凑档的 automix 描边：它贴着胶囊外沿画，得是胶囊的兄弟、和胶囊同一个参照框。 */}
                     <div className="relative flex w-full justify-center">
-                    {isCompact && compactInfo && transitionCue && (
+                    {isCompact && transitionCue && (
                         <CompactCapsuleBorder
                             targetRef={capsuleElementRef}
                             cue={transitionCue}
@@ -842,9 +816,6 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                             {isCompact ? (
                                 <CompactCapsuleContent
                                     expanded={renderCompactExpanded}
-                                    info={compactInfo}
-                                    card={card}
-                                    cardSong={cardSong}
                                     locate={compactLocate}
                                     hasCompanion={hasCompanion}
                                     currentSong={currentSong}

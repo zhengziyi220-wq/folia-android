@@ -122,12 +122,7 @@ export default {
     "columnPicture": "Chỉ lời bài hát",
     "columnWithAnalysis": "Kèm phân tích nhạc",
     "columnSeparation": "Tốc độ phân tích",
-    "frameRateOff": "Không giới hạn khung hình",
-    "frameRateCap": "Giới hạn {{fps}}",
     "scale": "Độ phân giải {{percent}}%",
-    "antialias_auto": "Khử răng cưa tự động",
-    "antialias_on": "Bật khử răng cưa",
-    "antialias_off": "Tắt khử răng cưa",
     "listSeparator": ", ",
     "fpsUnit": "fps",
     "lowFps": "Tệ nhất {{low}} fps",
@@ -551,8 +546,6 @@ export default {
     "keepProviderWordTimingOff": "Không còn giữ lời từng từ có sẵn của nền tảng",
     "lyricFallbackOn": "Đã bật dự phòng lời bài hát ẩn danh",
     "lyricFallbackOff": "Đã tắt dự phòng lời bài hát ẩn danh",
-    "autoAiLyricSegmentationOn": "Đã bật tự tách từ bằng AI",
-    "autoAiLyricSegmentationOff": "Đã tắt tự tách từ bằng AI",
     "lyricSourceChanged": "Đã chuyển nguồn lời ưu tiên sang {{source}}",
     "progressBarHidden": "Đã ẩn thanh điều khiển dưới",
     "progressBarChorusMarkerOn": "Thanh tiến trình đã đánh dấu điệp khúc",
@@ -587,22 +580,13 @@ export default {
     "macWallpaperAccessibilitySuggested": "Khi bật Stage Manager, nhấp chuột vào hình nền cũng được tính là nhấp vào desktop và dời các cửa sổ của bạn sang bên. Hãy cấp quyền cho Folia trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng, sau đó khởi động lại Folia để ngăn chặn điều đó; các biểu tượng trên màn hình nền vẫn có thể nhấp được",
     "macWallpaperAutohideDockOn": "Đã bật tự động ẩn Dock",
     "macWallpaperAutohideDockOff": "Đã tắt tự động ẩn Dock",
-    "voiceInputPauseOn": "Đã bật tạm dừng khi nhập giọng nói",
-    "voiceInputPauseOff": "Đã tắt tạm dừng khi nhập giọng nói",
-    "preventDisplaySleepOn": "Màn hình sẽ luôn sáng khi phát nhạc",
-    "preventDisplaySleepOff": "Đã tắt chế độ giữ màn hình sáng",
     "sleepTimerOn": "Đã bật hẹn giờ tắt",
     "sleepTimerOff": "Đã hủy hẹn giờ tắt",
     "sleepTimerPlaybackPaused": "Hết giờ hẹn; đã tạm dừng phát",
     "taskbarHidden": "Đã ẩn biểu tượng trên thanh tác vụ",
     "taskbarRestored": "Đã khôi phục biểu tượng trên thanh tác vụ",
-    "openPlayerOnLaunch": "Mở trực tiếp giao diện phát khi khởi động",
     "autoPlayOnLaunchOn": "Tự động phát tiếp khi khởi động",
     "autoPlayOnLaunchOff": "Khôi phục bài trước và tạm dừng khi khởi động",
-    "openHomeOnLaunch": "Mặc định mở trang chủ khi khởi động",
-    "gpuPreferenceChanged": "Đã đổi GPU kết xuất đồ họa; vui lòng khởi động lại Folia để áp dụng",
-    "backgroundThrottlingOn": "Đã bật tiết kiệm tài nguyên chạy ngầm",
-    "backgroundThrottlingOff": "Đã tắt tiết kiệm tài nguyên chạy ngầm",
     "uiZoomChanged": "Thu phóng giao diện: {{percent}}%",
     "uiZoomOff": "Đã tắt thu phóng giao diện (100%)",
     "visualizerSwitchedTitle": "Lời bài hát",
@@ -650,15 +634,7 @@ export default {
     "trackSwitchButtonsAlwaysShown": "Mũi tên chuyển bài luôn hiển thị",
     "trackSwitchButtonsAutoHidden": "Mũi tên chuyển bài chỉ hiện khi di chuột",
     "playerBackButtonAutoHidden": "Nút quay lại chỉ hiện khi di chuột",
-    "mainWindowTitlebarAlwaysShown": "Nút điều khiển cửa sổ chính luôn hiển thị",
-    "mainWindowTitlebarAutoHidden": "Nút điều khiển cửa sổ chính chỉ hiện khi di chuột",
-    "playerHeaderBlurOn": "Đã bật nền mờ cho thanh đầu trình phát",
     "restartToApplyWindowChrome": "Kiểu nút cửa sổ áp dụng sau khi khởi động lại Folia",
-    "playerHeaderBlurOff": "Đã tắt nền mờ cho thanh đầu trình phát",
-    "cursorAutoHideOn": "Con trỏ chuột sẽ ẩn cùng thanh điều khiển",
-    "cursorAutoHideOff": "Con trỏ chuột luôn hiển thị khi thanh điều khiển ẩn",
-    "cursorIdleHideOn": "Con trỏ chuột sẽ tự động ẩn khi không hoạt động",
-    "cursorIdleHideOff": "Con trỏ chuột sẽ luôn hiển thị",
     "stageModeOn": "Đã bật chế độ sân khấu",
     "stageModeOff": "Đã tắt chế độ sân khấu",
     "queueInsertNext": "Thêm vào hàng đợi: phát tiếp theo",
@@ -921,11 +897,9 @@ export default {
     "sleepTimerHoursLabel": "Giờ",
     "sleepTimerMinutesLabel": "Phút",
     "sleepTimerInputPlaceholder": "Nhập số phút, --on hoặc --off",
-    "latticePosterTintPlaceholder": "Điều chỉnh bằng bộ điều khiển bên dưới",
     "subtitleSettingsPlaceholder": "Chỉnh phụ đề bên dưới",
     "subtitleSettingsMore": "Tùy chọn khác",
     "gridViewCardsPlaceholder": "Điều chỉnh bằng bộ điều khiển bên dưới",
-    "reduceMotionPlaceholder": "Điều chỉnh bằng bộ điều khiển bên dưới",
     "lyricExportPlaceholder": "Chọn nội dung cần xuất bên dưới",
     "sleepTimerSetPreview": "Bắt đầu hẹn giờ {{minutes}} phút",
     "sleepTimerOffPreview": "Nhấn Enter để hủy hẹn giờ ngủ",
@@ -1018,10 +992,6 @@ export default {
       "settings-options": {
         "title": "Mở Tùy chọn",
         "description": "Mở trung tâm tùy chọn"
-      },
-      "settings-now-playing-card-position": {
-        "title": "Đổi vị trí thẻ bài hát",
-        "description": "Kéo thẻ bài hát đang phát đến vị trí mới"
       },
       "settings-ai-provider": {
         "title": "Cài đặt nhà cung cấp AI",
@@ -1159,10 +1129,6 @@ export default {
         "title": "OBS: giữ hiệu ứng động cửa sổ chính",
         "description": "Bật/tắt giữ hiệu ứng động ở cửa sổ chính khi kết nối OBS"
       },
-      "obs-toggle-track-card": {
-        "title": "OBS: hiện thẻ bài đang phát",
-        "description": "Bật/tắt vẽ thẻ bài đang phát trong nguồn trình duyệt OBS"
-      },
       "desktop-toggle-lyric-api": {
         "title": "API lời bài hát",
         "description": "Bật/tắt endpoint lời bài hát nội bộ không cần xác thực"
@@ -1219,18 +1185,6 @@ export default {
         "title": "Xuất video trong suốt",
         "description": "Chọn ffmpeg dùng để xuất video trong suốt và xem các định dạng nó ghi được"
       },
-      "settings-update-channel": {
-        "title": "Kênh cập nhật",
-        "description": "Chọn kênh phát hành ứng dụng desktop"
-      },
-      "desktop-toggle-voice-input-pause": {
-        "title": "Tạm dừng khi nhập giọng nói",
-        "description": "Bật/tắt tự động tạm dừng phát khi nhập bằng giọng nói"
-      },
-      "desktop-toggle-prevent-display-sleep": {
-        "title": "Ngăn màn hình ngủ khi đang phát",
-        "description": "Giữ màn hình luôn sáng khi đang phát nhạc"
-      },
       "settings-ui-zoom": {
         "title": "Cài đặt thu phóng giao diện",
         "description": "Chuyển đến mức thu phóng của toàn bộ cửa sổ chính"
@@ -1247,33 +1201,13 @@ export default {
         "title": "Thu nhỏ giao diện",
         "description": "Thu nhỏ toàn bộ cửa sổ chính bớt một mức"
       },
-      "desktop-toggle-background-throttling": {
-        "title": "Tiết kiệm tài nguyên chạy ngầm",
-        "description": "Bật/tắt giảm tốc độ kết xuất và giữ hoạt cảnh lời bài hát khi Folia thu nhỏ hoặc ẩn"
-      },
       "desktop-toggle-community-mods": {
         "title": "Mod cộng đồng",
         "description": "Bật/tắt việc cài và chạy các mod ngoài mod nguồn chính thức"
       },
       "settings-graphics": {
         "title": "Cài đặt đồ họa",
-        "description": "Mở chế độ tĩnh, giới hạn khung hình, sửa lỗi phát sáng Linux và giảm chuyển động"
-      },
-      "settings-gpu-preference": {
-        "title": "Cài đặt GPU kết xuất",
-        "description": "Đi tới tùy chọn chọn card đồ họa ứng dụng sử dụng để kết xuất"
-      },
-      "gpu-preference-auto": {
-        "title": "GPU kết xuất: Tự động",
-        "description": "Để Windows tự chọn card đồ họa; áp dụng sau khi khởi động lại"
-      },
-      "gpu-preference-high-performance": {
-        "title": "GPU kết xuất: Hiệu năng cao",
-        "description": "Kết xuất trên GPU rời; áp dụng sau khi khởi động lại"
-      },
-      "gpu-preference-low-power": {
-        "title": "GPU kết xuất: Tiết kiệm điện",
-        "description": "Kết xuất trên GPU tích hợp; áp dụng sau khi khởi động lại"
+        "description": "Mở chế độ tĩnh, nền trang chủ, làm mờ gốc và độ phân giải khung lời bài hát"
       },
       "settings-mods": {
         "title": "Cài đặt Mod",
@@ -1291,14 +1225,6 @@ export default {
         "title": "Vị trí nút trình phát",
         "description": "Sắp xếp hai nút cạnh thanh tiến trình và đảo nút"
       },
-      "video-layer-toggle": {
-        "title": "Lớp video nền sau lời bài hát",
-        "description": "Hiện hoặc ẩn lớp video tắt tiếng phía sau lời bài hát"
-      },
-      "video-layer-pick": {
-        "title": "Lớp video: Chọn video nội bộ",
-        "description": "Chọn video nội bộ phát phía sau lời bài hát"
-      },
       "visualizer-toggle-random-per-song": {
         "title": "Hiệu ứng thị giác ngẫu nhiên theo bài",
         "description": "Bật/tắt hiệu ứng lời bài hát ngẫu nhiên mỗi khi đổi bài"
@@ -1315,13 +1241,9 @@ export default {
         "title": "Nebbia: Đổi kính phía trước",
         "description": "Đổi kính phía trước cửa sổ của Nebbia giữa kính mưa, sương đọng và tuyết"
       },
-      "visualizer-toggle-glow-blur-quantize": {
-        "title": "Sửa lỗi đơ hiệu ứng lời bài hát trên Linux",
-        "description": "Đổi cách hiển thị phát sáng của hoạt ảnh lời bài hát, khắc phục lỗi treo khi phát lâu trên Linux"
-      },
       "perf-check-run": {
         "title": "Chạy kiểm tra hiệu năng",
-        "description": "Đo tốc độ khung hình của hoạt ảnh lời khi phân tích đang chạy, và thử giới hạn khung hình, độ phân giải, khử răng cưa"
+        "description": "Đo tốc độ khung hình của hoạt ảnh lời khi phân tích đang chạy, và thử độ phân giải thấp hơn"
       },
       "settings-visualizer": {
         "title": "Cài đặt hiệu ứng thị giác",
@@ -1720,8 +1642,8 @@ export default {
         "description": "Đi tới các chủ đề cài sẵn và đã lưu"
       },
       "settings-lyric-render-quality": {
-        "title": "Độ phân giải và khử răng cưa khung lời bài hát",
-        "description": "Đi tới độ phân giải và khử răng cưa mà mọi kiểu lời bài hát canvas / WebGL mặc định làm theo"
+        "title": "Độ phân giải khung lời bài hát",
+        "description": "Đi tới độ phân giải mà mọi kiểu lời bài hát canvas / WebGL mặc định làm theo"
       },
       "settings-lyrics-renderer": {
         "title": "Trình kết xuất lời bài hát",
@@ -1743,17 +1665,13 @@ export default {
         "title": "Báo cáo nghe nhạc NetEase",
         "description": "Bật hoặc tắt gửi lịch sử nghe tới NetEase"
       },
-      "auto-ai-lyric-segmentation-toggle": {
-        "title": "Tự tách từ lời bài hát bằng AI",
-        "description": "Bật hoặc tắt tự động dùng AI tách lời bài mới thành từ"
-      },
       "keep-provider-word-timing-toggle": {
         "title": "Giữ lời từng từ có sẵn của nền tảng",
         "description": "Bật hoặc tắt việc giữ lời từng từ có sẵn của Apple Music và các nền tảng tương tự"
       },
       "settings-audio-output": {
         "title": "Đầu ra âm thanh",
-        "description": "Đi tới cài đặt thiết bị và định dạng đầu ra âm thanh"
+        "description": "Đi tới cài đặt âm thanh: cân bằng âm lượng và mờ dần khi tạm dừng/tiếp tục"
       },
       "hifi-toggle": {
         "title": "Công cụ phát mpv",
@@ -2135,49 +2053,9 @@ export default {
         "title": "Thẻ lưới vuông",
         "description": "Bật/tắt thẻ tràn viền dạng vuông thay vì poster"
       },
-      "settings-toggle-lattice-vignette": {
-        "title": "Tối viền (Lattice & Thư viện)",
-        "description": "Bật/tắt viền tối trên hàng đợi Lattice và Không gian Bravais"
-      },
-      "settings-toggle-lattice-wall-form": {
-        "title": "Tường radio Lattice",
-        "description": "Chuyển hàng đợi Lattice giữa tường poster và tường radio; FM cá nhân luôn dùng tường radio"
-      },
-      "settings-toggle-lattice-radio-hide-upcoming": {
-        "title": "Ẩn bài tiếp theo trên tường radio",
-        "description": "Úp các bài chưa phát trên tường radio của hàng đợi thường, che tên bài; FM cá nhân luôn như vậy"
-      },
-      "settings-toggle-lattice-badge-current-only": {
-        "title": "Chỉ đánh số bài đang phát",
-        "description": "Ẩn số ở góc các thẻ bài hát trên hàng đợi Lattice và Không gian Bravais, trừ bài đang phát"
-      },
-      "settings-toggle-lattice-auto-focus": {
-        "title": "Tự động lấy nét Lattice",
-        "description": "Bật/tắt Lattice cuộn theo bài hát đang phát khi đổi bài"
-      },
-      "lattice-poster-tint": {
-        "title": "Màu phủ làm dịu (Lattice & Thư viện)",
-        "description": "Chỉnh lớp phủ làm dịu ảnh bìa ngoài tiêu điểm trên Lattice và Không gian Bravais"
-      },
-      "settings-reduce-motion": {
-        "title": "Giảm chuyển động",
-        "description": "Giảm hoạt ảnh trên từng bề mặt hoặc theo cài đặt hệ thống"
-      },
-      "settings-toggle-reduce-lattice-motion": {
-        "title": "Giảm chuyển động trong Lattice",
-        "description": "Chuyển hiệu ứng mở rộng, lia góc nhìn và xuất hiện ô thành tức thì"
-      },
-      "settings-toggle-follow-system-reduced-motion": {
-        "title": "Theo cài đặt giảm chuyển động hệ thống",
-        "description": "Bật/tắt cho phép cài đặt hoạt ảnh hệ thống giảm chuyển động trong ứng dụng"
-      },
       "settings-toggle-track-switch-buttons": {
         "title": "Luôn hiện mũi tên chuyển bài",
         "description": "Bật/tắt hiển thị cố định mũi tên chuyển bài cạnh tiêu đề trên thanh tiến trình"
-      },
-      "settings-toggle-main-window-titlebar": {
-        "title": "Luôn hiển thị nút điều khiển cửa sổ",
-        "description": "Bật/tắt hiển thị cố định các nút điều khiển cửa sổ chính"
       },
       "settings-toggle-titlebar-side": {
         "title": "Đổi phía nút cửa sổ",
@@ -2186,10 +2064,6 @@ export default {
       "settings-toggle-progress-chorus-marker": {
         "title": "Đánh dấu điệp khúc trên thanh tiến trình",
         "description": "Bật/tắt vạch mảnh trên thanh tiến trình đánh dấu chỗ bắt đầu điệp khúc, hiện khi nguồn lời bài hát cho biết vị trí điệp khúc"
-      },
-      "settings-toggle-player-header-blur": {
-        "title": "Làm mờ thanh đầu trình phát",
-        "description": "Bật/tắt thanh mờ kính phía sau thanh tiêu đề cửa sổ ở trang trình phát để các nút luôn dễ đọc"
       },
       "settings-toggle-fullscreen-titlebar-button": {
         "title": "Bật/tắt hiển thị nút toàn màn hình",
@@ -2203,21 +2077,9 @@ export default {
         "title": "Nút toàn màn hình macOS gốc",
         "description": "Bật/tắt nút điều khiển macOS vào chế độ toàn màn hình gốc thay vì phóng to"
       },
-      "settings-toggle-cursor-auto-hide": {
-        "title": "Ẩn con trỏ chuột cùng thanh điều khiển",
-        "description": "Bật/tắt tự động ẩn con trỏ chuột cùng lúc với thanh điều khiển phát"
-      },
-      "settings-toggle-cursor-idle-hide": {
-        "title": "Ẩn con trỏ chuột khi không hoạt động",
-        "description": "Bật/tắt tự động ẩn con trỏ chuột khi dừng di chuột trong khi thanh điều khiển vẫn hiển thị"
-      },
       "settings-toggle-auto-play-on-launch": {
         "title": "Tự động phát khi khởi chạy",
         "description": "Bật/tắt tự động phát tiếp phiên trước khi mở ứng dụng"
-      },
-      "settings-toggle-transcode-fallback": {
-        "title": "Chuyển mã âm thanh không hỗ trợ",
-        "description": "Bật/tắt Electron phục hồi âm thanh nội bộ và Navidrome mà Chromium không giải mã được"
       },
       "settings-toggle-playback-fade": {
         "title": "Mờ âm khi dừng và tiếp tục",
@@ -2325,10 +2187,6 @@ export default {
     "selectPlaceholder": "Vui lòng chọn...",
     "previousTrack": "Bài trước",
     "nextTrack": "Bài tiếp theo",
-    "stageTrackPillNext": "Phát tiếp theo",
-    "stageTrackPillNow": "Đang phát",
-    "stageTrackPillOpenPlayer": "Mở trình phát",
-    "stageTrackPillOpenSongCard": "Mở thẻ bài hát",
     "loopingOn": "Bật lặp lại",
     "loopOff": "Tắt lặp lại",
     "toggleBackground": "Bật/tắt nền",
@@ -3812,12 +3670,6 @@ export default {
     "daylightModeLight": "Sáng",
     "daylightModeDark": "Tối",
     "daylightModeSystem": "Theo hệ thống",
-    "stageTrackPillReposition": "Đổi vị trí thẻ bài hát",
-    "stageTrackPillRepositionUnavailable": "Hãy phát một bài trước — thẻ bài hát phải hiện trên màn hình mới di chuyển được",
-    "stageTrackPillPosition": "Vị trí thẻ bài hát",
-    "stageTrackPillResetPosition": "Đặt lại vị trí",
-    "stageTrackPillPositioningHint": "Kéo thẻ để di chuyển. Dùng phím mũi tên để tinh chỉnh.",
-    "stageTrackPillMode": "Cách hiển thị",
     "visualSettingsCardDesc": "Chủ đề, chế độ hiển thị lời, tùy chỉnh kiểu dáng và độ mờ nền.",
     "playbackSettingsDesc": "Hành vi phát, nguồn lời bài hát và âm thanh.",
     "interactionSettingsDesc": "Bảng lệnh và phím tắt.",
@@ -4120,25 +3972,11 @@ export default {
     "r2SyncStatusIdle": "Chưa đồng bộ",
     "r2SyncStatusError": "Đồng bộ thất bại",
     "updateCheck": "Kiểm tra cập nhật",
-    "updateCheckDisabled": "Đã tắt",
     "updateChecking": "Đang kiểm tra",
     "updateAvailable": "Có phiên bản mới",
     "updateLatest": "Đã là mới nhất",
     "updateCheckFailed": "Kiểm tra thất bại",
     "updateUnsupported": "Không khả dụng",
-    "enableUpdateCheck": "Bật kiểm tra cập nhật",
-    "enableUpdateCheckDesc": "Kiểm tra bản phát hành GitHub qua proxy hệ thống khi khởi động ứng dụng.",
-    "enableAutoUpdate": "Bật tự động cập nhật",
-    "enableAutoUpdateDesc": "Tự động tải bản cập nhật khi phát hiện phiên bản mới.",
-    "manualUpdateOnlyDesc": "Vẫn phát hiện phiên bản mới, nhưng cần tải bộ cài đặt đầy đủ hoặc dùng trình quản lý gói được hỗ trợ để nâng cấp.",
-    "updateChannel": "Kênh cập nhật",
-    "updateChannelRealeco": "Realeco · Ổn định",
-    "updateChannelLimo": "Limo · Nightly",
-    "updateChannelCielo": "Cielo · Canary",
-    "updateChannelInternal": "Bản nội bộ",
-    "updateUnsupportedSystem": "Tự động cập nhật không khả dụng trên hệ thống hiện tại.",
-    "updateUnsupportedChannel": "Tự động cập nhật không khả dụng cho bản dựng nội bộ này.",
-    "autoUpdateGithubNotice": "Tự động cập nhật tải từ GitHub. Nếu mạng không ổn định, hãy duy trì proxy hệ thống. Khi không kết nối được GitHub, việc kiểm tra phiên bản sẽ chuyển sang proxy công cộng.",
     "updateCheckGithubNotice": "Kiểm tra phiên bản đọc từ GitHub và chuyển sang proxy công cộng khi không kết nối được GitHub. Khi có cập nhật, ứng dụng sẽ dẫn tới bộ cài đặt đầy đủ.",
     "openReleasePage": "Mở trang phát hành",
     "downloadChina": "Tải từ TQ",
@@ -4174,24 +4012,6 @@ export default {
     "memoryAverage": "Trung bình",
     "memoryByProcess": "Theo tiến trình",
     "memorySeriesUnavailable": "Không hỗ trợ trên nền tảng này",
-    "reduceMotionSection": "Giảm chuyển động",
-    "reduceMotionSectionDesc": "Mặc định Folia phát đầy đủ hiệu ứng và không tự động theo cài đặt hệ thống. Tắt các khu vực cần hiển thị tĩnh hơn.",
-    "reduceMotionFollowSystem": "Theo cài đặt hệ thống",
-    "reduceMotionFollowSystemDesc": "Để cài đặt hiệu ứng của hệ điều hành giảm chuyển động toàn bộ, như các phiên bản trước.",
-    "reduceMotionForcedBySystem": "Hiện đang bị giảm bởi cài đặt hệ thống phía trên.",
-    "reduceMotionForcedNotice": "Hệ thống đang yêu cầu giảm hiệu ứng chuyển động: các mục dưới đây đã được giảm tải",
-    "reduceMotionLattice": "Ảnh ghép hàng đợi",
-    "reduceMotionLatticeDesc": "Mở rộng poster, góc máy lướt, sóng mở màn, quán tính kéo và hiệu ứng mờ lời trên Queue collage.",
-    "reduceMotionTransitionOverlay": "Chuyển tiếp hòa âm",
-    "reduceMotionTransitionOverlayDesc": "Vòng tiến trình automix và viền tiến trình hiển thị quanh thẻ đang phát.",
-    "reduceMotionCollectionMorph": "Hiệu ứng mở bộ sưu tập",
-    "reduceMotionCollectionMorphDesc": "Hiệu ứng biến hình khi mở bộ sưu tập từ trang chủ: thẻ lướt vào, biến dạng ảnh bìa và tiêu đề, cùng hiệu ứng thu gọn khi thoát.",
-    "reduceMotionMonetBackground": "Trôi nền Monet",
-    "reduceMotionMonetBackgroundDesc": "Chuyển động trôi chậm của hình nền trích xuất từ ảnh bìa.",
-    "reduceMotionUiMicroMotion": "Chuyển động vi mô giao diện",
-    "reduceMotionUiMicroMotionDesc": "Hoạt họa phản hồi nhỏ: nút chuyển chế độ, vệt sáng tiến trình điều khiển và gợi ý bảng lưới.",
-    "reduceMotionSettingsScroll": "Cuộn mượt cài đặt",
-    "reduceMotionSettingsScrollDesc": "Cuộn mượt khi chuyển đến mục cài đặt thay vì nhảy đến ngay lập tức.",
     "labPerformanceSection": "Hiệu năng & Nền",
     "labPlayerUiSection": "Giao diện trình phát",
     "autoPlayOnLaunch": "Tự phát khi mở ứng dụng",
@@ -4240,10 +4060,6 @@ export default {
     "alwaysShowPlayerBackButtonDesc": "Luôn hiển thị nút quay lại ở góc trên bên trái của trang trình phát.",
     "alwaysShowTrackSwitchButtons": "Luôn hiện nút chuyển bài",
     "alwaysShowTrackSwitchButtonsDesc": "Luôn hiển thị mũi tên bài trước/kế tiếp ở hai bên tiêu đề thanh tiến trình thay vì chỉ hiện khi di chuột.",
-    "alwaysShowMainWindowTitlebar": "Luôn hiện nút điều khiển cửa sổ",
-    "alwaysShowMainWindowTitlebarDesc": "Luôn hiển thị các nút thu nhỏ, phóng to và đóng mà không hiện thanh tiêu đề.",
-    "playerHeaderBlur": "Làm mờ thanh đầu trình phát",
-    "playerHeaderBlurDesc": "Đặt thanh mờ kính của trang chủ phía sau các nút cửa sổ ở trang trình phát, để chúng vẫn dễ đọc trên ảnh tối khi dùng giao diện sáng.",
     "titlebarSide": "Vị trí nút cửa sổ",
     "titlebarSideDesc": "Chọn phía hiển thị nút cửa sổ. Các nút quay lại ở góc trên bên trái sẽ hạ xuống khi các nút ở bên trái.",
     "titlebarSideLeft": "Bên trái",
@@ -4336,42 +4152,9 @@ export default {
     "nativeBlurBackgroundNotice": "Đã bật hiệu ứng kính mờ hệ thống; cài đặt nền động lời bài hát hiện bị ghi đè.",
     "autoHidePlayerChrome": "Tự ẩn thanh điều khiển",
     "autoHidePlayerChromeDesc": "Khi bật, thanh tiến trình và các nút bên phải sẽ tự động ẩn sau 3 giây khi chuột rời khỏi cửa sổ.",
-    "autoHideCursorWithPlayerChrome": "Ẩn cả con trỏ chuột",
-    "autoHideCursorWithPlayerChromeDesc": "Khi thanh điều khiển ẩn, con trỏ chuột cũng ẩn theo và hiện lại khi di chuột. Tắt mục này để chỉ ẩn thanh điều khiển và giữ lại con trỏ.",
-    "hideCursorWhenIdle": "Ẩn con trỏ chuột khi không hoạt động",
-    "hideCursorWhenIdleDesc": "Tự động ẩn con trỏ chuột khi dừng di chuột trong một khoảng thời gian trong khi thanh điều khiển vẫn hiển thị; di chuyển chuột sẽ hiện lại.",
-    "stageTrackPill": "Thẻ bài hát đang phát",
-    "stageTrackPillDesc": "Thẻ bài hát đang phát trên trình phát và hàng đợi: tự ẩn sau một lúc, luôn hiển thị hoặc luôn ẩn.",
-    "stageTrackPillMode_auto": "Tự ẩn",
-    "stageTrackPillMode_always": "Luôn hiển thị",
-    "stageTrackPillMode_never": "Không hiển thị",
-    "stageTrackPillOnHome": "Hiện cả ở trang chủ",
-    "stageTrackPillOnHomeDesc": "Tắt sẽ giữ thẻ ở trình phát và hàng đợi. Bật sẽ hiện thêm ở trang chủ, gồm sau khi mở app hoặc đổi bài.",
-    "stageTrackPillInObs": "Hiện trong nguồn trình duyệt",
-    "stageTrackPillInObsDesc": "Bật để vẽ thẻ cả trong nguồn trình duyệt của OBS, theo cách hiển thị, thời lượng và vị trí ở trên. Trên bản web, hãy sao chép lại liên kết OBS để áp dụng.",
-    "stageTrackPillTimeout": "Thời gian hiển thị",
     "disableVisualizerVignette": "Tắt làm tối góc",
     "visualizerVignette": "Làm tối bốn góc",
     "disableVisualizerVignetteDesc": "Chỉ loại bỏ viền tối ở rìa nền hình học. Nền trong suốt và các khối hình học vẫn tách biệt.",
-    "latticeSettings": "Giao diện Lattice & Thư viện",
-    "latticeVignette": "Viền tối cạnh",
-    "latticeVignetteDesc": "Làm tối viền xung quanh hàng đợi Lattice và thư viện album để tập trung ánh nhìn vào giữa.",
-    "latticeWallForm": "Kiểu tường",
-    "latticeWallFormDesc": "Bày hàng đợi phát thành cả bức tường poster, hoặc một vòng thẻ trên tường radio. FM cá nhân luôn dùng tường radio.",
-    "latticeWallForm_poster": "Tường poster",
-    "latticeWallForm_radio": "Tường radio",
-    "latticeRadioHideUpcoming": "Ẩn bài tiếp theo",
-    "latticeRadioHideUpcomingDesc": "Trên tường radio, các bài chưa phát được úp lại cho đến lượt. FM cá nhân luôn như vậy.",
-    "latticeAutoFocusOnSongChange": "Tự động lấy nét khi đổi bài",
-    "latticeAutoFocusOnSongChangeDesc": "Khi đổi bài, đưa poster đang phát về giữa tường poster. Khi tắt, tường giữ nguyên vị trí bạn đang xem; tường radio không bị ảnh hưởng.",
-    "latticePosterTint": "Màu phủ làm nổi poster",
-    "latticePosterTintDesc": "Phủ màu poster không hoạt động để poster đang phát, được chọn hoặc rê chuột nổi bật hơn.",
-    "latticePosterTintCustomColor": "Bắt buộc dùng màu tùy chỉnh",
-    "latticePosterTintCustomColorDesc": "Thay dải màu gradient theo chủ đề bằng một màu phủ cố định.",
-    "latticePosterTintColor": "Màu lớp phủ",
-    "latticePosterTintIntensity": "Độ đậm lớp phủ",
-    "latticeBadgeCurrentOnly": "Chỉ đánh số bài đang phát",
-    "latticeBadgeCurrentOnlyDesc": "Chỉ giữ nhãn số ở góc trên bài hát đang phát và ẩn số trên các thẻ bài hát khác. Áp dụng cho cả hàng đợi Lattice và Không gian Bravais; nhãn loại trên thẻ danh sách phát và thư mục vẫn giữ nguyên.",
     "gridViewCardSettings": "Thẻ dạng lưới",
     "gridViewFullBleedCover": "Bìa tràn viền",
     "gridViewFullBleedCoverHint": "Ảnh bìa lấp đầy toàn bộ thẻ; tên bài hát và nghệ sĩ hiển thị đè lên ảnh bìa",
@@ -4425,8 +4208,6 @@ export default {
     "remoteControlExpandCoverHint": "Mở rộng ảnh bìa thành ảnh lớn khi cửa sổ điều khiển ở trạng thái chờ",
     "remoteControlTextShade": "Nền tối cho chữ",
     "remoteControlTextShadeHint": "Trên nền trong suốt, chữ ở trạng thái chờ nằm trên một lớp nền đen mờ trong suốt, dễ đọc hơn trên màn hình nền sáng",
-    "openPlayerOnLaunch": "Vào giao diện phát khi khởi động",
-    "openPlayerOnLaunchDesc": "Mở giao diện phát khi khởi động ứng dụng. Tuân theo \"Chế độ xem khi nhấn Phát\": nếu chọn Lattice, khởi động sẽ mở hàng đợi Lattice.",
     "wallpaperMode": "Chế độ hình nền",
     "wallpaperModeDesc": "Đưa cửa sổ xuống đáy màn hình nền làm hình nền lời bài hát cố định. Không hỗ trợ phím tắt bàn phím.",
     "wallpaperModeMacPermissionHint": "Chế độ hình nền Mac cần quyền Giám sát đầu vào: bật Folia trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Giám sát đầu vào, sau đó khởi động lại ứng dụng.",
@@ -4438,11 +4219,6 @@ export default {
     "wallpaperDisplayAuto": "Tự động",
     "wallpaperDisplayPrimary": "Màn hình chính",
     "wallpaperMacAutohideDock": "Tự động ẩn Dock",
-    "voiceInputSettings": "Nhập bằng giọng nói",
-    "voiceInputPause": "Tạm dừng phát khi nhập bằng giọng nói",
-    "voiceInputPauseDesc": "Tự động tạm dừng phát khi tính năng nhập giọng nói hệ thống (Win+H, IME chuyển giọng nói thành văn bản) hoặc ứng dụng khác dùng micrô, và tiếp tục sau đó. Chỉ dành cho Windows.",
-    "preventDisplaySleepDuringPlayback": "Ngăn màn hình tắt khi phát nhạc",
-    "preventDisplaySleepDuringPlaybackDesc": "Chỉ cho Desktop. Giữ màn hình luôn sáng khi đang phát nhạc; trở lại chế độ ngủ bình thường khi tạm dừng hoặc dừng phát.",
     "enableModSystem": "Hệ thống Mod",
     "enableModSystemDesc": "Chỉ cho Desktop. Bật lệnh Mod và trình quản lý mod, cho phép trình tải phát hiện và nạp mod; khi tắt sẽ không tải bất kỳ mã mod nào.",
     "enableModSystemDescSub": "Mod chạy với toàn quyền của ứng dụng.",
@@ -5051,7 +4827,7 @@ export default {
     "machiRenderScale": "Độ phân giải",
     "machiRenderScaleHint": "Vẽ theo một phần số điểm ảnh của màn hình: thấp hơn thì hơi mềm nhưng nhanh hơn nhiều. Trên màn hình DPI cao tối đa tính 2× kích thước bố cục. Theo cài đặt chung dùng độ phân giải khung lời bài hát trong Hiệu năng & Hoạt họa (hiện là {{value}}; trên 1× là siêu lấy mẫu).",
     "machiAntialias": "Khử răng cưa",
-    "machiAntialiasHint": "FXAA nhẹ nhất nhưng làm chữ hơi mềm; SMAA cho cạnh sạch và làm mượt cả nét mực lẫn mưa, tốn hơn một chút; Siêu lấy mẫu vẽ ở độ phân giải gấp đôi rồi thu nhỏ, mịn nhất và cũng tốn nhất. Theo cài đặt chung là SMAA khi cài đặt chung đang bật (hiện là {{value}}) và tắt khi nó tắt.",
+    "machiAntialiasHint": "FXAA nhẹ nhất nhưng làm chữ hơi mềm; SMAA cho cạnh sạch và làm mượt cả nét mực lẫn mưa, tốn hơn một chút; Siêu lấy mẫu vẽ ở độ phân giải gấp đôi rồi thu nhỏ, mịn nhất và cũng tốn nhất. Theo cài đặt chung là SMAA.",
     "machiAntialiasOff": "Tắt",
     "machiAntialiasFxaa": "FXAA",
     "machiAntialiasSmaa": "SMAA",
@@ -5189,32 +4965,13 @@ export default {
     "previewTranslation": "Bản dịch ưu tiên dùng phông hiện tại, sau đó dùng phông dự phòng CJK ổn định hơn.",
     "backgroundOpacity": "Độ mờ nền",
     "visualizerOpacity": "Độ mờ hiệu ứng lời",
-    "visualizerFrameRate": "Giới hạn FPS hiệu ứng (Thử nghiệm)",
-    "visualizerFrameRateDesc": "Cài đặt thử nghiệm. Khi bật sẽ giới hạn khung hình requestAnimationFrame, có thể gây lỗi ngoài ý muốn cho chuyển động hoặc giao diện.",
     "perfCheck": "Kiểm tra hiệu năng",
-    "perfCheckDesc": "Thử một phút: phát hoạt ảnh lời trong khi phân tích nhạc để xem máy có mượt không, và so sánh giới hạn khung hình, độ phân giải, khử răng cưa giúp được bao nhiêu.",
+    "perfCheckDesc": "Kiểm tra một phút: phát hoạt ảnh lời trong khi phân tích nhạc để xem máy này có mượt không, và so sánh độ phân giải thấp hơn giúp được bao nhiêu.",
     "perfCheckRun": "Bắt đầu kiểm tra",
-    "glowBlurQuantize": "Sửa lỗi đơ hiệu ứng lời trên Linux",
-    "glowBlurQuantizeDesc": "Thay đổi cách kết xuất ánh sáng phát ra của lời bài hát để khắc phục sự cố đơ khi phát lâu trên Linux. Mặc định bật trên Linux, tắt ở hệ thống khác. Xem",
-    "glowBlurQuantizeDocs": "Lỗi cạn kiệt Chromium FD",
-    "backgroundThrottling": "Tiết kiệm tài nguyên chạy ngầm",
-    "backgroundThrottlingHint": "Giảm tốc độ kết xuất và tạm giữ hoạt cảnh lời bài hát khi Folia thu nhỏ hoặc ẩn",
-    "backgroundThrottlingDesc": "Khi cửa sổ bị thu nhỏ hoặc ẩn xuống khay hệ thống, Chromium có thể hạn chế tài nguyên và hoạt cảnh lời bài hát sẽ dừng lại, tiếp tục từ vị trí hiện tại khi bạn quay lại. Cửa sổ chỉ mất tiêu điểm nhưng vẫn hiển thị trên màn hình vẫn tiếp tục hoạt động. Âm nhạc vẫn phát bình thường. Tắt theo mặc định vì người phát trực tiếp (streamer) quay cửa sổ Folia trong OBS cần kết xuất liên tục trong nền. Không ảnh hưởng trong chế độ hình nền, khi xuất video hoặc khi kết nối nguồn trình duyệt OBS.",
-    "gpuPreference": "GPU kết xuất đồ họa",
-    "gpuPreferenceHint": "Chọn card đồ họa hiển thị ứng dụng trên máy tính có hai GPU; áp dụng sau khi khởi động lại",
-    "gpuPreferenceDesc": "Tự động: Windows tự quyết định, trên laptop thường là GPU tích hợp điều khiển màn hình và tiết kiệm pin hơn. Hiệu năng cao: GPU rời, hoạt cảnh mượt mà hơn nhưng tiêu thụ nhiều điện hơn, kể cả khi nhạc phát trong nền. Tiết kiệm điện: GPU tích hợp. Cài đặt GPU cho Folia trong Windows Graphics settings sẽ được ưu tiên cao hơn.",
-    "gpuPreferenceAuto": "Tự động",
-    "gpuPreferenceHighPerformance": "Hiệu năng cao",
-    "gpuPreferenceLowPower": "Tiết kiệm điện",
-    "gpuPreferenceRestartNotice": "Có hiệu lực sau khi Folia khởi động lại",
-    "gpuPreferenceCommandLineNotice": "Lần khởi chạy này đã truyền tham số GPU qua dòng lệnh, tham số này được ưu tiên",
-    "gpuPreferenceActive": "Đang dùng",
-    "visualizerFrameRateValue": "Giới hạn",
     "lyricRenderScale": "Độ phân giải khung lời bài hát",
     "importFieldLyricRenderQuality": "Độ phân giải và khử răng cưa khung lời bài hát",
     "lyricRenderScaleDesc": "Các kiểu lời bài hát vẽ bằng canvas hoặc WebGL (Machi, Hanabi, Lumiere, Nebbia và các kiểu khác) hiển thị theo bội số này; 1× là độ sắc nét thường ngày của từng kiểu, trên 1× là siêu lấy mẫu cho cạnh mịn hơn nhưng tốn GPU hơn. Mọi kiểu đều theo cài đặt này trừ khi cài đặt riêng của kiểu đó chọn giá trị khác.",
     "lyricAntialias": "Khử răng cưa khung lời bài hát",
-    "lyricAntialiasDesc": "Tự động giữ mặc định của từng kiểu; Bật làm mịn các cạnh hình học (đường nét, thẻ, mảng màu) đổi lại tốn bộ nhớ video và một chút tốc độ khung hình. Mọi kiểu mặc định theo cài đặt này.",
     "lyricAntialiasAuto": "Tự động",
     "lyricAntialiasOn": "Bật",
     "lyricAntialiasOff": "Tắt",
@@ -5262,7 +5019,7 @@ export default {
     "metaphorGrain": "Hạt nhiễu",
     "lyricRenderFollowGlobal": "Theo cài đặt chung",
     "lyricRenderScaleStyleHint": "Kiểu này vẽ ở bao nhiêu lần độ phân giải; trên 1× là siêu lấy mẫu. Theo cài đặt chung dùng giá trị trong Hiệu năng & Hoạt họa (hiện là {{value}}).",
-    "lyricAntialiasStyleHint": "Theo cài đặt chung dùng giá trị trong Hiệu năng & Hoạt họa (hiện là {{value}}).",
+    "lyricAntialiasStyleHint": "Theo cài đặt chung dùng mặc định của từng kiểu ({{value}}).",
     "themePresets": "Chủ đề mẫu",
     "themePresetsDefault": "Mặc định",
     "openThemePark": "Mở Theme Park",
@@ -5279,27 +5036,13 @@ export default {
     "invalidJsonFormat": "Định dạng JSON không hợp lệ",
     "pasteJsonHere": "Dán JSON vào đây...",
     "settingsHeadingSound": "Âm thanh & Thiết bị",
-    "transcodeFallback": "Tự động chuyển đổi âm thanh không hỗ trợ",
-    "transcodeFallbackDesc": "Trong ứng dụng Electron, dùng FFmpeg để khôi phục bài hát nội bộ và Navidrome mà Chromium không giải mã được. Tệp gốc không bị thay đổi.",
     "playbackFade": "Làm mờ khi tạm dừng và tiếp tục",
     "playbackFadeDesc": "Giảm âm dần trước khi tạm dừng và tăng dần khi tiếp tục thay vì ngắt âm đột ngột. Bỏ qua nếu âm thanh không đi qua bộ xử lý âm thanh.",
     "autoSkipUnplayable": "Tự động bỏ qua bài hát không thể phát",
     "autoSkipUnplayableDesc": "Khi một bài hát cần tài khoản hội viên/mua bản quyền, chỉ cho nghe thử, bị giới hạn khu vực hoặc gặp lỗi không rõ nguyên nhân, ứng dụng sẽ đếm ngược và chuyển sang bài tiếp theo như bài hát đã bị gỡ. Các bài hát yêu cầu đăng nhập và lỗi kết nối mạng sẽ không bị bỏ qua.",
     "shuffleRoundNoRepeat": "Trộn theo vòng",
     "shuffleRoundNoRepeatDesc": "Khi trộn hàng đợi hoặc phát ngẫu nhiên, các bài đã nghe trong vòng này được xếp sau các bài chưa nghe. Khi bật lặp danh sách, vòng đã nghe hết sẽ tự trộn lại. Chỉ theo dõi hàng đợi đã trộn; khi tắt, trộn như trước.",
-    "audioOutputDevice": "Thiết bị đầu ra hiện tại",
     "audioOutputRefresh": "Làm mới",
-    "audioOutputUnsupported": "Môi trường này không hỗ trợ chuyển thiết bị âm thanh đầu ra.",
-    "audioOutputLoadFailed": "Không thể tải danh sách thiết bị âm thanh đầu ra.",
-    "audioOutputSelectFailed": "Không thể chuyển thiết bị âm thanh đầu ra.",
-    "audioOutputMissing": "Không tìm thấy thiết bị phát đã chọn. Âm thanh hiện phát trên thiết bị mặc định của hệ thống.",
-    "audioOutputNotApplied": "Không thể chuyển sang thiết bị phát đã chọn. Âm thanh hiện phát trên thiết bị mặc định của hệ thống.",
-    "audioOutputFallbackNote": "Có thể thiết bị đã bị rút ra rồi cắm lại, hoặc một ứng dụng khác đang giữ nó ở chế độ độc quyền. Hãy chọn lại thiết bị phát trong cài đặt.",
-    "audioOutputUnnamed": "Thiết bị đầu ra",
-    "audioOutputDefault": "Mặc định hệ thống",
-    "audioOutputLoading": "Đang tải thiết bị đầu ra...",
-    "audioOutputSelecting": "Đang chuyển thiết bị đầu ra...",
-    "audioOutputEmpty": "Không tìm thấy thiết bị đầu ra khả dụng để chuyển đổi.",
     "saveCustomTheme": "Lưu chủ đề tùy chỉnh",
     "saveAndApplyCustomTheme": "Lưu và áp dụng",
     "preferCustomTheme": "Ưu tiên chủ đề tùy chỉnh",
@@ -5533,7 +5276,6 @@ export default {
     "importGroupFonts": "Phông chữ",
     "importGroupBackground": "Nền",
     "importGroupSongTheme": "Tự động hóa chủ đề bài hát",
-    "importGroupTrackCard": "Thẻ thông tin bài hát",
     "importGroupLibraryWall": "Không gian thư viện",
     "importDerivedUnpin": "Thao tác này cũng sẽ tắt \"ưu tiên chủ đề tùy chỉnh\"",
     "importDerivedUploadedFont": "Phông chữ đã tải lên sẽ bị thay thế và xóa — cần tải lên lại",
@@ -5569,23 +5311,6 @@ export default {
     "soraBlank": "Hoàn toàn trống",
     "soraBlankDesc": "Bỏ qua bầu trời sao WebGL và hiển thị khung nền đơn sắc tĩnh: đen vào ban đêm, trắng vào ban ngày. Thích hợp dùng kèm lớp video.",
     "importFieldSoraBackgroundTuning": "Cài đặt nền Sora",
-    "videoLayerSettings": "Lớp video",
-    "videoLayerEnabled": "Hiện video phía sau lời bài hát",
-    "videoLayerDesc": "Video tắt tiếng nằm giữa nền và lời bài hát. Tự phát, tạm dừng và tua đồng bộ theo nhạc.",
-    "videoLayerLocalFile": "Video nội bộ",
-    "videoLayerLocalFileDesc": "Ưu tiên hơn URL. Tự động nhớ video đã chọn sau khi khởi động lại.",
-    "videoLayerLocalFileSessionDesc": "Ưu tiên hơn URL. Trình duyệt không thể lưu lựa chọn, cần chọn lại sau khi khởi động lại.",
-    "videoLayerPickFile": "Chọn video",
-    "videoLayerRegrant": "Cấp lại quyền truy cập",
-    "videoLayerClearFile": "Xóa video nội bộ",
-    "videoLayerPickFailed": "Không thể mở video",
-    "videoLayerUrl": "URL video",
-    "videoLayerUrlDesc": "Dùng khi chưa chọn video nội bộ.",
-    "videoLayerOpacity": "Độ mờ đục",
-    "videoLayerFit": "Khớp khung",
-    "videoLayerFitCover": "Phủ kín (cắt viền)",
-    "videoLayerFitContain": "Vừa khung (nguyên vẹn)",
-    "videoLayerNotInExport": "Không kèm trong nhập/xuất giao diện và không hiện trên nguồn OBS: OBS dùng trình duyệt riêng nên không thể đọc video nội bộ tại đây.",
     "exportThemeLabel": "Chủ đề đính kèm trong mã cấu hình",
     "exportAiTheme": "Chủ đề AI",
     "exportCustomTheme": "Chủ đề tùy chỉnh",
@@ -5630,12 +5355,8 @@ export default {
     "lyricFilterRegex": "Bộ lọc lời bài hát",
     "lyricFilterRegexDesc": "Quy tắc lọc từng dòng và cách xử lý phần thông tin tác giả ở đầu lời bài hát.",
     "settingsHeadingLyricSegmentation": "Tách từ",
-    "autoAiLyricSegmentation": "Tự tách từ bằng AI",
-    "autoAiLyricSegmentationDesc": "Khi phát bài có lời tiếng Trung hoặc tiếng Nhật chưa lưu cách tách từ, tự động dùng AI tách lời thành từ. Chỉ ảnh hưởng các kiểu lời sắp chữ theo từ. Chạy một lần cho mỗi bài và tốn yêu cầu AI.",
     "visualizerMode": "Chế độ",
     "noDescription": "Chưa có mô tả",
-    "latticePerformanceMode": "Performance first",
-    "latticePerformanceModeDesc": "On by default: drops the wall grain layer, vignette, poster stacking and hover filters, and lowers cover resolution one step.",
     "aiApiKeySavedDescLocal": "The key is kept on this device (used to call the AI directly; never uploaded) and is not shown again. Type a new key and save to replace it.",
     "localVideoCache": "Local video cache",
     "localVideoCacheDesc": "The local video played behind the lyrics. Clearing it means picking it again.",

@@ -5,7 +5,6 @@ import { buildLineGraphemeTimeline, splitLyricGraphemes } from '../../../utils/l
 import { resolveThemeFontStack, resolveThemeFontWeight } from '../../../utils/fontStacks';
 import { colorWithAlpha, mixColors } from '../../../utils/colorMix';
 import { isGlowBlurQuantized, quantizeShadowBlur } from '../../../utils/glowBlurQuantize';
-import { cancelUncappedAnimationFrame, requestUncappedAnimationFrame } from '../../../utils/frameRateLimiter';
 import { buildWordColorRanges } from '../wordColoring';
 import {
     adjustCladdaghTimeline,
@@ -30,10 +29,8 @@ import { buildCladdaghGlowFilter } from './claddaghGlow';
 
 // The ring settle: one animation-frame callback for all ring lines on screen, which rewrites the
 // glyphs of a line whose ring turned in this frame and has not been rewritten since.
-// It runs on every frame of the display, past the frame-rate cap. A turn that waits for it must be
-// written in the frame the ring's spring moved in, and that spring is not always under the cap:
-// framer-motion keeps the `requestAnimationFrame` it found when its module loaded, so with the cap
-// switched on later the spring still moves on frames the cap skips.
+// It runs on every frame of the display. A turn that waits for it must be written in the frame
+// the ring's spring moved in.
 const ringSettleCallbacks = new Set<() => void>();
 let ringSettleFrame = 0;
 // The frame the settle last ran in, as the document's timeline names it.
@@ -42,7 +39,7 @@ let ringSettledAt: CSSNumberish | null = null;
 const runRingSettle = () => {
     ringSettledAt = document.timeline.currentTime;
     ringSettleCallbacks.forEach(callback => callback());
-    ringSettleFrame = ringSettleCallbacks.size > 0 ? requestUncappedAnimationFrame(runRingSettle) : 0;
+    ringSettleFrame = ringSettleCallbacks.size > 0 ? window.requestAnimationFrame(runRingSettle) : 0;
 };
 
 /**
@@ -55,8 +52,8 @@ const joinRingSettle = (callback: () => void) => {
     // settle is rewritten now, and the rest of this frame counts as settled.
     ringSettleCallbacks.forEach(waiting => waiting());
     ringSettleCallbacks.add(callback);
-    cancelUncappedAnimationFrame(ringSettleFrame);
-    ringSettleFrame = requestUncappedAnimationFrame(runRingSettle);
+    window.cancelAnimationFrame(ringSettleFrame);
+    ringSettleFrame = window.requestAnimationFrame(runRingSettle);
     ringSettledAt = document.timeline.currentTime;
     return () => {
         ringSettleCallbacks.delete(callback);

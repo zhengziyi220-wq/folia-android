@@ -95,10 +95,7 @@ interface Flight {
 }
 
 interface CollectionMorphOverlayProps {
-    /**
-     * 是否允许播放转场。由宿主读「降低动态效果」的 collectionMorph 面得出，为 false 时
-     * 既不挂捕获监听也不起飞 —— 转场是纯装饰，降级时应当完全不出现，而不是缩短。
-     */
+    /** 是否允许播放转场（宿主按当前生效 suite 给）。为 false 时既不挂捕获监听也不起飞。 */
     enabled?: boolean;
 }
 
@@ -397,7 +394,7 @@ export const CollectionMorphOverlay: React.FC<CollectionMorphOverlayProps> = ({ 
     }, [flight]);
     useEffect(() => () => useCollectionMorphStore.getState().overlayTakenDown(), []);
 
-    // Ended at once: the setting was switched off in mid-flight, or the page a card is flying
+    // Ended at once: the overlay was disabled in mid-flight, or the page a card is flying
     // to was closed with no flight back armed (a back through the browser's history).
     useLayoutEffect(() => {
         if (!flight || (enabled && (flight.direction === 'out' || navigation || exit))) {

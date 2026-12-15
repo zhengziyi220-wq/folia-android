@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tabs, useSettingsKitTheme } from '../settings/kit';
 import { settingsTokens } from '../settings/kit/kitTheme';
-import { kitMotionTokens, useKitReducedMotion } from '../settings/kit/motion';
+import { kitMotionTokens } from '../settings/kit/motion';
 import type { AiThemePromptSource } from './aiThemeTransfer';
 import ThemeParkAiPanel from './ThemeParkAiPanel';
 import ThemeParkColorPanel from './ThemeParkColorPanel';
@@ -35,7 +35,6 @@ type ThemeParkColumnProps = {
 const ThemeParkColumn: React.FC<ThemeParkColumnProps> = ({ editor, recommendedColors, promptSource }) => {
     const { t } = useTranslation();
     const { isDaylight, theme } = useSettingsKitTheme();
-    const reduced = useKitReducedMotion();
     const [activeTab, setActiveTab] = useState<ThemeParkTab>('colors');
     // The first pane is there with the column; a pane chosen later comes in.
     const tabChangedRef = useRef(false);
@@ -44,7 +43,7 @@ const ThemeParkColumn: React.FC<ThemeParkColumnProps> = ({ editor, recommendedCo
     return (
         <div
             className="st-window relative flex h-full min-h-0 flex-col text-[color:var(--st-t1)]"
-            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reduced) }}
+            style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens() }}
         >
             <Tabs
                 label={t('theme.themePark')}

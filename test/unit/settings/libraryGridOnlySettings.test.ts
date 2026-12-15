@@ -4,7 +4,7 @@ import type { CommandPaletteContext } from '@/components/command-palette/types';
 
 // test/unit/settings/libraryGridOnlySettings.test.ts
 // 设置里只对一种资料库界面起作用的项，在别的界面下不出现：首页卡片样式、记住首页卡片位置、「网格卡片」整组、
-// 海报墙按钮的滑动去向只在网格生效时出现；正在播放卡片的「在首页显示」在 bravais（墙）下不出现（卡片在墙上常在）。
+// 海报墙按钮的滑动去向只在网格生效时出现。
 // 这里钉住设置搜索与对应命令的可用性，页面本身与它们读同一个谓词。
 
 const echo = (key: string) => key;
@@ -38,12 +38,10 @@ describe('settings that only one library UI reads', () => {
         await useSuite('grid');
         const underGrid = await searchTargets();
         for (const target of GRID_ONLY_TARGETS) expect(underGrid.has(target), target).toBe(true);
-        expect(underGrid.has('stageTrackPillOnHome')).toBe(true);
 
         await useSuite('bravais');
         const underBravais = await searchTargets();
         for (const target of GRID_ONLY_TARGETS) expect(underBravais.has(target), target).toBe(false);
-        expect(underBravais.has('stageTrackPillOnHome')).toBe(false);
         // What every UI reads stays: the home entries, and the S key on a filtering surface.
         expect(underBravais.has('homeTabsVisibility')).toBe(true);
         expect(underBravais.has('gridPaletteHotkey')).toBe(true);

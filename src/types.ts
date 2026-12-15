@@ -153,8 +153,6 @@ export type ThemeMode = 'default' | 'ai' | 'custom';
 
 export type BuiltinVisualizerMode = 'classic' | 'cadenza' | 'partita' | 'fume' | 'monet';
 export type VisualizerMode = BuiltinVisualizerMode | (string & {});
-export type VisualizerFrameRate = 'off' | 30 | 120 | 90 | 60;
-
 /**
  * 用 canvas / WebGL 画的歌词样式的渲染分辨率：相对样式自己默认像素密度（大多是屏幕的 devicePixelRatio，钳到 2）的倍数，
  * 大于 1 是超采样（utils/lyricRenderQuality.ts）。
@@ -162,8 +160,12 @@ export type VisualizerFrameRate = 'off' | 30 | 120 | 90 | 60;
 export type LyricRenderScale = 0.5 | 0.75 | 1 | 1.5 | 2;
 /** 歌词画布的抗锯齿：auto 是各样式自己的默认（有的开 MSAA，有的靠后处理）。 */
 export type LyricAntialias = 'auto' | 'on' | 'off';
-/** 「动画与性能」里的全局挡位：各样式默认跟随它。 */
+/** 「动画与性能」里的全局分辨率挡位：各样式默认跟随它。 */
 export interface LyricRenderQuality {
+  scale: LyricRenderScale;
+}
+/** 一个样式实际用的分辨率与抗锯齿：全局分辨率叠上样式自己的覆盖，抗锯齿跟随全局时是 auto（样式自己的默认）。 */
+export interface ResolvedLyricRenderQuality {
   scale: LyricRenderScale;
   antialias: LyricAntialias;
 }
@@ -1434,7 +1436,7 @@ export interface StatusMessage {
    *  the whole seconds left and the whole time, so the action button fills over it without stepping. Kept out
    *  of `text` so the toast stays the same one while it counts. `isRunning`: whether its timer still runs;
    *  only a running count keeps its place against a result said in its channel (sayStatusResult). */
-  countdown?: { text: string; seconds: number; totalMs: number; isRunning?: () => boolean };
+  countdown?: { text: string; totalMs: number; isRunning?: () => boolean };
   /** The online platform the message is about: its mark stands before the text, in place of the type's icon. */
   providerId?: OnlineProviderId;
   nonce?: number;

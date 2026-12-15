@@ -96,14 +96,13 @@ describe('building a bundle', () => {
             default_theme_daylight: 'true',
             close_to_tray: 'true',
             wallpaper_mode: 'true',
-            gpu_preference: 'high-performance',
             mod_system_enabled: 'true',
         });
         const bundle = await buildSettingsBundle();
         const stored = JSON.stringify(bundle);
         // An import of these would be undone before the reload finished: the main process sends its
         // own values on launch and they are written over localStorage.
-        for (const key of ['close_to_tray', 'wallpaper_mode', 'gpu_preference', 'mod_system_enabled']) {
+        for (const key of ['close_to_tray', 'wallpaper_mode', 'mod_system_enabled']) {
             expect(stored).not.toContain(key);
         }
         // The interface's own preference still travels; the desktop group has nothing left to carry.
@@ -268,18 +267,18 @@ describe('taking a bundle', () => {
 
     it('removes an unmentioned catalog key of a picked group, and leaves other groups alone', () => {
         // Both keys are in the player group; the file names only one of them.
-        seed({ video_layer_enabled: 'false', obs_keep_main_window_animation: 'true' });
+        seed({ auto_hide_player_chrome: 'false', obs_keep_main_window_animation: 'true' });
         const plan = planSettingsImport(JSON.stringify({
             ...stamp,
-            settings: { player: { video_layer_enabled: true } },
+            settings: { player: { auto_hide_player_chrome: true } },
         }));
         const player = plan.groups.find(group => group.group === 'player');
         expect(player?.changes).toEqual(expect.arrayContaining([
-            expect.objectContaining({ key: 'video_layer_enabled', kind: 'set' }),
+            expect.objectContaining({ key: 'auto_hide_player_chrome', kind: 'set' }),
             expect.objectContaining({ key: 'obs_keep_main_window_animation', kind: 'remove' }),
         ]));
         applySettingsImport(plan, ['player']);
-        expect(localStorage.getItem('video_layer_enabled')).toBe('true');
+        expect(localStorage.getItem('auto_hide_player_chrome')).toBe('true');
         expect(localStorage.getItem('obs_keep_main_window_animation')).toBeNull();
     });
 
@@ -288,33 +287,33 @@ describe('taking a bundle', () => {
         seed({ default_theme_daylight: 'true' });
         const text = serializeSettingsBundle(await buildSettingsBundle());
         // This machine changed a player setting; taking the file's player group restores it.
-        seed({ video_layer_enabled: 'true' });
+        seed({ auto_hide_player_chrome: 'true' });
         const plan = planSettingsImport(text);
         expect(plan.groups.find(group => group.group === 'player')?.changes).toEqual([
-            expect.objectContaining({ key: 'video_layer_enabled', kind: 'remove' }),
+            expect.objectContaining({ key: 'auto_hide_player_chrome', kind: 'remove' }),
         ]);
         applySettingsImport(plan, ['player']);
-        expect(localStorage.getItem('video_layer_enabled')).toBeNull();
+        expect(localStorage.getItem('auto_hide_player_chrome')).toBeNull();
     });
 
     it('leaves a key alone when the file names it with a value of the wrong shape', () => {
-        seed({ video_layer_enabled: 'false', obs_keep_main_window_animation: 'true' });
+        seed({ auto_hide_player_chrome: 'false', obs_keep_main_window_animation: 'true' });
         const plan = planSettingsImport(JSON.stringify({
             ...stamp,
-            settings: { player: { video_layer_enabled: true, obs_keep_main_window_animation: 'yes' } },
+            settings: { player: { auto_hide_player_chrome: true, obs_keep_main_window_animation: 'yes' } },
         }));
         expect(plan.skipped).toEqual([expect.objectContaining({ key: 'obs_keep_main_window_animation' })]);
         const player = plan.groups.find(group => group.group === 'player');
-        expect(player?.changes.map(change => change.key)).toEqual(['video_layer_enabled']);
+        expect(player?.changes.map(change => change.key)).toEqual(['auto_hide_player_chrome']);
         applySettingsImport(plan, ['player']);
         expect(localStorage.getItem('obs_keep_main_window_animation')).toBe('true');
     });
 
     it('leaves an unmentioned key when its group is not picked', () => {
-        seed({ video_layer_enabled: 'false', obs_keep_main_window_animation: 'true' });
+        seed({ auto_hide_player_chrome: 'false', obs_keep_main_window_animation: 'true' });
         const plan = planSettingsImport(JSON.stringify({
             ...stamp,
-            settings: { player: { video_layer_enabled: true } },
+            settings: { player: { auto_hide_player_chrome: true } },
         }));
         expect(applySettingsImport(plan, [])).toBe(0);
         expect(localStorage.getItem('obs_keep_main_window_animation')).toBe('true');
@@ -362,10 +361,10 @@ describe('taking a bundle', () => {
     });
 
     it('counts a settings change and a visual config change together', () => {
-        seed({ video_layer_enabled: 'false' });
+        seed({ auto_hide_player_chrome: 'false' });
         const plan = planSettingsImport(JSON.stringify({
             ...stamp,
-            settings: { player: { video_layer_enabled: true } },
+            settings: { player: { auto_hide_player_chrome: true } },
             appearance: { visualizer_mode: 'sonnet' },
         }));
         plan.appearanceChangeCount = 2;

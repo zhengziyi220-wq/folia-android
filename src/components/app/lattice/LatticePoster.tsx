@@ -66,12 +66,11 @@ type LatticePosterProps = {
      */
     getExitDelay: (rect: { x: number; y: number }) => number | null;
     /**
-     * 翻牌交接（设计稿 §7「进入队列」）里这张海报的排期：hold = 侧立着等开翻；in / out = 过 delay 秒后翻进 / 翻出半圈；
-     * static = 淡入淡出交叉里进来（不跑入场）。不在交接里为 null。同一段里是同一个对象（PosterWall 缓存）。
+     * 翻牌交接（设计稿 §7「进入队列」）里这张海报的排期：hold = 侧立着等开翻；in / out = 过 delay 秒后翻进 / 翻出半圈。
+     * 不在交接里为 null。同一段里是同一个对象（PosterWall 缓存）。
      */
     handoff: LatticePosterHandoff | null;
     expanded: boolean;
-    reducedMotion: boolean | null;
     didDragRef: MutableRefObject<boolean>;
     onExpand: (instanceId: string) => void;
     /** The tile's own action: plays a song, opens a collection's page. */
@@ -154,7 +153,6 @@ function LatticePoster({
     getExitDelay,
     handoff,
     expanded,
-    reducedMotion,
     didDragRef,
     onExpand,
     onPlay,
@@ -178,7 +176,7 @@ function LatticePoster({
     const awaitsFlight = useFlightBackTo(isFlightEnd ? tile.id : null);
     // The lyric scene is a Pixi renderer whose layout is rebuilt from the card's box, so mounting it
     // mid-expansion would rasterize every line once per animation frame. It waits for the spring.
-    const [expansionSettled, onExpansionComplete] = useLatticeExpansionSettled(expanded, Boolean(reducedMotion));
+    const [expansionSettled, onExpansionComplete] = useLatticeExpansionSettled(expanded);
     // The artwork only has to cover the card's own box, and a square cover is scaled to the longer
     // edge. Both inputs are discrete - gears are integer spans and the camera only rescales on a
     // breakpoint - so this is not a per-frame value even while the card animates towards the size.
@@ -194,33 +192,31 @@ function LatticePoster({
     const landing = entranceDelay === null ? null : landingDelay;
     // 翻牌交接：绕 Y 轴半圈（与资料库墙磁贴的翻牌同一种），只在交接期间带透视（handoffTransform）——交接以外 transform
     // 里没有 3D 项，海报不会因此单独升层（见下面关于 will-change 的说明）。翻进用关键帧（从侧立的那一边转回来），按排期对象记住。
-    const flipping = handoff !== null && handoff.kind !== 'static';
+    const flipping = handoff !== null;
     const flipRotate = useMemo(() => {
-        if (!handoff || handoff.kind === 'static') return 0;
+        if (!handoff) return 0;
         if (handoff.kind === 'hold') return -90;
         if (handoff.kind === 'in') return [-90 * handoff.direction, 0];
         return 90 * handoff.direction;
     }, [handoff]);
-    const flipTransition = !handoff || handoff.kind === 'static'
+    const flipTransition = !handoff
         ? { duration: 0.2, ease: 'easeOut' as const }
         : handoff.kind === 'hold'
             ? { duration: 0 }
             : handoff.kind === 'in'
                 ? { duration: WALL_HANDOFF_FLIP_IN_MS / 1000, delay: handoff.delay, ease: WALL_HANDOFF_IN_EASE }
                 : { duration: WALL_HANDOFF_FLIP_OUT_MS / 1000, delay: handoff.delay, ease: WALL_HANDOFF_OUT_EASE };
-    const baseTransition = reducedMotion
-        ? { duration: 0 }
-        : landing === null
-            ? {
-                ...WALL_REFLOW_SPRING,
-                opacity: { duration: 0.26, ease: 'easeOut' as const },
-                scaleX: { duration: 0.3, ease: 'easeOut' as const },
-                scaleY: { duration: 0.3, ease: 'easeOut' as const },
-            }
-            : {
-                type: 'spring' as const, stiffness: 360, damping: 24, delay: landing,
-                opacity: { duration: 0.24, delay: landing },
-            };
+    const baseTransition = landing === null
+        ? {
+            ...WALL_REFLOW_SPRING,
+            opacity: { duration: 0.26, ease: 'easeOut' as const },
+            scaleX: { duration: 0.3, ease: 'easeOut' as const },
+            scaleY: { duration: 0.3, ease: 'easeOut' as const },
+        }
+        : {
+            type: 'spring' as const, stiffness: 360, damping: 24, delay: landing,
+            opacity: { duration: 0.24, delay: landing },
+        };
 
     const pressKey = `lattice:${instanceId}:${tile.id}`;
     const handleClick = (event: MouseEvent<HTMLElement>) => {
@@ -277,7 +273,7 @@ function LatticePoster({
             className={`lattice-poster ${expanded ? 'is-expanded' : ''} ${isFocused ? 'is-focused' : ''} ${isCurrent ? 'is-current' : ''} ${tile.kind === 'collection' ? 'is-collection' : ''} ${tile.entryKind && tile.entryKind !== 'song' ? `is-kind-${tile.entryKind}` : ''} ${awaitsFlight ? 'is-awaiting-flight' : ''}`}
             data-instance-id={instanceId}
             {...(isFlightEnd ? { [LATTICE_TILE_ATTR]: tile.id } : {})}
-            initial={reducedMotion || mountsInPlace || handoff?.kind === 'static'
+            initial={mountsInPlace
                 ? false
                 // 交接进来：落在原位、不透明，只是侧立着（看不见），等自己的时刻翻进来。
                 : handoff?.kind === 'hold' || handoff?.kind === 'in'
@@ -305,7 +301,7 @@ function LatticePoster({
             variants={LEAVING}
             custom={() => ({ y: rect.y - ENTRANCE_LIFT, delay: getExitDelay(rect) })}
             // 交接里离开（翻完那一刻整层卸掉）：海报已经侧立，不再跑抬起的退场。
-            exit={reducedMotion || handoff !== null ? { opacity: 0, transition: { duration: 0 } } : 'leaving'}
+            exit={handoff !== null ? { opacity: 0, transition: { duration: 0 } } : 'leaving'}
             transition={{
                 ...baseTransition,
                 rotateY: flipTransition,
@@ -330,9 +326,6 @@ function LatticePoster({
             )}
             <span className="lattice-poster-shade" {...(isFlightEnd ? { [MORPH_SHADE_ATTR]: '' } : {})} />
             <span className="lattice-poster-lights-out" />
-            <span className="lattice-poster-tint" />
-            {/* A queue tile's number is is-index: the wall root's has-badge-current-only hides it
-                on all but the playing poster (#930, wall.css). */}
             <span className={`lattice-poster-badge ${latticeBadgeIsIndex(tile) ? 'is-index' : ''} ${isCurrent ? 'is-current' : ''}`}>
                 {isCurrent && <>{t('home.latticeBadgeNow')} · </>}
                 {/* An entry of the explore page says what it is where a queue tile has its number;
@@ -345,7 +338,7 @@ function LatticePoster({
             {tile.kind === 'song' && <LatticeQuickActions tile={tile} width={rect.width} expanded={expanded} />}
             {expanded && expansionSettled && isCurrent ? (
                 <Suspense fallback={<span className="lattice-poster-copy"><WallTitle title={tile.title} expanded={expanded} targetPosterWidth={rect.width} /><small>{tile.artist}</small></span>}>
-                    <LatticeLyrics key={tile.id} tile={tile} reducedMotion={Boolean(reducedMotion)} />
+                    <LatticeLyrics key={tile.id} tile={tile} />
                 </Suspense>
             ) : <span className="lattice-poster-copy">
                 {/* `rect` is the slot the card is heading for, in world units, so the title is fitted
@@ -359,8 +352,8 @@ function LatticePoster({
                     initial={{ opacity: 0, y: WALL_REFLOW_CONTROLS_REVEAL.risePx }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                        delay: reducedMotion ? 0 : WALL_REFLOW_CONTROLS_REVEAL.delayMs / 1000,
-                        duration: reducedMotion ? 0 : WALL_REFLOW_CONTROLS_REVEAL.durationMs / 1000,
+                        delay: WALL_REFLOW_CONTROLS_REVEAL.delayMs / 1000,
+                        duration: WALL_REFLOW_CONTROLS_REVEAL.durationMs / 1000,
                     }}
                 >
                     {tile.kind === 'collection' ? (

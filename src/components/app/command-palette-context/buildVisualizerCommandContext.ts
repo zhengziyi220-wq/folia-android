@@ -2,7 +2,6 @@ import type { CommandPaletteContext } from '../../command-palette/types';
 import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSettingsStore';
 import { useInteractionSettingsStore } from '../../../stores/useInteractionSettingsStore';
 import { useLyricSegmentationStore } from '../../../stores/useLyricSegmentationStore';
-import { useVideoLayerSettingsStore } from '../../../stores/useVideoLayerSettingsStore';
 import { getVisualizerRegistryEntry } from '../../visualizer/registry';
 import { smartBeatActive } from '../../../services/beatFx/beatEffects';
 import { isLyricSegmentationAiAvailable } from '../../../services/aiText';
@@ -27,9 +26,6 @@ export const buildVisualizerCommandContext = (
         toggleRandomVisualizerModePerSong: () => visualizer.handleToggleRandomVisualizerModePerSong(
             !useVisualizerSettingsStore.getState().randomVisualizerModePerSong,
         ),
-        toggleGlowBlurQuantize: () => visualizer.handleToggleGlowBlurQuantize(
-            !useVisualizerSettingsStore.getState().glowBlurQuantize,
-        ),
         setVisualizerBackgroundMode: visualizer.handleSetVisualizerBackgroundMode,
         setMonetBackgroundTuning: visualizer.handleSetMonetBackgroundTuning,
         setLatentBackgroundTuning: visualizer.handleSetLatentBackgroundTuning,
@@ -48,10 +44,6 @@ export const buildVisualizerCommandContext = (
             latest.handleSetNebbiaTuning({ glass: next });
             return next;
         },
-        toggleVideoLayer: () => {
-            const videoLayer = useVideoLayerSettingsStore.getState();
-            videoLayer.setVideoLayerEnabled(!videoLayer.videoLayerEnabled);
-        },
         // One command per mode, as Latent's variants: a toggle would have to guess what "the other one" is
         // from the middle mode.
         setSmartBeatMode: mode => useVisualizerSettingsStore.getState().handleSetSmartBeat({ mode }),
@@ -62,7 +54,6 @@ export const buildVisualizerCommandContext = (
             // Two ways only: any mode that plays goes off, off goes fully on. `cached` is chosen in the settings.
             latest.handleSetSmartBeat({ mode: smartBeatActive(latest.smartBeat) ? 'off' : 'on' });
         },
-        pickVideoLayerFile: () => useVideoLayerSettingsStore.getState().pickLocalFile(),
         usesWordSegmentation: Boolean(getVisualizerRegistryEntry(visualizer.visualizerMode).usesWordSegmentation),
         lyricSegmentation: {
             record: useLyricSegmentationStore.getState().record,

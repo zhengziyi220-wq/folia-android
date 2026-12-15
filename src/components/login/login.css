@@ -1,7 +1,6 @@
 /* src/components/login/login.css
    The sign-in window's own motion. What changes once takes its time from the kit's variables
-   (--st-dur-*, --st-ease-*), which are zero when the app's reduce-motion setting is on. The loops
-   keep their own periods and stand still under [data-login-still]. --login-pc is the colour of
+   (--st-dur-*, --st-ease-*). The loops keep their own periods. --login-pc is the colour of
    the platform in focus. */
 
 @keyframes login-pop { from { opacity: 0; transform: scale(0.94); } }
@@ -114,13 +113,6 @@
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--login-on-pc) 7%, transparent);
 }
 
-/* Motion off: the loops stand still. */
-[data-login-still] .login-arc::after,
-[data-login-still] .login-browser-bar::after,
-[data-login-still] .login-step-current::after { animation: none; }
-[data-login-still] .login-rings circle { animation: none; transform: scale(1.9); opacity: 0.2; }
-[data-login-still] .login-rings circle:nth-child(2) { transform: scale(2.8); opacity: 0.12; }
-[data-login-still] .login-rings circle:nth-child(3) { transform: scale(3.7); opacity: 0.06; }
 
 /* The platform column scrolls sideways without a bar where it lies across the top. */
 .login-row-scroll { scrollbar-width: none; }

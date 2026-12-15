@@ -10,13 +10,9 @@ import { create } from 'zustand';
 //   准备好（或超时）后 flipping（从起点向外一波翻牌：首页墙翻出、Lattice 翻进）→ 结束（首页墙卸载）。
 // - 回资料库墙（from-lattice）：waiting（Lattice 照常显示；首页墙在下面挂上，磁贴侧立、缝合着、窗关着）→ 首页墙报画好了
 //   之后 flipping（Lattice 翻出、首页墙翻进）→ opening（Lattice 卸载；缝张开、窗打开）→ 结束。等不到就放弃（Lattice 照旧淡出）。
-// - 降低动态效果（mode = fade）：不翻牌，整面淡入淡出交叉（Lattice 淡入盖上 / 淡出露出），flipping 这一段就是淡入淡出。
-//   进 Lattice 时首页墙不用合缝（一开始就算准备好），仍要等 Lattice 挂上、量好尺寸再开始淡入（第一次进 Lattice 时它的
-//   chunk 还在加载，不等的话首页墙先没了、Lattice 还没画出来）。
 // 计时器都在这里（离散的几次 set），不经过 React 的逐帧更新。
 
 export type WallHandoffDirection = 'to-lattice' | 'from-lattice';
-export type WallHandoffMode = 'flip' | 'fade';
 export type WallHandoffPhase = 'closing' | 'waiting' | 'flipping' | 'opening';
 export type WallHandoffPoint = { x: number; y: number };
 export type WallHandoffRect = { x: number; y: number; width: number; height: number };
@@ -32,8 +28,6 @@ export type WallHandoffAlign = {
 export type WallHandoffTiming = {
     /** flipping（翻牌一整波）的时长。 */
     waveMs: number;
-    /** 降低动态效果时淡入淡出交叉的时长。 */
-    fadeMs: number;
     /** 回资料库墙：翻完之后缝张开、窗打开的那一段。 */
     openMs: number;
     /** 进 Lattice：等两边准备好的上限，到点照样开翻。 */
@@ -45,7 +39,6 @@ export type WallHandoffTiming = {
 export type WallHandoffSession = {
     id: number;
     direction: WallHandoffDirection;
-    mode: WallHandoffMode;
     phase: WallHandoffPhase;
     /** 进 Lattice：缝合上、窗关上了；回资料库墙：挂上并画好了。 */
     homeReady: boolean;
@@ -61,11 +54,10 @@ export type WallHandoffSession = {
     timing: WallHandoffTiming;
 };
 
-/** 首页墙（资料库的 stage）登记的 peer：此刻能不能交接、有没有窗、换层转场是不是降级了。 */
+/** 首页墙（资料库的 stage）登记的 peer：此刻能不能交接、有没有窗。 */
 export type WallHandoffHomePeer = {
     canHandoff: () => boolean;
     seeThrough: () => boolean;
-    reduced: () => boolean;
 };
 
 /** Lattice 登记的 peer：回资料库墙时波次从哪里开始（展开 / 聚焦的海报中心；没有为 null = 视口中心）。 */
@@ -82,16 +74,14 @@ type WallHandoffState = {
     /** 开一次会话（顶掉还没结束的那次）。返回会话 id。 */
     begin: (options: {
         direction: WallHandoffDirection;
-        mode: WallHandoffMode;
         seeThrough: boolean | null;
         timing: WallHandoffTiming;
     }) => number;
-    /** 首页墙准备好了：进 Lattice 时带上起点与对齐信息；回资料库墙时带上有没有窗、要不要降级。 */
+    /** 首页墙准备好了：进 Lattice 时带上起点与对齐信息；回资料库墙时带上有没有窗。 */
     markHomeReady: (id: number, report?: {
         origin?: WallHandoffPoint | null;
         align?: WallHandoffAlign | null;
         seeThrough?: boolean;
-        reduced?: boolean;
     }) => void;
     /** Lattice 量好尺寸、摆好相机了（进 Lattice）。 */
     markLatticeReady: (id: number) => void;
@@ -147,17 +137,11 @@ export const useWallHandoffStore = create<WallHandoffState>((set, get) => {
         const session = patch(id, { phase: 'flipping', origin: origin ?? viewportCenter(), startedAt: now() });
         if (!session) return;
         const { timing } = session;
-        const waveMs = session.mode === 'fade' ? timing.fadeMs : timing.waveMs;
         if (session.direction === 'to-lattice') {
-            schedule(waveMs, () => finish(id));
+            schedule(timing.waveMs, () => finish(id));
             return;
         }
-        // 回资料库墙：淡入淡出交叉没有「缝张开、窗打开」那一段（缝与窗本来就开着）。
-        if (session.mode === 'fade') {
-            schedule(waveMs, () => finish(id));
-            return;
-        }
-        schedule(waveMs, () => {
+        schedule(timing.waveMs, () => {
             if (!patch(id, { phase: 'opening' })) return;
             schedule(timing.openMs, () => finish(id));
         });
@@ -185,17 +169,15 @@ export const useWallHandoffStore = create<WallHandoffState>((set, get) => {
                 if (get().latticePeer === peer) set({ latticePeer: null });
             };
         },
-        begin: ({ direction, mode, seeThrough, timing }) => {
+        begin: ({ direction, seeThrough, timing }) => {
             clearTimer();
             const id = nextSessionId;
             nextSessionId += 1;
             const session: WallHandoffSession = {
                 id,
                 direction,
-                mode,
                 phase: direction === 'to-lattice' ? 'closing' : 'waiting',
-                // 淡入淡出交叉：首页墙不合缝，一开始就算准备好。
-                homeReady: direction === 'to-lattice' && mode === 'fade',
+                homeReady: false,
                 latticeReady: false,
                 origin: null,
                 startedAt: null,
@@ -232,7 +214,6 @@ export const useWallHandoffStore = create<WallHandoffState>((set, get) => {
             patch(id, {
                 homeReady: true,
                 seeThrough: report.seeThrough ?? session.seeThrough,
-                mode: report.reduced ? 'fade' : session.mode,
             });
             startWave(id, get().latticePeer?.getOrigin() ?? null);
         },

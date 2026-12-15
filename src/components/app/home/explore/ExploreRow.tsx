@@ -88,14 +88,14 @@ const GhostTile: React.FC<{ shape: Face['shape']; arrival: Arrival }> = ({ shape
 );
 
 export const RowBody: React.FC<RowBodyProps> = props => {
-    const { items, keys, base, leave, calm, there, turns, isLoadingMore, onSelect, fade } = props;
+    const { items, keys, base, leave, there, turns, isLoadingMore, onSelect, fade } = props;
     const { t } = useTranslation();
     const { own, onScroll } = useRow(props);
-    const arrivalOf = useArrivals(keys, base, calm, 0, there, turns);
+    const arrivalOf = useArrivals(keys, base, 0, there, turns);
     // The first of the places asked for is brought to the row's start.
     useRevealGrowth(keys, isLoadingMore, before => {
         own.current?.querySelectorAll('[data-explore-place]')[before]
-            ?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+            ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
     });
     const lastShape = faceOf(items[items.length - 1], t).shape;
 
@@ -115,18 +115,18 @@ export const RowBody: React.FC<RowBodyProps> = props => {
         >
             {items.map((item, index) => <Card key={keys[index]} item={item} arrival={arrivalOf(keys[index])} onSelect={() => onSelect(item)} />)}
             {isLoadingMore && Array.from({ length: GHOST_TILES }, (_, index) => (
-                <GhostTile key={`ghost-${index}`} shape={lastShape} arrival={{ order: index, base: 0, calm }} />
+                <GhostTile key={`ghost-${index}`} shape={lastShape} arrival={{ order: index, base: 0 }} />
             ))}
         </motion.div>
     );
 };
 
 // A section of one entry: the entry as a band.
-export const SoloBody: React.FC<BodyProps> = ({ items, base, leave, calm, there, turns, onSelect }) => {
+export const SoloBody: React.FC<BodyProps> = ({ items, base, leave, there, turns, onSelect }) => {
     const { t } = useTranslation();
     const [only] = items;
     const face = faceOf(only, t);
-    const arrival: Arrival = { order: 0, base, calm, there, turns };
+    const arrival: Arrival = { order: 0, base, there, turns };
     const own = useRef<HTMLButtonElement>(null);
     const playing = usePlaying(only);
     useSound(own, playing);

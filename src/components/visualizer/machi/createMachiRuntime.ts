@@ -618,15 +618,13 @@ export class MachiRuntime {
         }
         if (now - this.qualityCheckedAt < DEGRADE_WINDOW_MS || this.frameTimes.length < 60) return;
         this.qualityCheckedAt = now;
-        // 全局的帧率上限也算进来：改了上限，一帧应有的间隔跟着变，学到的作废重新推。
         const { screen } = window;
-        const frameRate = useVisualizerSettingsStore.getState().visualizerFrameRate;
-        const screenKey = `${screen.width}x${screen.height}@${window.devicePixelRatio}:${(screen as Screen & { availLeft?: number }).availLeft ?? 0},${(screen as Screen & { availTop?: number }).availTop ?? 0}|${frameRate}`;
+        const screenKey = `${screen.width}x${screen.height}@${window.devicePixelRatio}:${(screen as Screen & { availLeft?: number }).availLeft ?? 0},${(screen as Screen & { availTop?: number }).availTop ?? 0}`;
         if (screenKey !== this.degradeScreen) {
             const changed = this.degradeScreen !== '';
             this.degradeScreen = screenKey;
             this.degradeState = createMachiDegradeState();
-            // 中途换了屏或上限：这一段前后两种间隔混着，较快那一成可能是换之前的，丢掉从现在起重新攒。
+            // 中途换了屏：这一段前后两种间隔混着，较快那一成可能是换之前的，丢掉从现在起重新攒。
             if (changed) {
                 this.frameTimes.length = 0;
                 return;

@@ -3,7 +3,6 @@ import { useVisualizerAroundWall, wallExitCompleted, wallIsLeftForPage } from '.
 import { useCollectionMorphStore } from '../../../src/library/suites/grid/transitions/collectionMorphStore';
 import type { CollectionMorphExit } from '../../../src/library/suites/grid/transitions/morphGeometry';
 import { useAppViewStore } from '../../../src/stores/useAppViewStore';
-import { MOTION_SURFACE_IDS, useMotionSettingsStore } from '../../../src/stores/useMotionSettingsStore';
 
 // test/unit/lattice/wallLayer.test.ts
 // For how long the wall counts as being left for a collection's page. It is asked again long
@@ -35,14 +34,6 @@ const pressBack = () => {
     goTo('lattice');
 };
 
-const setWallMotionReduced = (isReduced: boolean) => useMotionSettingsStore.setState({
-    reducedMotionSurfaces: {
-        ...Object.fromEntries(MOTION_SURFACE_IDS.map(surface => [surface, false])),
-        lattice: isReduced,
-    } as Record<(typeof MOTION_SURFACE_IDS)[number], boolean>,
-    followSystemReducedMotion: false,
-});
-
 const visualizer = () => useVisualizerAroundWall.getState();
 const after = (ms: number) => vi.advanceTimersByTime(ms);
 
@@ -66,7 +57,6 @@ const openPageFromWall = () => {
 beforeEach(() => {
     vi.useFakeTimers();
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    setWallMotionReduced(false);
     useCollectionMorphStore.setState({ exit: null });
     useAppViewStore.setState({ view: 'home', latticeReturnTileId: null, isLatticeLeftForPage: false });
     vi.clearAllTimers();
@@ -78,7 +68,6 @@ afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     useCollectionMorphStore.setState({ exit: null });
-    setWallMotionReduced(false);
 });
 
 describe('the wall is left for a collection\'s page', () => {
@@ -164,16 +153,6 @@ describe('the visualizer, around a wall', () => {
         expect(wallIsLeftForPage()).toBe(false);
     });
 
-    it('comes up after that entrance with no fade where the wall\'s motion is reduced', () => {
-        setWallMotionReduced(true);
-        openPageFromWall();
-
-        after(899);
-        expect(visualizer().isUp).toBe(false);
-        after(1);
-
-        expect(visualizer()).toEqual({ isUp: true, fadesIn: false, hasWallLeft: true });
-    });
 
     it('is back at once, in a fade, where the app goes on to the player during the page\'s entrance', () => {
         openPageFromWall();
@@ -227,15 +206,6 @@ describe('the visualizer, around a wall', () => {
         expect(visualizer()).toEqual({ isUp: false, fadesIn: false, hasWallLeft: false });
     });
 
-    it('goes at once where the wall come back to does not fade in: its motion is reduced', () => {
-        openPageFromWall();
-        after(900);
-        setWallMotionReduced(true);
-
-        pressBack();
-
-        expect(visualizer()).toEqual({ isUp: false, fadesIn: false, hasWallLeft: false });
-    });
 
     it('goes at once where a wall is put up anew, though a flight back is still armed', () => {
         useCollectionMorphStore.setState({ exit: FLIGHT_BACK });

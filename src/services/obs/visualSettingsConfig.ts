@@ -6,17 +6,13 @@ import { toStoredSmartBeat } from '../../stores/visualizerSettingsPersistence';
 import { useVisualizerAssetStore } from '../../stores/useVisualizerAssetStore';
 import { useTypographySettingsStore } from '../../stores/useTypographySettingsStore';
 import { useThemeSettingsStore } from '../../stores/useThemeSettingsStore';
-import { useStageSettingsStore } from '../../stores/useStageSettingsStore';
 import { useLibraryWallLookStore } from '../../stores/useLibraryWallLookStore';
-import { useLatticeSettingsStore } from '../../stores/useLatticeSettingsStore';
-import { usePlayerChromeSettingsStore } from '../../stores/usePlayerChromeSettingsStore';
 
 // src/services/obs/visualSettingsConfig.ts
 // Everything compressConfig serializes except the theme. Reads the live settings store, so both
 // the import/export "copy config" and the OBS URL builder stay in sync from a single field list.
 
 export function buildVisualSettingsConfig(): Record<string, unknown> {
-  const storeStageSettings = useStageSettingsStore.getState();
   const storeThemeSettings = useThemeSettingsStore.getState();
   const storeTypographySettings = useTypographySettingsStore.getState();
   const storeVisualizer = useVisualizerSettingsStore.getState();
@@ -100,16 +96,6 @@ export function buildVisualSettingsConfig(): Record<string, unknown> {
     lumiereTuning: storeVisualizer.lumiereTuning,
     urlBackgroundList: storeVisualizer.urlBackgroundList,
     urlBackgroundSelectedId: storeVisualizer.urlBackgroundSelectedId,
-    // The now playing card. Not a visualizer setting, but it is chrome the listener sees over the
-    // same picture, and all three legs are needed together: the mode alone restores a card that
-    // hides after someone else's timeout, and on a page the importer never asked for.
-    stageTrackPillMode: storeStageSettings.stageTrackPillMode,
-    stageTrackPillTimeoutSec: storeStageSettings.stageTrackPillTimeoutSec,
-    stageTrackPillOnHome: storeStageSettings.stageTrackPillOnHome,
-    stageTrackPillPosition: storeStageSettings.stageTrackPillPosition,
-    // Whether the web link's overlay draws the card at all: without it the three legs above travel
-    // but the overlay has no word on whether the streamer wanted the card in the source.
-    stageTrackPillInObs: storeStageSettings.stageTrackPillInObs,
     // The bravais wall's collection stack edges (a tile look, so it travels with a shared look by the
     // settings rule). The wall's transparency and windows per block deliberately stay out — the user
     // decided so; see useLibraryWallLookStore.
@@ -124,12 +110,6 @@ export function buildVisualSettingsConfig(): Record<string, unknown> {
     // Which way the info strip opens (a column split, a row split across the wall, or by the screen's
     // shape): part of the wall's look, no user exception.
     libraryWallSeamDirection: useLibraryWallLookStore.getState().seamDirection,
-    // Numbering only the playing song on both tile walls (the queue collage and the bravais wall): a tile
-    // look with no user exception, so it travels too (#930).
-    latticeBadgeCurrentOnly: useLatticeSettingsStore.getState().latticeBadgeCurrentOnly,
-    // The frosted bar behind the player page's titlebar: a look of the player page, no user exception.
-    // The OBS overlay draws no titlebar and ignores it; it rides along so a copied look keeps it.
-    playerHeaderBlur: usePlayerChromeSettingsStore.getState().playerHeaderBlur,
   };
 }
 

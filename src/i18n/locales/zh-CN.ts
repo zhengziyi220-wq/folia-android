@@ -122,12 +122,7 @@ export default {
     "columnPicture": "只放歌词",
     "columnWithAnalysis": "同时分析音乐",
     "columnSeparation": "分析速度",
-    "frameRateOff": "帧率不限",
-    "frameRateCap": "限 {{fps}} 帧",
     "scale": "分辨率 {{percent}}%",
-    "antialias_auto": "抗锯齿自动",
-    "antialias_on": "抗锯齿开",
-    "antialias_off": "抗锯齿关",
     "listSeparator": "、",
     "fpsUnit": "帧/秒",
     "lowFps": "最卡时 {{low}} 帧/秒",
@@ -551,8 +546,6 @@ export default {
     "keepProviderWordTimingOff": "平台自带的逐字歌词不再优先保留",
     "lyricFallbackOn": "已开启匿名歌词与信息保底",
     "lyricFallbackOff": "已关闭匿名歌词与信息保底",
-    "autoAiLyricSegmentationOn": "自动 AI 分词已开启",
-    "autoAiLyricSegmentationOff": "自动 AI 分词已关闭",
     "lyricSourceChanged": "优先匹配歌词源已切换为{{source}}",
     "progressBarHidden": "播放页底部控制条已隐藏",
     "progressBarChorusMarkerOn": "进度条已显示副歌标记",
@@ -587,22 +580,13 @@ export default {
     "macWallpaperAccessibilitySuggested": "开着台前调度时，点壁纸也会被当成点桌面，把窗口收到一边。在 系统设置 → 隐私与安全性 → 辅助功能 中允许 Folia 并重启 Folia 后就不会了，桌面图标照常能点",
     "macWallpaperAutohideDockOn": "已开启：自动隐藏 Dock 栏",
     "macWallpaperAutohideDockOff": "已关闭：不再自动隐藏 Dock 栏",
-    "voiceInputPauseOn": "语音输入时暂停已开启",
-    "voiceInputPauseOff": "语音输入时暂停已关闭",
-    "preventDisplaySleepOn": "播放时将阻止显示器休眠",
-    "preventDisplaySleepOff": "已关闭播放时阻止休眠",
     "sleepTimerOn": "定时关闭已开启",
     "sleepTimerOff": "定时关闭已取消",
     "sleepTimerPlaybackPaused": "睡眠定时已结束，播放已暂停",
     "taskbarHidden": "主窗口任务栏图标已隐藏",
     "taskbarRestored": "主窗口任务栏图标已恢复",
-    "openPlayerOnLaunch": "启动后将直接进入播放界面",
     "autoPlayOnLaunchOn": "启动后将自动续播上次的歌曲",
     "autoPlayOnLaunchOff": "启动后将恢复上次的歌曲并保持暂停",
-    "openHomeOnLaunch": "启动后将默认进入首页",
-    "gpuPreferenceChanged": "渲染显卡已更改，重启 Folia 后生效",
-    "backgroundThrottlingOn": "已开启后台节流",
-    "backgroundThrottlingOff": "已关闭后台节流",
     "uiZoomChanged": "界面缩放：{{percent}}%",
     "uiZoomOff": "已关闭界面缩放（100%）",
     "visualizerSwitchedTitle": "歌词",
@@ -650,15 +634,7 @@ export default {
     "trackSwitchButtonsAlwaysShown": "进度条切歌箭头将始终显示",
     "trackSwitchButtonsAutoHidden": "进度条切歌箭头将悬停显示",
     "playerBackButtonAutoHidden": "播放页左上角返回按钮将悬停显示",
-    "mainWindowTitlebarAlwaysShown": "主窗口标题栏控制按钮将始终显示",
-    "mainWindowTitlebarAutoHidden": "主窗口标题栏控制按钮将悬停显示",
-    "playerHeaderBlurOn": "播放页顶栏已加上模糊背景",
     "restartToApplyWindowChrome": "窗口按钮样式将在重启 Folia 后生效",
-    "playerHeaderBlurOff": "播放页顶栏模糊背景已关闭",
-    "cursorAutoHideOn": "鼠标指针将随控制栏一起隐藏",
-    "cursorAutoHideOff": "控制栏隐藏时鼠标指针将保持显示",
-    "cursorIdleHideOn": "鼠标指针将在空闲时自动隐藏",
-    "cursorIdleHideOff": "鼠标指针将保持显示",
     "stageModeOn": "舞台模式已启用",
     "stageModeOff": "舞台模式已关闭",
     "queueInsertNext": "加入队列将插到下一首",
@@ -921,11 +897,9 @@ export default {
     "sleepTimerHoursLabel": "小时",
     "sleepTimerMinutesLabel": "分钟",
     "sleepTimerInputPlaceholder": "输入分钟数、--on 或 --off",
-    "latticePosterTintPlaceholder": "使用下方控件调整叠层",
     "subtitleSettingsPlaceholder": "在下方调节字幕",
     "subtitleSettingsMore": "更多选项",
     "gridViewCardsPlaceholder": "使用下方控件调整网格卡片",
-    "reduceMotionPlaceholder": "使用下方控件调整动态效果",
     "lyricExportPlaceholder": "在下方选择要导出的内容",
     "sleepTimerSetPreview": "启动 {{minutes}} 分钟睡眠定时",
     "sleepTimerOffPreview": "按回车取消睡眠定时",
@@ -1018,10 +992,6 @@ export default {
       "settings-options": {
         "title": "打开选项",
         "description": "打开设置中心"
-      },
-      "settings-now-playing-card-position": {
-        "title": "调整卡片位置",
-        "description": "拖动正在播放卡片到新的位置"
       },
       "settings-ai-provider": {
         "title": "AI 供应商设置",
@@ -1159,10 +1129,6 @@ export default {
         "title": "OBS 连接时保持主窗口动画",
         "description": "切换 OBS 连接时主窗口是否继续渲染歌词动画"
       },
-      "obs-toggle-track-card": {
-        "title": "OBS 浏览器源显示歌曲信息卡片",
-        "description": "切换 OBS 浏览器源里是否也画歌曲信息卡片"
-      },
       "desktop-toggle-lyric-api": {
         "title": "歌词接口",
         "description": "切换本地免鉴权歌词接口"
@@ -1219,18 +1185,6 @@ export default {
         "title": "透明视频导出",
         "description": "选择透明视频导出用的 ffmpeg，查看它能写哪些透明格式"
       },
-      "settings-update-channel": {
-        "title": "更新通道",
-        "description": "选择桌面端发布通道"
-      },
-      "desktop-toggle-voice-input-pause": {
-        "title": "语音输入时暂停",
-        "description": "切换语音输入时自动暂停播放"
-      },
-      "desktop-toggle-prevent-display-sleep": {
-        "title": "播放时阻止休眠",
-        "description": "播放音乐时保持显示器唤醒"
-      },
       "settings-ui-zoom": {
         "title": "界面缩放设置",
         "description": "跳到主窗口整体缩放的设置"
@@ -1247,33 +1201,13 @@ export default {
         "title": "缩小界面",
         "description": "主窗口整体缩小一挡"
       },
-      "desktop-toggle-background-throttling": {
-        "title": "后台节流",
-        "description": "切换 Folia 最小化或隐藏时节流渲染、停下歌词动画"
-      },
       "desktop-toggle-community-mods": {
         "title": "社区模组",
         "description": "切换是否允许安装和运行官方音源模组以外的模组"
       },
       "settings-graphics": {
         "title": "图形设置",
-        "description": "打开静态模式、帧率限制、Linux 发光修复和降低动态效果"
-      },
-      "settings-gpu-preference": {
-        "title": "渲染显卡设置",
-        "description": "跳到选择渲染显卡的设置"
-      },
-      "gpu-preference-auto": {
-        "title": "渲染显卡：自动",
-        "description": "由系统决定用哪张显卡渲染，重启后生效"
-      },
-      "gpu-preference-high-performance": {
-        "title": "渲染显卡：高性能",
-        "description": "用独立显卡渲染，重启后生效"
-      },
-      "gpu-preference-low-power": {
-        "title": "渲染显卡：省电",
-        "description": "用核显渲染，重启后生效"
+        "description": "打开静态模式、首页背景、系统材质和歌词画布分辨率"
       },
       "settings-mods": {
         "title": "模组设置",
@@ -1291,14 +1225,6 @@ export default {
         "title": "进度条按钮槽位",
         "description": "摆放进度条右侧两个按钮和按钮浮岛"
       },
-      "video-layer-toggle": {
-        "title": "歌词后方视频层",
-        "description": "显示或隐藏歌词后方的静音视频层"
-      },
-      "video-layer-pick": {
-        "title": "视频层：选择本地视频",
-        "description": "选择在歌词后方播放的本地视频"
-      },
       "visualizer-toggle-random-per-song": {
         "title": "每首歌随机歌词动画",
         "description": "歌曲切换时随机使用一种歌词动画模式"
@@ -1315,13 +1241,9 @@ export default {
         "title": "雾笺：切换玻璃",
         "description": "在雨窗、凝露和融雪之间切换雾笺前面的玻璃"
       },
-      "visualizer-toggle-glow-blur-quantize": {
-        "title": "修复 Linux 歌词动画卡死",
-        "description": "改变部分歌词动画的发光绘制方式，修复 Linux 下长时间播放后偶发的卡死问题"
-      },
       "perf-check-run": {
         "title": "性能检测",
-        "description": "测一下开着分析时歌词动画的帧率，并试试帧率限制、分辨率和抗锯齿"
+        "description": "测一下开着分析时歌词动画的帧率，并试试降低分辨率"
       },
       "settings-visualizer": {
         "title": "歌词动画样式设置",
@@ -1720,8 +1642,8 @@ export default {
         "description": "直接跳到内置和已保存的预设配色"
       },
       "settings-lyric-render-quality": {
-        "title": "歌词画布分辨率与抗锯齿",
-        "description": "直接跳到 canvas / WebGL 歌词样式默认跟随的分辨率和抗锯齿设置"
+        "title": "歌词画布分辨率",
+        "description": "直接跳到 canvas / WebGL 歌词样式默认跟随的分辨率设置"
       },
       "settings-lyrics-renderer": {
         "title": "歌词渲染方式",
@@ -1743,17 +1665,13 @@ export default {
         "title": "网易云听歌打卡",
         "description": "开启或关闭把播放记录上报给网易云音乐"
       },
-      "auto-ai-lyric-segmentation-toggle": {
-        "title": "自动 AI 分词",
-        "description": "开启或关闭新歌自动用 AI 给歌词分词"
-      },
       "keep-provider-word-timing-toggle": {
         "title": "保留平台自带的逐字歌词",
         "description": "开启或关闭自动择优时保留 Apple Music 等平台自带的逐字歌词"
       },
       "settings-audio-output": {
         "title": "音频输出",
-        "description": "直接跳到音频输出设备与格式设置"
+        "description": "直接跳到声音设置：音量均衡与暂停淡入淡出"
       },
       "hifi-toggle": {
         "title": "mpv 播放引擎",
@@ -2135,49 +2053,9 @@ export default {
         "title": "正方形网格卡片",
         "description": "开关全画幅网格卡片使用正方形而非竖版比例"
       },
-      "settings-toggle-lattice-vignette": {
-        "title": "海报墙边缘暗角",
-        "description": "开关队列拼贴（Lattice）与资料库墙四周的边缘暗角"
-      },
-      "settings-toggle-lattice-wall-form": {
-        "title": "Lattice 电台墙",
-        "description": "队列拼贴（Lattice）在海报墙和电台墙之间切换；私人 FM 下总是电台墙"
-      },
-      "settings-toggle-lattice-radio-hide-upcoming": {
-        "title": "电台墙盖住接下来的歌",
-        "description": "普通队列的电台墙上，还没播的歌背面朝上、曲名打码；私人 FM 下总是这样"
-      },
-      "settings-toggle-lattice-badge-current-only": {
-        "title": "只显示正在播放的序号",
-        "description": "隐藏队列拼贴（Lattice）与 Bravais 墙面上其他歌曲卡片的序号角标，只留正在播放的那张"
-      },
-      "settings-toggle-lattice-auto-focus": {
-        "title": "Lattice 自动聚焦",
-        "description": "切换歌曲时自动将正在播放的海报拉回队列拼贴中央"
-      },
-      "lattice-poster-tint": {
-        "title": "海报墙叠色",
-        "description": "调整队列拼贴（Lattice）与资料库墙上非当前聚焦海报的颜色叠层"
-      },
-      "settings-reduce-motion": {
-        "title": "降低动态效果",
-        "description": "逐个调低各个界面的动画，或选择跟随系统设置"
-      },
-      "settings-toggle-reduce-lattice-motion": {
-        "title": "降低队列拼贴动效",
-        "description": "把队列拼贴的展开、相机飞行与入场波降为瞬时切换"
-      },
-      "settings-toggle-follow-system-reduced-motion": {
-        "title": "跟随系统动画设置",
-        "description": "切换是否允许系统的动画设置降低应用内的动态效果"
-      },
       "settings-toggle-track-switch-buttons": {
         "title": "始终显示切歌箭头",
         "description": "切换进度条标题两侧上一首/下一首箭头的常驻显示"
-      },
-      "settings-toggle-main-window-titlebar": {
-        "title": "始终显示标题栏控制按钮",
-        "description": "切换主窗口标题栏控制按钮的常驻显示"
       },
       "settings-toggle-titlebar-side": {
         "title": "切换窗口按钮位置",
@@ -2186,10 +2064,6 @@ export default {
       "settings-toggle-progress-chorus-marker": {
         "title": "进度条副歌标记",
         "description": "切换进度条上标出副歌起点的细刻度，只在歌词来源给出副歌位置时显示"
-      },
-      "settings-toggle-player-header-blur": {
-        "title": "播放页顶栏模糊背景",
-        "description": "切换播放页标题栏后面的磨砂底，让按钮在任何画面上都看得清"
       },
       "settings-toggle-fullscreen-titlebar-button": {
         "title": "切换全屏按钮显示状态",
@@ -2203,21 +2077,9 @@ export default {
         "title": "macOS 原生全屏按钮",
         "description": "切换 macOS 窗口控制按钮进入原生全屏而非最大化"
       },
-      "settings-toggle-cursor-auto-hide": {
-        "title": "隐藏控制栏时一并隐藏鼠标",
-        "description": "切换控制栏自动隐藏时鼠标指针是否一起消失"
-      },
-      "settings-toggle-cursor-idle-hide": {
-        "title": "空闲时隐藏鼠标",
-        "description": "切换鼠标静止时是否自动隐藏指针而控制栏保持显示"
-      },
       "settings-toggle-auto-play-on-launch": {
         "title": "进入应用后自动播放",
         "description": "切换打开应用时是否自动续播上次的歌曲"
-      },
-      "settings-toggle-transcode-fallback": {
-        "title": "自动转换不支持的音频",
-        "description": "切换 Electron 对 Chromium 无法解码的本地与 Navidrome 音频的恢复"
       },
       "settings-toggle-playback-fade": {
         "title": "暂停/播放淡入淡出",
@@ -2325,10 +2187,6 @@ export default {
     "selectPlaceholder": "请选择...",
     "previousTrack": "上一首",
     "nextTrack": "下一首",
-    "stageTrackPillNext": "接下来播放",
-    "stageTrackPillNow": "正在播放",
-    "stageTrackPillOpenPlayer": "打开播放页",
-    "stageTrackPillOpenSongCard": "展开歌曲卡片",
     "loopingOn": "循环开启",
     "loopOff": "循环关闭",
     "toggleBackground": "切换背景",
@@ -3812,12 +3670,6 @@ export default {
     "daylightModeLight": "浅色",
     "daylightModeDark": "深色",
     "daylightModeSystem": "跟随系统",
-    "stageTrackPillReposition": "调整卡片位置",
-    "stageTrackPillRepositionUnavailable": "先播放一首歌 —— 卡片要在屏幕上才能拖动",
-    "stageTrackPillPosition": "歌曲卡片位置",
-    "stageTrackPillResetPosition": "恢复默认位置",
-    "stageTrackPillPositioningHint": "拖动卡片调整位置，方向键可微调。",
-    "stageTrackPillMode": "显示方式",
     "visualSettingsCardDesc": "主题、歌词渲染模式、样式入口和背景透明度。",
     "playbackSettingsDesc": "播放行为，歌词来源，音频。",
     "interactionSettingsDesc": "命令面板与快捷键。",
@@ -4120,25 +3972,11 @@ export default {
     "r2SyncStatusIdle": "尚未同步",
     "r2SyncStatusError": "同步失败",
     "updateCheck": "更新检查",
-    "updateCheckDisabled": "已关闭",
     "updateChecking": "检查中",
     "updateAvailable": "发现新版本",
     "updateLatest": "已是最新",
     "updateCheckFailed": "检查失败",
     "updateUnsupported": "不可用",
-    "enableUpdateCheck": "启用更新检查",
-    "enableUpdateCheckDesc": "启动时检查是否有新版本发布。",
-    "enableAutoUpdate": "启用自动更新",
-    "enableAutoUpdateDesc": "发现新版本后自动下载更新。",
-    "manualUpdateOnlyDesc": "仍会检查新版本，升级需要下载完整安装包。",
-    "updateChannel": "更新通道",
-    "updateChannelRealeco": "Realeco · 正式版",
-    "updateChannelLimo": "Limo · Nightly",
-    "updateChannelCielo": "Cielo · Canary",
-    "updateChannelInternal": "内部构建",
-    "updateUnsupportedSystem": "当前系统不支持自动更新。",
-    "updateUnsupportedChannel": "此内部构建不支持自动更新。",
-    "autoUpdateGithubNotice": "自动更新的下载需要能够访问 GitHub；版本检查连不上 GitHub 时会改用公共代理。",
     "updateCheckGithubNotice": "版本检查连不上 GitHub 时会改用公共代理；发现更新后会提供完整安装包入口。",
     "openReleasePage": "打开发布页",
     "downloadChina": "国内下载",
@@ -4174,24 +4012,6 @@ export default {
     "memoryAverage": "平均",
     "memoryByProcess": "分进程",
     "memorySeriesUnavailable": "当前系统不提供这个数据",
-    "reduceMotionSection": "降低动态效果",
-    "reduceMotionSectionDesc": "Folia 默认播放完整动画。打开某一项，那一处的动效就会降低。",
-    "reduceMotionFollowSystem": "跟随系统设置",
-    "reduceMotionFollowSystemDesc": "由系统的动画设置决定全部动效",
-    "reduceMotionForcedBySystem": "当前正被上面的系统设置压低。",
-    "reduceMotionForcedNotice": "系统正在要求减少动态效果，下面各项都已降低",
-    "reduceMotionLattice": "队列拼贴",
-    "reduceMotionLatticeDesc": "海报展开、相机飞行、入场波、拖拽惯性",
-    "reduceMotionTransitionOverlay": "混音过渡",
-    "reduceMotionTransitionOverlayDesc": "Automix 的进度圆环和卡片描边",
-    "reduceMotionCollectionMorph": "歌单展开转场",
-    "reduceMotionCollectionMorphDesc": "首页卡片展开成歌单详情",
-    "reduceMotionMonetBackground": "Monet 背景漂移",
-    "reduceMotionMonetBackgroundDesc": "封面生成的背景图缓慢漂移",
-    "reduceMotionUiMicroMotion": "界面微动效",
-    "reduceMotionUiMicroMotionDesc": "小幅反馈动画",
-    "reduceMotionSettingsScroll": "设置页平滑滚动",
-    "reduceMotionSettingsScrollDesc": "跳转到某个设置分区时滑过去",
     "labPerformanceSection": "性能与背景",
     "labPlayerUiSection": "播放页界面",
     "autoPlayOnLaunch": "进入应用后自动播放",
@@ -4240,10 +4060,6 @@ export default {
     "alwaysShowPlayerBackButtonDesc": "让播放页左上角的返回按钮保持显示。",
     "alwaysShowTrackSwitchButtons": "始终显示切歌按钮",
     "alwaysShowTrackSwitchButtonsDesc": "让进度条标题两侧的上一首/下一首箭头保持显示，不再需要悬停才浮出。",
-    "alwaysShowMainWindowTitlebar": "始终显示标题栏控制按钮",
-    "alwaysShowMainWindowTitlebarDesc": "保持显示最小化、最大化和关闭按钮。",
-    "playerHeaderBlur": "播放页顶栏模糊背景",
-    "playerHeaderBlurDesc": "在播放页的窗口按钮后面垫上和主页一样的磨砂底，浅色主题遇上深色画面时按钮也看得清。",
     "titlebarSide": "窗口按钮位置",
     "titlebarSideDesc": "选择窗口按钮所在的一侧。靠左时，各页面左上角的返回按钮会下移以避免重叠。",
     "titlebarSideLeft": "左侧",
@@ -4336,42 +4152,9 @@ export default {
     "nativeBlurBackgroundNotice": "当前已开启原生毛玻璃背景，背景设置无效",
     "autoHidePlayerChrome": "自动隐藏控制栏",
     "autoHidePlayerChromeDesc": "开启后，自动隐藏播放页的进度条和右侧按钮。",
-    "autoHideCursorWithPlayerChrome": "同时隐藏鼠标指针",
-    "autoHideCursorWithPlayerChromeDesc": "控制栏收起后鼠标指针一起消失，移动鼠标即可唤回。关闭后只隐藏控制栏，保留指针。",
-    "hideCursorWhenIdle": "空闲时隐藏鼠标指针",
-    "hideCursorWhenIdleDesc": "鼠标静止一段时间后自动隐藏指针，控制栏保持显示；移动鼠标即可唤回。",
-    "stageTrackPill": "歌曲信息卡片",
-    "stageTrackPillDesc": "播放器和播放队列中的正在播放卡片：显示一段时间后自动隐藏，或保持常驻/隐藏。",
-    "stageTrackPillMode_auto": "限时显示",
-    "stageTrackPillMode_always": "常驻显示",
-    "stageTrackPillMode_never": "不显示",
-    "stageTrackPillOnHome": "在首页显示",
-    "stageTrackPillOnHomeDesc": "关闭时仍在播放器和播放队列显示；开启后也会在首页显示。",
-    "stageTrackPillInObs": "在浏览器源中启用",
-    "stageTrackPillInObsDesc": "开启后，OBS 浏览器源里也画这张卡片，按上面的显示方式、时长和位置。网页版要重新复制 OBS 链接才生效。",
-    "stageTrackPillTimeout": "显示时长",
     "disableVisualizerVignette": "禁用暗角",
     "visualizerVignette": "暗角",
     "disableVisualizerVignetteDesc": "关闭几何背景自带的边缘暗角，建议配合透明背景使用。",
-    "latticeSettings": "拼贴墙外观",
-    "latticeVignette": "边缘暗角",
-    "latticeVignetteDesc": "在队列拼贴与资料库墙四周加一层淡淡的暗角，让视线落在中间的海报上。",
-    "latticeWallForm": "墙面形态",
-    "latticeWallFormDesc": "播放队列铺成一整面海报墙，或排成一圈卡牌的电台墙。私人 FM 下总是电台墙。",
-    "latticeWallForm_poster": "海报墙",
-    "latticeWallForm_radio": "电台墙",
-    "latticeRadioHideUpcoming": "接下来的歌先不揭晓",
-    "latticeRadioHideUpcomingDesc": "电台墙上还没播的歌背面朝上，轮到时才翻开。私人 FM 下总是这样。",
-    "latticeAutoFocusOnSongChange": "切歌时自动聚焦",
-    "latticeAutoFocusOnSongChangeDesc": "切歌时把正在播放的海报拉回海报墙中央。关闭后，浏览到别处时墙不会被切歌拉回去；电台墙不受影响。",
-    "latticePosterTint": "海报聚焦叠色",
-    "latticePosterTintDesc": "为普通海报添加颜色叠层，突出正在播放、聚焦或悬停的海报。",
-    "latticePosterTintCustomColor": "强制使用自定义颜色",
-    "latticePosterTintCustomColorDesc": "使用固定颜色替换由当前主题生成的渐变叠色。",
-    "latticePosterTintColor": "叠层颜色",
-    "latticePosterTintIntensity": "叠色强度",
-    "latticeBadgeCurrentOnly": "只显示正在播放的序号",
-    "latticeBadgeCurrentOnlyDesc": "开启后，封面墙上只有正在播放的那首歌保留左上角的序号标签，其他歌曲卡片的数字序号隐藏。队列拼贴（Lattice）与 Bravais 墙面都生效；歌单、文件夹等卡片的类型标签不受影响。",
     "gridViewCardSettings": "网格卡片",
     "gridViewFullBleedCover": "全画幅封面",
     "gridViewFullBleedCoverHint": "封面铺满整张卡片，歌名和歌手叠在封面上",
@@ -4425,8 +4208,6 @@ export default {
     "remoteControlExpandCoverHint": "闲置时把封面展开成大图",
     "remoteControlTextShade": "文字黑底",
     "remoteControlTextShadeHint": "透明背景下给闲置文字垫一层半透明黑底，亮色桌面上更易读",
-    "openPlayerOnLaunch": "启动后直接进入播放界面",
-    "openPlayerOnLaunchDesc": "应用启动时自动进入播放界面。跟随“播放后进入的视图”：选择 Lattice 时，启动后进入队列拼贴。",
     "wallpaperMode": "壁纸模式",
     "wallpaperModeDesc": "窗口沉到桌面最底层，作为歌词壁纸。键盘不可用",
     "wallpaperModeMacPermissionHint": "Mac 壁纸模式需要“输入监控”权限：请在 系统设置 → 隐私与安全性 → 输入监控 中勾选 Folia 然后重启应用。",
@@ -4438,11 +4219,6 @@ export default {
     "wallpaperDisplayAuto": "自动",
     "wallpaperDisplayPrimary": "主显示器",
     "wallpaperMacAutohideDock": "自动隐藏 Dock 栏",
-    "voiceInputSettings": "语音输入",
-    "voiceInputPause": "语音输入时暂停播放",
-    "voiceInputPauseDesc": "检测到语音输入或麦克风被占用时暂停，结束后恢复。",
-    "preventDisplaySleepDuringPlayback": "播放时阻止休眠",
-    "preventDisplaySleepDuringPlaybackDesc": "播放期间保持显示器唤醒。",
     "enableModSystem": "模组系统",
     "enableModSystemDesc": "开启后才会加载模组，并出现「模组」命令",
     "enableModSystemDescSub": "模组以应用的完整权限运行。",
@@ -5051,7 +4827,7 @@ export default {
     "machiRenderScale": "分辨率",
     "machiRenderScaleHint": "按屏幕像素的几成来画：低一些会糊一点，但快很多。高 DPI 屏上最多按 2 倍算。跟随全局时用「动画与性能」里的歌词画布分辨率（现在是 {{value}}，高于 1× 按超采样画）。",
     "machiAntialias": "抗锯齿",
-    "machiAntialiasHint": "FXAA 最省，字会略软；SMAA 边缘干净，墨线和雨丝也平滑，代价稍高；超采样按 2 倍分辨率画再缩回来，最细也最贵。跟随全局时，全局挡位开着（现在是{{value}}）就是 SMAA，关着就是关。",
+    "machiAntialiasHint": "FXAA 最省，字会略软；SMAA 边缘干净，墨线和雨丝也平滑，代价稍高；超采样按 2 倍分辨率画再缩回来，最细也最贵。跟随全局就是 SMAA。",
     "machiAntialiasOff": "关",
     "machiAntialiasFxaa": "FXAA",
     "machiAntialiasSmaa": "SMAA",
@@ -5189,32 +4965,13 @@ export default {
     "previewTranslation": "译文会优先尝试当前字体，并使用更稳定的中日韩字体回退。",
     "backgroundOpacity": "背景透明度",
     "visualizerOpacity": "整体透明度",
-    "visualizerFrameRate": "实验性动画帧率限制",
-    "visualizerFrameRateDesc": "限制动画帧率，可能导致意外问题",
     "perfCheck": "性能检测",
-    "perfCheckDesc": "测一分钟：一边放歌词动画一边分析音乐，看这台电脑够不够流畅，并比较帧率限制、分辨率和抗锯齿各能改善多少。",
+    "perfCheckDesc": "测一分钟：一边放歌词动画一边分析音乐，看这台电脑够不够流畅，并比较降低分辨率能改善多少。",
     "perfCheckRun": "开始检测",
-    "glowBlurQuantize": "修复 Linux 歌词动画卡死",
-    "glowBlurQuantizeDesc": "改变部分歌词动画的发光绘制方式",
-    "glowBlurQuantizeDocs": "文档",
-    "backgroundThrottling": "后台节流",
-    "backgroundThrottlingHint": "Folia 最小化或隐藏时节流渲染，歌词动画停在当前画面",
-    "backgroundThrottlingDesc": "窗口最小化或隐藏到托盘时交给 Chromium 节流，歌词动画也停下，回来后从当前进度接着播；只是切到别的应用、窗口还看得见时照常动。音乐照常播放。默认关闭，因为用 OBS 窗口采集 Folia 直播时，窗口在后台也要照常画。壁纸模式、导出视频和 OBS 浏览器源连着时自动不生效。",
-    "gpuPreference": "渲染显卡",
-    "gpuPreferenceHint": "双显卡电脑上选择用哪张显卡渲染画面，重启后生效",
-    "gpuPreferenceDesc": "自动：由系统决定，笔记本上通常是接屏幕的核显，更省电。高性能：用独立显卡，动画更流畅但更耗电，在后台放歌时也一样。省电：用核显。在 Windows「图形设置」里给 Folia 单独指定过显卡时，以系统设置为准。",
-    "gpuPreferenceAuto": "自动",
-    "gpuPreferenceHighPerformance": "高性能",
-    "gpuPreferenceLowPower": "省电",
-    "gpuPreferenceRestartNotice": "重启 Folia 后生效",
-    "gpuPreferenceCommandLineNotice": "这次启动带了显卡参数，以启动参数为准",
-    "gpuPreferenceActive": "当前使用",
-    "visualizerFrameRateValue": "限制档位",
     "lyricRenderScale": "歌词画布分辨率",
     "importFieldLyricRenderQuality": "歌词画布分辨率与抗锯齿",
     "lyricRenderScaleDesc": "用 canvas / WebGL 画的歌词样式（町景、花火、绘光、雾笺等）按这个倍数渲染，1× 是各样式原来的清晰度；高于 1× 是超采样，边缘更细，也更吃显卡。各样式默认跟随这里，也能在样式自己的设置里单独指定。",
     "lyricAntialias": "歌词画布抗锯齿",
-    "lyricAntialiasDesc": "自动是各样式自己的默认；打开时几何边缘（线条、卡片、色块）更平滑，代价是显存和一点帧率。各样式默认跟随这里。",
     "lyricAntialiasAuto": "自动",
     "lyricAntialiasOn": "开",
     "lyricAntialiasOff": "关",
@@ -5262,7 +5019,7 @@ export default {
     "metaphorGrain": "颗粒",
     "lyricRenderFollowGlobal": "跟随全局",
     "lyricRenderScaleStyleHint": "这个样式按几倍分辨率画，高于 1× 是超采样。跟随全局时用「动画与性能」里的挡位（现在是 {{value}}）。",
-    "lyricAntialiasStyleHint": "跟随全局时用「动画与性能」里的挡位（现在是{{value}}）。",
+    "lyricAntialiasStyleHint": "跟随全局时用各样式自己的默认（{{value}}）。",
     "themePresets": "配色主题预设",
     "themePresetsDefault": "墨染 / 素白",
     "openThemePark": "打开主题乐园",
@@ -5279,27 +5036,13 @@ export default {
     "invalidJsonFormat": "无效的 JSON 格式",
     "pasteJsonHere": "在此粘贴 JSON...",
     "settingsHeadingSound": "声音与设备",
-    "transcodeFallback": "自动转换无法播放的音频",
-    "transcodeFallbackDesc": "遇到无法解码的歌曲时用 FFmpeg 转换，不修改原文件。",
     "playbackFade": "暂停/播放淡入淡出",
     "playbackFadeDesc": "暂停前淡出，恢复时淡入。",
     "autoSkipUnplayable": "无法播放时自动跳过",
     "autoSkipUnplayableDesc": "歌曲需要会员或购买、只能试听、所在地区不可播放，或原因不明无法播放时，像已下架的歌曲一样倒计时后跳到下一首。需要登录的歌曲和网络问题不会跳过。",
     "shuffleRoundNoRepeat": "一轮不重复",
     "shuffleRoundNoRepeatDesc": "打乱队列和随机播放时，这一轮已经听过的歌排到后面，先放没听过的；开着列表循环时，整轮听完会自动重新打乱。只对打乱过的队列生效，关着时和原来一样。",
-    "audioOutputDevice": "当前播放声卡",
     "audioOutputRefresh": "刷新",
-    "audioOutputUnsupported": "当前环境不支持切换播放设备。",
-    "audioOutputLoadFailed": "读取播放设备失败。",
-    "audioOutputSelectFailed": "切换播放设备失败。",
-    "audioOutputMissing": "找不到所选的播放设备，声音现在从系统默认设备输出。",
-    "audioOutputNotApplied": "没能切到所选的播放设备，声音现在从系统默认设备输出。",
-    "audioOutputFallbackNote": "设备可能被拔掉后重新接上，或正被其他程序独占。请在设置里重新选择播放设备。",
-    "audioOutputUnnamed": "播放设备",
-    "audioOutputDefault": "系统默认",
-    "audioOutputLoading": "正在读取播放设备...",
-    "audioOutputSelecting": "正在切换播放设备...",
-    "audioOutputEmpty": "没有检测到可切换的播放设备。",
     "saveCustomTheme": "保存自定义主题",
     "saveAndApplyCustomTheme": "保存并应用",
     "preferCustomTheme": "优先使用自定义主题",
@@ -5534,7 +5277,6 @@ export default {
     "importGroupFonts": "字体",
     "importGroupBackground": "背景",
     "importGroupSongTheme": "歌曲主题自动化",
-    "importGroupTrackCard": "歌曲信息卡片",
     "importGroupLibraryWall": "资料库墙面",
     "importDerivedUnpin": "将同时关闭「固定自定义主题」",
     "importDerivedUploadedFont": "你上传的字体将被替换并删除，需要重新上传",
@@ -5570,23 +5312,6 @@ export default {
     "soraBlank": "完全空白",
     "soraBlankDesc": "不再渲染 WebGL 星空，只显示静态纯色画面：夜间纯黑，日间纯白。适合搭配视频层使用。",
     "importFieldSoraBackgroundTuning": "空背景参数",
-    "videoLayerSettings": "视频层",
-    "videoLayerEnabled": "在歌词后方显示视频",
-    "videoLayerDesc": "在背景和歌词之间铺一层静音视频，跟随音乐播放、暂停和跳转。",
-    "videoLayerLocalFile": "本地视频",
-    "videoLayerLocalFileDesc": "优先于 URL 使用。重启后自动恢复所选视频。",
-    "videoLayerLocalFileSessionDesc": "优先于 URL 使用。当前浏览器无法记住所选文件，重启后需要重新选择。",
-    "videoLayerPickFile": "选择视频",
-    "videoLayerRegrant": "重新授权访问",
-    "videoLayerClearFile": "清除本地视频",
-    "videoLayerPickFailed": "无法打开该视频",
-    "videoLayerUrl": "视频 URL",
-    "videoLayerUrlDesc": "未选择本地视频时使用。",
-    "videoLayerOpacity": "不透明度",
-    "videoLayerFit": "填充方式",
-    "videoLayerFitCover": "铺满（裁切）",
-    "videoLayerFitContain": "完整显示",
-    "videoLayerNotInExport": "不参与视觉配置导入导出，也不在 OBS 源中显示：OBS 使用独立浏览器，无法读取这里选择的本地视频。",
     "exportThemeLabel": "复制配置码时包含的主题",
     "exportAiTheme": "AI 主题",
     "exportCustomTheme": "自定义主题",
@@ -5631,11 +5356,7 @@ export default {
     "lyricFilterRegex": "歌词过滤",
     "lyricFilterRegexDesc": "逐行过滤规则，以及开头制作人员信息的处理。",
     "settingsHeadingLyricSegmentation": "分词",
-    "autoAiLyricSegmentation": "自动 AI 分词",
-    "autoAiLyricSegmentationDesc": "播放含中文或日文歌词、且还没有保存分词的歌曲时，自动用 AI 给歌词分词。只影响按词排版的歌词样式；每首歌只自动跑一次，会消耗 AI 请求额度。",
     "noDescription": "暂无详细介绍",
-    "latticePerformanceMode": "性能优先",
-    "latticePerformanceModeDesc": "默认开启：关掉墙面的噪点混合层、暗角、海报叠层与悬停滤镜，封面降一档分辨率 —— 手机上的墙不再灰蒙蒙、也更省电。",
     "modResolutionGuard": "模组性能优化",
     "modResolutionGuardDesc": "降低模组画面分辨率，并逐级关闭高开销文字特效",
     "modResolutionGuardDescSub": "同一个开关控制分辨率与特效；不限制帧率，内置歌词动画不受影响。",

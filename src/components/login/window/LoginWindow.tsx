@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { OnlineProviderId } from '../../../types/onlineMusic';
-import { KIT_EASE, KIT_MOTION, useKitReducedMotion } from '../../modal/settings/kit/motion';
+import { KIT_EASE, KIT_MOTION } from '../../modal/settings/kit/motion';
 import Sheet from '../../shared/Sheet';
 import type { LoginOrigin } from '../loginWindowStore';
 import { PlatformMark, platformMarkOf } from '../PlatformMark';
@@ -111,13 +111,12 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
     isOpen, onClose, title, closeTip, providerId, providerLabel, rings, column, tile, message, below, origin = null, overlay, quiet = false, leavesThrough = false,
 }) => {
     const narrow = useNarrow();
-    const still = useKitReducedMotion();
     const mark = providerId ? platformMarkOf(providerId, providerLabel) : null;
     // 这个平台的颜色，和画在它上面的字的颜色。
     const colour = { '--login-pc': mark?.color ?? 'var(--st-t3)', '--login-on-pc': mark?.onColor ?? 'var(--st-win)' } as React.CSSProperties;
     // 窗口从按下去的那一边出来：走那段距离的三成。
-    const from = useMemo(() => (origin && !still ? { x: (origin.x - window.innerWidth / 2) * 0.3, y: (origin.y - window.innerHeight / 2) * 0.3 } : null), [origin, still]);
-    const arrival = useMarkArrival(isOpen, still ? null : origin, providerId, providerLabel);
+    const from = useMemo(() => (origin ? { x: (origin.x - window.innerWidth / 2) * 0.3, y: (origin.y - window.innerHeight / 2) * 0.3 } : null), [origin]);
+    const arrival = useMarkArrival(isOpen, origin, providerId, providerLabel);
     const fades = `st-t-fast transition-opacity ${quiet ? 'opacity-0' : ''}`;
 
     return (
@@ -143,7 +142,7 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                     </div>
                 )}
                 underlay={mark && (
-                    <div className="absolute inset-0" style={colour} data-login-still={still || undefined}>
+                    <div className="absolute inset-0" style={colour}>
                         <div
                             key={providerId}
                             className="login-fade absolute inset-0"
@@ -158,7 +157,7 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 )}
                 overlay={overlay && <div className="absolute inset-0" style={colour}>{overlay(narrow)}</div>}
             >
-                <div style={colour} data-login-still={still || undefined} className={narrow ? 'flex flex-col gap-4' : 'pb-1 pt-[70px]'}>
+                <div style={colour} className={narrow ? 'flex flex-col gap-4' : 'pb-1 pt-[70px]'}>
                     {narrow && <div className={`-mx-2 ${fades}`}>{column('row')}</div>}
                     <div className={narrow ? 'flex flex-col items-center gap-4' : 'flex gap-6'}>
                         {tile}

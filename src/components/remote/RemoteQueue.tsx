@@ -44,7 +44,6 @@ type RemoteQueueProps = {
     disabled: boolean;
     query: string;
     onQueryChange: (query: string) => void;
-    reduceMotion: boolean;
 };
 
 const RemoteQueue: React.FC<RemoteQueueProps> = ({
@@ -57,7 +56,6 @@ const RemoteQueue: React.FC<RemoteQueueProps> = ({
     disabled,
     query,
     onQueryChange,
-    reduceMotion,
 }) => {
     const { t } = useTranslation();
     const listRef = useListRef(null);
@@ -168,23 +166,19 @@ const RemoteQueue: React.FC<RemoteQueueProps> = ({
             className="remote-queue"
             aria-label={t('remote.queue')}
             style={{ ...REMOTE_NO_DRAG_STYLE, height }}
-            initial={reduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0.4, clipPath: queueClip(direction, height), y: direction === 'down' ? -8 : 8 }}
+            initial={{ opacity: 0.4, clipPath: queueClip(direction, height), y: direction === 'down' ? -8 : 8 }}
             animate={{
                 opacity: 1,
                 clipPath: queueClip(direction, 0),
                 y: 0,
-                transition: { duration: reduceMotion ? 0 : REMOTE_QUEUE_UNFOLD_MS / 1000, ease: UNFOLD_EASE },
+                transition: { duration: REMOTE_QUEUE_UNFOLD_MS / 1000, ease: UNFOLD_EASE },
             }}
-            exit={reduceMotion
-                ? { opacity: 0, transition: { duration: 0 } }
-                : {
-                    opacity: 0,
-                    clipPath: queueClip(direction, height),
-                    y: direction === 'down' ? -6 : 6,
-                    transition: { duration: REMOTE_QUEUE_FOLD_MS / 1000, ease: FOLD_EASE },
-                }}
+            exit={{
+                opacity: 0,
+                clipPath: queueClip(direction, height),
+                y: direction === 'down' ? -6 : 6,
+                transition: { duration: REMOTE_QUEUE_FOLD_MS / 1000, ease: FOLD_EASE },
+            }}
         >
             <label className="remote-queue-search">
                 <Search size={13} aria-hidden="true" />
@@ -217,8 +211,8 @@ const RemoteQueue: React.FC<RemoteQueueProps> = ({
                 ref={frameRef}
                 className="remote-queue-list"
                 // The rows come in just behind the edge, so the block opens before it fills.
-                initial={reduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1, transition: { duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : 0.08, ease: 'easeOut' } }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.22, delay: 0.08, ease: 'easeOut' } }}
             >
                 {items.length === 0 ? (
                     <p className="remote-queue-note">{t('queue.empty')}</p>

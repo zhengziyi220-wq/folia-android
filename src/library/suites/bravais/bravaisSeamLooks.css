@@ -1,6 +1,6 @@
 /* src/library/suites/bravais/bravaisSeamLooks.css — 信息条（缝）的材质（2026-10-09，设计稿 §5「缝的材质」）：
    「始终透明」的缝（has-clear-seam）与实色模式的预设（data-bravais-seam-style）。缝、书脊、面板、表单与边缘标签
-   （.bravais-seam / .bravais-seam-tab）都在这里换材质；叠色 / 熄灯的两层（::before / ::after，bravaisAppearance.css）
+   （.bravais-seam / .bravais-seam-tab）都在这里换材质；熄灯层（::after，bravaisAppearance.css）
    画在材质之上，照常生效。
 
    - 背景：.bravais-seam / .bravais-seam-tab 画 var(--bravais-seam-surface, var(--bravais-seam-paper))（bravais.css）。

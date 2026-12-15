@@ -144,33 +144,11 @@ export const visualizerCommands: CommandPaletteCommand[] = [
             return true;
         },
     }),
-    createToggleCommand('video-layer-toggle', 'visualizer', 'Video layer behind lyrics', 'Show or hide the muted video layer behind the lyrics', ['video layer', 'background video', 'video behind lyrics', '视频层', '背景视频', '歌词后方视频'], context => context.visualizer.toggleVideoLayer()),
-    defineCommand({
-        id: 'video-layer-pick',
-        group: 'visualizer',
-        title: 'Video layer: pick a local video',
-        description: 'Choose a local video to play behind the lyrics',
-        keywords: ['pick video', 'local video', 'video layer', 'mv', '选择视频', '本地视频', '视频层', '背景视频'],
-        execute: (_input, context) => {
-            void context.visualizer.pickVideoLayerFile().catch((error) => {
-                console.error('[VideoLayer] Failed to pick a video:', error);
-            });
-            return true;
-        },
-    }),
-    createToggleCommand(
-        'visualizer-toggle-glow-blur-quantize',
-        'visualizer',
-        'Fix lyric animation freeze on Linux',
-        'Change how some lyric animations draw their glow, fixing occasional freezes after long playback on Linux',
-        ['lyric freeze', 'freeze fix', 'linux', 'glow', 'fd leak', 'stepped glow', '歌词卡死', '动画卡死', '画面定格', '发光半径分档', '发光', 'faguangbanjing', 'fgbj'],
-        context => context.visualizer.toggleGlowBlurQuantize(),
-    ),
     defineCommand({
         id: 'perf-check-run',
         group: 'visualizer',
         title: 'Run the performance check',
-        description: 'Measure the frame rate of a lyric style with the analysis running, and try the frame-rate cap, canvas resolution and anti-aliasing',
+        description: 'Measure the frame rate of a lyric style with the analysis running, and try lower canvas resolutions',
         keywords: ['performance check', 'benchmark', 'fps', 'frame rate', 'lag', 'stutter', '性能检测', '跑分', '帧率', '卡顿', '测试性能'],
         // 安卓壳没有 window.electron，可用性把它算作 web；两边的去向由 openPerfCheck 决定。
         platform: ['electron', 'web'],

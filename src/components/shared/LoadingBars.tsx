@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, motionValue, useAnimationFrame, useMotionValue, useTransform } from 'framer-motion';
 import type { AnimationPlaybackControls, MotionValue, Transition } from 'framer-motion';
-import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 
 // 加载指示：四根跳动的竖条，结束时同样四笔变形成对勾（成功）或叉号（失败）。
 
@@ -78,7 +77,6 @@ export function LoadingBars({
     status = 'loading', size = 32, strokeWidth = 2.5,
     className,
 }: LoadingBarsProps) {
-    const reduced = useReducedMotionFor('uiMicroMotion');
     const shape = status === 'loading' ? 'bars' : status;
 
     // Four strokes, seven values each. They spring independently, so an interruption keeps every value's velocity.
@@ -102,18 +100,11 @@ export function LoadingBars({
                 const value = values[key];
                 let to = pose[key];
                 if (key === 'ang') to = nearestAngle(value.get(), to, pose.bend === 0 && values.bend.get() < .004);
-                if (reduced) { value.set(to); return; }
                 // The check draws itself in stroke order; loading shapes gather all at once.
                 const delay = settling ? index * .035 : 0;
                 controls.push(animate(value, to, { ...(settling ? SETTLE : MORPH), delay }));
             });
         });
-        if (reduced) {
-            amount.set(settling ? 0 : 1);
-            waves.forEach(wave => wave.set({}));
-            pop.set(1);
-            return;
-        }
         controls.push(animate(amount, settling ? 0 : 1, settling ? { duration: .2, ease: [.2, .8, .2, 1] } : { duration: .3, ease: [.2, .8, .2, 1] }));
         if (settling) {
             controls.push(animate(pop, [1, 1.14, 1], { duration: .42, times: [0, .35, 1], ease: ['easeOut', 'easeInOut'] }));
@@ -121,10 +112,9 @@ export function LoadingBars({
         return () => {
             controls.forEach(control => control.stop());
         };
-    }, [shape, strokeWidth, reduced, amount, pop, strokes, waves]);
+    }, [shape, strokeWidth, amount, pop, strokes, waves]);
 
     useAnimationFrame((_, delta) => {
-        if (reduced) return;
         const loading = shapeRef.current !== 'success' && shapeRef.current !== 'error';
         const k = amount.get();
         if (!loading && k < .001) return;

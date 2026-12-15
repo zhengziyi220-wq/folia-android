@@ -84,38 +84,22 @@ const expandSong = async (page: Page) => {
 };
 
 test.describe('[bravais-only] wall chrome and shared appearance settings', () => {
-    test('lights and poster tint from the Lattice settings land on the bravais root', async ({ mount, page }) => {
-        await seedStorage(page, [
-            ['library_wall_look', 'solid'],
-            ['lattice_poster_tint_use_custom_color', 'true'],
-            ['lattice_poster_tint_color', '#33aa66'],
-            ['lattice_poster_tint_intensity', '0.3'],
-        ]);
+    test('lights from the Lattice settings land on the bravais root', async ({ mount, page }) => {
+        await seedStorage(page, [['library_wall_look', 'solid']]);
         await mountBravais(mount, page);
         const root = stage(page);
-        await expect(root).toHaveClass(/\bhas-poster-tint\b/);
-        await expect(root).toHaveClass(/\buses-custom-poster-tint\b/);
         await expect(root).not.toHaveClass(/\bis-lights-out\b/);
-        expect(await root.evaluate(node => (node as HTMLElement).style.getPropertyValue('--lattice-poster-tint-color'))).toBe('#33aa66');
-        expect(await root.evaluate(node => (node as HTMLElement).style.getPropertyValue('--lattice-poster-tint-intensity'))).toBe('0.3');
-        // 叠色画在普通磁贴上（自定义颜色、强度 0.3）；熄灯层此刻不显示。
+        // 熄灯层此刻不显示。
         await page.mouse.move(2, 600);
         const plainTile = '.bravais-tile:not(:hover) > .lattice-poster.bravais-tile-face:not(.is-current):not(.is-focused):not(.is-wall):not(.is-window)';
-        expect(await page.locator(`${plainTile} .lattice-poster-tint`).first().evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(51, 170, 102)');
-        await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-tint`)).toBeCloseTo(0.3, 2);
         await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-lights-out`)).toBe(0);
 
-        // 面板里关灯、关叠色：写的是 Lattice 的同一个 store（同一份存储），根节点的 class 跟着变。
+        // 面板里关灯：写的是 Lattice 的同一个 store（同一份存储），根节点的 class 跟着变。
         await tools(page).click();
         await panel(page).getByRole('menuitemcheckbox', { name: 'Poster lighting', exact: true }).click();
         await expect(root).toHaveClass(/\bis-lights-out\b/);
         await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-lights-out`)).toBeCloseTo(0.82, 2);
-        // 熄灯时叠色归零（与 Lattice 相同），不叠两层。
-        await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-tint`)).toBe(0);
-        await panel(page).getByRole('menuitemcheckbox', { name: 'Poster focus tint', exact: true }).click();
-        await expect(root).not.toHaveClass(/\bhas-poster-tint\b/);
-        expect(await page.evaluate(() => [localStorage.getItem('lattice_lights_on'), localStorage.getItem('lattice_poster_tint_enabled')]))
-            .toEqual(['false', 'false']);
+        expect(await page.evaluate(() => localStorage.getItem('lattice_lights_on'))).toBe('false');
     });
 
     test('lights out never paints the windows: partial windows have no layer, clear tiles only dim their text', async ({ mount, page }) => {

@@ -19,13 +19,11 @@ import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/LyricsPage.tsx
 // The 歌词 page: where a song's lyrics come from, the two tools that shift and filter them (their
-// rows open the existing dialogs), the switch that segments lyrics into words with AI by itself, and
-// a folded group with the order in which lyric files beside a local song are preferred. On the web,
+// rows open the existing dialogs), and a folded group with the order in which lyric files beside a local song are preferred. On the web,
 // which has no 音源 page, the source group also holds the anonymous lyric fallback's master switch.
 
 const SOURCE: SettingsGroupDef = { id: 'lyrics', titleKey: 'options.settingsHeadingLyricSource' };
 const ADJUST: SettingsGroupDef = { id: 'lyricAdjust', titleKey: 'options.settingsHeadingLyricTiming' };
-const WORDS: SettingsGroupDef = { id: 'lyricWordSegmentation', titleKey: 'options.settingsHeadingLyricSegmentation' };
 const FORMATS: SettingsGroupDef = { id: 'localLyricFormatOrder', titleKey: 'options.localLyricFormatOrder' };
 
 const O = {
@@ -36,7 +34,6 @@ const O = {
     lyricFallback: option(SOURCE, 'lyricFallbackEnabledWeb', 'sourcesSettings.fallbackToggle', { available: () => !isDesktopApp() }),
     globalOffset: option(ADJUST, 'globalLyricTimelineOffset', 'options.globalLyricTimelineOffset'),
     filter: option(ADJUST, 'lyricFilterRegex', 'options.lyricFilterRegex'),
-    autoAiSegmentation: option(WORDS, 'autoAiLyricSegmentation', 'options.autoAiLyricSegmentation'),
     formatOrder: option(FORMATS, 'localLyricFormatOrderList', 'options.localLyricFormatOrderList'),
 };
 
@@ -64,12 +61,10 @@ const LyricsPage: React.FC = () => {
         keepProviderWordTiming: state.keepProviderWordTiming,
         formatOrder: state.localLyricFormatOrder,
         globalOffsetMs: state.globalLyricTimelineOffsetMs,
-        autoAiSegmentation: state.autoAiLyricSegmentation,
         setAutoBest: state.handleToggleAutoUseBestLyric,
         setPreferredSource: state.handleSetPreferredAlternativeLyricSource,
         setKeepProviderWordTiming: state.handleToggleKeepProviderWordTiming,
         setFormatOrder: state.handleSetLocalLyricFormatOrder,
-        setAutoAiSegmentation: state.handleToggleAutoAiLyricSegmentation,
     })));
     const { ready: sources, skipped, routes } = useCrossSourceParticipants('lyrics');
     // A choice that is not on offer now is not in force either: the matcher falls back the same way, to the
@@ -163,12 +158,6 @@ const LyricsPage: React.FC = () => {
                     <Value>{`${lyric.globalOffsetMs > 0 ? '+' : ''}${lyric.globalOffsetMs} ms`}</Value>
                 </Row>
                 <Row option={O.filter} hint={t('options.lyricFilterRegexDesc')} onClick={onOpenLyricFilterSettings} />
-            </Group>
-
-            <Group def={WORDS}>
-                <Row option={O.autoAiSegmentation} note={t('options.autoAiLyricSegmentationDesc')}>
-                    <Toggle checked={lyric.autoAiSegmentation} onChange={lyric.setAutoAiSegmentation} />
-                </Row>
             </Group>
 
             <FoldedGroup def={FORMATS} summary={t('options.localLyricFormatOrderFirst', { format: `.${lyric.formatOrder[0]}` })}>

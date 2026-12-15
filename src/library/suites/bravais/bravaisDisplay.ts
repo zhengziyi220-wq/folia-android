@@ -33,7 +33,7 @@ export type BravaisFlipStep = { token: number; to: string | null; delay: number;
 /**
  * B11 整墙入场（从搜索页 / 播放页打开集合，下面没有首页墙）：没有出场段——磁贴立刻换成新内容、保持抬起，按离视口
  * 左上角（corner，世界坐标）的对角线距离错开落回（bravaisWallWave 的 getWaveStagger）。刚挂载的磁贴同样按它落回，
- * 所以不依赖换层那一刻渲染着哪些 slot（stage 刚挂载时还没有）。reduced：降低动态效果时换成 0.18s 淡入、不错开。
+ * 所以不依赖换层那一刻渲染着哪些 slot（stage 刚挂载时还没有）。
  */
 export type BravaisEntrance = {
     token: number;
@@ -41,7 +41,6 @@ export type BravaisEntrance = {
     /** performance.now() 时刻；until 之后挂载的磁贴不再入场。 */
     startedAt: number;
     until: number;
-    reduced: boolean;
     /** 只有之后挂载的磁贴落回，已经在墙上的不动（探索页的 section 补到时原地重排，见 isGrownExploreShape）。 */
     mountsOnly?: boolean;
 };
@@ -231,17 +230,15 @@ export const pointOrigin = (point: { x: number; y: number }): FlipOrigin => ({ k
  * 单张磁贴怎么从「正在显示的」换到「该显示的」（翻牌状态机的纯部分）：
  * - none：内容没变（同一 key 的数据更新就地刷新）；
  * - flip：这次翻牌安排了它、目标正是现在该显示的那一项——转到 90° 时换（整墙波次是抬起 → 落回）；
- * - fade：同上，但降低了动态效果（B11）：淡出 → 换内容 → 淡入，合计 0.18s，不错开；
  * - swap：其余（屏外、超出 400 张上限、目标又变了）直接换。
  */
 export const resolveTileTransition = (
     shownKey: string | null,
     targetKey: string | null,
     step: BravaisFlipStep | undefined,
-    reducedMotion: boolean,
-): 'none' | 'flip' | 'fade' | 'swap' => {
+): 'none' | 'flip' | 'swap' => {
     if (shownKey === targetKey) return 'none';
-    if (step && step.to === targetKey) return reducedMotion ? 'fade' : 'flip';
+    if (step && step.to === targetKey) return 'flip';
     return 'swap';
 };
 

@@ -37,7 +37,6 @@ const seedApp = async (page: Page, pinnedCommandIds: PinnedSlots) => {
         localStorage.clear();
         localStorage.setItem('library_suite_prompt_seen', 'true');
         localStorage.setItem('folia_app_language', 'zh-CN');
-        localStorage.setItem('open_player_on_launch', 'true');
         localStorage.setItem('visualizer_mode', 'classic');
         localStorage.setItem('static_mode', 'true');
         localStorage.setItem(guideKey, version);
@@ -68,7 +67,12 @@ const openPlayerPage = async (page: Page, pinnedCommandIds: PinnedSlots = NO_PIN
     }, QUEUE_FIXTURE)).toBe(true);
     await page.reload();
     await waitForAppMounted(page);
-    // 重载后不定长等待：pressUntilPaletteOpens 会一直敲到面板真的响应。
+    // 启动恒落首页：直接切到播放视图。pressUntilPaletteOpens 会一直敲到面板真的响应。
+    await page.evaluate(async () => {
+        const storeModulePath = '/src/stores/useAppViewStore.ts';
+        const { useAppViewStore } = await import(storeModulePath);
+        useAppViewStore.getState().setView('player');
+    });
 };
 
 // 全局键盘监听比首屏晚装上一拍，定长 sleep 只是在赌它已经装好了。反复敲直到面板真的响应。

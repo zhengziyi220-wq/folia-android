@@ -38,7 +38,7 @@ import { readFoliumAnimationIntensity, writeFoliumAnimationIntensity } from './h
 // Installed in the main window only (mainWindowStart.ts). Folium 1.9 adds the background type, a store value
 // as the rest, and the animation intensity, which the theme carries (hostAnimationIntensity.ts).
 //
-// The host's LyricRenderScale / LyricAntialias and the contract's FoliumLyricRenderScale / FoliumLyricAntialias
+// The host's LyricRenderScale and the contract's FoliumLyricRenderScale
 // are the same lists: the store's value is handed to mods as it is, and a mod's checked value to the store,
 // so a value either side gains and the other lacks fails to compile here. The tuning keys a mod may set are
 // the ones each style's tuning.ts declares (`modKeys`); the beat effects the ones the modes' entries offer.
@@ -56,7 +56,7 @@ export const buildFoliumRenderQuality = (): FoliumLyricRenderQuality => {
     const quality = useVisualizerSettingsStore.getState().lyricRenderQuality;
     if (quality !== frozenFor || !frozenQuality) {
         frozenFor = quality;
-        frozenQuality = Object.freeze({ scale: quality.scale, antialias: quality.antialias });
+        frozenQuality = Object.freeze({ scale: quality.scale });
     }
     return frozenQuality;
 };
@@ -207,10 +207,10 @@ export const FOLIUM_HOST_VISUALIZER_SOURCE: FoliumVisualizerSource = Object.free
     getRenderQuality: buildFoliumRenderQuality,
     setRenderQuality: (mod: ModRuntimeInfo, quality: FoliumLyricRenderQuality) => {
         const before = useVisualizerSettingsStore.getState().lyricRenderQuality;
-        asMod(mod, () => useVisualizerSettingsStore.getState().handleSetLyricRenderQuality({ scale: quality.scale, antialias: quality.antialias }));
+        asMod(mod, () => useVisualizerSettingsStore.getState().handleSetLyricRenderQuality({ scale: quality.scale }));
         const after = useVisualizerSettingsStore.getState().lyricRenderQuality;
         const changed = after !== before;
-        if (changed) console.info(`[FoliumVisualizer] ${mod.id} set the lyric render quality to ${after.scale}x, antialias ${after.antialias}`);
+        if (changed) console.info(`[FoliumVisualizer] ${mod.id} set the lyric render quality to ${after.scale}x`);
         return changed;
     },
     listModes: buildFoliumModes,

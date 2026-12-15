@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { motion } from 'framer-motion';
-import { kitTransition, useKitReducedMotion } from '../../modal/settings/kit/motion';
+import { kitTransition } from '../../modal/settings/kit/motion';
 import { Tooltip } from '../../modal/settings/kit/Tooltip';
 
 // src/components/panelTab/shell/Segments.tsx
@@ -41,7 +41,6 @@ type SegmentsProps<T extends string> = {
 
 export const Segments = <T extends string>({ value, options, onChange, size = 'm', fill }: SegmentsProps<T>): React.ReactElement => {
     const markId = useId();
-    const reduced = useKitReducedMotion();
     const look = SIZE[size];
     // Where some options show only an icon, they share the room and the named ones take what they need.
     const hasIconOnly = options.some(option => option.iconOnly);
@@ -73,7 +72,7 @@ export const Segments = <T extends string>({ value, options, onChange, size = 'm
                                 <motion.span
                                     layoutId={markId}
                                     layoutDependency={value}
-                                    transition={kitTransition('move', reduced)}
+                                    transition={kitTransition('move')}
                                     className="absolute inset-0 bg-[var(--st-raise)]"
                                     style={{ borderRadius: look.markRadius, boxShadow: '0 1px 2px rgba(0, 0, 0, 0.2)' }}
                                 />

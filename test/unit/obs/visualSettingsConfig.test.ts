@@ -19,10 +19,7 @@ import { DEFAULT_SONNET_TUNING } from '@/types';
 import { useVisualizerSettingsStore } from '@/stores/useVisualizerSettingsStore';
 import { useTypographySettingsStore } from '@/stores/useTypographySettingsStore';
 import { useThemeSettingsStore } from '@/stores/useThemeSettingsStore';
-import { useStageSettingsStore } from '@/stores/useStageSettingsStore';
 import { useLibraryWallLookStore } from '@/stores/useLibraryWallLookStore';
-import { useLatticeSettingsStore } from '@/stores/useLatticeSettingsStore';
-import { usePlayerChromeSettingsStore } from '@/stores/usePlayerChromeSettingsStore';
 
 const switchMock = vi.mocked(readStoredThemeAutoSwitchEnabled);
 const generateMock = vi.mocked(readStoredThemeAutoGenerateEnabled);
@@ -38,7 +35,6 @@ describe('buildVisualSettingsConfig', () => {
         generationSourceMock.mockReset().mockReturnValue('ai');
         generateMock.mockReset().mockReturnValue(false);
         useThemeSettingsStore.setState({ followSystemTheme: false, isDaylight: false });
-        useLatticeSettingsStore.setState({ latticeBadgeCurrentOnly: false });
     });
 
     it('carries the system theme preference and keeps manual daylight changes authoritative', () => {
@@ -178,53 +174,9 @@ describe('buildVisualSettingsConfig', () => {
         expect(restored.themeGenerationSource).toBe('cover');
     });
 
-    // All three legs of the now playing card together. Changing any of them only wrote localStorage,
-    // so a copied configuration omitted them and an import could not restore them. 'never' and false
-    // are the interesting values: a truthy-only guard anywhere along the way drops them, and the
-    // failure looks like "the card came back" rather than like a lost setting.
-    it('carries the now playing card settings and round-trips them through a copied OBS URL', () => {
-        useStageSettingsStore.setState({ stageTrackPillMode: 'always', stageTrackPillTimeoutSec: 24, stageTrackPillOnHome: true });
 
-        const config = buildVisualSettingsConfig();
-        expect(config).toMatchObject({
-            stageTrackPillMode: 'always',
-            stageTrackPillTimeoutSec: 24,
-            stageTrackPillOnHome: true,
-        });
 
-        const restored = decompressConfig(extractCfgFromInput(asObsUrl(compressConfig(config))));
-        expect(restored).toMatchObject({
-            stageTrackPillMode: 'always',
-            stageTrackPillTimeoutSec: 24,
-            stageTrackPillOnHome: true,
-        });
-    });
 
-    it('round-trips a card that is turned off and kept off the home page', () => {
-        useStageSettingsStore.setState({ stageTrackPillMode: 'never', stageTrackPillOnHome: false });
-
-        const restored = decompressConfig(extractCfgFromInput(asObsUrl(compressConfig(buildVisualSettingsConfig()))));
-        expect(restored.stageTrackPillMode).toBe('never');
-        expect(restored.stageTrackPillOnHome).toBe(false);
-    });
-
-    it('carries whether the card is drawn in the browser source', () => {
-        useStageSettingsStore.setState({ stageTrackPillInObs: true });
-        const config = buildVisualSettingsConfig();
-        expect(config.stageTrackPillInObs).toBe(true);
-        expect(decompressConfig(extractCfgFromInput(asObsUrl(compressConfig(config)))).stageTrackPillInObs).toBe(true);
-        expect(decompressConfig(JSON.stringify({ stpo: false }))).toMatchObject({ stageTrackPillInObs: false });
-    });
-
-    // A hand-written JSON carrying only the card has to be recognised as the minified shape; the
-    // long-name branch would reject all three as invalid keys.
-    it('decodes a minified config that carries only the card', () => {
-        expect(decompressConfig(JSON.stringify({ stp: 'always', stpt: 12, stph: true }))).toMatchObject({
-            stageTrackPillMode: 'always',
-            stageTrackPillTimeoutSec: 12,
-            stageTrackPillOnHome: true,
-        });
-    });
 
     // The bravais wall's collection stack edges travel with a shared look (a tile look with no user
     // exception); the wall's transparency and windows per block deliberately do not.
@@ -275,18 +227,6 @@ describe('buildVisualSettingsConfig', () => {
         useLibraryWallLookStore.setState({ seamClear: false, seamStyle: 'paper', backdropLyrics: false, backdropBlur: false });
     });
 
-    // Numbering only the playing song on both tile walls (#930) travels with the look (short code lbco); false is a real value.
-    it('carries numbering only the playing song', () => {
-        useLatticeSettingsStore.setState({ latticeBadgeCurrentOnly: true });
-
-        const config = buildVisualSettingsConfig();
-        expect(config.latticeBadgeCurrentOnly).toBe(true);
-
-        const restored = decompressConfig(extractCfgFromInput(asObsUrl(compressConfig(config))));
-        expect(restored.latticeBadgeCurrentOnly).toBe(true);
-        expect(decompressConfig(JSON.stringify({ lbco: false }))).toMatchObject({ latticeBadgeCurrentOnly: false });
-        expect(decompressConfig(JSON.stringify({ latticeBadgeCurrentOnly: true }))).toMatchObject({ latticeBadgeCurrentOnly: true });
-    });
 
     // Which way the info strip opens (auto / vertical / horizontal) travels with the look (short code lwsd).
     it('carries the info strip direction', () => {
@@ -299,15 +239,15 @@ describe('buildVisualSettingsConfig', () => {
         useLibraryWallLookStore.setState({ seamDirection: 'auto' });
     });
 
-    // The frosted bar behind the player page's titlebar travels with the look (short code phb);
-    // false is a real value, so a config can turn someone's bar off.
-    it('carries the blurred player header', () => {
-        usePlayerChromeSettingsStore.setState({ playerHeaderBlur: true });
-        const config = buildVisualSettingsConfig();
-        expect(config.playerHeaderBlur).toBe(true);
-        expect(decompressConfig(extractCfgFromInput(asObsUrl(compressConfig(config))))).toMatchObject({ playerHeaderBlur: true });
-        expect(decompressConfig(JSON.stringify({ phb: false }))).toEqual({ playerHeaderBlur: false });
-        expect(decompressConfig(JSON.stringify({ playerHeaderBlur: true }))).toMatchObject({ playerHeaderBlur: true });
-        usePlayerChromeSettingsStore.setState({ playerHeaderBlur: false });
+    // Settings that have since been removed travelled in old codes under short keys (stp / stpt /
+    // stph / stpp / stpo / lbco / phb) and long names alike. Both shapes import as empty rather
+    // than failing, and a mixed code keeps only what still exists.
+    it('silently drops removed settings from an old code', () => {
+        expect(decompressConfig(JSON.stringify({ stp: 'always', stpt: 12, stph: true, stpp: { x: 0.1, y: 0.2 }, stpo: true, lbco: true, phb: true }))).toEqual({});
+        expect(decompressConfig(`folia-theme://${btoa(JSON.stringify({ stp: 'never', lbco: false }))}`)).toEqual({});
+        expect(decompressConfig(JSON.stringify({ stageTrackPillMode: 'always', latticeBadgeCurrentOnly: true, playerHeaderBlur: true, videoLayerEnabled: true, reduceMotionLattice: true }))).toEqual({});
+        expect(decompressConfig(JSON.stringify({ stp: 'always', lwse: true }))).toEqual({ libraryWallStackEdges: true });
+        expect(decompressConfig(JSON.stringify({ stageTrackPillMode: 'always', libraryWallStackEdges: false }))).toEqual({ libraryWallStackEdges: false });
+        expect(() => decompressConfig(JSON.stringify({ notASetting: true }))).toThrow();
     });
 });

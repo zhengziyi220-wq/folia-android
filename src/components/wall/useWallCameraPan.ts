@@ -12,7 +12,6 @@ type WallRect = { x: number; y: number; width: number; height: number };
 type WallCameraPanOptions = {
     cameraRef: MutableRefObject<LatticeCamera>;
     viewportRef: MutableRefObject<{ width: number; height: number }>;
-    reducedMotion: boolean | null;
     applyCamera: (camera: LatticeCamera, updateBounds?: boolean) => void;
     /**
      * Publishes cull bounds covering where the camera is headed. Called once when a pan starts,
@@ -25,7 +24,6 @@ type WallCameraPanOptions = {
 export const useWallCameraPan = ({
     cameraRef,
     viewportRef,
-    reducedMotion,
     applyCamera,
     reserveBounds,
 }: WallCameraPanOptions) => {
@@ -48,7 +46,7 @@ export const useWallCameraPan = ({
             scale: from.scale,
         };
         reserveBounds(target);
-        if (reducedMotion || instant) {
+        if (instant) {
             animationRef.current = null;
             applyCamera(target, true);
             return;
@@ -66,7 +64,7 @@ export const useWallCameraPan = ({
                 applyCamera(target, true);
             },
         });
-    }, [applyCamera, cameraRef, reducedMotion, reserveBounds, viewportRef]);
+    }, [applyCamera, cameraRef, reserveBounds, viewportRef]);
 
     useEffect(() => () => animationRef.current?.stop(), []);
 

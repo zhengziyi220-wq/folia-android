@@ -28,7 +28,6 @@ type RemoteSheetProps = {
     choices: RemoteExportChoices;
     /** No song, or the main window has the controls locked. */
     primaryDisabled: boolean;
-    reduceMotion: boolean;
     onTabChange: (tab: RemoteSheetTab) => void;
     onClose: () => void;
 };
@@ -39,7 +38,6 @@ const RemoteSheet: React.FC<RemoteSheetProps> = ({
     alwaysOnTopSupported,
     choices,
     primaryDisabled,
-    reduceMotion,
     onTabChange,
     onClose,
 }) => {
@@ -59,10 +57,10 @@ const RemoteSheet: React.FC<RemoteSheetProps> = ({
     return (
         <motion.div
             className="remote-sheet"
-            initial={{ opacity: 0, y: reduceMotion ? 0 : 4 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduceMotion ? 0 : 4 }}
-            transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
+            exit={{ opacity: 0, y: 4 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
         >
             <button
                 type="button"

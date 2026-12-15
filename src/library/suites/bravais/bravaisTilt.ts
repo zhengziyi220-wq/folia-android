@@ -32,8 +32,6 @@ export type BravaisTiltInput = {
      * 离缝远的磁贴会被抬出或压出屏幕、拖不回来；海报同样只画在无限拼贴上。
      */
     finite: boolean;
-    /** 降低动态效果（lattice）时不倾斜。 */
-    reducedMotion: boolean;
     /** 集合页倾不倾斜（useLibraryWallLookStore 的 collectionTilt）：关掉时集合页的角度取 0，首页与海报照表。 */
     collectionTilt: boolean;
 };
@@ -43,10 +41,10 @@ export type BravaisTiltInput = {
  * table 缺省是出厂的那张表（测试里换一张，各种页面的角度互不相同才分得清走的是哪一格）。
  */
 export const resolveBravaisTiltDeg = (
-    { variant, openWidth, targetAxis, renderedAxis, finite, reducedMotion, collectionTilt }: BravaisTiltInput,
+    { variant, openWidth, targetAxis, renderedAxis, finite, collectionTilt }: BravaisTiltInput,
     table: Record<BravaisTiltPage, number> = BRAVAIS_TILT_DEG,
 ): number => {
-    if (reducedMotion || finite || openWidth <= 0 || targetAxis !== 'x' || renderedAxis === 'y') return 0;
+    if (finite || openWidth <= 0 || targetAxis !== 'x' || renderedAxis === 'y') return 0;
     const page = resolveBravaisTiltPage(variant);
     if (!page || (page === 'collection' && !collectionTilt)) return 0;
     return table[page];

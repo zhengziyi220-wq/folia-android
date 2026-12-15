@@ -23,7 +23,7 @@ export const buildTextStyleKey = (
     shadowColor: string,
 ) => `${fillStyle}|${shadowColor}|${shadowBlur.toFixed(3)}`;
 
-// The live line's shadow blur in whole pixels, whatever the Linux switch (this is quantizeShadowBlur's
+// The live line's shadow blur in whole pixels on every platform (this is quantizeShadowBlur's
 // switched-on branch). A radius that changes every frame makes Chromium build the shadowed glyphs
 // again every frame, which was most of fume's frame on the main thread; whole pixels let it reuse them.
 const roundShadowBlur = (px: number) => (Number.isFinite(px) ? Math.max(0, Math.round(px)) : 0);

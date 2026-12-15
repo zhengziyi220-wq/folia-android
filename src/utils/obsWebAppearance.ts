@@ -9,7 +9,6 @@ import { parseSubtitleOverlayLayout } from './lyrics/subtitleOverlayLayout';
 import { normalizeLyricRenderQuality } from './lyricRenderQuality';
 import type { ObsAiConfig } from '../services/aiText';
 import { getWebAiProvider } from '../services/runtimeConfig';
-import { resolveObsNowPlayingCard, type ObsNowPlayingCardConfig } from './obsNowPlayingCard';
 import { readCfgParam } from './obsUrl';
 
 // src/utils/obsWebAppearance.ts
@@ -72,8 +71,6 @@ export interface ObsWebAppearance {
   subtitleFontFamily?: string | null;
   subtitleFontFallbackFamilies?: string[];
   background: VisualizerBackgroundConfig;
-  // The now playing card, when the cfg asks for it in the browser source; null draws none.
-  nowPlayingCard: ObsNowPlayingCardConfig | null;
 }
 
 // search is location.search, hash is location.hash: cfg is read from the fragment first (see
@@ -204,11 +201,5 @@ export function buildObsAppearanceFromShortcode(
     subtitleFontFamily: decoded?.subtitleFontFamily,
     subtitleFontFallbackFamilies: Array.isArray(decoded?.subtitleFontFallbackFamilies) ? decoded.subtitleFontFallbackFamilies : undefined,
     background,
-    nowPlayingCard: resolveObsNowPlayingCard({
-      inObs: decoded?.stageTrackPillInObs,
-      mode: decoded?.stageTrackPillMode,
-      timeoutSec: decoded?.stageTrackPillTimeoutSec,
-      position: decoded?.stageTrackPillPosition,
-    }),
   };
 }

@@ -532,7 +532,7 @@ export function usePlaybackQueueController({
             channel: 'playback-load',
             nonce,
             sticky: true,
-            countdown: { text: t('failure.skipCountdown', { seconds }), seconds, totalMs: UNAVAILABLE_SKIP_CONFIRM_TIMEOUT_MS, isRunning: () => running },
+            countdown: { text: t('failure.skipCountdown', { seconds }), totalMs: UNAVAILABLE_SKIP_CONFIRM_TIMEOUT_MS, isRunning: () => running },
             persistent: true,
             actionLabel: t('status.skipUnavailableAction'),
             cancelLabel: t('status.cancel'),

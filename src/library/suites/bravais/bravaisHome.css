@@ -214,11 +214,8 @@
     animation: bravais-seam-section-rule-in 240ms cubic-bezier(.2, .7, .25, 1);
 }
 
-/* 换激活项：侧边细线从中间长出来（只动 transform）；降低动效时只淡入。 */
+/* 换激活项：侧边细线从中间长出来（只动 transform）。 */
 @keyframes bravais-seam-section-rule-in { from { transform: scaleY(0); } }
-:root:is([data-reduce-motion~='lattice'], [data-reduce-motion~='collectionMorph']) .bravais-seam-home .bravais-seam-section.is-active::before {
-    animation: bravais-seam-fade-in 180ms ease-out;
-}
 
 .bravais-seam-home.is-compact .bravais-seam-section { padding: 7px 6px; }
 .bravais-seam-home.is-compact .bravais-seam-section .is-label { font-size: 11px; letter-spacing: 0.08em; }
@@ -691,11 +688,6 @@
         0 0 0 5px rgb(255 255 255 / 45%);
 }
 
-.bravais-tile > .lattice-poster.bravais-tile-face.is-selected .lattice-poster-tint { opacity: 0; }
-
-:root[data-reduce-motion~='lattice'] .lattice-poster.bravais-tile-face.is-dimmed,
-:root[data-reduce-motion~='lattice'] .bravais-tile-eye { transition: none; }
-
 /* 当前页过滤（设计稿 §7.6）：正在输入或有过滤词时，输入位排在导航区与账户入口之间（自然高度）。 */
 .bravais-seam-home > .bravais-seam-home-filter { width: 100%; margin-bottom: calc(10px - var(--bravais-home-gap, 18px)); }
 
@@ -703,9 +695,9 @@
 
 /* 特殊集合（我喜欢的音乐、私人 FM、全部歌曲…）的类型标签：强调色底、底色字，前面一个小图标（与直达入口同一个）。
    底色字与强调色的对比就是主题本身「强调色写在底色上」的对比，日光 / 暗色都成立；一圈 shade 发丝线让它在同色系封面上
-   也分得开。层级与普通标签相同（在叠色层 3、熄灯层 5 之下）：2026-10-09 起叠色与熄灯一律盖住集合的标记（叠页边同理，
-   用户要求），它不再抬到叠色之上；全透明档沿用标签的 0.28 压暗规则（bravaisAppearance.css）。标签带曲目数
-   （「歌单 · 321」，投影时写好）。正在播放的卡不再换成 shade 底（强调色已经在了；正在播放的卡本来就不染、不熄）。 */
+   也分得开。层级与普通标签相同（在熄灯层 5 之下）：熄灯一律盖住集合的标记（叠页边同理）；
+   全透明档沿用标签的 0.28 压暗规则（bravaisAppearance.css）。标签带曲目数
+   （「歌单 · 321」，投影时写好）。正在播放的卡不再换成 shade 底（强调色已经在了；正在播放的卡本来就不熄）。 */
 .bravais-tile-face > .lattice-poster-badge.is-special {
     display: inline-flex;
     align-items: center;
@@ -774,8 +766,6 @@
 
 /* 放不下时挪进「⋯」菜单：图标同样用强调色。 */
 .bravais-seam-menu.is-home button.is-shortcut svg { color: var(--text-accent, currentColor); opacity: 1; }
-
-:root[data-reduce-motion~='lattice'] .bravais-seam-home .bravais-seam-shortcut { transition: none; }
 
 /* 二级切换里此刻不能选的一项（在线组里当前音源没有的那一页）。 */
 .bravais-seam-section:disabled { opacity: 0.35; cursor: default; pointer-events: auto; }

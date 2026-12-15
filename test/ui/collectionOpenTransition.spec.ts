@@ -35,8 +35,6 @@ type Frame = {
 const bootHome = async (page: Page) => {
     await installBaseState(page, { kugouMode: 'logged-in', preserveNativeMediaQueries: true });
     await page.addInitScript(() => {
-        // The base state reduces every motion surface, for still screenshots; this one is the subject.
-        localStorage.removeItem('reduce_motion_collectionMorph');
         Object.assign(window.electron!, {
             getSettings: async () => ({}),
             getCacheDirectory: async () => ({ path: '', isDefault: true }),

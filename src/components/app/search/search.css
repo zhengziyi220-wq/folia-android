@@ -3,7 +3,7 @@
    按搜的种类（单曲 / 专辑 / 歌单）各有一套站位，换种类时移过去；页面打开时依次飞入；换来源时整幅转到那个来源的站位，
    一道淡墨宽带和一条强调色细线扫过一次。列表本身是平的：方角、发丝分隔线，
    悬停时左边长出一道主题色竖条。颜色只有三种：墨色（--search-ink，主题主色）、主题强调色（--search-accent）和纸色
-   （--search-paper，页面底色）。降低动态效果（uiMicroMotion）时动画全部去掉，构图直接落在终点。 */
+   （--search-paper，页面底色）。 */
 
 .search-workspace {
     --search-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -647,18 +647,3 @@
 
 .search-flat-button:hover:not(:disabled) { color: var(--search-paper); background: var(--search-ink); }
 .search-flat-button:disabled { opacity: 0.5; }
-
-:root[data-reduce-motion~='uiMicroMotion'] .search-figure,
-:root[data-reduce-motion~='uiMicroMotion'] .search-composition-stage,
-:root[data-reduce-motion~='uiMicroMotion'] .search-row,
-:root[data-reduce-motion~='uiMicroMotion'] .search-row::before,
-:root[data-reduce-motion~='uiMicroMotion'] .search-collection-disc,
-:root[data-reduce-motion~='uiMicroMotion'] .search-collection-shadow,
-:root[data-reduce-motion~='uiMicroMotion'] .search-row-arrow { transition: none; }
-
-:root[data-reduce-motion~='uiMicroMotion'] .search-figure > i,
-:root[data-reduce-motion~='uiMicroMotion'] .search-list .search-row,
-:root[data-reduce-motion~='uiMicroMotion'] .search-void::after,
-:root[data-reduce-motion~='uiMicroMotion'] .search-field-mark.is-busy,
-:root[data-reduce-motion~='uiMicroMotion'] .search-loader > i { animation: none; }
-:root[data-reduce-motion~='uiMicroMotion'] .search-sweep { display: none; }

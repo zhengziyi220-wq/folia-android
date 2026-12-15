@@ -1,5 +1,5 @@
 // src/utils/glowBlurQuantize.ts
-// Lab > "Fix lyric animation freeze on Linux": whether the visualizers avoid asking Chromium's glyph
+// Whether the visualizers avoid asking Chromium's glyph
 // cache for an unbounded set of glyph sizes and shadow radii. While it is on:
 // - glows are drawn as `drop-shadow()` filters instead of text-shadows or canvas shadows (classic and
 //   partita in wordGlow.ts, claddagh, fume's live line via `setCanvasTextGlow`);
@@ -13,10 +13,8 @@
 // and GPU process, and the renderer's soft limit of 1024 runs out after ~35 minutes of playback. The
 // full story is in docs/linux-glyph-cache-fd-leak.md.
 //
-// On by default on Linux only: the drop-shadow glow looks nearly, but not exactly, the same, and
-// elsewhere the leak costs a few MB a day - too little to be worth any visual difference.
-
-export const GLOW_BLUR_QUANTIZE_STORAGE_KEY = 'visualizer_glow_blur_quantize';
+// On Linux only: the drop-shadow glow looks nearly, but not exactly, the same, and elsewhere the
+// leak costs a few MB a day - too little to be worth any visual difference.
 
 /** Linux, desktop or browser - the one platform where the leak ends in a frozen compositor. */
 const isLinuxRuntime = () => {
@@ -27,30 +25,15 @@ const isLinuxRuntime = () => {
     return /Linux/.test(userAgent) && !/Android/.test(userAgent);
 };
 
-/** The stored choice, or the platform default when the user never touched the switch. */
-export const readStoredGlowBlurQuantize = (): boolean => {
-    try {
-        const stored = localStorage.getItem(GLOW_BLUR_QUANTIZE_STORAGE_KEY);
-        if (stored === 'true' || stored === 'false') return stored === 'true';
-    } catch {
-        // Storage blocked: fall through to the default.
-    }
-    return isLinuxRuntime();
-};
-
-// Module-level on purpose, like the frame-rate limiter: the canvas renderers read it every frame and
-// have no business subscribing to a store for it.
-let glowBlurQuantized = readStoredGlowBlurQuantize();
+// Module-level on purpose: the canvas renderers read it every frame and have no business
+// subscribing to a store for it.
+const glowBlurQuantized = isLinuxRuntime();
 
 export const isGlowBlurQuantized = () => glowBlurQuantized;
 
-export const setGlowBlurQuantized = (enabled: boolean) => {
-    glowBlurQuantized = enabled;
-};
-
 /**
- * A shadow blur radius as it should be drawn: rounded to whole pixels while the switch is on, so a
- * sweep only ever produces a bounded set of radii; untouched when it is off.
+ * A shadow blur radius as it should be drawn: rounded to whole pixels on Linux, so a sweep only
+ * ever produces a bounded set of radii; untouched elsewhere.
  */
 export const quantizeShadowBlur = (px: number) => {
     if (!Number.isFinite(px)) return 0;
@@ -58,8 +41,8 @@ export const quantizeShadowBlur = (px: number) => {
 };
 
 /**
- * Sets the glow for the text drawn next on `context`: a canvas shadow when the switch is off; while it is
- * on, the same glow as a `drop-shadow()` filter (sigma = shadowBlur / 2, and neither follows the CTM, so
+ * Sets the glow for the text drawn next on `context`: a canvas shadow off Linux; on Linux, the
+ * same glow as a `drop-shadow()` filter (sigma = shadowBlur / 2, and neither follows the CTM, so
  * they match to under 1/255). A shadowed glyph is cached per device size, and a text canvas under a moving
  * camera keeps asking for new ones; a filter is applied to the drawn layer and never reaches the glyph
  * cache. Undo with `clearCanvasTextGlow`, which also resets `context.filter`.

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { kitTransition, useKitReducedMotion } from '../../modal/settings/kit/motion';
+import { kitTransition } from '../../modal/settings/kit/motion';
 
 // src/components/panelTab/shell/IconSwap.tsx
 // An icon that takes another one's place on the same button comes in a little small: a heart that
@@ -17,7 +17,6 @@ type IconSwapProps = {
 };
 
 export const IconSwap: React.FC<IconSwapProps> = ({ name, speed = 'fast', children }) => {
-    const reduced = useKitReducedMotion();
     const hasShownRef = useRef(false);
     useEffect(() => {
         hasShownRef.current = true;
@@ -28,7 +27,7 @@ export const IconSwap: React.FC<IconSwapProps> = ({ name, speed = 'fast', childr
             key={name}
             initial={hasShownRef.current ? { scale: 0.8, opacity: 0 } : false}
             animate={{ scale: 1, opacity: 1 }}
-            transition={kitTransition(speed, reduced)}
+            transition={kitTransition(speed)}
             className="block"
         >
             {children}

@@ -8,17 +8,14 @@ import { announceTransition, type TransitionRenderer } from '../../../../service
 import { canAnalyseTracks } from '../../../../services/automix/transitionStrategy';
 import { useAudioSettingsStore } from '../../../../stores/useAudioSettingsStore';
 import { useAutomixSettingsStore } from '../../../../stores/useAutomixSettingsStore';
-import { useDesktopSettingsStore } from '../../../../stores/useDesktopSettingsStore';
-import { runsOnWindows } from '../../../../utils/platform';
 import { Button, Chips, Group, Reveal, Row, Segmented, Slider, Status, Toggle, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
-import AudioOutputDeviceRow from './AudioOutputDeviceRow';
 import HifiSettings, { HIFI_OPTIONS } from './hifi/HifiSettings';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/PlaybackPage.tsx
 // The 播放控制 page: (desktop app) which engine plays local and Navidrome songs, Web Audio or mpv,
 // with mpv's own settings under it (pages/hifi/); how one song hands over to the next (Folia
-// transitions), where the sound goes and how loud it is, what play and add-to-queue do.
+// transitions), how loud it is, what play and add-to-queue do.
 
 const TRANSITION: SettingsGroupDef = { id: 'transitionSettings', titleKey: 'options.transitionSettings' };
 const SOUND: SettingsGroupDef = { id: 'audioOutputSettings', titleKey: 'options.settingsHeadingSound' };
@@ -32,15 +29,11 @@ const O = {
     animation: option(TRANSITION, 'transitionAnimation', 'options.transitionAnimation'),
     animationRing: option(TRANSITION, 'transitionAnimationRing', 'options.transitionAnimationRing'),
     animationCard: option(TRANSITION, 'transitionAnimationCard', 'options.transitionAnimationCard'),
-    outputDevice: option(SOUND, 'audioOutputDevice', 'options.audioOutputDevice'),
     replayGain: option(SOUND, 'replayGainSettings', 'options.replayGainMode'),
     fade: option(SOUND, 'playbackFade', 'options.playbackFade'),
-    transcode: option(SOUND, 'transcodeFallback', 'options.transcodeFallback', { electronOnly: true }),
     queueBehavior: option(BEHAVIOR, 'queueDefaultBehavior', 'options.queueDefaultBehavior'),
     autoSkipUnplayable: option(BEHAVIOR, 'autoSkipUnplayable', 'options.autoSkipUnplayable'),
     shuffleRoundNoRepeat: option(BEHAVIOR, 'shuffleRoundNoRepeat', 'options.shuffleRoundNoRepeat'),
-    preventSleep: option(BEHAVIOR, 'preventDisplaySleepDuringPlayback', 'options.preventDisplaySleepDuringPlayback', { electronOnly: true }),
-    voiceInputPause: option(BEHAVIOR, 'voiceInputPause', 'options.voiceInputPause', { electronOnly: true, available: () => runsOnWindows() }),
 };
 
 export const OPTIONS: SettingsOptionDef[] = [...HIFI_OPTIONS, ...Object.values(O)];
@@ -56,8 +49,7 @@ const previewCue = (renderer: TransitionRenderer) => (
 const PlaybackPage: React.FC = () => {
     const { t } = useTranslation();
     const { isElectron, viewProps } = useSettingsPage();
-    const { replayGainMode, onReplayGainModeChange, onAudioOutputDeviceChange } = viewProps.playback;
-    const { voiceInputPause } = viewProps.lab;
+    const { replayGainMode, onReplayGainModeChange } = viewProps.playback;
     const automix = useAutomixSettingsStore(useShallow(state => ({
         enabled: state.automixEnabled,
         mode: state.transitionMode,
@@ -75,20 +67,15 @@ const PlaybackPage: React.FC = () => {
     const audio = useAudioSettingsStore(useShallow(state => ({
         mediaCache: state.enableMediaCache,
         fade: state.playbackFadeEnabled,
-        transcode: state.enableTranscodeFallback,
         queueBehavior: state.queueAddBehavior,
         autoSkipUnplayable: state.autoSkipUnplayable,
         shuffleRoundNoRepeat: state.shuffleRoundNoRepeat,
         setMediaCache: state.handleToggleMediaCache,
         setFade: state.handleTogglePlaybackFade,
-        setTranscode: state.handleToggleTranscodeFallback,
         setQueueBehavior: state.handleSetQueueAddBehavior,
         setAutoSkipUnplayable: state.handleToggleAutoSkipUnplayable,
         setShuffleRoundNoRepeat: state.handleToggleShuffleRoundNoRepeat,
     })));
-    const preventSleep = useDesktopSettingsStore(state => state.preventDisplaySleepDuringPlayback);
-    const setPreventSleep = useDesktopSettingsStore(state => state.handleTogglePreventDisplaySleepDuringPlayback);
-
     // Asked on every render, not kept: whether the models are on disk can change while the page is
     // open, and the subscription below only makes the page render again when it does.
     React.useSyncExternalStore(subscribeModelAvailability, modelsPresent);
@@ -194,7 +181,6 @@ const PlaybackPage: React.FC = () => {
             </Group>
 
             <Group def={SOUND}>
-                <AudioOutputDeviceRow option={O.outputDevice} onDeviceChange={onAudioOutputDeviceChange} />
                 <Row option={O.replayGain} note={t('options.replayGainModeDesc')}>
                     <Segmented
                         value={replayGainMode}
@@ -210,11 +196,6 @@ const PlaybackPage: React.FC = () => {
                 <Row option={O.fade} hint={t('options.playbackFadeDesc')}>
                     <Toggle checked={audio.fade} onChange={audio.setFade} />
                 </Row>
-                {window.electron?.requestTranscodeFallback && (
-                    <Row option={O.transcode} hint={t('options.transcodeFallbackDesc')}>
-                        <Toggle checked={audio.transcode} onChange={audio.setTranscode} />
-                    </Row>
-                )}
             </Group>
 
             <Group def={BEHAVIOR}>
@@ -234,16 +215,6 @@ const PlaybackPage: React.FC = () => {
                 <Row option={O.shuffleRoundNoRepeat} note={t('options.shuffleRoundNoRepeatDesc')}>
                     <Toggle checked={audio.shuffleRoundNoRepeat} onChange={audio.setShuffleRoundNoRepeat} />
                 </Row>
-                {isElectron && (
-                    <Row option={O.preventSleep} hint={t('options.preventDisplaySleepDuringPlaybackDesc')}>
-                        <Toggle checked={preventSleep} onChange={setPreventSleep} />
-                    </Row>
-                )}
-                {voiceInputPause.supported && (
-                    <Row option={O.voiceInputPause} hint={t('options.voiceInputPauseDesc')}>
-                        <Toggle checked={voiceInputPause.enabled} onChange={voiceInputPause.onToggle} />
-                    </Row>
-                )}
             </Group>
         </>
     );

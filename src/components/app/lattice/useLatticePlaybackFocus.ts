@@ -1,6 +1,5 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { useStableCallbacks } from '../../../hooks/useStableCallbacks';
-import { useLatticeSettingsStore } from '../../../stores/useLatticeSettingsStore';
 import { usePlayingSongLocatorStore } from '../../../stores/usePlayingSongLocatorStore';
 import type { SongResult } from '../../../types';
 import { getPlaybackSongKey } from '../../../utils/appPlaybackGuards';
@@ -40,7 +39,6 @@ export const useLatticePlaybackFocus = ({
     panTo,
 }: PlaybackFocusOptions) => {
     const lastFocusedSongKeyRef = useRef<string | null>(null);
-    const autoFocusOnSongChange = useLatticeSettingsStore(state => state.autoFocusOnSongChange);
 
     const currentSongKey = currentSong ? getPlaybackSongKey(currentSong) : null;
     // Grows the tile of that id and takes the camera to it.
@@ -75,11 +73,8 @@ export const useLatticePlaybackFocus = ({
         // The wall opens already centred on what is playing; later song changes fly there.
         const isEntry = lastFocusedSongKeyRef.current === null;
         lastFocusedSongKeyRef.current = currentSongKey;
-        // Consume the song change while following is disabled. Turning the setting back on should
-        // not steal the viewport immediately; the next song change is the next follow opportunity.
-        if (!autoFocusOnSongChange) return;
         focusCurrentSong({ instant: isEntry });
-    }, [autoFocusOnSongChange, currentSongKey, focusCurrentSong, ready, tiles]);
+    }, [currentSongKey, focusCurrentSong, ready, tiles]);
 
     // Come back to from a collection's page, the wall opens on the tile it was left on. After the
     // effect above, so that this tile has the last word over the playing song.

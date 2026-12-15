@@ -10,7 +10,6 @@ import { providerDisplayName } from '../../i18n/providerName';
 import { openLoginWindow } from '../login/loginWindowStore';
 import { PlatformMark } from '../login/PlatformMark';
 import { Select } from '../modal/settings/kit';
-import { useKitReducedMotion } from '../modal/settings/kit/motion';
 import { GroupLine } from './shell/GroupLine';
 import { PanelButton } from './shell/PanelButton';
 import { PanelIconButton } from './shell/PanelIconButton';
@@ -56,7 +55,6 @@ const AccountTab: React.FC<AccountTabProps> = ({
     onNavigateHome,
 }) => {
     const { t } = useTranslation();
-    const reduced = useKitReducedMotion();
     // 当前平台取 controller 快照里回落过的那个，账号是它自己的（不拿别的平台的账号顶上）。
     const { providers, activeProviderId } = useLibraryAccountProviders(accountController);
     const activeSummary = providers.find(provider => provider.providerId === activeProviderId);
@@ -148,7 +146,7 @@ const AccountTab: React.FC<AccountTabProps> = ({
             {activeUser && (
                 <div className="flex px-1 py-2">
                     <PanelButton grow disabled={isSyncing} onClick={onSyncData}>
-                        <RefreshCw size={14} className={isSyncing && !reduced ? 'animate-spin' : undefined} />
+                        <RefreshCw size={14} className={isSyncing ? 'animate-spin' : undefined} />
                         {isSyncing ? t('account.syncing') : t('account.syncData')}
                     </PanelButton>
                 </div>

@@ -3,7 +3,6 @@ import { PlayerState } from '../../../../types';
 import type { OmniExploreItem } from '../../../../types/onlineMusic';
 import { bass, mid, treble } from '../../../../stores/motionSignals';
 import { selectDisplayPlayerState, selectDisplaySong, usePlaybackStore } from '../../../../stores/usePlaybackStore';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { isSamePlaybackSong } from '../../../../utils/appPlaybackGuards';
 
 // src/components/app/home/explore/ExplorePlaying.tsx
@@ -37,8 +36,7 @@ const towards = (from: number, to: number, seconds: number, within: number) => f
 
 /** Writes what sounds onto `entry` for as long as `playing` says its song is heard. */
 export const useSound = (entry: React.RefObject<HTMLElement | null>, playing: Playing): void => {
-    const calm = useReducedMotionFor('uiMicroMotion');
-    const isOn = playing === 'sounding' && !calm;
+    const isOn = playing === 'sounding';
     useEffect(() => {
         const element = entry.current;
         if (!isOn || !element) return undefined;

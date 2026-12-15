@@ -33,7 +33,6 @@ import { useSleepTimerStore } from '../stores/useSleepTimerStore';
 import { useTypographySettingsStore } from '../stores/useTypographySettingsStore';
 import { useVisualizerSettingsStore } from '../stores/useVisualizerSettingsStore';
 import { useLyricSegmentationStore } from '../stores/useLyricSegmentationStore';
-import { useLatticeSettingsStore } from '../stores/useLatticeSettingsStore';
 import { useInteractionSettingsStore } from '../stores/useInteractionSettingsStore';
 import type { LyricSegmentationActions } from '../components/app/playback/createLyricSegmentationActions';
 import { selectNativeHomeTabWithoutSurface } from '../components/app/home/foliumHomePageDismissal';
@@ -141,12 +140,6 @@ export const useCommandPaletteContext = (
         sleepTimerMinutes: state.sleepTimerMinutes,
         sleepTimerDeadlineMs: state.sleepTimerDeadlineMs,
     })));
-    const latticeSignals = useLatticeSettingsStore(useShallow(state => ({
-        latticePosterTintEnabled: state.latticePosterTintEnabled,
-        latticePosterTintUseCustomColor: state.latticePosterTintUseCustomColor,
-        latticePosterTintColor: state.latticePosterTintColor,
-        latticePosterTintIntensity: state.latticePosterTintIntensity,
-    })));
     const audioSignals = useAudioSettingsStore(useShallow(state => ({
         volume: state.volume,
         isMuted: state.isMuted,
@@ -234,7 +227,7 @@ export const useCommandPaletteContext = (
         queuePaletteKeepOpen,
         visualizerPickerKeepOpen,
         settingsSignals, chromeSignals, desktopSignals, automixSignals,
-        sleepTimerSignals, latticeSignals, audioSignals, visualizerSignals,
+        sleepTimerSignals, audioSignals, visualizerSignals,
         lyricStaffPolicy, lyricStaffAbsorbMode, personalFmSelection, personalFmCatalogs, providerFmSelections, fmStations, fmStationCatalogs, fmOnAir, activeProviderId, view, commandFilter, gridSurface, directorySurface, artistSurface, suiteChrome, canAddCurrentSongToPlaylist,
         recommendationPreferencesOffered,
         lyricSegmentationRecord, lyricSegmentationActions,

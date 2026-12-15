@@ -34,8 +34,7 @@ import type { LumiereSceneTuning } from './types';
 // src/components/visualizer/lumiere/createLumierePixiRuntime.ts
 // 绘光的 Pixi 运行时：建一次，换歌就地交接（pixiRuntimeHost.ts）。每帧只读 currentTime 这个 MotionValue，
 // 按 lumiereSceneFrames 决定画哪几个段落场景，场景缓存当前段 ±1（同 tempera），一帧最多做一件贵的事
-// （建一个场景 / 建片尾卡 / 销毁一个被换下的场景）。帧率跟随全局限帧（Pixi ticker 走被 frameRateLimiter
-// 接管的 requestAnimationFrame）。只支持 WebGL：光场、bloom 都是 GLSL。
+// （建一个场景 / 建片尾卡 / 销毁一个被换下的场景）。只支持 WebGL：光场、bloom 都是 GLSL。
 // 分辨率与抗锯齿（#929）：外壳把合出来的倍数与抗锯齿传进来；倍数就地改（同窗口缩放：渲染器立刻跟上，场景防抖重建），
 // 抗锯齿只能建上下文时定，变了由外壳重建运行时。
 type PixiModule = typeof import('pixi.js');

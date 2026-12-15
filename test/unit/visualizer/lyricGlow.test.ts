@@ -67,7 +67,7 @@ function lattice(colors: Partial<Theme>, isChorus = false) {
     const input: LatticeLyricInput = {
         songKey: 'test', currentTime: motionValue(0), currentLineIndex: 0, lines: [line],
         theme: { ...theme, ...colors }, keywordColoringEnabled: true,
-        reducedMotion: false, fontsEpoch: 0,
+        fontsEpoch: 0,
     };
     const measure = (text: string) => ({ width: text.length * 20, height: 40 });
     const raster = {

@@ -1,5 +1,4 @@
 import { HTDEMUCS_GPU_SEGMENT, SEGMENT_ADVANCE_MS, gpuModelBytes, runBeatThisGpu, runHtdemucsGpu } from '../../services/analysis/beatThisGpu';
-import { requestUncappedAnimationFrame } from '../../utils/frameRateLimiter';
 import { buildFixtureMel, buildFixtureSegment } from './perfCheckFixture';
 import { readPerfCheckMetrics } from './perfCheckPlatform';
 import {
@@ -16,7 +15,7 @@ import type {
 // way 智能动感 and automix run it - and memory. The window draws the lyric style; this only switches
 // its settings (`apply`) and counts the frames it draws.
 
-/** After a settings change, before measuring: a renderer rebuilt for antialiasing or a new size settles. */
+/** After a settings change, before measuring: a renderer rebuilt for a new size settles. */
 const SETTLE_MS = 1200;
 /** The picture alone, per step. */
 const PICTURE_MS = 3500;
@@ -58,9 +57,8 @@ const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, re
 });
 
 /**
- * The intervals between the frames drawn over `ms`, through the window's own requestAnimationFrame -
- * the one the frame-rate cap gates (utils/frameRateLimiter.ts), so a capped step counts the frames the
- * picture really draws.
+ * The intervals between the frames drawn over `ms`, through the window's own requestAnimationFrame,
+ * so a step counts the frames the picture really draws.
  */
 const sampleFrames = (ms: number, signal: AbortSignal) => new Promise<number[]>((resolve, reject) => {
     const intervals: number[] = [];
@@ -84,7 +82,7 @@ const sampleFrames = (ms: number, signal: AbortSignal) => new Promise<number[]>(
     signal.addEventListener('abort', () => window.cancelAnimationFrame(handle), { once: true });
 });
 
-/** The shortest of 60 uncapped frame intervals, ms: a busy picture stretches frames, never shortens them. */
+/** The shortest of 60 frame intervals, ms: a busy picture stretches frames, never shortens them. */
 const shortestFrameMs = () => new Promise<number>((resolve) => {
     const intervals: number[] = [];
     let last = 0;
@@ -92,9 +90,9 @@ const shortestFrameMs = () => new Promise<number>((resolve) => {
         if (last && at > last) intervals.push(at - last);
         last = at;
         if (intervals.length >= 60) resolve(Math.min(...intervals));
-        else requestUncappedAnimationFrame(tick);
+        else window.requestAnimationFrame(tick);
     };
-    requestUncappedAnimationFrame(tick);
+    window.requestAnimationFrame(tick);
 });
 
 /**
@@ -124,13 +122,10 @@ export interface PerfCheckRun {
     signal: AbortSignal;
 }
 
-/** What 'auto' anti-aliasing is for the reference style: 凝彩 leaves it to its post-processing (on by default). */
-const REFERENCE_AUTO_ANTIALIAS = false;
-
 /** Runs the whole check; rejects with PerfCheckCancelled when `signal` aborts. */
 export const runPerfCheck = async ({ current, apply, onProgress, signal }: PerfCheckRun): Promise<PerfCheckReport> => {
     const refreshMs = await measureRefreshMs();
-    const ladder = buildPerfCheckLadder(current, { refreshMs, autoAntialias: REFERENCE_AUTO_ANTIALIAS });
+    const ladder = buildPerfCheckLadder(current);
     const segment = buildFixtureSegment(HTDEMUCS_GPU_SEGMENT);
     const mel = buildFixtureMel(BEAT_CHUNK_FRAMES);
     const chunks = [{ data: mel, frames: BEAT_CHUNK_FRAMES }, { data: mel, frames: BEAT_CHUNK_FRAMES }];
@@ -163,7 +158,7 @@ export const runPerfCheck = async ({ current, apply, onProgress, signal }: PerfC
         apply(settings);
         onProgress({ step: index, steps: ladder.length, phase: 'picture', settings });
         await wait(SETTLE_MS, signal);
-        const target = targetIntervalMs(settings.frameRate, refreshMs);
+        const target = targetIntervalMs(refreshMs);
         const picture = frameStats(await sampleFrames(PICTURE_MS, signal), target);
 
         onProgress({ step: index, steps: ladder.length, phase: 'analysis', settings });

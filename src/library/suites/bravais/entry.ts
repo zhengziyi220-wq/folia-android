@@ -228,8 +228,8 @@ const bravais: LibrarySuiteManifest = {
     },
     chromeActions: CHROME_ACTIONS,
     // B11（设计稿 §10.8）：换层的翻牌由 stage 观察导航深度驱动（应用内返回、浏览器后退、N1 折回、面包屑跳层都是一次
-    // 深度变化，各翻一次），所以不声明 beforeBack，也不声明 Overlay 与 backdrop（「降低动态效果」由 stage 自己解析，
-    // 见 bravaisMotion）。beforePush 只在宿主真的压栈时跑：没经过墙上磁贴的打开（命令面板对焦点那一项的 open-album /
+    // 深度变化，各翻一次），所以不声明 beforeBack，也不声明 Overlay 与 backdrop。beforePush 只在宿主真的压栈时跑：
+    // 没经过墙上磁贴的打开（命令面板对焦点那一项的 open-album /
     // open-artist）用键盘焦点所在的 slot 当起点磁贴；reset 在切 suite 时丢掉还没用掉的起点。
     transitions: {
         beforePush: context => transitionHooks.beforePush?.(context),

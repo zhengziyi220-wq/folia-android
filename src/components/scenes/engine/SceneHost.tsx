@@ -1,5 +1,4 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useReducedMotionFor } from '../../../hooks/useReducedMotionFor';
 import { selectDisplaySong, selectIsShowingTail, usePlaybackStore } from '../../../stores/usePlaybackStore';
 import type { DualTheme } from '../../../types';
 import { DEFAULT_VISUALIZER_BACKGROUND_MODE } from '../../../types/visualizerModes';
@@ -51,8 +50,6 @@ const SceneStage: React.FC<{ definition: SceneDefinition; rendererProps: Rendere
     const surfaceRefs = useRef(new Map<string, HTMLDivElement>());
     const quads = useRef(new Map<string, { quad: ScreenQuad | null; opacity: number }>());
     const plan = useMemo(() => planSceneLayers(manifest), [manifest]);
-    const reducedMotion = useReducedMotionFor('uiMicroMotion');
-    const reducedMotionRef = useRef(reducedMotion);
     // The song's colour pair, not the app's mode's pick of it; held for the song on screen through a blend, as its theme is.
     const fallbackPair = useMemo(() => ({ light: rendererProps.theme, dark: rendererProps.theme }), [rendererProps.theme]);
     const livePair = songThemePair ?? fallbackPair;
@@ -65,7 +62,6 @@ const SceneStage: React.FC<{ definition: SceneDefinition; rendererProps: Rendere
     const songThemesRef = useRef(songThemes);
     useLayoutEffect(() => {
         propsRef.current = rendererProps;
-        reducedMotionRef.current = reducedMotion;
         songThemesRef.current = songThemes;
     });
 
@@ -157,9 +153,8 @@ const SceneStage: React.FC<{ definition: SceneDefinition; rendererProps: Rendere
             manifest,
             host: {
                 kind: 'player',
-                // Read when asked, so a change of either setting reaches the running scene.
+                // Read when asked, so a change of the setting reaches the running scene.
                 get staticMode() { return Boolean(propsRef.current.staticMode); },
-                get reducedMotion() { return reducedMotionRef.current; },
             },
             song: signals.song,
             lyrics: signals.lyrics,

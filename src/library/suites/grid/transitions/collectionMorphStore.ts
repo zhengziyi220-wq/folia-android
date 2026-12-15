@@ -265,25 +265,21 @@ export const useMorphPageExit = () => (
  * A card of the home screen is captured by the overlay's click listener and its page's plan is
  * committed with it; neither is mounted while the wall is up, so the wall has this done for its
  * own tile.
- * - `flies` (motion is not reduced) with the wall's grown tile there to capture: the tile is the
- *   clicked card, and the page's plan is the morph's (a stand-in for the cover to land on, the
- *   cards in a cascade).
- * - `flies` with no tile to capture: the cascade alone.
- * - Otherwise no plan: the page comes up as it does with motion reduced.
+ * - With the wall's grown tile there to capture: the tile is the clicked card, and the page's
+ *   plan is the morph's (a stand-in for the cover to land on, the cards in a cascade).
+ * - With no tile to capture: the cascade alone.
  * Where no card flies to the page, none is left remembered as the one a flight back from it
  * lands on: an earlier open of the same collection from a card of the home screen would be, and
  * this page is left for the wall.
  */
-export const planPageFromWallTile = (capture: CollectionMorphCapture | null, flies: boolean): void => {
+export const planPageFromWallTile = (capture: CollectionMorphCapture | null): void => {
     const store = useCollectionMorphStore.getState();
-    if (capture && flies) {
+    if (capture) {
         reportMorphCapture(capture);
     } else {
         store.clear();
     }
-    if (flies) {
-        store.commitPlan(planForOpening(), 1);
-    }
+    store.commitPlan(planForOpening(), 1);
 };
 
 /** The wall's grown collection tile, as the card a flight starts from. Null where no tile is grown, or the one that is has no cover to fly. */
@@ -292,6 +288,6 @@ const captureWallTile = (): CollectionMorphCapture | null => {
     return tile ? captureClickedCard(tile) : null;
 };
 
-const planPageFromWall = (flies: boolean): void => planPageFromWallTile(flies ? captureWallTile() : null, flies);
+const planPageFromWall = (): void => planPageFromWallTile(captureWallTile());
 
 installCollectionFlight({ store: useCollectionMorphStore, sourceKeyOfTile: latticeSourceKey, planPageFromWall });

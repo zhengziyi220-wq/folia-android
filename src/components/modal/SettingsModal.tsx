@@ -21,7 +21,7 @@ import GlobalLyricOffsetModal from './settings/GlobalLyricOffsetModal';
 import type { PlayerCapConnectionStatus } from '../../types/playerCap';
 import { PageHeader } from './settings/kit';
 import { SettingsKitThemeContext, settingsTokens } from './settings/kit/kitTheme';
-import { kitMotionTokens, useKitReducedMotion } from './settings/kit/motion';
+import { kitMotionTokens } from './settings/kit/motion';
 import { parseNumberText } from './settings/kit/numberText';
 import { SETTINGS_PAGES, SETTINGS_PAGE_OPTIONS } from './settings/pages';
 import { SettingsPageContext, type CacheCategory, type SettingsPageContextValue } from './settings/pages/settingsPageContext';
@@ -37,11 +37,9 @@ import { buildSettingsSearchEntries, searchSettings, type SettingsSearchEntry } 
 import { buildLyricStyleWindowEntries } from './settings/navigation/lyricStyleWindowSearch';
 import { isSettingsSectionSubview, resolveInitialSettingsSection, sectionForSettingsSubview, writeLastSettingsSection } from './settings/navigation/settingsLastSection';
 import { useSettingsLanding, type SettingsLandingTarget } from './settings/navigation/useSettingsLanding';
-import { runsOnWindows } from '../../utils/platform';
 import { openOutsideLink } from '../../utils/system/outsideLink';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useSettingsScrollSpy } from '../../hooks/useSettingsScrollSpy';
-import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 import { useShallow } from 'zustand/react/shallow';
 import type { ObsBrowserSourceStatus } from '../../types/obsBrowserSource';
 import type { LyricApiStatus } from '../../types/lyricApi';
@@ -55,7 +53,6 @@ import { selectLyricSettingsSnapshot, useLyricSettingsStore } from '../../stores
 import { selectTypographySettingsSnapshot, useTypographySettingsStore } from '../../stores/useTypographySettingsStore';
 import { selectPlayerChromeSettingsSnapshot, usePlayerChromeSettingsStore } from '../../stores/usePlayerChromeSettingsStore';
 import { selectThemeSettingsSnapshot, useThemeSettingsStore } from '../../stores/useThemeSettingsStore';
-import { selectDesktopSettingsSnapshot, useDesktopSettingsStore } from '../../stores/useDesktopSettingsStore';
 import { useSettingsModalStore } from '../../stores/useSettingsModalStore';
 import { setNavidromeEnabledState, useLibraryStore } from '../../stores/useLibraryStore';
 import { isDirectAiTextRuntime, useAiClientSettingsStore } from '../../stores/useAiClientSettingsStore';
@@ -107,7 +104,6 @@ interface SettingsModalProps {
     onRegenerateObsBrowserSourceToken?: () => Promise<void> | void;
     lyricApiStatus?: LyricApiStatus | null;
     onToggleLyricApi?: (enabled: boolean) => Promise<void> | void;
-    onAudioOutputDeviceChange: (deviceId: string) => Promise<boolean> | boolean;
     replayGainMode: ReplayGainMode;
     onReplayGainModeChange: (mode: ReplayGainMode) => void;
     onToggleTransparentPlayerBackground?: (enabled: boolean) => Promise<void> | void;
@@ -117,14 +113,6 @@ interface SettingsModalProps {
 
 const QUARK_DOWNLOAD_URL = 'https://pan.quark.cn/s/6e4c6fa3bc6f';
 const BAIDU_DOWNLOAD_URL = 'https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia';
-const DEFAULT_UPDATE_CHANNEL: 'realeco' | 'limo' | 'cielo' | 'internal' = __APP_RELEASE_CHANNEL__ === 'limo'
-    ? 'limo'
-    : __APP_RELEASE_CHANNEL__ === 'cielo'
-        ? 'cielo'
-        : __APP_RELEASE_CHANNEL__ === 'internal'
-            ? 'internal'
-            : 'realeco';
-
 // Synchronous on purpose: the first render has to know which sections exist before the isElectron state below settles.
 const hasElectronBridge = () => typeof window !== 'undefined' && Boolean((window as any).electron);
 
@@ -169,7 +157,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     onRegenerateObsBrowserSourceToken,
     lyricApiStatus = null,
     onToggleLyricApi,
-    onAudioOutputDeviceChange,
     replayGainMode,
     onReplayGainModeChange,
     onToggleTransparentPlayerBackground,
@@ -179,12 +166,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     const { t, i18n } = useTranslation();
     // Track the press origin per overlay so nested subview backdrops do not overwrite each other.
     const overlayMouseDownTargetsRef = useRef(new WeakSet<HTMLDivElement>());
-    const {
-        voiceInputPauseEnabled,
-        openPlayerOnLaunch,
-        handleToggleVoiceInputPause: onToggleVoiceInputPause,
-        handleToggleOpenPlayerOnLaunch: onToggleOpenPlayerOnLaunch,
-    } = useDesktopSettingsStore(useShallow(selectDesktopSettingsSnapshot));
     const {
         useCoverColorBg,
         staticMode,
@@ -406,9 +387,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             OPENAI_API_STREAM: aiSeed?.openaiStream ?? false,
             AI_PROVIDER: (aiSeed?.provider ?? 'gemini') as string,
             USE_SYSTEM_PROXY_FOR_AI: false,
-            ENABLE_UPDATE_CHECK: true,
-            ENABLE_AUTO_UPDATE: false,
-            UPDATE_CHANNEL: DEFAULT_UPDATE_CHANNEL,
             STAGE_MODE_SOURCE: 'stage-api',
             DISCORD_RICH_PRESENCE_ENABLED: false,
         };
@@ -483,7 +461,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             const cacheDirectoryResult: ElectronCacheDirectoryResult | null = cacheDirectoryAnswer.status === 'fulfilled' ? cacheDirectoryAnswer.value : null;
             startTransition(() => {
                 if (settings) {
-                    const { AI_API_KEYS_CONFIGURED: configuredKeys, OPENAI_API_KEY_ENDPOINT: openaiKeyEndpoint, ...rest } = settings;
+                    const { AI_API_KEYS_CONFIGURED: configuredKeys, OPENAI_API_KEY_ENDPOINT: openaiKeyEndpoint, ENABLE_UPDATE_CHECK: _updateCheck, ENABLE_AUTO_UPDATE: _autoUpdate, UPDATE_CHANNEL: _updateChannel, ...rest } = settings;
                     setElectronSettings(prev => ({
                         ...prev,
                         ...rest,
@@ -569,9 +547,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             await (window as any).electron.saveSettings('AI_PROVIDER_PRESET', electronSettings.AI_PROVIDER_PRESET);
             await (window as any).electron.saveSettings('AI_PROVIDER', electronSettings.AI_PROVIDER);
             await (window as any).electron.saveSettings('USE_SYSTEM_PROXY_FOR_AI', electronSettings.USE_SYSTEM_PROXY_FOR_AI);
-            await (window as any).electron.saveSettings('ENABLE_UPDATE_CHECK', electronSettings.ENABLE_UPDATE_CHECK);
-            await (window as any).electron.saveSettings('ENABLE_AUTO_UPDATE', electronSettings.ENABLE_AUTO_UPDATE);
-            await (window as any).electron.saveSettings('UPDATE_CHANNEL', electronSettings.UPDATE_CHANNEL);
             const savedSettings = await (window as any).electron.saveSettings('DISCORD_RICH_PRESENCE_ENABLED', electronSettings.DISCORD_RICH_PRESENCE_ENABLED);
             const configuredKeys = savedSettings?.AI_API_KEYS_CONFIGURED;
             setSavedElectronAiCredentials({
@@ -661,60 +636,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             setDiscordPresenceStatus(status);
         }
     };
-
-    const handleToggleUpdateCheck = async () => {
-        if (!window.electron?.saveSettings) {
-            return;
-        }
-
-        const nextEnabled = !electronSettings.ENABLE_UPDATE_CHECK;
-        const nextSettings = {
-            ...electronSettings,
-            ENABLE_UPDATE_CHECK: nextEnabled,
-            ENABLE_AUTO_UPDATE: nextEnabled ? electronSettings.ENABLE_AUTO_UPDATE : false,
-        };
-
-        setElectronSettings(nextSettings);
-        await window.electron.saveSettings('ENABLE_UPDATE_CHECK', nextSettings.ENABLE_UPDATE_CHECK);
-        if (!nextSettings.ENABLE_AUTO_UPDATE) {
-            await window.electron.saveSettings('ENABLE_AUTO_UPDATE', false);
-        }
-
-        const status = await window.electron.getUpdateStatus?.();
-        if (status) {
-            setUpdateStatus(status);
-        }
-    };
-
-    const handleToggleAutoUpdate = async () => {
-        if (!window.electron?.saveSettings || !electronSettings.ENABLE_UPDATE_CHECK || !updateStatus?.autoUpdateSupported) {
-            return;
-        }
-
-        const nextEnabled = !electronSettings.ENABLE_AUTO_UPDATE;
-        setElectronSettings({ ...electronSettings, ENABLE_AUTO_UPDATE: nextEnabled });
-        await window.electron.saveSettings('ENABLE_AUTO_UPDATE', nextEnabled);
-
-        const status = await window.electron.getUpdateStatus?.();
-        if (status) {
-            setUpdateStatus(status);
-        }
-    };
-
-    const handleUpdateChannelChange = async (channel: 'realeco' | 'limo' | 'cielo') => {
-        if (!window.electron?.saveSettings) {
-            return;
-        }
-
-        setElectronSettings((current) => ({ ...current, UPDATE_CHANNEL: channel }));
-        await window.electron.saveSettings('UPDATE_CHANNEL', channel);
-
-        const status = await window.electron.getUpdateStatus?.();
-        if (status) {
-            setUpdateStatus(status);
-        }
-    };
-
 
     const handleCheckForUpdates = async () => {
         if (!window.electron?.checkForUpdates) {
@@ -1006,10 +927,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         closeSubview();
     };
     const updateBadgeLabel = (() => {
-        if (!electronSettings.ENABLE_UPDATE_CHECK || updateStatus?.status === 'disabled') {
-            return t('options.updateCheckDisabled') || 'Disabled';
-        }
-
         if (updateStatus?.status === 'checking') {
             return t('options.updateChecking') || 'Checking...';
         }
@@ -1033,13 +950,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         return t('options.updateLatest') || 'Up to date';
     })();
     const canDownloadUpdate = Boolean(
-        electronSettings.ENABLE_UPDATE_CHECK &&
         updateStatus?.autoUpdateSupported &&
         updateStatus?.availableVersion &&
         updateStatus.status !== 'downloading' &&
         updateStatus.status !== 'downloaded'
     );
-    const canEnableAutoUpdate = Boolean(electronSettings.ENABLE_UPDATE_CHECK && updateStatus?.autoUpdateSupported);
 
     const settingsNavGroups = useMemo(
         () => buildSettingsNavGroups(t, { isElectron }),
@@ -1063,13 +978,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         [searchEntries, searchQuery, i18n.language],
     );
     const kitTheme = useMemo(() => ({ isDaylight, theme }), [isDaylight, theme]);
-    const prefersReducedMotion = useReducedMotionFor('settingsScroll');
-    const reducedKitMotion = useKitReducedMotion();
     const { activeAnchorId, scrollToAnchor } = useSettingsScrollSpy({
         containerRef: contentScrollRef,
         anchors: settingsAnchors,
         enabled: !isSearching,
-        reducedMotion: prefersReducedMotion,
     });
 
     // Switching page swaps the whole column; keeping the old offset would land mid-content and
@@ -1082,7 +994,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
     // It runs after the reset above on purpose — that reset fires on the same commit the page
     // changes on, and a scrollTop write would abort the smooth scroll a landing starts.
-    const landOnGroup = useSettingsLanding(landingTarget, contentScrollRef, settingsAnchors, scrollToAnchor, prefersReducedMotion);
+    const landOnGroup = useSettingsLanding(landingTarget, contentScrollRef, settingsAnchors, scrollToAnchor);
 
     const pageContext: SettingsPageContextValue = {
         isElectron,
@@ -1124,7 +1036,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 customTheme,
             },
             playback: {
-                onAudioOutputDeviceChange,
                 onOpenGlobalLyricOffsetSettings: () => setShowGlobalLyricOffset(true),
                 onOpenLyricFilterSettings: () => setShowLyricFilterSettings(true),
                 replayGainMode,
@@ -1187,7 +1098,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             desktop: {
                 model: {
                     canDownloadUpdate,
-                    canEnableAutoUpdate,
                     electronSaveStatus,
                     electronSettings,
                     onCheckForUpdates: handleCheckForUpdates,
@@ -1196,10 +1106,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     onInstallUpdate: handleInstallUpdate,
                     onOpenBaiduDownload: handleOpenBaiduDownload,
                     onOpenChinaDownload: handleOpenChinaDownload,
-                    onUpdateChannelChange: handleUpdateChannelChange,
                     onSaveElectronSettings: saveElectronSettings,
-                    onToggleAutoUpdate: handleToggleAutoUpdate,
-                    onToggleUpdateCheck: handleToggleUpdateCheck,
                     savedAiApiKeys: {
                         GEMINI_API_KEY: savedElectronAiCredentials.GEMINI_API_KEY,
                         OPENAI_API_KEY: savedElectronAiCredentials.OPENAI_API_KEY,
@@ -1208,17 +1115,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     setElectronSettings,
                     updateBadgeLabel,
                     updateStatus,
-                },
-                preferences: {
-                    onToggleOpenPlayerOnLaunch,
-                    openPlayerOnLaunch,
-                },
-            },
-            lab: {
-                voiceInputPause: {
-                    enabled: voiceInputPauseEnabled,
-                    supported: isElectron && runsOnWindows(),
-                    onToggle: () => onToggleVoiceInputPause(!voiceInputPauseEnabled),
                 },
             },
         },
@@ -1246,7 +1142,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 aria-label={t('options.settingsWindowName')}
                 data-folia-settings-panel="true"
                 className="st-window relative flex h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)] md:grid md:h-[86vh] md:w-[960px] md:grid-cols-[212px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
-                style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(reducedKitMotion) }}
+                style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens() }}
                 onClick={(event) => event.stopPropagation()}
             >
                 <SettingsKitThemeContext.Provider value={kitTheme}>

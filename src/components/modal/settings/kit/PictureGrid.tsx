@@ -1,6 +1,6 @@
 import React, { memo, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { kitTransition, useKitReducedMotion } from './motion';
+import { kitTransition } from './motion';
 import { usePicturesInView } from './usePicturesInView';
 
 // src/components/modal/settings/kit/PictureGrid.tsx
@@ -61,11 +61,10 @@ type TileProps<T extends string> = PictureState & {
     /** Tab lands here. */
     tabStop: boolean;
     markId: string;
-    reduced: boolean;
 };
 
 /** One picture with its name. It draws again only when its own state changes, not with every other tile. */
-const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, reduced, ...state }: TileProps<T>) => (
+const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, ...state }: TileProps<T>) => (
     <button
         type="button"
         role="radio"
@@ -84,7 +83,7 @@ const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, r
                 <motion.span
                     layoutId={markId}
                     layoutDependency={value}
-                    transition={kitTransition('move', reduced)}
+                    transition={kitTransition('move')}
                     className="absolute -inset-[3px] rounded-[11px] shadow-[inset_0_0_0_2px_var(--st-accent)]"
                 />
             )}
@@ -97,7 +96,6 @@ const Tile = memo(<T extends string>({ value, label, picture, tabStop, markId, r
 
 export const PictureGrid = <T extends string>({ value, options, picture, columns, onChange, label, maxHeight, arrowKeys = 'choose', className = '' }: PictureGridProps<T>): React.ReactElement => {
     const markId = useId();
-    const reduced = useKitReducedMotion();
     const rootRef = useRef<HTMLDivElement>(null);
     const [pointed, setPointed] = useState<string | null>(null);
     const [more, setMore] = useState(false);
@@ -225,7 +223,6 @@ export const PictureGrid = <T extends string>({ value, options, picture, columns
                     active={option.value === pointed}
                     tabStop={index === tabStopAt}
                     markId={markId}
-                    reduced={reduced}
                 />
             ))}
         </motion.div>

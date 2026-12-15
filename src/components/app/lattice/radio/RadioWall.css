@@ -563,16 +563,3 @@
     .lattice-radio .lattice-lyrics { top: 104px; right: 16px; bottom: 96px; left: 16px; }
     .lattice-root .lattice-radio .lattice-poster.is-expanded .lattice-lyric-metadata { top: 56px; right: 72px; left: 20px; }
 }
-
-:root[data-reduce-motion~='lattice'] .lattice-radio,
-:root[data-reduce-motion~='lattice'] .lattice-radio-face.is-back,
-:root[data-reduce-motion~='lattice'] .lattice-radio-face.is-front,
-:root[data-reduce-motion~='lattice'] .lattice-radio .lattice-poster-shade::before,
-:root[data-reduce-motion~='lattice'] .lattice-radio .lattice-poster-shade::after { transition: none; }
-:root[data-reduce-motion~='lattice'] .lattice-radio-backdrop *,
-:root[data-reduce-motion~='lattice'] .lattice-radio-veil,
-:root[data-reduce-motion~='lattice'] .lattice-radio-focus,
-:root[data-reduce-motion~='lattice'] .lattice-radio-unveil { animation: none; }
-/* 减弱动效：打码条不滑、字直接显出。 */
-:root[data-reduce-motion~='lattice'] .is-revealed .lattice-radio-redaction-bar,
-:root[data-reduce-motion~='lattice'] .is-revealed .lattice-radio-redaction-text { transition: none; }

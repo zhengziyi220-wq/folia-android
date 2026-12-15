@@ -143,24 +143,21 @@ export const loginDoneFrame = (since: LoginDoneSince, clock: number): LoginDoneF
     };
 };
 
-/** 动效关着的时候没有这段动画：读到账号就是结束，窗口照常关掉。开着的时候窗口留到动画让它走。 */
-export const loginDonePlays = (reducedMotion: boolean): boolean => !reducedMotion;
-
 /**
- * 这一刻动画放不放，也就是画它的那个循环转不转。动效关着（`still`）不放。读到账号之后（`done`）一直放到
+ * 这一刻动画放不放，也就是画它的那个循环转不转。读到账号之后（`done`）一直放到
  * 它自己说结束：窗口在那之前就走了，头像还在路上。读到账号之前，只在窗口开着、扫了码或者正在读账号的
  * 时候放：窗口一关那一次登录就停了，可登录的状态要留到下一次打开才清（画面留到窗口淡出），只看状态
  * 会一直放下去。
  */
-export const loginDonePlaying = ({ open, still, scene, done }: { open: boolean; still: boolean; scene: LoginScene; done: boolean }): boolean => (
+export const loginDonePlaying = ({ open, scene, done }: { open: boolean; scene: LoginScene; done: boolean }): boolean => (
     // 登录之后的检查（checking）接着读账号的那一段放：人和弧留着，等检查有了结果。
-    !still && (done || (open && (scene === 'scanned' || scene === 'reading' || scene === 'checking')))
+    done || (open && (scene === 'scanned' || scene === 'reading' || scene === 'checking'))
 );
 
 /**
  * 谁的头像正要从窗口飞向切换器（没有就是 null）：选中的那个平台的，从确认之后读账号起（账号读到的那一刻
- * 切换器就认得它了，要赶在那之前说），到动画放完。动效关着没有；窗口在读账号的时候关了也没有。
+ * 切换器就认得它了，要赶在那之前说），到动画放完。窗口在读账号的时候关了也没有。
  */
-export const loginDoneLanding = ({ open, still, confirmed, done, providerId }: {
-    open: boolean; still: boolean; confirmed: boolean; done: boolean; providerId: OnlineProviderId | null;
-}): OnlineProviderId | null => (!still && (done || (open && confirmed)) ? providerId : null);
+export const loginDoneLanding = ({ open, confirmed, done, providerId }: {
+    open: boolean; confirmed: boolean; done: boolean; providerId: OnlineProviderId | null;
+}): OnlineProviderId | null => (done || (open && confirmed) ? providerId : null);

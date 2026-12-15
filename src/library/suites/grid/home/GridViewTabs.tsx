@@ -1,6 +1,5 @@
 import React, { useId } from 'react';
 import { motion } from 'framer-motion';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { pillChromeClassesFor as gridChromeClassesFor } from '../../../../components/shared/pillChrome';
 
 // src/library/suites/grid/home/GridViewTabs.tsx
@@ -41,8 +40,7 @@ const SPRING = { type: 'spring', stiffness: 460, damping: 36, mass: 0.9 } as con
 export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, onOpenMap, mapLabel, mapIcon, label: groupLabel }) => {
     // Scoped per instance so two grids never share one sliding highlight.
     const highlightId = useId();
-    const calm = useReducedMotionFor('uiMicroMotion');
-    const transition = calm ? { duration: 0 } : SPRING;
+    const transition = SPRING;
     const chrome = gridChromeClassesFor(isDaylight);
 
     return (
@@ -96,9 +94,9 @@ export const GridViewTabs: React.FC<GridViewTabsProps> = ({ tabs, isDaylight, on
                                 {tab.icon && <span className="relative flex shrink-0 items-center">{tab.icon}</span>}
                                 {showLabel && (
                                     <motion.span
-                                        initial={calm || !tab.active ? false : { opacity: 0 }}
+                                        initial={!tab.active ? false : { opacity: 0 }}
                                         animate={{ opacity: 1 }}
-                                        transition={{ duration: calm ? 0 : 0.18, delay: calm ? 0 : 0.06 }}
+                                        transition={{ duration: 0.18, delay: 0.06 }}
                                         className="relative whitespace-nowrap"
                                     >
                                         {tab.label}

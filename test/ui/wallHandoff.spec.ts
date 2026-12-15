@@ -35,18 +35,14 @@ type Sample = {
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const latticeRoot = (page: Page) => page.locator('.lattice-queue-root');
 
-const boot = async (page: Page, { suite, look = null, motion }: { suite: 'bravais' | 'grid'; look?: Look | null; motion: 'full' | 'reduced' }) => {
+const boot = async (page: Page, { suite, look = null }: { suite: 'bravais' | 'grid'; look?: Look | null }) => {
     await installBaseState(page, { kugouMode: 'guest' });
-    await page.addInitScript(([suiteId, wallLook, fullMotion]) => {
+    await page.addInitScript(([suiteId, wallLook]) => {
         localStorage.setItem('library_suite', suiteId as string);
         if (wallLook) localStorage.setItem('library_wall_look', wallLook as string);
         // 信息条始终透明 2026-10-09 起默认开；这里的用例按「实色墙 = 实色缝」写，显式关掉。
         localStorage.setItem('library_wall_seam_clear', 'false');
-        if (fullMotion) {
-            localStorage.removeItem('reduce_motion_lattice');
-            localStorage.removeItem('reduce_motion_collectionMorph');
-        }
-    }, [suite, look, motion === 'full'] as const);
+    }, [suite, look] as const);
     await mockKugouApi(page);
     await openApp(page);
 };
@@ -130,7 +126,7 @@ const toolsRect = (page: Page) => page.locator('.lattice-tools').evaluate(node =
 });
 
 test('[bravais] entering and leaving Lattice flips one wall into the other, with one tools button throughout', async ({ page }) => {
-    await boot(page, { suite: 'bravais', look: 'solid', motion: 'full' });
+    await boot(page, { suite: 'bravais', look: 'solid' });
     await seedQueue(page);
     await bravaisSettled(page);
     await expect(page.locator('.lattice-tools')).toHaveCount(1);
@@ -174,7 +170,7 @@ test('[bravais] entering and leaving Lattice flips one wall into the other, with
 });
 
 test('[bravais] the tools panel goes to Lattice through the host entry: the same flip handoff and the same tools button', async ({ page }) => {
-    await boot(page, { suite: 'bravais', look: 'solid', motion: 'full' });
+    await boot(page, { suite: 'bravais', look: 'solid' });
     await seedQueue(page);
     await bravaisSettled(page);
     const before = await toolsRect(page);
@@ -195,37 +191,9 @@ test('[bravais] the tools panel goes to Lattice through the host entry: the same
     expect(await page.evaluate(() => window.location.hash)).toBe('#lattice');
 });
 
-test('[bravais] with reduced motion the walls cross-fade instead of flipping', async ({ page }) => {
-    await boot(page, { suite: 'bravais', look: 'solid', motion: 'reduced' });
-    await seedQueue(page);
-    await bravaisSettled(page);
-
-    await startSampling(page);
-    await setView(page, 'lattice');
-    await expect(stage(page)).toHaveCount(0, { timeout: 10_000 });
-    let samples = await stopSampling(page);
-    let overlap = samples.filter(sample => sample.homeRole === 'out' && sample.latticeRole === 'in');
-    expect(overlap.length).toBeGreaterThan(0);
-    // 没有合缝、没有翻牌：等 Lattice 画出来（closing）之后整层淡入（flipping 这一段就是 0.18s 的交叉）。
-    expect(overlap.every(sample => sample.homeMode === 'fade')).toBe(true);
-    const crossFade = overlap.filter(sample => sample.homePhase === 'flipping');
-    expect(crossFade.length).toBeGreaterThan(0);
-    expect(crossFade[crossFade.length - 1].t - crossFade[0].t).toBeLessThan(450);
-    expect(await page.locator('.lattice-poster').first().evaluate(node => getComputedStyle(node).transform)).not.toContain('matrix3d');
-
-    await startSampling(page);
-    await setView(page, 'home');
-    await expect(latticeRoot(page)).toHaveCount(0, { timeout: 10_000 });
-    await expect(stage(page)).not.toHaveAttribute('data-wall-handoff', /.*/, { timeout: 10_000 });
-    samples = await stopSampling(page);
-    overlap = samples.filter(sample => sample.homeRole === 'in' && sample.latticeRole === 'out');
-    expect(overlap.length).toBeGreaterThan(0);
-    expect(samples.every(sample => sample.homeMode === null || sample.homeMode === 'fade')).toBe(true);
-    expect(samples.some(sample => sample.homePhase === 'opening')).toBe(false);
-});
 
 test('[bravais] a see-through wall keeps the visualizer until its windows close, and has it back before they open', async ({ page }) => {
-    await boot(page, { suite: 'bravais', look: 'partial', motion: 'full' });
+    await boot(page, { suite: 'bravais', look: 'partial' });
     await seedQueue(page);
     await bravaisSettled(page);
     await expect.poll(() => page.getByTestId('player-visual-surface').evaluate(node => node.childElementCount > 0)).toBe(true);
@@ -254,7 +222,7 @@ test('[bravais] a see-through wall keeps the visualizer until its windows close,
 });
 
 test('[bravais] a solid wall never brings the visualizer up during a handoff', async ({ page }) => {
-    await boot(page, { suite: 'bravais', look: 'solid', motion: 'full' });
+    await boot(page, { suite: 'bravais', look: 'solid' });
     await seedQueue(page);
     await bravaisSettled(page);
     await expect.poll(() => page.getByTestId('player-visual-surface').evaluate(node => node.childElementCount > 0)).toBe(false);
@@ -272,7 +240,7 @@ test('[bravais] a solid wall never brings the visualizer up during a handoff', a
 });
 
 test('[grid] entering and leaving Lattice keeps the old fade and never starts a handoff', async ({ page }) => {
-    await boot(page, { suite: 'grid', motion: 'full' });
+    await boot(page, { suite: 'grid' });
     await seedQueue(page);
     await expect(page.getByRole('button', { name: 'Playlists', exact: true })).toBeVisible();
     await expect(stage(page)).toHaveCount(0);
@@ -299,8 +267,6 @@ test('[bravais] entering Lattice from the playing focus card lands Lattice\'s op
     await page.addInitScript(() => {
         localStorage.setItem('playback_entry_view', 'stay');
         localStorage.setItem('playback_entry_view_chosen', 'true');
-        localStorage.removeItem('reduce_motion_lattice');
-        localStorage.removeItem('reduce_motion_collectionMorph');
     });
     await mockKugouApi(page);
     await openApp(page);
@@ -376,7 +342,7 @@ test('[bravais] entering Lattice from the playing focus card lands Lattice\'s op
 });
 
 test('[bravais] the queue island stays open across the handoff, and the Lattice go-home flips back to #home', async ({ page }) => {
-    await boot(page, { suite: 'bravais', look: 'solid', motion: 'full' });
+    await boot(page, { suite: 'bravais', look: 'solid' });
     await seedQueue(page);
     await bravaisSettled(page);
     // 同一颗按钮，名字随墙变（资料库墙「Wall tools」、Lattice「Lattice tools」）。

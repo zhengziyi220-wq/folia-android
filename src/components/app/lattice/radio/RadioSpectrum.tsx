@@ -4,7 +4,7 @@ import { spectrum } from '../../../../stores/motionSignals';
 // src/components/app/lattice/radio/RadioSpectrum.tsx
 // 电台墙左上角发射点外面的一圈圆形频谱：一圈径向短条，长短跟着播放器分析器的频谱（motionSignals.spectrum，
 // 播放循环每帧写）。只画在一块 canvas 上，不进 React state；播放时自己跑 requestAnimationFrame，
-// 暂停后短条缩回去、缩完就停；降低动态效果时只画一圈静止的短刻度。低频在下半圈（上半圈伸出画面外）。
+// 暂停后短条缩回去、缩完就停。低频在下半圈（上半圈伸出画面外）。
 
 const BAR_COUNT = 36;
 /** 短条内端所在的圆（相对画布边长）。 */
@@ -42,7 +42,7 @@ const readTargets = (targets: Float32Array, playing: boolean) => {
     }
 };
 
-function RadioSpectrum({ playing, reducedMotion }: { playing: boolean; reducedMotion: boolean }) {
+function RadioSpectrum({ playing }: { playing: boolean }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     // 跨过播放 / 暂停的切换留着：暂停时从当时的长度缩回去，而不是一下子归零。
     const levelsRef = useRef<Float32Array>(new Float32Array(BAR_COUNT));
@@ -116,13 +116,12 @@ function RadioSpectrum({ playing, reducedMotion }: { playing: boolean; reducedMo
             draw();
         });
         observer.observe(canvas);
-        if (reducedMotion) draw();
-        else raf = requestAnimationFrame(tick);
+        raf = requestAnimationFrame(tick);
         return () => {
             if (raf) cancelAnimationFrame(raf);
             observer.disconnect();
         };
-    }, [playing, reducedMotion]);
+    }, [playing]);
 
     return <canvas ref={canvasRef} className="lattice-radio-spectrum" />;
 }

@@ -24,12 +24,9 @@
 
 .bravais-handoff-veil[data-veil='on'] { opacity: 1; }
 
-:root[data-reduce-motion~='lattice'] .bravais-handoff-veil { transition: none; }
-
 /* 窗位自己那层很淡的光晕随 veil 一起淡掉 / 淡回：关着的窗读起来就是墙面，不是一块带光圈的暗格。 */
 .bravais-root.is-see-through .lattice-poster.bravais-tile-face.is-window { transition: opacity 200ms ease; }
 .bravais-root[data-wall-handoff-veil='on'] .lattice-poster.bravais-tile-face.is-window { opacity: 0; }
-:root[data-reduce-motion~='lattice'] .bravais-root .lattice-poster.bravais-tile-face.is-window { transition: none; }
 
 /* 折叠等级的悬浮按钮、左上角隐藏式返回：交接期间收起来（缝本身随开口补间合上 / 张开）。 */
 .bravais-root[data-wall-handoff] .bravais-seam-tab,

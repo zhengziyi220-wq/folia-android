@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { motion } from 'framer-motion';
-import { kitTransition, useKitReducedMotion } from './motion';
+import { kitTransition } from './motion';
 import { useRowAria } from './Row';
 
 // src/components/modal/settings/kit/PictureChoice.tsx
@@ -18,7 +18,6 @@ type PictureChoiceProps<T extends string> = {
 
 export const PictureChoice = <T extends string>({ value, options, onChange, disabled }: PictureChoiceProps<T>): React.ReactElement => {
     const markId = useId();
-    const reduced = useKitReducedMotion();
 
     return (
         <div role="group" {...useRowAria()} aria-disabled={disabled || undefined} className={`flex max-w-full flex-wrap justify-end gap-3 py-1${disabled ? ' pointer-events-none opacity-40' : ''}`}>
@@ -48,7 +47,7 @@ export const PictureChoice = <T extends string>({ value, options, onChange, disa
                                 <motion.span
                                     layoutId={markId}
                                     layoutDependency={value}
-                                    transition={kitTransition('move', reduced)}
+                                    transition={kitTransition('move')}
                                     className="absolute -inset-[3px] rounded-[11px] shadow-[inset_0_0_0_2px_var(--st-accent)]"
                                 />
                             )}

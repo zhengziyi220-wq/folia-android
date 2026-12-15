@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { RefObject } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 
 // src/components/app/home/explore/ExploreLight.tsx
 // The page's one light. It lies under the list, is made of the picture of the entry that is
@@ -32,7 +31,6 @@ const EDGES = `linear-gradient(to bottom, transparent, black ${EDGE}px, black ca
 
 /** `list` is the element that scrolls the entries; the light is put before it, into the element both fill. */
 export const ExploreLight: React.FC<{ list: RefObject<HTMLElement | null> }> = ({ list }) => {
-    const calm = useReducedMotionFor('uiMicroMotion');
     const [picture, setPicture] = useState('');
     // Where the light lies in what the list holds, and how far the list is scrolled.
     const x = useMotionValue(0);
@@ -61,8 +59,8 @@ export const ExploreLight: React.FC<{ list: RefObject<HTMLElement | null> }> = (
             const frame = holder.getBoundingClientRect();
             x.set(box.left + box.width / 2 - frame.left + holder.scrollLeft);
             y.set(box.top + box.height / 2 - frame.top + holder.scrollTop);
-            // It is there from the start, and with reduced motion wherever it is put.
-            if (!lit || calm) {
+            // It is there from the start.
+            if (!lit) {
                 driftX.jump(x.get());
                 driftY.jump(y.get());
             }
@@ -94,7 +92,7 @@ export const ExploreLight: React.FC<{ list: RefObject<HTMLElement | null> }> = (
             holder.removeEventListener('focusin', follow);
             holder.removeEventListener('scroll', scroll);
         };
-    }, [calm, driftX, driftY, list, scrolled, x, y]);
+    }, [driftX, driftY, list, scrolled, x, y]);
 
     return (
         <div
@@ -111,7 +109,7 @@ export const ExploreLight: React.FC<{ list: RefObject<HTMLElement | null> }> = (
                             initial={{ opacity: 0 }}
                             animate={{ opacity: STRENGTH }}
                             exit={{ opacity: 0 }}
-                            transition={{ duration: calm ? 0.14 : TURN, ease: 'easeInOut' }}
+                            transition={{ duration: TURN, ease: 'easeInOut' }}
                             // Its middle is where the layer above was moved to.
                             className="absolute -left-[440px] -top-[330px] block h-[660px] w-[880px]"
                             style={{ maskImage: FALL, WebkitMaskImage: FALL }}

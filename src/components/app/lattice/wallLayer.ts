@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import type { Variants } from 'framer-motion';
 import { useAppViewStore } from '../../../stores/useAppViewStore';
-import { readReducedMotion } from '../../../stores/useMotionSettingsStore';
 import { isFlightBackArmed } from './wallFlight';
 
 // src/components/app/lattice/wallLayer.ts
@@ -26,15 +25,14 @@ const WALL_FADE_FOR_PAGE_SECONDS = 0.18;
 
 /**
  * The layer's exit, as a dynamic variant: framer resolves it when the exit runs, and what the
- * wall is left for is known in no render before that one. Its `custom` is the wall's
- * reduced-motion setting.
+ * wall is left for is known in no render before that one.
  */
 export const WALL_LAYER: Variants = {
-    gone: (reducedMotion: boolean) => ({
+    gone: () => ({
         opacity: 0,
         transition: wallIsLeftForPage()
-            ? { duration: reducedMotion ? 0 : WALL_FADE_FOR_PAGE_SECONDS, ease: 'easeOut' }
-            : { duration: reducedMotion ? 0 : WALL_FADE_SECONDS, ease: 'easeIn' },
+            ? { duration: WALL_FADE_FOR_PAGE_SECONDS, ease: 'easeOut' }
+            : { duration: WALL_FADE_SECONDS, ease: 'easeIn' },
     }),
 };
 
@@ -52,13 +50,12 @@ const WALL_COVERS_PAGE_MS = 500;
 /**
  * Whether a wall that is being put up fades in over the page under it, as the wall decides it
  * for itself when it mounts (Lattice.tsx, `fadesIn`): it is come back to from a collection's
- * page, that page's cover is to fly back to it, and its motion is not reduced. Any other wall
+ * page, that page's cover is to fly back to it. Any other wall
  * covers what is under it from its first frame.
  */
 const wallFadesInOverPage = (): boolean => (
     useAppViewStore.getState().latticeReturnTileId !== null
     && isFlightBackArmed()
-    && !readReducedMotion('lattice')
 );
 
 export type VisualizerAroundWall = {
@@ -80,7 +77,7 @@ export type VisualizerAroundWall = {
  *   the wall begins to leave in, and the wall fades from over it.
  * - The wall is left for a collection's page: the wall has left in a moment, while that page's
  *   entrance has only begun. The visualizer is put back after the entrance and not into it, and
- *   comes up under the page in a fade (none with the wall's motion reduced). It waits for as
+ *   comes up under the page in a fade. It waits for as
  *   long as the wall counts as being left for a page (wallIsLeftForPage): wallExitCompleted
  *   ends that when the entrance is over, and the store ends it sooner where the app goes on to
  *   the player, which has the visualizer back then, in a fade as well.
@@ -126,7 +123,7 @@ useAppViewStore.subscribe((app, before) => {
     // Put back as the wall begins to leave, it has the whole wall over it and needs no fade of
     // its own. Anywhere else nothing covers it for sure (a page's entrance is over, or the app
     // has gone on from that page to the player): it comes up in a fade.
-    const fadesIn = before.view !== 'lattice' && !readReducedMotion('lattice');
+    const fadesIn = before.view !== 'lattice';
     useVisualizerAroundWall.setState({ isUp: true, fadesIn });
     const why = isAfterEntrance
         ? 'the entrance of the page the wall was left for is over'

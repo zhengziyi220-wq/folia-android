@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu as MenuIcon, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { tabTarget } from '../../../shared/sheetKeys';
 import { kitTransition } from '../kit/motion';
 import SettingsSearchField from './SettingsSearchField';
@@ -46,7 +45,6 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
     closeLabel,
 }) => {
     const { t } = useTranslation();
-    const calm = useReducedMotionFor('uiMicroMotion');
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef<HTMLButtonElement>(null);
     const drawerRef = useRef<HTMLDivElement>(null);
@@ -140,7 +138,7 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            transition={kitTransition('unfold', calm)}
+                            transition={kitTransition('unfold')}
                         />
                         <motion.div
                             ref={drawerRef}
@@ -153,7 +151,7 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
                             initial={{ x: '-100%' }}
                             animate={{ x: 0 }}
                             exit={{ x: '-100%' }}
-                            transition={kitTransition('unfold', calm)}
+                            transition={kitTransition('unfold')}
                             className="absolute inset-y-0 left-0 flex w-[248px] max-w-[82%] flex-col shadow-[0_18px_48px_rgba(0,0,0,0.35)]"
                         >
                             <SettingsSideList

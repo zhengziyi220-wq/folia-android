@@ -961,34 +961,6 @@ test('a picture leans to the pointer over its entry, and the song on the player 
     await expect(component.locator('[data-explore-playing]')).toHaveCount(1);
 });
 
-test('with reduced motion the page fades in place: nothing is uncovered, turned or leant', async ({ page }) => {
-    // (After the fixture's own script, which empties the store this is read from.)
-    await page.addInitScript(() => { localStorage.setItem('reduce_motion_uiMicroMotion', 'true'); });
-    await page.goto('?probe=exploreSurface&slow=600');
-    await watchArrivals(page);
-    const shelves = page.locator('[data-explore-shelf]');
-    await expect(shelves).toHaveCount(6);
-    const card = shelves.nth(2).locator('[data-explore-card]').first();
-    await expect(card).toHaveCSS('opacity', '1');
-    const first = await arrivalsSeen(page);
-    expect(first.length).toBeGreaterThan(20);
-    expect(new Set(first)).toEqual(new Set(['none flat']));
-    await page.locator('[data-probe-no-further]').click();
-    await page.locator('[data-explore-refresh]').click();
-    await expect.poll(() => arrivalsCounted(page)).toBe(first.length);
-    expect(new Set(await arrivalsSeen(page))).toEqual(new Set(['none flat']));
-    await expect(card).toHaveCSS('opacity', '1');
-    await card.hover();
-    await page.waitForTimeout(200);
-    await expect(page.locator('[data-explore-tilting]')).toHaveCount(0);
-    // The song played is marked all the same, and is told nothing of the sound.
-    await page.locator('[data-probe-hum]').click();
-    await card.click();
-    await expect(card).toHaveAttribute('data-explore-playing', 'sounding');
-    await page.locator('[data-probe-kick]').click();
-    await page.waitForTimeout(300);
-    expect(await card.evaluate(element => element.style.getPropertyValue('--ex-low') + element.style.getPropertyValue('--ex-beat'))).toBe('');
-});
 
 // Notes, frame by frame for `ms`, how high the list's content is and where each section's heading stands in the window.
 interface ListFrame { high: number; tops: Record<string, number> }

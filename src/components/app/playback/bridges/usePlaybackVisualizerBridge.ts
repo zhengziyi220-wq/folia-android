@@ -21,16 +21,15 @@ import { omni } from '../../../../services/onlineMusic/omni';
 import { tickBeatFx } from '../../../../services/beatFx/beatFxLive';
 import { useBeatFxTrack } from '../../../../hooks/useBeatFxTrack';
 import { readIncomingLyricClock } from './incomingLyricClock';
-import { isBackgroundLyricHeld, setHeldLyricTime, useBackgroundLyricHoldStore } from '../../backgroundThrottling/backgroundLyricHoldStore';
+import { isLyricHeld, setHeldLyricTime, useLyricHoldStore } from '../../lyricHold/lyricHoldStore';
 import { getHifiPosition } from '../../../../services/hifi/hifiPlayback';
 import { getExternalPosition, isExternalPlaybackSounding } from '../../../../services/onlineMusic/externalPlayback';
 
 // src/components/app/playback/bridges/usePlaybackVisualizerBridge.ts
 
 /**
- * How often the loop runs while 后台节流 holds the lyric animation. Only the clocks are kept then (the
- * progress bar, stage end, mods' playback time), and a timer keeps them going in a hidden window,
- * where frames stop.
+ * How often the loop runs while the performance check holds the lyric animation. Only the clocks
+ * are kept then (the progress bar, stage end, mods' playback time).
  */
 const HELD_TICK_MS = 250;
 
@@ -231,17 +230,17 @@ export function usePlaybackVisualizerBridge({
     }, [audioRef, getDisplayElement, lyricClipStartSec]);
 
     const updateLoop = useCallback(() => {
-        // 后台节流 holds the lyric animation while the window is minimised or hidden: the clocks below
-        // keep running, while the lyric read-head, the line and the audio bands stay where they are
-        // until the window is back on screen (the pass that lets go catches them up).
-        const backgroundHold = isBackgroundLyricHeld();
+        // The performance check holds the lyric animation while it measures: the clocks below keep
+        // running, while the lyric read-head, the line and the audio bands stay where they are
+        // until it lets go (the pass that lets go catches them up).
+        const lyricHold = isLyricHeld();
         setHeldLyricTime(null);
         const showLyricTime = (seconds: number) => {
-            if (backgroundHold) setHeldLyricTime(seconds);
+            if (lyricHold) setHeldLyricTime(seconds);
             else lyricCurrentTime.set(seconds);
         };
         const showLine = (index: number) => {
-            if (backgroundHold || index === currentLineIndexRef.current) return;
+            if (lyricHold || index === currentLineIndexRef.current) return;
             currentLineIndexRef.current = index;
             setCurrentLineIndex(index);
         };
@@ -256,7 +255,7 @@ export function usePlaybackVisualizerBridge({
         // a visible stutter at exactly the moment meant to be seamless.
         const hasAudibleSignal = isActuallyPlaying || isTransitionAudible();
 
-        if (backgroundHold) {
+        if (lyricHold) {
             // The bands keep their last values: nothing draws from them while held.
         } else if (hasAudibleSignal && analyserRef.current) {
             const bufferLength = analyserRef.current.frequencyBinCount;
@@ -402,7 +401,7 @@ export function usePlaybackVisualizerBridge({
             }
         }
 
-        if (beatFxWantedRef.current && !backgroundHold) {
+        if (beatFxWantedRef.current && !lyricHold) {
             tickBeatFx(isActuallyPlaying ? audioElement : null, analyserRef.current?.context);
         }
 
@@ -410,7 +409,7 @@ export function usePlaybackVisualizerBridge({
         // and line for the visualizer, off this same frame rather than a second loop.
         const heldElement = getDisplayElement?.() ?? null;
         const incomingElement = heldElement ? audioRef.current : null;
-        if (!backgroundHold && incomingElement && incomingElement !== heldElement) {
+        if (!lyricHold && incomingElement && incomingElement !== heldElement) {
             handoffProgress.set(getTransitionHandoffProgress());
             const incomingClock = readIncomingLyricClock(
                 incomingElement.currentTime + lyricClipStartSec(incomingElement),
@@ -456,7 +455,7 @@ export function usePlaybackVisualizerBridge({
         isExternalRouteActive,
     ]);
 
-    // Every frame normally; while 后台节流 holds the lyrics, a slow timer that keeps only the clocks. The
+    // Every frame normally; while the performance check holds the lyrics, a slow timer that keeps only the clocks. The
     // moment the hold lets go, one pass runs at once, so the lyrics have caught up before anything reads them.
     useEffect(() => {
         let heldTimer: number | undefined;
@@ -465,7 +464,7 @@ export function usePlaybackVisualizerBridge({
             schedule();
         };
         const schedule = () => {
-            if (isBackgroundLyricHeld()) {
+            if (isLyricHeld()) {
                 heldTimer = window.setTimeout(tick, HELD_TICK_MS);
             } else {
                 animationFrameRef.current = requestAnimationFrame(tick);
@@ -480,7 +479,7 @@ export function usePlaybackVisualizerBridge({
         };
 
         schedule();
-        const unsubscribeHold = useBackgroundLyricHoldStore.subscribe((state, previous) => {
+        const unsubscribeHold = useLyricHoldStore.subscribe((state, previous) => {
             if (state.held === previous.held) return;
             // A song change while held set the line in the store (-1) behind this loop's back; compare
             // against that, or a new song's first line that happens to match the held one is never written.

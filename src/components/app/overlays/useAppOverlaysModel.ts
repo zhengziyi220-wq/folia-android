@@ -1,15 +1,11 @@
-import { useMemo, useRef } from 'react';
-import { useNowPlayingCardPositioningEntry } from './now-playing-toast/useNowPlayingCardPositioningEntry';
-import { useNowPlayingCardLayoutStore } from './now-playing-toast/nowPlayingCardLayoutStore';
+import { useMemo } from 'react';
 import { currentTime, lyricCurrentTime } from '../../../stores/motionSignals';
 import { useAppViewStore } from '../../../stores/useAppViewStore';
 import { useAppChromeStore } from '../../../stores/useAppChromeStore';
 import { useSearchNavigationStore } from '../../../stores/useSearchNavigationStore';
 import { useThemeSettingsStore } from '../../../stores/useThemeSettingsStore';
-import { useStageSettingsStore } from '../../../stores/useStageSettingsStore';
 import { useTranslation } from 'react-i18next';
 import {
-    selectDisplayCoverUrl,
     selectDisplayDuration,
     selectDisplayLyrics,
     selectDisplayPlayerState,
@@ -18,7 +14,6 @@ import {
 } from '../../../stores/usePlaybackStore';
 import { resolveLikeAvailability } from '../../../utils/playerLikeAvailability';
 import { canShuffleQueue } from '../../../utils/playbackNeighbors';
-import { getPlaybackSongKey } from '../../../utils/appPlaybackGuards';
 import { buildAppOverlaysModel, type AppOverlaysDeps, type AppOverlaysModel } from './buildAppOverlaysModel';
 import { usePlayerChromeSettingsStore } from '../../../stores/usePlayerChromeSettingsStore';
 
@@ -36,8 +31,6 @@ const MEMORY_MONITOR_SHORTCUT_LABEL = 'Alt+Shift+M';
  */
 export const useAppOverlaysModel = (deps: AppOverlaysDeps): AppOverlaysModel => {
     const { t } = useTranslation();
-    useNowPlayingCardPositioningEntry(deps.navigateToPlayer);
-    const cardPositioning = useNowPlayingCardLayoutStore(state => state.isPositioning);
     const currentView = useAppViewStore(state => state.view);
     const isPlayerChromeHidden = useAppChromeStore(state => state.isPlayerChromeHidden);
     // 联动控制：控制条、命令面板按钮与右侧面板按钮共用原版「自动隐藏播放控制条」的这一刻状态。
@@ -46,8 +39,6 @@ export const useAppOverlaysModel = (deps: AppOverlaysDeps): AppOverlaysModel => 
     const isMemoryMonitorVisible = useAppChromeStore(state => state.isMemoryMonitorVisible);
     const isSearchOpen = useSearchNavigationStore(state => state.isSearchOpen);
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
-    const stageTrackPillMode = useStageSettingsStore(state => state.stageTrackPillMode);
-    const stageTrackPillTimeoutSec = useStageSettingsStore(state => state.stageTrackPillTimeoutSec);
     const playerControlSlotPrimary = usePlayerChromeSettingsStore(state => state.playerControlSlotPrimary);
     const playerControlSlotSecondary = usePlayerChromeSettingsStore(state => state.playerControlSlotSecondary);
     const handleSetPlayerBottomBarOffset = usePlayerChromeSettingsStore(state => state.handleSetPlayerBottomBarOffset);
@@ -55,24 +46,12 @@ export const useAppOverlaysModel = (deps: AppOverlaysDeps): AppOverlaysModel => 
     const playQueue = usePlaybackStore(state => state.playQueue);
     const isFmMode = usePlaybackStore(state => state.isFmMode);
     const activePlaybackContext = usePlaybackStore(state => state.activePlaybackContext);
-    // The held picture, not the live one: a blend keeps song, lyrics, duration and cover describing
-    // the same track for its whole length. See the note on `coverUrl` above.
+    // The held picture, not the live one: a blend keeps song, lyrics and duration describing
+    // the same track for its whole length.
     const displaySong = usePlaybackStore(selectDisplaySong);
     const displayLyrics = usePlaybackStore(selectDisplayLyrics);
-    const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const displayDuration = usePlaybackStore(selectDisplayDuration);
     const displayPlayerState = usePlaybackStore(selectDisplayPlayerState);
-    const cardCoverUrlRef = useRef<string | null>(null);
-    const cardCoverTrackKeyRef = useRef<string | null>(null);
-    const previewCoverUrl = deps.stageIsNextUp ? deps.stageNextUp?.coverUrl ?? null : null;
-    const displayTrackKey = deps.stageIsNextUp && deps.stageNextUp
-        ? `next:${deps.stageNextUp.title}:${deps.stageNextUp.artist ?? ''}`
-        : displaySong ? getPlaybackSongKey(displaySong) : '';
-    const cardCoverSource = previewCoverUrl ?? displayCoverUrl;
-    if (cardCoverTrackKeyRef.current !== displayTrackKey || (!cardCoverUrlRef.current && cardCoverSource)) {
-        cardCoverTrackKeyRef.current = displayTrackKey;
-        cardCoverUrlRef.current = cardCoverSource;
-    }
     const playerControlSlotContext = useMemo(() => ({
         onShuffle: deps.shuffleQueue,
         canShuffle: canShuffleQueue(playQueue.length, isFmMode, deps.isNowPlayingStageActive),
@@ -118,16 +97,9 @@ export const useAppOverlaysModel = (deps: AppOverlaysDeps): AppOverlaysModel => 
         isPlayerChromeHidden: effectivePlayerChromeHidden,
         playQueue,
         isFmMode,
-        stageTrackPillMode: cardPositioning ? 'always' : stageTrackPillMode,
-        stageTrackPillOnScreen: deps.stageTrackPillOnScreen || (cardPositioning && currentView === 'player'),
-        stageTrackPillTimeoutSec,
         noTrackText: t('ui.noTrack'),
-        coverUrl: cardCoverUrlRef.current,
         prevTrackLabel: t('ui.previousTrack'),
         nextTrackLabel: t('ui.nextTrack'),
-        stageTrackPillOpenPlayerLabel: t('ui.stageTrackPillOpenPlayer'),
-        stageTrackPillOpenSongCardLabel: t('ui.stageTrackPillOpenSongCard'),
-        stageTrackPillFocusLatticeLabel: t('playlist.locatePlaying'),
         playerControlSlotPrimary,
         playerControlSlotSecondary,
         playerControlSlotContext,
@@ -138,7 +110,6 @@ export const useAppOverlaysModel = (deps: AppOverlaysDeps): AppOverlaysModel => 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [
         ...Object.values(deps),
-        cardPositioning,
         currentView,
         isSearchOpen,
         isDaylight,
@@ -147,16 +118,12 @@ export const useAppOverlaysModel = (deps: AppOverlaysDeps): AppOverlaysModel => 
         displaySong,
         displayPlayerState,
         displayDuration,
-        displayCoverUrl,
         audioSrc,
         displayLyrics,
         activePlaybackContext,
         effectivePlayerChromeHidden,
         playQueue,
         isFmMode,
-        displayCoverUrl,
-        stageTrackPillMode,
-        stageTrackPillTimeoutSec,
         playerControlSlotPrimary,
         playerControlSlotSecondary,
         playerControlSlotContext,

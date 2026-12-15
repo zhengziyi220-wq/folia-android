@@ -2,9 +2,7 @@
 // 渲染帧耗时现场。卡顿的用户报告靠这份数据分流：是界面/渲染开销（我们的问题），
 // 还是设备本身性能不足（处理器、GPU 跟不上）。
 //
-// 采样用原生 requestAnimationFrame：frameRateLimiter 会把 window.requestAnimationFrame
-// 换成带节流的实现，用它量帧率会把「用户自己设的 60fps 上限」当成掉帧，所以优先取它保存的
-// 原生实现。只在页面可见时计时 —— 后台时 rAF 本来就不触发，恢复后的第一条间隔会被丢弃，
+// 采样用 requestAnimationFrame。只在页面可见时计时 —— 后台时 rAF 本来就不触发，恢复后的第一条间隔会被丢弃，
 // 避免把后台时间算成卡顿。
 
 import { isAndroidNativeRuntime } from './platform';
@@ -478,22 +476,10 @@ export const noteFrameSample = (intervalMs: number, timestampMs: number): void =
     recordInterval(intervalMs, timestampMs);
 };
 
-const nativeRequestAnimationFrame = (callback: FrameRequestCallback): number => {
-    const frameWindow = window as Window & { __foliaNativeRequestAnimationFrame?: typeof requestAnimationFrame };
-    const native = frameWindow.__foliaNativeRequestAnimationFrame;
-    return native ? native.call(window, callback) : window.requestAnimationFrame(callback);
-};
-
-const nativeCancelAnimationFrame = (handle: number): void => {
-    const frameWindow = window as Window & { __foliaNativeCancelAnimationFrame?: typeof cancelAnimationFrame };
-    const native = frameWindow.__foliaNativeCancelAnimationFrame;
-    if (native) native.call(window, handle);
-    else window.cancelAnimationFrame(handle);
-};
 
 const stopFrameLoop = (): void => {
     if (frameLoopHandle !== null) {
-        nativeCancelAnimationFrame(frameLoopHandle);
+        window.cancelAnimationFrame(frameLoopHandle);
         frameLoopHandle = null;
     }
 };
@@ -507,7 +493,7 @@ const onFrame = (timestamp: number): void => {
     frameCount += 1;
     if (lastFrameAt !== null) noteFrameSample(timestamp - lastFrameAt, timestamp);
     lastFrameAt = timestamp;
-    frameLoopHandle = nativeRequestAnimationFrame(onFrame);
+    frameLoopHandle = window.requestAnimationFrame(onFrame);
 };
 
 const onVisibilityChange = (): void => {
@@ -526,7 +512,7 @@ const onVisibilityChange = (): void => {
     lastTickAtMs = null;
     bucketStartedAt = null;
     bucketFrames = 0;
-    if (frameLoopHandle === null) frameLoopHandle = nativeRequestAnimationFrame(onFrame);
+    if (frameLoopHandle === null) frameLoopHandle = window.requestAnimationFrame(onFrame);
 };
 
 const installLongTaskObserver = (): void => {
@@ -617,7 +603,7 @@ export const installFrameTimingDiagnostics = (): void => {
     installLongTaskObserver();
     installLongAnimationFrameObserver();
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') hiddenSinceMs = nowMs();
-    else frameLoopHandle = nativeRequestAnimationFrame(onFrame);
+    else frameLoopHandle = window.requestAnimationFrame(onFrame);
     if (typeof document !== 'undefined') {
         visibilityListener = onVisibilityChange;
         document.addEventListener('visibilitychange', visibilityListener);

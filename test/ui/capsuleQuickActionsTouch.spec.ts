@@ -19,7 +19,6 @@ const openPlayerWithSong = async (page: Page) => {
         localStorage.clear();
         localStorage.setItem('library_suite_prompt_seen', 'true');
         localStorage.setItem('folia_app_language', 'zh-CN');
-        localStorage.setItem('open_player_on_launch', 'true');
         localStorage.setItem('visualizer_mode', 'classic');
         localStorage.setItem('static_mode', 'true');
         localStorage.setItem(guideKey, version);
@@ -40,6 +39,12 @@ const openPlayerWithSong = async (page: Page) => {
     }, SONGS)).toBe(true);
     await page.reload();
     await waitForAppMounted(page);
+    // 启动恒落首页：直接切到播放视图。
+    await page.evaluate(async () => {
+        const storeModulePath = '/src/stores/useAppViewStore.ts';
+        const { useAppViewStore } = await import(storeModulePath);
+        useAppViewStore.getState().setView('player');
+    });
     await expect(page.locator('[data-folia-player-bar-expanded]')).toBeVisible();
 };
 

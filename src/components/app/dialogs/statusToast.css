@@ -7,9 +7,7 @@
    results), and the display time drains a ring in the same tone that runs round the tile a few px
    outside it, over a faint track. Dark is the default;
    is-daylight swaps the fallbacks and the shadow. The second line opens by the height of its grid row
-   without widening the card. At most five are shown; a sixth pushes the oldest off. Under the app's
-   reduce-motion setting (.is-calm) it opens at once and the skip button says the seconds left instead
-   of filling. */
+   without widening the card. At most five are shown; a sixth pushes the oldest off. */
 
 .status-toast {
     --toast-bg: var(--toast-theme-bg, #18181b);
@@ -278,13 +276,6 @@
     clip-path: inset(0 100% 0 0);
     animation: status-toast-fill linear forwards;
 }
-.status-toast-seconds {
-    display: none;
-    margin-left: 4px;
-    font-weight: 500;
-    opacity: 0.6;
-    font-variant-numeric: tabular-nums;
-}
 
 .status-toast-more {
     display: grid;
@@ -321,8 +312,3 @@
 .status-toast-countdown { flex: none; font-variant-numeric: tabular-nums; }
 .status-toast-quote ~ .status-toast-countdown { margin-left: auto; }
 
-.status-toast.is-calm .status-toast-more,
-.status-toast.is-calm .status-toast-more-row,
-.status-toast.is-calm .status-toast-chip { transition: none; }
-.status-toast.is-calm .status-toast-fill { display: none; }
-.status-toast.is-calm .status-toast-seconds { display: inline; }

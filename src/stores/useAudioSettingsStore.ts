@@ -1,5 +1,5 @@
 // src/stores/useAudioSettingsStore.ts
-// Audio output and the media cache: stream quality, output device, the equalizer, how queued
+// Audio output and the media cache: stream quality, the equalizer, how queued
 // songs are added, and the cache ceiling.
 //
 // volume / isMuted / loopMode live here too. They are playback state rather than settings, but
@@ -36,8 +36,6 @@ export const MEDIA_CACHE_LIMIT_GB_KEY = 'folia_media_cache_limit_gb';
 
 /** Lab switch: start the restored last session playing instead of waiting for a press. */
 export const AUTO_PLAY_ON_LAUNCH_KEY = 'folia_auto_play_on_launch';
-
-export const ENABLE_TRANSCODE_FALLBACK_KEY = 'folia_enable_transcode_fallback';
 
 /** Whether finished plays of online NetEase tracks are reported to the signed-in account. */
 export const NETEASE_SCROBBLE_KEY = 'folia_netease_scrobble';
@@ -160,14 +158,6 @@ const readStoredQueueAddBehavior = (): QueueAddBehavior => {
     return saved === 'next' ? 'next' : 'append';
 };
 
-const readStoredAudioOutputDeviceId = (): string => {
-    if (typeof window === 'undefined') {
-        return '';
-    }
-
-    return localStorage.getItem('audio_output_device_id') ?? '';
-};
-
 const readStoredLoopMode = (): 'off' | 'all' | 'one' => {
     if (typeof window === 'undefined') {
         return 'off';
@@ -237,8 +227,6 @@ export type AudioSettingsState = {
     queueAddBehavior: QueueAddBehavior;
     /** Whether entering the app starts the restored session by itself. Off unless asked for. */
     autoPlayOnLaunch: boolean;
-    /** Electron-only recovery for local and Navidrome formats Chromium cannot decode. */
-    enableTranscodeFallback: boolean;
     /** Report finished plays of online NetEase tracks to the signed-in account. Off by default. */
     /**
      * Whether finished plays are reported to the account, by source id (off where not set). Read it with
@@ -251,7 +239,6 @@ export type AudioSettingsState = {
     autoSkipUnplayable: boolean;
     /** Shuffle in rounds: songs heard this round go after the rest; a finished round reshuffles under list loop. Off by default. */
     shuffleRoundNoRepeat: boolean;
-    audioOutputDeviceId: string;
     /** The listener's own sound, always: a mod's curve is never written into it. */
     audioEqualizerSettings: AudioEqualizerSettings;
     /** A curve a mod put in place over the listener's own sound; null while the listener's own sound plays. Persisted. */
@@ -272,12 +259,10 @@ export type AudioSettingsState = {
     handleSetMediaCacheLimitGb: (gigabytes: number) => void;
     handleSetQueueAddBehavior: (behavior: QueueAddBehavior) => void;
     handleToggleAutoPlayOnLaunch: (enable: boolean) => void;
-    handleToggleTranscodeFallback: (enable: boolean) => void;
     handleSetPlaybackReport: (providerId: string, enable: boolean) => void;
     handleTogglePlaybackFade: (enable: boolean) => void;
     handleToggleAutoSkipUnplayable: (enable: boolean) => void;
     handleToggleShuffleRoundNoRepeat: (enable: boolean) => void;
-    handleSetAudioOutputDeviceId: (deviceId: string) => void;
     /*
      * The equalizer actions below return whether anything changed: the listener's settings they leave
      * (compared field by field) or the mod curve record. When nothing did they neither set nor save.
@@ -357,10 +342,6 @@ export const useAudioSettingsStore = create<AudioSettingsState>((set, get) => ({
     mediaCacheLimitGb: readStoredMediaCacheLimitGb(),
     queueAddBehavior: readStoredQueueAddBehavior(),
     autoPlayOnLaunch: getStoredBoolean(AUTO_PLAY_ON_LAUNCH_KEY, false),
-    enableTranscodeFallback: getStoredBoolean(
-        ENABLE_TRANSCODE_FALLBACK_KEY,
-        typeof window !== 'undefined' && Boolean(window.electron?.requestTranscodeFallback),
-    ),
     // Off unless asked for: it writes to the listener's music account, so it is never a default.
     // The source with an old key (LEGACY_PLAYBACK_REPORT_KEYS) is read at start; any other when first asked for.
     playbackReportEnabled: { netease: getStoredBoolean(NETEASE_SCROBBLE_KEY, false) },
@@ -368,7 +349,6 @@ export const useAudioSettingsStore = create<AudioSettingsState>((set, get) => ({
     // Off unless asked for: skipping a song the listener picked is not something to do by default.
     autoSkipUnplayable: getStoredBoolean(AUTO_SKIP_UNPLAYABLE_KEY, false),
     shuffleRoundNoRepeat: getStoredBoolean(SHUFFLE_ROUND_NO_REPEAT_KEY, false),
-    audioOutputDeviceId: readStoredAudioOutputDeviceId(),
     audioEqualizerSettings: initialAudioEqualizerSettings,
     audioEqualizerModCurve: readStoredAudioEqualizerModCurve(initialAudioEqualizerSettings),
     audioEqualizerModCurveSuspended: false,
@@ -414,10 +394,6 @@ export const useAudioSettingsStore = create<AudioSettingsState>((set, get) => ({
             channel: `setting:${AUTO_PLAY_ON_LAUNCH_KEY}`,
         });
     },
-    handleToggleTranscodeFallback: (enable) => {
-        setStoredBoolean(ENABLE_TRANSCODE_FALLBACK_KEY, enable);
-        set({ enableTranscodeFallback: enable });
-    },
     handleSetPlaybackReport: (providerId, enable) => {
         writeStoredPlaybackReport(providerId, enable);
         set(state => ({ playbackReportEnabled: { ...state.playbackReportEnabled, [providerId]: enable } }));
@@ -433,18 +409,6 @@ export const useAudioSettingsStore = create<AudioSettingsState>((set, get) => ({
     handleToggleShuffleRoundNoRepeat: (enable) => {
         setStoredBoolean(SHUFFLE_ROUND_NO_REPEAT_KEY, enable);
         set({ shuffleRoundNoRepeat: enable });
-    },
-    handleSetAudioOutputDeviceId: (deviceId) => {
-        set({ audioOutputDeviceId: deviceId });
-        if (typeof window === 'undefined') {
-            return;
-        }
-
-        if (deviceId) {
-            localStorage.setItem('audio_output_device_id', deviceId);
-        } else {
-            localStorage.removeItem('audio_output_device_id');
-        }
     },
     handleSetAudioEqualizerSettings: (settings, origin = USER_ORIGIN) => (
         commitAudioEqualizerChange(get, set, resolveAudioEqualizerSettings(settings), null, origin)
@@ -569,12 +533,10 @@ export const selectAudioSettingsSnapshot = (state: AudioSettingsState) => ({
     mediaCacheLimitGb: state.mediaCacheLimitGb,
     queueAddBehavior: state.queueAddBehavior,
     autoPlayOnLaunch: state.autoPlayOnLaunch,
-    enableTranscodeFallback: state.enableTranscodeFallback,
     playbackReportEnabled: state.playbackReportEnabled,
     playbackFadeEnabled: state.playbackFadeEnabled,
     autoSkipUnplayable: state.autoSkipUnplayable,
     shuffleRoundNoRepeat: state.shuffleRoundNoRepeat,
-    audioOutputDeviceId: state.audioOutputDeviceId,
     audioEqualizerSettings: state.audioEqualizerSettings,
     isAudioEqualizerOpen: state.isAudioEqualizerOpen,
     volume: state.volume,
@@ -585,12 +547,10 @@ export const selectAudioSettingsSnapshot = (state: AudioSettingsState) => ({
     handleSetMediaCacheLimitGb: state.handleSetMediaCacheLimitGb,
     handleSetQueueAddBehavior: state.handleSetQueueAddBehavior,
     handleToggleAutoPlayOnLaunch: state.handleToggleAutoPlayOnLaunch,
-    handleToggleTranscodeFallback: state.handleToggleTranscodeFallback,
     handleSetPlaybackReport: state.handleSetPlaybackReport,
     handleTogglePlaybackFade: state.handleTogglePlaybackFade,
     handleToggleAutoSkipUnplayable: state.handleToggleAutoSkipUnplayable,
     handleToggleShuffleRoundNoRepeat: state.handleToggleShuffleRoundNoRepeat,
-    handleSetAudioOutputDeviceId: state.handleSetAudioOutputDeviceId,
     handleSetAudioEqualizerSettings: state.handleSetAudioEqualizerSettings,
     handleApplyAudioSoundPreset: state.handleApplyAudioSoundPreset,
     openAudioEqualizer: state.openAudioEqualizer,

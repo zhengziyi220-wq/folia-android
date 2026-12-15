@@ -309,9 +309,6 @@
 }
 
 @keyframes bravais-seam-section-row-rule-in { from { transform: scaleX(0); } }
-:root:is([data-reduce-motion~='lattice'], [data-reduce-motion~='collectionMorph']) .bravais-seam-home-row .bravais-seam-section.is-active::before {
-    animation: bravais-seam-fade-in 180ms ease-out;
-}
 
 /* 直达入口：一道竖的分隔线，后面一排横的短名按钮。 */
 .bravais-seam-home-row .bravais-seam-home-jumps { display: flex; width: auto; align-items: center; }
@@ -331,7 +328,6 @@
 
 .bravais-seam-home-row .bravais-seam-shortcut .is-label { font-size: 12px; font-weight: 500; white-space: nowrap; }
 .bravais-seam-home-row button.bravais-seam-shortcut:hover { color: var(--text-primary, #f7f4ee); background: color-mix(in srgb, currentColor 8%, transparent); }
-:root[data-reduce-motion~='lattice'] .bravais-seam-home-row .bravais-seam-shortcut { transition: none; }
 
 /* 管理隐藏：标题 + 两个按钮排成一行。 */
 .bravais-seam-home-row .bravais-seam-manage {

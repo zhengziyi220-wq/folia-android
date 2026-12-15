@@ -27,8 +27,7 @@ export const useFlightBackTo = (tileId: string | null): boolean => (
 
 /**
  * Readies the morph for the page the wall is about to open. Called before the navigation: the
- * page reads its plan at its first render. `flies` (motion is not reduced): the wall's grown
- * tile is the card that flies to the page. Otherwise the page comes up as it does with motion
- * reduced. (The rules are the morph's: planPageFromWall in the grid's collectionMorphStore.)
+ * page reads its plan at its first render. The wall's grown tile is the card that flies to the
+ * page. (The rules are the morph's: planPageFromWall in the grid's collectionMorphStore.)
  */
-export const planPageFromWall = (flies: boolean): void => collectionFlight().planPageFromWall(flies);
+export const planPageFromWall = (): void => collectionFlight().planPageFromWall();

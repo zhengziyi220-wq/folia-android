@@ -15,7 +15,7 @@ import {
     type PlayerControlSlotActionId,
     type PlayerControlSlotSide,
 } from '../../../../../types/playerControlSlots';
-import { Menu, kitTransition, useKitReducedMotion, type MenuItem } from '../../kit';
+import { Menu, kitTransition, type MenuItem } from '../../kit';
 
 // src/components/modal/settings/pages/player/PlayerControlLayoutEditor.tsx
 // 进度条上的按钮怎么摆：右侧两个槽位和指针停在胶囊上时浮出的那一排（浮岛）合在一起编辑，像 iOS 控制中心那样拖。
@@ -75,7 +75,6 @@ const contains = (rect: DOMRect | undefined, x: number, y: number, pad = 0) => (
 
 const PlayerControlLayoutEditor: React.FC = () => {
     const { t } = useTranslation();
-    const reduced = useKitReducedMotion();
     const menuId = useId();
     const { primary, secondary, island, setLayout } = usePlayerChromeSettingsStore(useShallow(state => ({
         primary: state.playerControlSlotPrimary,
@@ -391,7 +390,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
                                     <motion.div
                                         key={id}
                                         layout
-                                        transition={kitTransition('move', reduced)}
+                                        transition={kitTransition('move')}
                                         role="listitem"
                                         className="relative"
                                     >
@@ -491,7 +490,7 @@ const PlayerControlLayoutEditor: React.FC = () => {
                         <motion.div
                             key={option.id}
                             layout
-                            transition={kitTransition('move', reduced)}
+                            transition={kitTransition('move')}
                             role="listitem"
                             className="shrink-0"
                         >

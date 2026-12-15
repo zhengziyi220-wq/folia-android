@@ -4,7 +4,7 @@ import type { MachiAntialias, MachiDetailLevel, MachiQuality } from '../types';
 
 // src/components/visualizer/machi/engine/quality.ts
 // 画质设置 → 实际用的渲染参数（纯函数，运行时与单测共用）。
-// 分辨率、抗锯齿可以「跟随全局」（「动画与性能」里歌词画布的挡位）：全局倍数照用（大于 1 就是超采样），全局抗锯齿开是 SMAA、关是关。
+// 分辨率可以「跟随全局」（「动画与性能」里歌词画布的挡位）：全局倍数照用（大于 1 就是超采样）；抗锯齿跟随全局是 SMAA。
 // 自动降级：帧时长期偏高时（门槛按屏幕的刷新间隔算，stepMachiDegrade），运行时把“降了几格”加一，这里在用户那套
 // 设置上按固定顺序一格格往下压（超采样 → 几何边缘的 MSAA → 辉光 → 倒影 → 景深离焦层 → 分辨率 → 后期抗锯齿 → 阴影，一轮压完
 // 再来一轮），已经压不动的跳过；所以只会比用户选的低，不会高。
@@ -44,7 +44,7 @@ export interface MachiRenderQualityOptions {
     degrade: number;
     devicePixelRatio: number;
     previewMode: boolean;
-    /** 歌词画布的全局挡位：分辨率、抗锯齿选了「跟随全局」时用它。 */
+    /** 歌词画布的全局分辨率挡位：分辨率选了「跟随全局」时用它。 */
     global: LyricRenderQuality;
 }
 
@@ -167,7 +167,7 @@ export const stepMachiDegrade = (state: MachiDegradeState, intervals: readonly n
 /** 把「跟随全局」换成全局挡位里的具体值。 */
 const settle = (quality: MachiQuality, global: LyricRenderQuality): Settled => ({
     renderScale: quality.renderScale === 'global' ? global.scale : quality.renderScale,
-    antialias: quality.antialias === 'global' ? (global.antialias === 'off' ? 'off' : 'smaa') : quality.antialias,
+    antialias: quality.antialias === 'global' ? 'smaa' : quality.antialias,
     msaa: true,
     shadows: quality.shadows,
     reflections: quality.reflections,

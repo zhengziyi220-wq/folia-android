@@ -10,7 +10,6 @@ import BravaisSeamFilterField from './BravaisSeamFilterField';
 import BravaisSeamFormView from './BravaisSeamFormView';
 import BravaisSeamCrumbs from './BravaisSeamCrumbs';
 import { BravaisSeamFlip, BravaisSeamFlipText } from './BravaisSeamFlip';
-import { useBravaisReducedTransitions } from './bravaisMotion';
 import { bravaisRevealMotion } from './bravaisSeamMotion';
 
 // src/library/suites/bravais/BravaisDirectoryPanel.tsx
@@ -103,7 +102,7 @@ const BravaisDirectoryPanel: React.FC<{ layer: BravaisLayer; actions: BravaisPan
     const { t } = useTranslation();
     const panel = layer.home?.panel ?? null;
     const rowProps = useMemo<RowProps | null>(() => (panel ? { rows: panel.rows, panel } : null), [panel]);
-    const reveal = bravaisRevealMotion(useBravaisReducedTransitions());
+    const reveal = bravaisRevealMotion();
     if (!panel || !rowProps) return null;
     const selectAll = panel.selectAll;
     return (

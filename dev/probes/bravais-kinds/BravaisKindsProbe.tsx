@@ -162,7 +162,7 @@ const BravaisKindsProbe: React.FC<BravaisKindsProbeProps> = (props) => {
         });
     }, [options.blur, options.clearSeam, options.edges, options.look, options.lyrics, options.seam]);
     useEffect(() => {
-        useLatticeSettingsStore.setState({ latticeLightsOn: options.lights === 'on', latticePosterTintEnabled: options.tint === 'on' });
+        useLatticeSettingsStore.setState({ latticeLightsOn: options.lights === 'on' });
     }, [options.lights, options.tint]);
 
     useEffect(() => {

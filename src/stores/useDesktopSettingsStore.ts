@@ -1,7 +1,6 @@
 // src/stores/useDesktopSettingsStore.ts
-// Desktop-shell behaviour: tray and taskbar, wallpaper mode, display-sleep and voice-input
-// interlocks, launch target, the mod system and community mods switches, the Windows render GPU, and the
-// opt-in background throttling.
+// Desktop-shell behaviour: tray and taskbar, wallpaper mode, and the mod system and community
+// mods switches.
 //
 // Split out of useSettingsUiStore.
 
@@ -19,10 +18,6 @@ export const MINIMIZE_TO_TRAY_STORAGE_KEY = 'minimize_to_tray';
 
 // Mirrored from the main process's CLOSE_TO_TRAY, which the titlebar X (window-close IPC) consults.
 export const CLOSE_TO_TRAY_STORAGE_KEY = 'close_to_tray';
-
-export const VOICE_INPUT_PAUSE_STORAGE_KEY = 'voice_input_pause_enabled';
-
-export const PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK_STORAGE_KEY = 'prevent_display_sleep_during_playback';
 
 export const MOD_SYSTEM_ENABLED_STORAGE_KEY = 'mod_system_enabled';
 export const MOD_RESOLUTION_GUARD_STORAGE_KEY = 'mod_resolution_guard_enabled';
@@ -58,15 +53,6 @@ export const WALLPAPER_ENTRY_CONFIRMED_STORAGE_KEY = 'wallpaper_entry_confirmed'
 // is hidden automatically; the switch is the explicit override the main process honours).
 export const WALLPAPER_MAC_AUTOHIDE_DOCK_STORAGE_KEY = 'wallpaper_mac_autohide_dock';
 
-export const OPEN_PLAYER_ON_LAUNCH_STORAGE_KEY = 'open_player_on_launch';
-
-// Mirrored from the main process's GPU_PREFERENCE (electron/gpuPreference.cjs), which reads it
-// before the GPU process starts. Windows only; a change takes effect on the next launch.
-export const GPU_PREFERENCE_STORAGE_KEY = 'gpu_preference';
-
-// Mirrored from the main process's BACKGROUND_THROTTLING (electron/backgroundThrottling.cjs), which
-// applies it to the main window. Off by default: some streamers capture the window while it is covered.
-export const BACKGROUND_THROTTLING_STORAGE_KEY = 'background_throttling';
 
 // 界面缩放（#1264）：主窗口整页缩放的开关和挡位（百分比，见 utils/uiZoom.ts）。只在渲染进程，由
 // services/uiZoomRuntime.ts 套到主窗口上；遥控窗口尺寸固定，不跟着缩放。
@@ -74,21 +60,11 @@ export const BACKGROUND_THROTTLING_STORAGE_KEY = 'background_throttling';
 export const UI_ZOOM_ENABLED_STORAGE_KEY = 'ui_zoom_enabled';
 export const UI_ZOOM_STEP_STORAGE_KEY = 'ui_zoom_step';
 
-/** Which GPU Chromium renders on: its own choice, the high-performance one, or the power-saving one. */
-export type GpuPreference = 'auto' | 'high-performance' | 'low-power';
-
-export const GPU_PREFERENCES: readonly GpuPreference[] = ['auto', 'high-performance', 'low-power'];
-
-const readGpuPreference = (value: unknown): GpuPreference | null => (
-    GPU_PREFERENCES.includes(value as GpuPreference) ? value as GpuPreference : null
-);
 
 export type DesktopSettingsState = {
     minimizeToTray: boolean;
     /** Close button hides the main window to the tray instead of quitting the app. */
     closeToTray: boolean;
-    voiceInputPauseEnabled: boolean;
-    preventDisplaySleepDuringPlayback: boolean;
     /**
      * Master switch for the mod system. On by default since Folium 2.0 (the online sources are source mods):
      * a profile that never stored it reads on, one switched off stays off. While it is off the main process
@@ -127,32 +103,21 @@ export type DesktopSettingsState = {
     /** macOS-only: auto-hide the Dock while wallpaper mode is active. On by default — a bottom Dock
      *  is hidden automatically; switching it off overrides the automatic rule. */
     wallpaperMacAutohideDock: boolean;
-    openPlayerOnLaunch: boolean;
-    /** Windows only: the saved GPU choice, which the next launch starts with. */
-    gpuPreference: GpuPreference;
-    /**
-     * 后台节流: let Chromium throttle the window and hold the lyric animation while it is minimised or
-     * hidden. The main process owns the value and stands it down where the window has to stay live
-     * even out of sight (wallpaper, video export, OBS browser source).
-     */
-    backgroundThrottling: boolean;
     /** 界面缩放开关；关着时主窗口是 100%。 */
     uiZoomEnabled: boolean;
     /** 开关打开时用的挡位（百分比）；关掉开关也留着，下次打开还是它。 */
     uiZoomStep: UiZoomStep;
     /** Transient (never persisted), from the main process: false on native Wayland, where always-on-top is silently ignored. */
     windowAlwaysOnTopSupported: boolean;
-    setDesktopPreferenceSnapshot: (settings: { MINIMIZE_TO_TRAY?: unknown; CLOSE_TO_TRAY?: unknown; HIDE_TASKBAR_ICON?: unknown; REMOTE_CONTROL_SKIP_TASKBAR?: unknown; REMOTE_CONTROL_HIDE_TITLEBAR?: unknown; REMOTE_CONTROL_CLICK_THROUGH?: unknown; REMOTE_CONTROL_EXPAND_COVER?: unknown; REMOTE_CONTROL_TEXT_SHADE?: unknown; VOICE_INPUT_PAUSE_ENABLED?: unknown; PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK?: unknown; MOD_SYSTEM_ENABLED?: unknown; MOD_COMMUNITY_ENABLED?: unknown; GPU_PREFERENCE?: unknown; BACKGROUND_THROTTLING?: unknown; wallpaper_mode?: unknown; wallpaper_entry_confirmed?: unknown; wallpaper_mac_autohide_dock?: unknown; window_always_on_top_supported?: unknown; }) => void;
+    setDesktopPreferenceSnapshot: (settings: { MINIMIZE_TO_TRAY?: unknown; CLOSE_TO_TRAY?: unknown; HIDE_TASKBAR_ICON?: unknown; REMOTE_CONTROL_SKIP_TASKBAR?: unknown; REMOTE_CONTROL_HIDE_TITLEBAR?: unknown; REMOTE_CONTROL_CLICK_THROUGH?: unknown; REMOTE_CONTROL_EXPAND_COVER?: unknown; REMOTE_CONTROL_TEXT_SHADE?: unknown; MOD_SYSTEM_ENABLED?: unknown; MOD_COMMUNITY_ENABLED?: unknown; wallpaper_mode?: unknown; wallpaper_entry_confirmed?: unknown; wallpaper_mac_autohide_dock?: unknown; window_always_on_top_supported?: unknown; }) => void;
     handleToggleMinimizeToTray: (enable: boolean) => void;
     handleToggleCloseToTray: (enable: boolean) => void;
-    handleToggleVoiceInputPause: (enable: boolean) => void;
     handleToggleModSystem: (enable: boolean) => void;
     handleToggleModResolutionGuard: (enable: boolean) => void;
     handleSetModResolutionGuardLevel: (level: ModResolutionGuardLevel) => void;
     handleToggleNativeStage: (enable: boolean) => void;
     /** Asks the main process; resolves to the switch as it is afterwards (a declined confirmation leaves it off). */
     handleToggleCommunityMods: (enable: boolean) => Promise<boolean>;
-    handleTogglePreventDisplaySleepDuringPlayback: (enable: boolean) => void;
     handleToggleHideTaskbarIcon: (enable: boolean) => void;
     handleToggleHideRemoteControlTaskbarIcon: (enable: boolean) => void;
     handleToggleHideRemoteControlTitlebar: (enable: boolean) => void;
@@ -171,9 +136,6 @@ export type DesktopSettingsState = {
     confirmWallpaperEntry: () => void;
     cancelWallpaperEntry: () => void;
     handleToggleWallpaperMacAutohideDock: (enable: boolean) => void;
-    handleToggleOpenPlayerOnLaunch: (enable: boolean) => void;
-    handleSetGpuPreference: (preference: GpuPreference) => void;
-    handleToggleBackgroundThrottling: (enable: boolean) => void;
     handleToggleUiZoom: (enable: boolean) => void;
     /** 选一个挡位，同时打开开关。 */
     handleSetUiZoomStep: (step: UiZoomStep) => void;
@@ -184,8 +146,6 @@ export type DesktopSettingsState = {
 export const useDesktopSettingsStore = create<DesktopSettingsState>((set, get) => ({
     minimizeToTray: getStoredBoolean(MINIMIZE_TO_TRAY_STORAGE_KEY, false),
     closeToTray: getStoredBoolean(CLOSE_TO_TRAY_STORAGE_KEY, false),
-    voiceInputPauseEnabled: getStoredBoolean(VOICE_INPUT_PAUSE_STORAGE_KEY, false),
-    preventDisplaySleepDuringPlayback: getStoredBoolean(PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK_STORAGE_KEY, false),
     /*
      * 安卓没有主进程来推这个开关的初值，默认值要自己给对：Folium 2.0 起模组系统是**默认开着**的
      * （桌面那边主进程的配置库就是这么写的，窗口只是显示它）。以前这里对安卓也是 false，
@@ -211,9 +171,6 @@ export const useDesktopSettingsStore = create<DesktopSettingsState>((set, get) =
     wallpaperEntryConfirmed: getStoredBoolean(WALLPAPER_ENTRY_CONFIRMED_STORAGE_KEY, false),
     wallpaperEntryConfirmOpen: false,
     wallpaperMacAutohideDock: getStoredBoolean(WALLPAPER_MAC_AUTOHIDE_DOCK_STORAGE_KEY, true),
-    openPlayerOnLaunch: getStoredBoolean(OPEN_PLAYER_ON_LAUNCH_STORAGE_KEY, false),
-    gpuPreference: readGpuPreference(getStoredString(GPU_PREFERENCE_STORAGE_KEY, 'auto')) ?? 'auto',
-    backgroundThrottling: getStoredBoolean(BACKGROUND_THROTTLING_STORAGE_KEY, false),
     uiZoomEnabled: getStoredBoolean(UI_ZOOM_ENABLED_STORAGE_KEY, false),
     uiZoomStep: readUiZoomStep(getStoredString(UI_ZOOM_STEP_STORAGE_KEY, '')) ?? DEFAULT_UI_ZOOM_STEP,
     windowAlwaysOnTopSupported: true,
@@ -226,14 +183,6 @@ export const useDesktopSettingsStore = create<DesktopSettingsState>((set, get) =
         if (typeof settings.CLOSE_TO_TRAY === 'boolean') {
             patch.closeToTray = settings.CLOSE_TO_TRAY;
             setStoredBoolean(CLOSE_TO_TRAY_STORAGE_KEY, settings.CLOSE_TO_TRAY);
-        }
-        if (typeof settings.VOICE_INPUT_PAUSE_ENABLED === 'boolean') {
-            patch.voiceInputPauseEnabled = settings.VOICE_INPUT_PAUSE_ENABLED;
-            setStoredBoolean(VOICE_INPUT_PAUSE_STORAGE_KEY, settings.VOICE_INPUT_PAUSE_ENABLED);
-        }
-        if (typeof settings.PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK === 'boolean') {
-            patch.preventDisplaySleepDuringPlayback = settings.PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK;
-            setStoredBoolean(PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK_STORAGE_KEY, settings.PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK);
         }
         if (typeof settings.MOD_SYSTEM_ENABLED === 'boolean') {
             patch.modSystemEnabled = settings.MOD_SYSTEM_ENABLED;
@@ -279,15 +228,6 @@ export const useDesktopSettingsStore = create<DesktopSettingsState>((set, get) =
             patch.wallpaperMacAutohideDock = settings.wallpaper_mac_autohide_dock;
             setStoredBoolean(WALLPAPER_MAC_AUTOHIDE_DOCK_STORAGE_KEY, settings.wallpaper_mac_autohide_dock);
         }
-        const gpuPreference = readGpuPreference(settings.GPU_PREFERENCE);
-        if (gpuPreference) {
-            patch.gpuPreference = gpuPreference;
-            setStoredString(GPU_PREFERENCE_STORAGE_KEY, gpuPreference);
-        }
-        if (typeof settings.BACKGROUND_THROTTLING === 'boolean') {
-            patch.backgroundThrottling = settings.BACKGROUND_THROTTLING;
-            setStoredBoolean(BACKGROUND_THROTTLING_STORAGE_KEY, settings.BACKGROUND_THROTTLING);
-        }
         if (typeof settings.window_always_on_top_supported === 'boolean') {
             patch.windowAlwaysOnTopSupported = settings.window_always_on_top_supported;
         }
@@ -315,18 +255,6 @@ export const useDesktopSettingsStore = create<DesktopSettingsState>((set, get) =
             type: 'info',
             text: i18n.t('notifications.' + (enable ? 'closeToTray' : 'closeToQuit')),
             channel: `setting:${CLOSE_TO_TRAY_STORAGE_KEY}`,
-        });
-    },
-    handleToggleVoiceInputPause: (enable) => {
-        setStoredBoolean(VOICE_INPUT_PAUSE_STORAGE_KEY, enable);
-        set({ voiceInputPauseEnabled: enable });
-        if (window.electron?.saveSettings) {
-            void window.electron.saveSettings('VOICE_INPUT_PAUSE_ENABLED', enable);
-        }
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.' + (enable ? 'voiceInputPauseOn' : 'voiceInputPauseOff')),
-            channel: `setting:${VOICE_INPUT_PAUSE_STORAGE_KEY}`,
         });
     },
     // The main process owns the authoritative value: it decides whether any mod
@@ -369,18 +297,6 @@ export const useDesktopSettingsStore = create<DesktopSettingsState>((set, get) =
             setStatusMessage({ type: 'error', text: i18n.t('mods.errors.community-unavailable'), channel: 'setting:MOD_COMMUNITY_ENABLED' });
         }
         return now;
-    },
-    handleTogglePreventDisplaySleepDuringPlayback: (enable) => {
-        setStoredBoolean(PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK_STORAGE_KEY, enable);
-        set({ preventDisplaySleepDuringPlayback: enable });
-        if (window.electron?.saveSettings) {
-            void window.electron.saveSettings('PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK', enable);
-        }
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.' + (enable ? 'preventDisplaySleepOn' : 'preventDisplaySleepOff')),
-            channel: `setting:${PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK_STORAGE_KEY}`,
-        });
     },
     handleToggleHideTaskbarIcon: (enable) => {
         setStoredBoolean(HIDE_TASKBAR_ICON_STORAGE_KEY, enable);
@@ -489,44 +405,6 @@ export const useDesktopSettingsStore = create<DesktopSettingsState>((set, get) =
             channel: `setting:${WALLPAPER_MAC_AUTOHIDE_DOCK_STORAGE_KEY}`,
         });
     },
-    handleToggleOpenPlayerOnLaunch: (enable) => {
-        setStoredBoolean(OPEN_PLAYER_ON_LAUNCH_STORAGE_KEY, enable);
-        set({ openPlayerOnLaunch: enable });
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.' + (enable ? 'openPlayerOnLaunch' : 'openHomeOnLaunch')),
-            channel: `setting:${OPEN_PLAYER_ON_LAUNCH_STORAGE_KEY}`,
-        });
-    },
-    // The main process owns the value: it adds the Chromium switch before the next launch's GPU process starts.
-    handleSetGpuPreference: (preference) => {
-        if (preference === get().gpuPreference) {
-            return;
-        }
-        setStoredString(GPU_PREFERENCE_STORAGE_KEY, preference);
-        set({ gpuPreference: preference });
-        if (window.electron?.saveSettings) {
-            void window.electron.saveSettings('GPU_PREFERENCE', preference);
-        }
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.gpuPreferenceChanged'),
-            channel: `setting:${GPU_PREFERENCE_STORAGE_KEY}`,
-        });
-    },
-    // The main process owns the value: it switches the window's throttling and tells the renderer.
-    handleToggleBackgroundThrottling: (enable) => {
-        setStoredBoolean(BACKGROUND_THROTTLING_STORAGE_KEY, enable);
-        set({ backgroundThrottling: enable });
-        if (window.electron?.saveSettings) {
-            void window.electron.saveSettings('BACKGROUND_THROTTLING', enable);
-        }
-        setStatusMessage({
-            type: 'info',
-            text: i18n.t('notifications.' + (enable ? 'backgroundThrottlingOn' : 'backgroundThrottlingOff')),
-            channel: `setting:${BACKGROUND_THROTTLING_STORAGE_KEY}`,
-        });
-    },
     handleToggleUiZoom: (enable) => {
         applyUiZoom(set, enable, get().uiZoomStep);
     },
@@ -567,8 +445,6 @@ function applyUiZoom(
 export const selectDesktopSettingsSnapshot = (state: DesktopSettingsState) => ({
     minimizeToTray: state.minimizeToTray,
     closeToTray: state.closeToTray,
-    voiceInputPauseEnabled: state.voiceInputPauseEnabled,
-    preventDisplaySleepDuringPlayback: state.preventDisplaySleepDuringPlayback,
     modSystemEnabled: state.modSystemEnabled,
     modCommunityEnabled: state.modCommunityEnabled,
     hideTaskbarIcon: state.hideTaskbarIcon,
@@ -579,12 +455,9 @@ export const selectDesktopSettingsSnapshot = (state: DesktopSettingsState) => ({
     remoteControlTextShade: state.remoteControlTextShade,
     wallpaperMode: state.wallpaperMode,
     wallpaperMacAutohideDock: state.wallpaperMacAutohideDock,
-    openPlayerOnLaunch: state.openPlayerOnLaunch,
     handleToggleMinimizeToTray: state.handleToggleMinimizeToTray,
     handleToggleCloseToTray: state.handleToggleCloseToTray,
-    handleToggleVoiceInputPause: state.handleToggleVoiceInputPause,
     handleToggleModSystem: state.handleToggleModSystem,
-    handleTogglePreventDisplaySleepDuringPlayback: state.handleTogglePreventDisplaySleepDuringPlayback,
     handleToggleHideTaskbarIcon: state.handleToggleHideTaskbarIcon,
     handleToggleHideRemoteControlTaskbarIcon: state.handleToggleHideRemoteControlTaskbarIcon,
     handleToggleHideRemoteControlTitlebar: state.handleToggleHideRemoteControlTitlebar,
@@ -593,6 +466,5 @@ export const selectDesktopSettingsSnapshot = (state: DesktopSettingsState) => ({
     handleToggleRemoteControlTextShade: state.handleToggleRemoteControlTextShade,
     handleToggleWallpaperMode: state.handleToggleWallpaperMode,
     handleToggleWallpaperMacAutohideDock: state.handleToggleWallpaperMacAutohideDock,
-    handleToggleOpenPlayerOnLaunch: state.handleToggleOpenPlayerOnLaunch,
     setDesktopPreferenceSnapshot: state.setDesktopPreferenceSnapshot,
 });

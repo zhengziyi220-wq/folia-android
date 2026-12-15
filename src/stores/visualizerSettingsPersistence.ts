@@ -1,4 +1,4 @@
-import { DEFAULT_SMART_BEAT_SETTINGS, type LyricRenderQuality, type SmartBeatSettings, type VisualizerBackgroundMode, type VisualizerFrameRate, type VisualizerMode } from '../types';
+import { DEFAULT_SMART_BEAT_SETTINGS, type LyricRenderQuality, type SmartBeatSettings, type VisualizerBackgroundMode, type VisualizerMode } from '../types';
 // 只做字符串校验，走 types/visualizerModes 而不是 registry：后者的 eager glob 会把 13 个
 // renderer（含 three.js）拉进来，而这里读的只是一个 localStorage 字符串。
 // mod 模式在启动时本来就看不到——bootstrap.tsx 的 restoreStoredModVisualizer 在 mods 注册完
@@ -11,7 +11,6 @@ import {
 } from '../types/visualizerModes';
 import type { StoredTuning } from '../components/visualizer/tuningDefinition';
 import { resolveSmartBeatSettings, type SmartBeatPatch } from '../services/beatFx/smartBeatSettings';
-import { parseVisualizerFrameRate, VISUALIZER_FRAME_RATE_STORAGE_KEY } from '../utils/frameRateLimiter';
 import { DEFAULT_LYRIC_RENDER_QUALITY, LYRIC_RENDER_QUALITY_STORAGE_KEY, normalizeLyricRenderQuality } from '../utils/lyricRenderQuality';
 
 import { getStoredString } from './storagePrimitives';
@@ -99,15 +98,7 @@ export const readStoredVisualizerMode = (): VisualizerMode => {
     return isBuiltinVisualizerMode(saved) ? saved : DEFAULT_VISUALIZER_MODE;
 };
 
-export const readStoredVisualizerFrameRate = (): VisualizerFrameRate => {
-    if (typeof window === 'undefined') {
-        return 'off';
-    }
-
-    return parseVisualizerFrameRate(localStorage.getItem(VISUALIZER_FRAME_RATE_STORAGE_KEY));
-};
-
-/** 歌词画布的全局分辨率与抗锯齿挡位（utils/lyricRenderQuality.ts）。 */
+/** 歌词画布的全局分辨率挡位（utils/lyricRenderQuality.ts）。 */
 export const readStoredLyricRenderQuality = (): LyricRenderQuality => {
     const saved = getStoredString(LYRIC_RENDER_QUALITY_STORAGE_KEY, '');
     if (!saved) return DEFAULT_LYRIC_RENDER_QUALITY;

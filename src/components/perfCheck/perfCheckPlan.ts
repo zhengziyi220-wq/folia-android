@@ -5,35 +5,16 @@ import type { PerfCheckFrames, PerfCheckInference, PerfCheckSettings, PerfCheckS
 // it tries in what order, the frame statistics of a measured stretch, when a step counts as smooth,
 // and which step it recommends.
 
-/**
- * The frame interval a step aims at, ms. Uncapped, the display's refresh. Capped, what the cap really
- * draws at (utils/frameRateLimiter.ts): a frame goes once at least 1000/cap - 1 ms have passed, so
- * on a display whose refresh does not divide the cap the cadence is a whole number of refreshes -
- * 60 on 144 Hz draws every third refresh, 48 fps.
- */
-export const targetIntervalMs = (frameRate: PerfCheckSettings['frameRate'], refreshMs: number): number => {
-    if (frameRate === 'off') return refreshMs;
-    const refreshes = Math.max(1, Math.ceil((1000 / frameRate - 1) / refreshMs - 1e-6));
-    return refreshes * refreshMs;
-};
-
-/** What the ladder needs to know of the display and the reference style to leave out steps that change nothing. */
-export interface PerfCheckLadderContext {
-    refreshMs: number;
-    /** What 'auto' anti-aliasing is for the reference style (凝彩: off, its post-processing does it). */
-    autoAntialias: boolean;
-}
+/** The frame interval a step aims at, ms: the display's refresh. */
+export const targetIntervalMs = (refreshMs: number): number => refreshMs;
 
 /**
- * The settings the check tries, cheapest change first: the user's own, then each step giving up a
- * little more - antialiasing off, the canvas at 0.75, the frame rate capped at 60, the canvas at 0.5 -
- * each on top of the ones before. A step that would draw the same as the one before is left out: the
- * setting already there or lower, anti-aliasing already off for the reference style, a cap of 60 on a
- * display that draws no faster.
+ * The settings the check tries, cheapest change first: the user's own, then the canvas at 0.75,
+ * then at 0.5 - each on top of the ones before. A step that would draw the same as the one before
+ * is left out: the setting already there or lower.
  */
 export const buildPerfCheckLadder = (
     current: PerfCheckSettings,
-    { refreshMs, autoAntialias }: PerfCheckLadderContext,
 ): { settings: PerfCheckSettings; changes: (keyof PerfCheckSettings)[] }[] => {
     const steps: { settings: PerfCheckSettings; changes: (keyof PerfCheckSettings)[] }[] = [{ settings: current, changes: [] }];
     const next = (patch: Partial<PerfCheckSettings>) => {
@@ -41,10 +22,7 @@ export const buildPerfCheckLadder = (
         const changes = (Object.keys(patch) as (keyof PerfCheckSettings)[]).filter(key => patch[key] !== last[key]);
         if (changes.length) steps.push({ settings: { ...last, ...patch }, changes });
     };
-    const antialiased = current.antialias === 'on' || (current.antialias === 'auto' && autoAntialias);
-    if (antialiased) next({ antialias: 'off' });
     if (current.scale > 0.75) next({ scale: 0.75 });
-    if (targetIntervalMs(60, refreshMs) > targetIntervalMs(current.frameRate, refreshMs) + 0.5) next({ frameRate: 60 });
     if (steps[steps.length - 1].settings.scale > 0.5) next({ scale: 0.5 });
     return steps;
 };

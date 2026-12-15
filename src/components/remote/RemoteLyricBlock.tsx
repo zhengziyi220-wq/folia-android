@@ -178,7 +178,6 @@ type RemoteLyricBlockProps = {
     layout: RemoteLyricLayout;
     clock: RemoteClock;
     lyricOffsetSec: number;
-    reduceMotion: boolean;
     /** The switch "text shade" with the transparent background. */
     shade: boolean;
 };
@@ -191,7 +190,6 @@ const RemoteLyricBlock: React.FC<RemoteLyricBlockProps> = ({
     layout,
     clock,
     lyricOffsetSec,
-    reduceMotion,
     shade,
 }) => {
     // The pair on screen. While it leaves it keeps what it had; once it is gone the latest line
@@ -216,9 +214,9 @@ const RemoteLyricBlock: React.FC<RemoteLyricBlockProps> = ({
         if (!isLeaving) {
             return;
         }
-        const timer = window.setTimeout(() => setShown(latestRef.current), (reduceMotion ? 0 : EXIT_SEC * 1000) + FRAME_MS);
+        const timer = window.setTimeout(() => setShown(latestRef.current), EXIT_SEC * 1000 + FRAME_MS);
         return () => window.clearTimeout(timer);
-    }, [isLeaving, reduceMotion]);
+    }, [isLeaving]);
 
     const hasMountedRef = useRef(false);
     useEffect(() => {
@@ -229,7 +227,7 @@ const RemoteLyricBlock: React.FC<RemoteLyricBlockProps> = ({
         () => resolveRemoteLyricRows(layout, subtitleContentMode, shown?.line, shown?.nextLine),
         [layout, subtitleContentMode, shown],
     );
-    const rise = reduceMotion ? 0 : 6;
+    const rise = 6;
 
     return (
         <div className="remote-lyric" data-shown={Boolean(line)}>
@@ -244,12 +242,12 @@ const RemoteLyricBlock: React.FC<RemoteLyricBlockProps> = ({
                         ? {
                             opacity: 0,
                             y: -rise,
-                            transition: { duration: reduceMotion ? 0 : EXIT_SEC, ease: 'easeIn' },
+                            transition: { duration: EXIT_SEC, ease: 'easeIn' },
                         }
                         : {
                             opacity: 1,
                             y: 0,
-                            transition: { duration: reduceMotion ? 0 : 0.26, ease: [0.2, 0.8, 0.2, 1] },
+                            transition: { duration: 0.26, ease: [0.2, 0.8, 0.2, 1] },
                         }}
                 >
                     <RemoteLyricLine line={shown.line} texts={texts} twoPairs={layout.pairs === 2} clock={clock} lyricOffsetSec={lyricOffsetSec} shade={shade} />

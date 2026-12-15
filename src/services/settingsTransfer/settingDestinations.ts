@@ -20,7 +20,7 @@
 //   D511 也反过来查：带 notInConfig 的键和 config 键必须还在外观 store 里（不在外观 store 的几个 config 键单独列明）。
 //   初始名单是 2026-11-08 的现状：按名字对上配置码字段的记成 config，对不上的复核后写明去向；同日用户定配置码也用于
 //   web 版 OBS 链接，只加 OBS 页面看得到的，OBS 页面看不到的 37 个记成不进（各 store 头部有 @note）；看得到的三个渲染
-//   设置里，用户只加了歌词画布的分辨率与抗锯齿（lyricRenderQuality），帧率上限和辉光模糊量化不进。
+//   设置里，用户只加了歌词画布的分辨率（lyricRenderQuality）。
 // - test/unit/settingsTransfer/settingsCatalogCoverage.test.ts：store 里读写的键和 D507 扫到的渲染进程键都在表里。
 //
 // 一个键只走一条路：配置码带的键不再进全部设置的分组，两份文件按任意顺序导入结果都一样。
@@ -104,7 +104,6 @@ const LATTICE_NOT_ON_OBS = `队列拼贴墙（Lattice）的设置，OBS 页面�
 const TITLEBAR_NOT_ON_OBS = `主窗口标题栏，OBS 页面没有${OBS_RULE}`;
 const INTEGRATION_SETTING_NOT_OBS_LOOK = `本机集成的设置，不是 OBS 页面的样子${OBS_RULE}`;
 const INTEGRATION_SWITCH_NOT_OBS_LOOK = `本机集成的开关，不是 OBS 页面的样子${OBS_RULE}`;
-const CURSOR_NOT_ON_OBS = `鼠标指针，OBS 页面没有${OBS_RULE}`;
 const LIBRARY_WALL_LOOK_KEPT_OUT = '用户决定不进（2026-10-06，useLibraryWallLookStore.ts 的 @note）';
 
 export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> = {
@@ -135,19 +134,12 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'playercap_host': bundle('player', 'string', { notInConfig: `本机集成的地址，不是 OBS 页面的样子${OBS_RULE}` }),
     'playercap_player': bundle('player', 'string', { notInConfig: INTEGRATION_SETTING_NOT_OBS_LOOK }),
     'playercap_time_basis': bundle('player', 'string', { notInConfig: INTEGRATION_SETTING_NOT_OBS_LOOK }),
-    'video_layer_enabled': bundle('player', 'boolean'),
-    'video_layer_fit': bundle('player', 'string'),
-    'video_layer_opacity': bundle('player', 'number'),
-    'video_layer_url': bundle('player', 'string'),
     // The player page's own chrome. None of it is in the visual config code: the web OBS page draws
     // no player chrome, so the shortcode has no field for these and the wider bundle is their only
     // way across (2026-11-08 decision; notInConfig says why, key by key).
-    'always_show_main_window_titlebar': bundle('player', 'boolean', { notInConfig: TITLEBAR_NOT_ON_OBS }),
     'always_show_player_back_button': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'always_show_track_switch_buttons': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
-    'auto_hide_cursor_with_player_chrome': bundle('player', 'boolean', { notInConfig: CURSOR_NOT_ON_OBS }),
     'enable_player_page_native_blur': bundle('player', 'boolean', { note: 'also written to the main process on desktop, which needs the same value on the other machine', notInConfig: `主窗口的系统材质，OBS 页面不用${OBS_RULE}` }),
-    'hide_cursor_when_idle': bundle('player', 'boolean', { notInConfig: CURSOR_NOT_ON_OBS }),
     'hide_fullscreen_button': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'hide_player_progress_bar': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'hide_player_right_panel_button': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
@@ -182,13 +174,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'library_wall_look': bundle('home', 'string', { notInConfig: LIBRARY_WALL_LOOK_KEPT_OUT }),
     'library_wall_windows_per_block': bundle('home', 'number', { notInConfig: LIBRARY_WALL_LOOK_KEPT_OUT }),
     'library_wall_home_finite': bundle('home', 'boolean', { notInConfig: '资料库首页墙只用有限拼贴，OBS 页面没有这面墙（按用户 2026-11-08 的决定：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的）' }),
-    'lattice_auto_focus_on_song_change': bundle('home', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
     'lattice_lights_on': bundle('home', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
-    'lattice_vignette': bundle('home', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
-    'lattice_poster_tint_enabled': bundle('home', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
-    'lattice_poster_tint_use_custom_color': bundle('home', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
-    'lattice_poster_tint_color': bundle('home', 'string', { notInConfig: LATTICE_NOT_ON_OBS }),
-    'lattice_poster_tint_intensity': bundle('home', 'number', { notInConfig: LATTICE_NOT_ON_OBS }),
     // Which library UI suite the collection pages are drawn with. A UI preference, which is why it
     // stays out of the visual config code (see skills/settings-feature-integration/SKILL.md), but
     // it is exactly the kind of choice a person wants on their other machine.
@@ -199,10 +185,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'local_track_sort_field': bundle('home', 'string'),
     'local_track_sort_direction': bundle('home', 'string'),
     'remember_home_card_position': bundle('home', 'boolean'),
-    // The lattice wall's shape and its radio card's question tiles: options of the queue collage,
-    // which the web OBS page does not draw, so they are not in the visual config code either.
-    'lattice_wall_form': bundle('home', 'string', { notInConfig: `队列拼贴墙（Lattice）用海报墙还是电台墙，OBS 页面没有这面墙${OBS_RULE}` }),
-    'lattice_radio_hide_upcoming': bundle('home', 'boolean', { notInConfig: `队列拼贴墙（Lattice）电台墙的问号卡，OBS 页面没有这面墙${OBS_RULE}` }),
     'library_wall_collection_tilt': bundle('home', 'boolean', { notInConfig: `资料库墙集合页的倾斜，OBS 页面没有这面墙${OBS_RULE}` }),
 
     // 歌词
@@ -220,7 +202,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'lyrics_staff_pattern': bundle('lyrics', 'string'),
     'lyrics_staff_policy': bundle('lyrics', 'string'),
     'auto_use_best_lyric': bundle('lyrics', 'boolean'),
-    'lyrics_auto_ai_segmentation': bundle('lyrics', 'boolean', { note: 'runs a paid AI segmentation pass per song; off by default' }),
     'lyrics_keep_provider_word_timing': bundle('lyrics', 'boolean'),
     'preferred_alternative_lyric_source_v2': bundle('lyrics', 'string', { note: 'the versioned key of the fallback lyric source' }),
 
@@ -230,7 +211,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_auto_play_on_launch': bundle('playback', 'boolean'),
     'folia_automix_enabled': bundle('playback', 'boolean'),
     'folia_crossfade_max_sec': bundle('playback', 'number'),
-    'folia_enable_transcode_fallback': bundle('playback', 'boolean'),
     'folia_playback_fade_enabled': bundle('playback', 'boolean'),
     'folia_netease_scrobble': bundle('playback', 'boolean'),
     'local_replaygain_mode': bundle('playback', 'string'),
@@ -288,24 +268,10 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // this bundle wrote would be replaced before the reload finished. They are listed in
     // local() below with that reason; a later PR can write them through the store setters.
     // What stays here is the interface's own preference, which no process overrides.
-    'open_player_on_launch': bundle('desktop', 'boolean'),
     'ui_zoom_enabled': bundle('desktop', 'boolean'),
     'ui_zoom_step': bundle('desktop', 'string', { note: 'one of the fixed interface scale percentages' }),
     // The remote window's own background look; it keeps it in its own storage, not the main process.
     'remote_background_mode': bundle('desktop', 'string'),
-
-    // 性能与动效
-    'reduce_motion_follow_system': bundle('graphics', 'boolean'),
-    'reduce_motion_collectionMorph': bundle('graphics', 'boolean'),
-    'reduce_motion_lattice': bundle('graphics', 'boolean'),
-    'reduce_motion_monetBackground': bundle('graphics', 'boolean'),
-    'reduce_motion_settingsScroll': bundle('graphics', 'boolean'),
-    'reduce_motion_transitionOverlay': bundle('graphics', 'boolean'),
-    'reduce_motion_uiMicroMotion': bundle('graphics', 'boolean'),
-    // Rendering cost knobs that the visual config code deliberately does not carry (2026-11-08
-    // decision): the web OBS page cannot read this machine's settings, so they travel here only.
-    'visualizer_frame_rate': bundle('graphics', 'string', { note: "the canvas frame cap: 'off', 60, 90 or 120", notInConfig: `OBS 的浏览器源按 OBS 自己设的帧率渲染，页面里的上限基本不起作用${OBS_RULE}` }),
-    'visualizer_glow_blur_quantize': bundle('graphics', 'boolean', { notInConfig: `性能开关，开和关看起来几乎一样${OBS_RULE}` }),
 
     // 模组：mod_system_enabled is the main process's switch (same snapshot as the tray switches),
     // so it is excluded too. What is left is the market's background update check, a preference of
@@ -313,8 +279,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_mod_update_check': bundle('mods', 'boolean'),
 
     // ─── 由外观配置码带（D511）───
-    // src/stores/useLatticeSettingsStore.ts
-    'lattice_badge_current_only': config('latticeBadgeCurrentOnly'),
     // src/stores/useLibraryWallLookStore.ts
     'library_wall_backdrop_blur': config('libraryWallBackdropBlur'),
     'library_wall_backdrop_lyrics': config('libraryWallBackdropLyrics'),
@@ -322,14 +286,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'library_wall_seam_direction': config('libraryWallSeamDirection'),
     'library_wall_seam_style': config('libraryWallSeamStyle'),
     'library_wall_stack_edges': config('libraryWallStackEdges'),
-    // src/stores/usePlayerChromeSettingsStore.ts
-    'player_header_blur': config('playerHeaderBlur'),
-    // src/stores/useStageSettingsStore.ts
-    'stage_track_pill_in_obs': config('stageTrackPillInObs'),
-    'stage_track_pill_mode': config('stageTrackPillMode'),
-    'stage_track_pill_on_home': config('stageTrackPillOnHome'),
-    'stage_track_pill_position': config('stageTrackPillPosition'),
-    'stage_track_pill_timeout_sec': config('stageTrackPillTimeoutSec'),
     // src/stores/useThemeSettingsStore.ts
     'follow_system_theme': config('followSystemTheme'),
     'static_mode': config('staticMode'),
@@ -385,7 +341,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // Navidrome and sync configs) are here too; most credentials live in the main process and in the
     // mods' secret store, which the bundle never reads.
     // 本机设备与路径
-    'audio_output_device_id': local('names an output device of this machine'),
     'folia_hifi_audio_device': local('mpv audio-device value of this machine'),
     'folia_hifi_audio_device_label': local('display name of this machine\u2019s device'),
     'folia_hifi_mpv_path': local('absolute path of an mpv binary on this machine'),
@@ -441,18 +396,12 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'close_to_tray': local('held by the main process; the launch snapshot overwrites an imported value'),
     'minimize_to_tray': local('held by the main process; the launch snapshot overwrites an imported value'),
     'hide_taskbar_icon': local('held by the main process; the launch snapshot overwrites an imported value'),
-    'prevent_display_sleep_during_playback': local('held by the main process; the launch snapshot overwrites an imported value'),
-    'voice_input_pause_enabled': local('held by the main process; the launch snapshot overwrites an imported value'),
-    'background_throttling': local('held by the main process; the launch snapshot overwrites an imported value'),
     'wallpaper_mac_autohide_dock': local('held by the main process; the launch snapshot overwrites an imported value'),
     'remote_control_skip_taskbar': local('held by the main process; the launch snapshot overwrites an imported value'),
     'remote_control_hide_titlebar': local('held by the main process; the launch snapshot overwrites an imported value'),
     'remote_control_click_through': local('held by the main process; the launch snapshot overwrites an imported value'),
     'remote_control_expand_cover': local('held by the main process; the launch snapshot overwrites an imported value'),
     'remote_control_text_shade': local('held by the main process; the launch snapshot overwrites an imported value'),
-    // A preference (auto / high-performance / low-power), not a GPU name — another machine's cards
-    // only make it fall back. Excluded for the same snapshot reason as the switches above.
-    'gpu_preference': local('held by the main process; the launch snapshot overwrites an imported value'),
     // Also the only switch on a confirmation: writing it straight would put a machine into wallpaper
     // mode without the first-entry prompt (review of #1041).
     'wallpaper_mode': local('held by the main process, and it must not skip the first-entry confirmation'),
@@ -485,7 +434,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_sync_theme_registry_v1': local('sync state of this install'),
     'folia_sync_theme_watermark_v1': local('sync state of this install'),
     // 本机设备
-    'audio_output_device_label': local('display name of this machine\u2019s output device'),
     'remote_video_export_preset_values': local('window sizes for recording, chosen for this machine\u2019s screen'),
     // 开发者与诊断
     'console_log_capture': local('a diagnostics switch of this install'),
@@ -535,10 +483,6 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // 安卓版内置更新：跳过哪一版、是否显示提示都只与这台设备有关。
     'app_update_prompt_enabled': local('这台设备是否显示更新提示'),
     'app_update_skipped_version': local('这台设备选择跳过的版本'),
-    // 手机上的拼贴墙性能档位只对本机有意义；桌面没有这一项。
-    'lattice_performance_mode': local('这台安卓设备的拼贴墙性能档位'),
-    // 本地视频载入失败时的记录，不是可在设备间搬走的设置。
-    'video_layer_store_error': local('本地视频载入失败的记录'),
     'i18nextLng': local('a legacy language cache the app deletes on start; folia_app_language is the preference'),
     // 用户数据
     'lyric_timeline_offsets': local('per-song lyric offsets: data about songs in this library, not a setting'),

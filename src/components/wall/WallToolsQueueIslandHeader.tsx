@@ -10,7 +10,6 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lock, Save, Search, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 import { setStatusMessage } from '../../stores/useStatusMessageStore';
 import type { WallToolsHost } from './wallToolsHost';
 
@@ -83,7 +82,6 @@ export type QueueIslandSearch = {
 
 export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, announce, isDragging, search }: WallToolsQueueIslandHeaderProps) {
     const { t } = useTranslation();
-    const reduceMotion = useReducedMotionFor('uiMicroMotion');
     const headerRef = useRef<HTMLElement>(null);
     const searchButtonRef = useRef<HTMLButtonElement>(null);
     /** 搜索框收拢时的裁切（展开前、收起前各量一次）。 */
@@ -271,12 +269,12 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
                             closed: (clip: string) => ({
                                 clipPath: clip,
                                 opacity: 0,
-                                transition: reduceMotion ? { duration: 0 } : { ...SEARCH_CLOSE_TRANSITION, opacity: { duration: 0.12, delay: 0.08 } },
+                                transition: { ...SEARCH_CLOSE_TRANSITION, opacity: { duration: 0.12, delay: 0.08 } },
                             }),
                             open: {
                                 clipPath: SEARCH_OPEN_CLIP,
                                 opacity: 1,
-                                transition: reduceMotion ? { duration: 0 } : { ...SEARCH_OPEN_TRANSITION, opacity: { duration: 0.1 } },
+                                transition: { ...SEARCH_OPEN_TRANSITION, opacity: { duration: 0.1 } },
                             },
                         }}
                         initial="closed"

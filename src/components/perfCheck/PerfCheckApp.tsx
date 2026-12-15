@@ -8,7 +8,6 @@ import { DEFAULT_THEME } from '../../services/baseThemes';
 import { useVisualizerSettingsStore } from '../../stores/useVisualizerSettingsStore';
 import { findLatestActiveLineIndex } from '../../utils/appPlaybackHelpers';
 import { errorMessage } from '../../utils/errorText';
-import { requestUncappedAnimationFrame, cancelUncappedAnimationFrame, setGlobalVisualizerFrameRate } from '../../utils/frameRateLimiter';
 import { FIXTURE_SECONDS, buildFixtureLines, fixtureBands } from './perfCheckFixture';
 import { PerfCheckCancelled, runPerfCheck, type PerfCheckProgress } from './perfCheckRunner';
 import PerfCheckResults from './PerfCheckResults';
@@ -17,13 +16,12 @@ import type { PerfCheckReport, PerfCheckSettings } from './perfCheckTypes';
 
 // src/components/perfCheck/PerfCheckApp.tsx
 // The performance check's window (`?perfCheck=1`, opened by electron/perfCheck.cjs): a fixed, fairly
-// heavy lyric style (凝彩, Pixi, which follows both the canvas resolution and the antialiasing
-// setting) drawn full-window over a looped made-up lyric, while perfCheckRunner.ts steps through the
-// settings and runs the GPU analysis beside it. The settings it tries stay in this window - the
-// frame-rate cap is this window's own, the resolution and antialiasing go in through the context the
-// OBS source pins them with - and reach the user's settings only through "apply", in the main window.
+// heavy lyric style (凝彩, Pixi, which follows the canvas resolution) drawn full-window over a looped
+// made-up lyric, while perfCheckRunner.ts steps through the settings and runs the GPU analysis beside
+// it. The settings it tries stay in this window - the resolution goes in through the context the OBS
+// source pins it with - and reach the user's settings only through "apply", in the main window.
 
-/** The reference style: heavy enough to show what the analysis costs, and it follows all three settings. */
+/** The reference style: heavy enough to show what the analysis costs, and it follows the resolution. */
 const REFERENCE_STYLE = 'tempera';
 
 type PerfCheckAppProps = {
@@ -36,7 +34,7 @@ const PerfCheckApp: React.FC<PerfCheckAppProps> = ({ embedded = false, onClose }
     const { t } = useTranslation();
     const current = useMemo<PerfCheckSettings>(() => {
         const state = useVisualizerSettingsStore.getState();
-        return { frameRate: state.visualizerFrameRate, scale: state.lyricRenderQuality.scale, antialias: state.lyricRenderQuality.antialias };
+        return { scale: state.lyricRenderQuality.scale };
     }, []);
     const [settings, setSettings] = useState<PerfCheckSettings>(current);
     const [progress, setProgress] = useState<PerfCheckProgress | null>(null);
@@ -64,7 +62,7 @@ const PerfCheckApp: React.FC<PerfCheckAppProps> = ({ embedded = false, onClose }
         document.body.style.backgroundColor = '#000';
     }, [embedded, t]);
 
-    // The song clock and band levels, every display frame (uncapped: the clock is not the picture).
+    // The song clock and band levels, every display frame.
     useEffect(() => {
         let handle = 0;
         const started = performance.now();
@@ -83,15 +81,13 @@ const PerfCheckApp: React.FC<PerfCheckAppProps> = ({ embedded = false, onClose }
                 lineIndexRef.current = index;
                 setLineIndex(index);
             }
-            handle = requestUncappedAnimationFrame(tick);
+            handle = window.requestAnimationFrame(tick);
         };
-        handle = requestUncappedAnimationFrame(tick);
-        return () => cancelUncappedAnimationFrame(handle);
+        handle = window.requestAnimationFrame(tick);
+        return () => window.cancelAnimationFrame(handle);
     }, [audioPower, bass, currentTime, lines, lowMid, mid, treble, vocal]);
 
     const apply = useCallback((next: PerfCheckSettings) => {
-        // This window's own cap, never stored: the main window keeps its own.
-        setGlobalVisualizerFrameRate(next.frameRate);
         setSettings(next);
     }, []);
 
@@ -104,7 +100,7 @@ const PerfCheckApp: React.FC<PerfCheckAppProps> = ({ embedded = false, onClose }
             void window.electron?.logPerfCheck?.(text).catch(() => undefined);
         };
         // 安卓没有主进程那一侧：日志只留在运行日志里，也不需要放开主窗口。
-        log(`started from ${current.frameRate}/${current.scale}/${current.antialias}`);
+        log(`started from ${current.scale}`);
         // The main window holds its picture and GPU analysis only while this measures: done or failed, it lets go.
         const finish = () => { void window.electron?.finishPerfCheck?.().catch(() => undefined); };
         runPerfCheck({ current, apply, onProgress: setProgress, signal: controller.signal })
@@ -113,7 +109,7 @@ const PerfCheckApp: React.FC<PerfCheckAppProps> = ({ embedded = false, onClose }
                 setReport(result);
                 apply(result.steps[result.recommended].settings);
                 const rows = result.steps.map((step, index) => (
-                    `${index}: ${step.settings.frameRate}/${step.settings.scale}/${step.settings.antialias} picture ${step.picture.fps.toFixed(0)} fps`
+                    `${index}: ${step.settings.scale} picture ${step.picture.fps.toFixed(0)} fps`
                     + ` (1% ${step.picture.lowFps.toFixed(0)}), with analysis ${step.withAnalysis.fps.toFixed(0)} fps (1% ${step.withAnalysis.lowFps.toFixed(0)},`
                     + ` ${(step.withAnalysis.droppedShare * 100).toFixed(0)}% late), segment ${step.inference.segmentMs?.toFixed(0) ?? '-'} ms`
                     + ` (${step.inference.realtime?.toFixed(1) ?? '-'}x), beats ${step.inference.beatsMs?.toFixed(0) ?? '-'} ms${step.smooth ? ', smooth' : ''}`
@@ -150,7 +146,7 @@ const PerfCheckApp: React.FC<PerfCheckAppProps> = ({ embedded = false, onClose }
 
     return (
         <div className={`fixed inset-0 overflow-hidden bg-black${embedded ? ' z-[10000]' : ''}`} style={{ color: DEFAULT_THEME.primaryColor }}>
-            <LyricRenderQualityGlobalContext.Provider value={{ scale: settings.scale, antialias: settings.antialias }}>
+            <LyricRenderQualityGlobalContext.Provider value={{ scale: settings.scale }}>
                 <VisualizerRenderer
                     mode={REFERENCE_STYLE}
                     visualizerTunings={{}}

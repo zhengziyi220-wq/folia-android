@@ -11,7 +11,6 @@ import VisualizerStyleTransition, { useStyleSwitch } from './styleTransition/Vis
 import softFocus from './styleTransition/softFocus';
 import { alongProgress } from './styleTransition/layerTransition';
 import { holdTurns } from './preview/pictureTurns';
-import { useReducedMotionFor } from '../../hooks/useReducedMotionFor';
 
 interface VisualizerRendererProps extends VisualizerSharedProps {
     mode: VisualizerMode;
@@ -41,8 +40,7 @@ const VisualizerRenderer: React.FC<VisualizerRendererProps> = ({ mode, animateSt
     const resolvedProps = applyVisualizerTuning(shownMode, sharedProps, props.visualizerTunings);
     // A switch cuts where the host does not animate, in static mode, and where the user reduces
     // interface motion (the app's own setting, not the system's).
-    const reducedMotion = useReducedMotionFor('uiMicroMotion');
-    const transition = animateStyleSwitch && !resolvedProps.staticMode && !reducedMotion ? softFocus : null;
+    const transition = animateStyleSwitch && !resolvedProps.staticMode ? softFocus : null;
     // A blend's song hand-off, for the style that draws one (VisualizerSongHandoff). The background takes
     // the incoming song (its cover, seed and theme) when the blend starts, and changes with the transition
     // of any song change, played along the hand-off: as long as the blend, in step with the song it hands

@@ -1,4 +1,3 @@
-import { normalizeNowPlayingCardPosition } from './nowPlayingCardPosition';
 import {
     DEFAULT_CLADDAGH_TUNING,
     DEFAULT_DIORAMA_TUNING,
@@ -660,19 +659,12 @@ export const compressConfig = (config: any): string => {
     if (config.songThemeAutoGenerateEnabled !== undefined) minified.stag = config.songThemeAutoGenerateEnabled;
     if (config.themeGenerationSource !== undefined) minified.tgs = config.themeGenerationSource;
     if (config.followSystemTheme !== undefined) minified.fst = config.followSystemTheme;
-    if (config.stageTrackPillMode !== undefined) minified.stp = config.stageTrackPillMode;
-    if (config.stageTrackPillTimeoutSec !== undefined) minified.stpt = config.stageTrackPillTimeoutSec;
-    if (config.stageTrackPillOnHome !== undefined) minified.stph = config.stageTrackPillOnHome;
-    if (config.stageTrackPillInObs !== undefined) minified.stpo = config.stageTrackPillInObs;
-    if (config.stageTrackPillPosition !== undefined) minified.stpp = normalizeNowPlayingCardPosition(config.stageTrackPillPosition);
     if (config.libraryWallStackEdges !== undefined) minified.lwse = config.libraryWallStackEdges;
     if (config.libraryWallSeamClear !== undefined) minified.lwsc = config.libraryWallSeamClear;
     if (config.libraryWallSeamStyle !== undefined) minified.lwss = config.libraryWallSeamStyle;
     if (config.libraryWallBackdropLyrics !== undefined) minified.lwbl = config.libraryWallBackdropLyrics;
     if (config.libraryWallBackdropBlur !== undefined) minified.lwbb = config.libraryWallBackdropBlur;
     if (config.libraryWallSeamDirection !== undefined) minified.lwsd = config.libraryWallSeamDirection;
-    if (config.latticeBadgeCurrentOnly !== undefined) minified.lbco = config.latticeBadgeCurrentOnly;
-    if (config.playerHeaderBlur !== undefined) minified.phb = config.playerHeaderBlur;
 
     const jsonStr = JSON.stringify(minified);
     const bytes = new TextEncoder().encode(jsonStr);
@@ -730,28 +722,28 @@ export const decompressConfig = (str: string): any => {
         || parsed.snt !== undefined
         || parsed.smb !== undefined
         || parsed.fst !== undefined
-        // The now playing card's three keys. Listed like the rest so a hand-written JSON that only
-        // carries the card is still recognised as the minified shape rather than falling through to
-        // the long-name branch, where none of them is a valid key.
-        || parsed.stp !== undefined
-        || parsed.stpt !== undefined
-        || parsed.stph !== undefined
-        || parsed.stpp !== undefined
-        || parsed.stpo !== undefined
-        // The bravais wall's collection stack edges, info strip and backdrop, for the same reason.
+        // The bravais wall's collection stack edges, info strip and backdrop. Listed like the rest
+        // so a hand-written JSON that only carries them is still recognised as the minified shape
+        // rather than falling through to the long-name branch, where none of them is a valid key.
         || parsed.lwse !== undefined
         || parsed.lwsc !== undefined
         || parsed.lwss !== undefined
         || parsed.lwbl !== undefined
         || parsed.lwbb !== undefined
         || parsed.lwsd !== undefined
-        // Numbering only the playing song on both tile walls (#930), for the same reason.
+        // Legacy: sphs was the removed scratchpad side tab's resting look, and stp / stpt / stph /
+        // stpo / stpp / lbco / phb belonged to settings that have since been removed. Kept in the
+        // detection so an old code carrying only those is still read as the minified shape; the
+        // field-by-field copy below never picks them up, so they are silently dropped instead of
+        // failing the import.
+        || parsed.sphs !== undefined
+        || parsed.stp !== undefined
+        || parsed.stpt !== undefined
+        || parsed.stph !== undefined
+        || parsed.stpo !== undefined
+        || parsed.stpp !== undefined
         || parsed.lbco !== undefined
-        || parsed.phb !== undefined
-        // Legacy: sphs was the removed scratchpad side tab's resting look. Kept in the detection so an
-        // old code carrying only it is still read as the minified shape; the field-by-field copy below
-        // never picks it up, so it is silently dropped instead of failing the import.
-        || parsed.sphs !== undefined;
+        || parsed.phb !== undefined;
     if (isMinified) {
         const decompressed: any = {};
         if (parsed.t) {
@@ -821,19 +813,12 @@ export const decompressConfig = (str: string): any => {
         if (parsed.stag !== undefined) decompressed.songThemeAutoGenerateEnabled = parsed.stag;
         if (parsed.tgs !== undefined) decompressed.themeGenerationSource = parsed.tgs;
         if (parsed.fst !== undefined) decompressed.followSystemTheme = parsed.fst;
-        if (parsed.stp !== undefined) decompressed.stageTrackPillMode = parsed.stp;
-        if (parsed.stpt !== undefined) decompressed.stageTrackPillTimeoutSec = parsed.stpt;
-        if (parsed.stph !== undefined) decompressed.stageTrackPillOnHome = parsed.stph;
-        if (parsed.stpo !== undefined) decompressed.stageTrackPillInObs = parsed.stpo;
-        if (parsed.stpp !== undefined) decompressed.stageTrackPillPosition = normalizeNowPlayingCardPosition(parsed.stpp);
         if (parsed.lwse !== undefined) decompressed.libraryWallStackEdges = parsed.lwse;
         if (parsed.lwsc !== undefined) decompressed.libraryWallSeamClear = parsed.lwsc;
         if (parsed.lwss !== undefined) decompressed.libraryWallSeamStyle = parsed.lwss;
         if (parsed.lwbl !== undefined) decompressed.libraryWallBackdropLyrics = parsed.lwbl;
         if (parsed.lwbb !== undefined) decompressed.libraryWallBackdropBlur = parsed.lwbb;
         if (parsed.lwsd !== undefined) decompressed.libraryWallSeamDirection = parsed.lwsd;
-        if (parsed.lbco !== undefined) decompressed.latticeBadgeCurrentOnly = parsed.lbco;
-        if (parsed.phb !== undefined) decompressed.playerHeaderBlur = parsed.phb;
 
         return decompressed;
     } else {
@@ -853,27 +838,61 @@ export const decompressConfig = (str: string): any => {
             'pendoloTuning', 'sonnetTuning', 'smartBeat', 'temperaTuning', 'lumiereTuning', 'foliumParams',
             'urlBackgroundList', 'urlBackgroundSelectedId',
             'songThemeAutoSwitchEnabled', 'songThemeAutoGenerateEnabled', 'themeGenerationSource', 'followSystemTheme',
-            'stageTrackPillMode', 'stageTrackPillTimeoutSec', 'stageTrackPillOnHome', 'stageTrackPillPosition',
-            'stageTrackPillInObs',
+            'lyricsCustomFontFamily',
             'libraryWallStackEdges',
             'libraryWallSeamClear', 'libraryWallSeamStyle', 'libraryWallBackdropLyrics', 'libraryWallBackdropBlur',
             'libraryWallSeamDirection',
-            'latticeBadgeCurrentOnly',
-            'playerHeaderBlur',
         ];
-        // Legacy long-name shape: scratchpadHandleStyle belonged to the removed scratchpad. Drop it
-        // silently; a config carrying nothing else imports as empty rather than failing.
-        const hadLegacyScratchpadHandleStyle = parsed.scratchpadHandleStyle !== undefined;
-        if (hadLegacyScratchpadHandleStyle) delete parsed.scratchpadHandleStyle;
+        // Legacy long-name shape: fields of settings that have since been removed (the scratchpad's
+        // handle style first, then the batch below). Drop them silently; a config carrying nothing
+        // else imports as empty rather than failing. Only the first group ever travelled in a
+        // config code; the rest are named so a hand-written or whole-settings-shaped JSON carrying
+        // them is dropped the same way instead of leaking through to the import.
+        const legacyRemovedKeys = [
+            'scratchpadHandleStyle',
+            'stageTrackPillMode', 'stageTrackPillTimeoutSec', 'stageTrackPillOnHome',
+            'stageTrackPillPosition', 'stageTrackPillInObs', 'latticeBadgeCurrentOnly',
+            'playerHeaderBlur',
+            'autoHideCursorWithPlayerChrome', 'hideCursorWhenIdle',
+            'videoLayerEnabled', 'videoLayerFile', 'videoLayerFit', 'videoLayerOpacity',
+            'videoLayerUrl',
+            'latticeWallForm', 'latticeRadioHideUpcoming', 'latticeAutoFocusOnSongChange',
+            'autoFocusOnSongChange', 'latticeVignette', 'latticePerformanceMode',
+            'latticePosterTintEnabled', 'latticePosterTintUseCustomColor',
+            'latticePosterTintColor', 'latticePosterTintIntensity',
+            'reduceMotionFollowSystem', 'followSystemReducedMotion', 'reducedMotionSurfaces',
+            'glowBlurQuantize', 'lyricAntialias', 'visualizerFrameRate',
+            'visualizerFrameRateValue', 'backgroundThrottling', 'gpuPreference',
+            'alwaysShowMainWindowTitlebar', 'openPlayerOnLaunch', 'enableUpdateCheck',
+            'enableAutoUpdate', 'updateChannel', 'audioOutputDevice', 'audioOutputDeviceId',
+            'autoAiLyricSegmentation', 'transcodeFallback', 'enableTranscodeFallback',
+            'preventDisplaySleepDuringPlayback', 'voiceInputPause', 'voiceInputPauseEnabled',
+        ];
+        let hadLegacyRemovedKey = false;
+        for (const key of legacyRemovedKeys) {
+            if (parsed[key] !== undefined) {
+                hadLegacyRemovedKey = true;
+                delete parsed[key];
+            }
+        }
+        // The per-surface motion-reduction switches travelled as reduceMotion<Surface> keys.
+        for (const key of Object.keys(parsed)) {
+            if (/^reduceMotion[A-Z]/.test(key)) {
+                hadLegacyRemovedKey = true;
+                delete parsed[key];
+            }
+        }
         const hasValidKey = validKeys.some(k => parsed[k] !== undefined);
-        if (!hasValidKey && !hadLegacyScratchpadHandleStyle) {
+        if (!hasValidKey && !hadLegacyRemovedKey) {
             throw new Error('Invalid visual settings configuration');
         }
         if (parsed.randomVisualizerModes !== undefined) {
             parsed.randomVisualizerModes = normalizeRandomVisualizerModes(parsed.randomVisualizerModes);
         }
-        if (parsed.stageTrackPillPosition !== undefined) {
-            parsed.stageTrackPillPosition = normalizeNowPlayingCardPosition(parsed.stageTrackPillPosition);
+        if (parsed.lyricRenderQuality !== undefined) {
+            // An old code's global quality also named the removed global anti-aliasing choice;
+            // normalising keeps only the resolution.
+            parsed.lyricRenderQuality = normalizeLyricRenderQuality(parsed.lyricRenderQuality);
         }
         return parsed;
     }

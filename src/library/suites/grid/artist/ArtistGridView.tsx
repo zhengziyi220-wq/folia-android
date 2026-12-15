@@ -51,7 +51,6 @@ import { useFoliaHexViewport } from '../shared/useFoliaHexViewport';
 import { CollectionListItem, SidePanelList } from '../../../../components/shared/SidePanelList';
 import { GridListSearchButton } from '../../../../components/shared/GridListSearchButton';
 import { useGridCommandFilter } from '../../../../hooks/useGridCommandFilter';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { hasBlockingWindow } from '../../../../utils/keyboardTargets';
 import { closeCommandFilter } from '../../../../stores/useAppViewStore';
 import { deriveProgressiveLoadingState } from '../shared/progressiveGrid';
@@ -996,9 +995,6 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
     // long as the page is coming up, the plan the page was opened with.
     const [openedWith] = useState(morphPlan);
     const entrance = morphPlan ?? (isComingUp ? openedWith : null);
-    // With reduced motion there is no plan, and the biography card and the picture do not
-    // come in either (the cards' own short fade is as it was).
-    const reducedMotion = useReducedMotionFor('collectionMorph');
     // A page mounted while a flight back is armed is one that is come back to (an album opened
     // from it is left). It is not where that flight lands: the cover that flies back is the
     // album's, and it goes where it is. The round picture of such a page is a landing place once
@@ -1068,7 +1064,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
                                 backgroundColor: 'color-mix(in srgb, var(--bg-color) 20%, transparent)',
                             }}
                         >
-                            <ArtistPicture url={artistPicture} instant={reducedMotion} />
+                            <ArtistPicture url={artistPicture} />
                         </div>
                     </div>
                 );
@@ -1101,7 +1097,7 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
                     >
                         {/* Fades in beside the picture, which was there before it. */}
                         <motion.div
-                            initial={isComingUp && !reducedMotion ? { opacity: 0, scale: 0.985 } : false}
+                            initial={isComingUp ? { opacity: 0, scale: 0.985 } : false}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{
                                 opacity: { delay: 0.12, duration: 0.3, ease: 'easeOut' },
@@ -1277,7 +1273,6 @@ const ArtistGridView: React.FC<ArtistGridViewProps> = ({
         shouldAnimateItemEntrance,
         entrance,
         isComingUp,
-        reducedMotion,
         artistPicture,
         isLandingPlace,
         morphFlyInReach,

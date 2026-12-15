@@ -3,7 +3,6 @@ import { AlertCircle, Check, Sparkles, X } from 'lucide-react';
 import { motion, useIsPresent } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { PlatformMark } from '../../login/PlatformMark';
-import { useReducedMotionFor } from '../../../hooks/useReducedMotionFor';
 import { usePlayerOverlayObstacle } from '../../../hooks/usePlayerOverlayLayout';
 import { dismissToast } from '../../../stores/useStatusMessageStore';
 import type { AppStatusToast } from './buildAppDialogsModel';
@@ -98,7 +97,6 @@ const useToastTime = (key: string, ms: number | undefined, persistent: boolean |
 export const StatusToast: React.FC<{
     toast: AppStatusToast;
 }> = ({ toast }) => {
-    const calm = useReducedMotionFor('uiMicroMotion');
     const isPresent = useIsPresent();
     const { t } = useTranslation();
     const { ref: toastLayoutRef, invalidate: invalidateLayout } = usePlayerOverlayObstacle('status-toast', 'notification');
@@ -159,14 +157,13 @@ export const StatusToast: React.FC<{
             ref={toastLayoutRef}
             onUpdate={invalidateLayout}
             // The others slide to their new places when one comes or goes, instead of jumping there.
-            layout={calm ? false : 'position'}
+            layout="position"
             style={themeVars}
-            initial={calm ? { opacity: 0 } : { opacity: 0, x: 24 }}
-            animate={calm ? { opacity: 1, transition: { duration: 0.15 } }
-                : { opacity: 1, x: 0, transition: { duration: 0.34, ease: EASE_OUT } }}
-            exit={calm ? { opacity: 0, transition: { duration: 0.15 } } : { opacity: 0, x: 24, transition: { duration: 0.2, ease: EASE_IN } }}
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0, transition: { duration: 0.34, ease: EASE_OUT } }}
+            exit={{ opacity: 0, x: 24, transition: { duration: 0.2, ease: EASE_IN } }}
             transition={{ layout: { duration: 0.3, ease: EASE_OUT } }}
-            className={`status-toast${toast.activity ? ' has-activity' : ''}${isDaylight ? ' is-daylight' : ''}${cancel || action ? ' has-buttons' : ''}${open ? ' is-open' : ''}${calm ? ' is-calm' : ''}${isPresent ? '' : ' is-leaving'}`}
+            className={`status-toast${toast.activity ? ' has-activity' : ''}${isDaylight ? ' is-daylight' : ''}${cancel || action ? ' has-buttons' : ''}${open ? ' is-open' : ''}${isPresent ? '' : ' is-leaving'}`}
             role={toast.activity ? 'status' : undefined}
             aria-live={toast.activity ? 'polite' : undefined}
             onPointerEnter={() => rest(true)}
@@ -237,7 +234,6 @@ export const StatusToast: React.FC<{
                                 <button type="button" onClick={action} aria-label={`${toast.actionLabel} ${countdown.text}`} className="status-toast-button is-skip">
                                     <span>
                                         {toast.actionLabel}
-                                        <span className="status-toast-seconds">{countdown.seconds}</span>
                                     </span>
                                     <span
                                         aria-hidden

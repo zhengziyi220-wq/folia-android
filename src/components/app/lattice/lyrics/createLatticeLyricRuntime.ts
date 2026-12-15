@@ -117,7 +117,7 @@ function attachRuntime(pixi: typeof import('pixi.js'), app: import('pixi.js').Ap
     const draw = (delta: number) => {
         try {
             if (destroyed || width < 2 || height < 2) return false;
-            const time = input.currentTime.get(), quiet = Boolean(input.reducedMotion || input.staticMode);
+            const time = input.currentTime.get(), quiet = Boolean(input.staticMode);
             if (time < lastTime || Math.abs(time - lastTime) > 0.75) clear();
             lastTime = time;
             const entries = timeline(time);

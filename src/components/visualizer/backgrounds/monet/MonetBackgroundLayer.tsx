@@ -4,7 +4,6 @@ import { DEFAULT_MONET_BACKGROUND_TUNING, type MonetBackgroundImage, type MonetB
 import { colorWithAlpha } from '../../../../utils/colorMix';
 import { getMonetBackgroundCacheKey, wantMonetBackgroundUrl, checkCanvasFilterSupport } from '../../monet/monetBackgroundPipeline';
 import { buildMonetDriftTrack } from './monetBackgroundDrift';
-import { useReducedMotionFor } from '../../../../hooks/useReducedMotionFor';
 import { ARRIVING_MARK } from '../../preview/frozenPicture';
 import { useFirstFrameDrawn } from '../../styleTransition/firstFrame';
 
@@ -34,15 +33,12 @@ const useMonetBackgroundDrift = (
     ref: React.RefObject<HTMLDivElement | null>,
     enabled: boolean,
     strength: number,
-    reducedMotion: boolean,
 ) => {
     useEffect(() => {
         const element = ref.current;
         if (!element || !enabled || strength <= 0 || typeof element.animate !== 'function') {
             return;
         }
-
-        if (reducedMotion) return;
 
         const track = buildMonetDriftTrack(strength);
         const animation = element.animate(track.keyframes, {
@@ -52,7 +48,7 @@ const useMonetBackgroundDrift = (
         });
 
         return () => animation.cancel();
-    }, [enabled, ref, strength, reducedMotion]);
+    }, [enabled, ref, strength]);
 };
 
 /** The image the picture is made from: the cover, or the uploaded image where that comes first. */
@@ -158,8 +154,7 @@ const MonetBackgroundLayer: React.FC<MonetBackgroundLayerProps> = ({
     const driftRef = useRef<HTMLDivElement | null>(null);
     const driftStrength = clamp(tuning.backgroundDriftStrength ?? 0, 0, 1);
     const driftEnabled = Boolean(tuning.backgroundDriftEnabled) && !staticMode && driftStrength > 0;
-    const reduceBackgroundMotion = useReducedMotionFor('monetBackground');
-    useMonetBackgroundDrift(driftRef, driftEnabled, driftStrength, reduceBackgroundMotion);
+    useMonetBackgroundDrift(driftRef, driftEnabled, driftStrength);
     // Only promote the layer while it actually moves; an idle drift wrapper stays a plain div.
     const driftStyle = useMemo<React.CSSProperties | undefined>(
         () => (driftEnabled ? { willChange: 'transform' } : undefined),

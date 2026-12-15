@@ -263,15 +263,6 @@
     transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
-:root[data-reduce-motion~='lattice'] .bravais-seam .bravais-seam-icon,
-:root[data-reduce-motion~='lattice'] .bravais-seam .bravais-seam-level,
-:root[data-reduce-motion~='lattice'] .bravais-seam .bravais-seam-tabs button,
-:root[data-reduce-motion~='lattice'] .bravais-seam .bravais-account-entry,
-:root[data-reduce-motion~='uiMicroMotion'] .bravais-seam .bravais-seam-icon,
-:root[data-reduce-motion~='uiMicroMotion'] .bravais-seam .bravais-seam-level,
-:root[data-reduce-motion~='uiMicroMotion'] .bravais-seam .bravais-seam-tabs button,
-:root[data-reduce-motion~='uiMicroMotion'] .bravais-seam .bravais-account-entry { transition: none; }
-
 .bravais-seam-icon,
 .bravais-seam-back {
     display: grid;
@@ -547,9 +538,6 @@
 .bravais-seam-tab[data-side='right'] { right: 0; border-radius: 6px 0 0 6px; }
 .bravais-seam-tab:focus-visible { outline: 2px solid var(--text-accent, currentColor); outline-offset: 2px; }
 
-:root[data-reduce-motion~='lattice'] .bravais-tile-face { transition: none; }
-:root[data-reduce-motion~='lattice'] .bravais-focus-actions { animation: none; }
-
 /* ---------- 缝里的小块出现（设计稿 §7「缝内的过渡」）：只动 transform / opacity ---------- */
 
 @keyframes bravais-seam-fade-in { from { opacity: 0; } }
@@ -562,11 +550,6 @@
 .bravais-seam-tab[data-side='left'] { animation: bravais-seam-tab-in-left 240ms cubic-bezier(.2, .7, .25, 1); }
 .bravais-seam-tab[data-side='right'] { animation: bravais-seam-tab-in-right 240ms cubic-bezier(.2, .7, .25, 1); }
 .bravais-seam .bravais-form-error { animation: bravais-seam-rise-in 200ms cubic-bezier(.2, .7, .25, 1); }
-
-/* 降低动态效果（与换层翻牌同一套判断：lattice 或 collectionMorph）：只淡入。 */
-:root:is([data-reduce-motion~='lattice'], [data-reduce-motion~='collectionMorph']) :is(.bravais-seam-tab[data-side], .bravais-seam .bravais-form-error) {
-    animation: bravais-seam-fade-in 180ms ease-out;
-}
 
 /* ---------- 透光（B6b③，设计稿 §11）：实色底板、窗、全透明的标题磁贴、半透明的缝 ---------- */
 
@@ -637,7 +620,6 @@
     background: var(--bravais-window-glow);
 }
 
-
 /* 空墙上的说明（BravaisWallHint）：两半墙之上、缝之下的一段淡色大字，当作墙的背景，不接指针。
    left / width 每帧由 useBravaisFrame 写（缝两侧较宽的那一边）；上下留出左上角返回与底部播放胶囊、工具按钮的位置。 */
 .bravais-wall-hint {
@@ -689,9 +671,4 @@
 @keyframes bravais-wall-hint-in {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .bravais-wall-hint { transition: none; }
-    .bravais-wall-hint-text { animation: none; }
 }

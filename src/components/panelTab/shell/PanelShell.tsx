@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useTransform, type MotionStyle } from 'framer-
 import type { Theme } from '../../../types';
 import { usePlayerBottomBarBottomPx } from '../../../hooks/usePlayerBottomBarBottomPx';
 import { usePlayerOverlayObstacle } from '../../../hooks/usePlayerOverlayLayout';
-import { kitTransition, useKitReducedMotion } from '../../modal/settings/kit/motion';
+import { kitTransition } from '../../modal/settings/kit/motion';
 import { panelTokens } from './panelTheme';
 import { FOLDED_PX } from './SongHeader';
 import { useMeasuredSize } from './useMeasuredSize';
@@ -59,7 +59,6 @@ type PanelSurfaceProps = Omit<PanelShellProps, 'isOpen' | 'handle'> & {
 };
 
 const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey, theme, isDaylight, header, dock, children, isDocked, layoutRef, onLayoutUpdate }) => {
-    const reduced = useKitReducedMotion();
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
     // What is under the surface: the handle, or a small gap. A variable, so the two heights below follow it at once.
     // Docked on the compact capsule the surface always clears the capsule, handle or not.
@@ -97,13 +96,13 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
             ref={layoutRef}
             onUpdate={onLayoutUpdate}
             initial={away}
-            animate={{ opacity: 1, scale: 1, transition: kitTransition('unfold', reduced) }}
-            exit={{ ...away, transition: kitTransition('move', reduced) }}
+            animate={{ opacity: 1, scale: 1, transition: kitTransition('unfold') }}
+            exit={{ ...away, transition: kitTransition('move') }}
             data-testid="unified-panel-surface"
             data-still={isStill || undefined}
             className="st-window pointer-events-auto @container hide-scrollbar flex w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[20px] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] [&[data-still]_*]:transition-none"
             style={{
-                ...panelTokens(isDaylight, theme, reduced),
+                ...panelTokens(isDaylight, theme),
                 '--pn-under': `${underPx}px`,
                 '--pn-room': headerRoom,
                 // What is left of that room under the song's one line and the hairline: a tab with a
