@@ -4,11 +4,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { ChosenSceneName } from '../../../scenes/settings/SceneWindow';
 import { getVisualizerModeLabel } from '../../../visualizer/registry';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
-import { openSettings } from '../../../../stores/useSettingsModalStore';
 import { useThemeSettingsStore } from '../../../../stores/useThemeSettingsStore';
 import { useVisualizerSettingsStore } from '../../../../stores/useVisualizerSettingsStore';
-import { Button, Group, Reveal, Row, Segmented, Toggle, Value, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
-import { settingsAnchorSubview } from '../../../../utils/settingsAnchorModel';
+import { Group, Reveal, Row, Segmented, Toggle, Value, option, type SettingsGroupDef, type SettingsOptionDef } from '../kit';
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/AppearancePage.tsx
@@ -125,13 +123,6 @@ const AppearancePage: React.FC = () => {
                         onChange={themeControls.onChangeThemeGenerationSource}
                     />
                 </Row>
-                <Reveal when={themeControls.aiApiKeyStatus === 'missing'}>
-                    <Row sub notice={t('options.themeGenerationSourceAiUnavailable')}>
-                        <Button onClick={() => openSettings('options', settingsAnchorSubview('electronSettings'), null, 'electronSettings')}>
-                            {t('options.configureAiApiKey')}
-                        </Button>
-                    </Row>
-                </Reveal>
                 <Row option={O.preferCustom} hint={t('options.preferCustomThemeDesc')}>
                     <Toggle
                         checked={themeControls.isCustomThemePreferred}

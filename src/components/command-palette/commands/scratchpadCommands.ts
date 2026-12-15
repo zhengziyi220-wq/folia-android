@@ -1,6 +1,6 @@
 import { NotebookPen, PanelLeft } from 'lucide-react';
 import type { CommandPaletteCommand } from '../types';
-import { createSettingsAnchorCommand, createToggleCommand } from '../commandFactories';
+import { createToggleCommand } from '../commandFactories';
 import { collectToScratchpad, toggleScratchpad } from '../../../stores/useScratchpadStore';
 import { isStagePlaybackSong } from '../../../utils/appPlaybackGuards';
 import { selectDisplaySong, usePlaybackStore } from '../../../stores/usePlaybackStore';
@@ -46,12 +46,5 @@ export const scratchpadCommands: CommandPaletteCommand[] = [
         ['scratchpad tab', 'side tab', 'edge handle', 'hide tab', '速记簿', '悬浮标签', '左侧标签', '把手'],
         () => useScratchpadSettingsStore.getState().toggleShowHandle(),
         { icon: PanelLeft },
-    ),
-    createSettingsAnchorCommand(
-        'settings-scratchpad',
-        'Scratchpad settings',
-        'Whether the side tab shows, and how high it sits',
-        ['scratchpad', 'side tab height', 'edge handle', '速记簿', '悬浮标签高度', '把手位置'],
-        'scratchpadSettings',
     ),
 ];

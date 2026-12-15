@@ -13,8 +13,6 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     lyricsRenderer: { section: 'appearance' },
     themePresets: { section: 'appearance' },
 
-    // pages/AiServicePage — the one AI connection every AI feature reads
-    electronSettings: { section: 'ai' },
 
     // pages/PlayerPage
     playbackEntryView: { section: 'player' },
@@ -24,15 +22,6 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     videoLayerSettings: { section: 'player' },
     labPlayerUi: { section: 'player' },
 
-    // pages/HomePage; the library UI is drawn only where there is more than one to choose from, and
-    // the Bravais group only while bravais is the one in effect.
-    librarySuite: { section: 'home' },
-    bravaisSettings: { section: 'home' },
-    homeTabsVisibility: { section: 'home' },
-    grid3dCardStyle: { section: 'home' },
-    rememberHomeCardPosition: { section: 'home' },
-    gridViewCardSettings: { section: 'home' },
-    scratchpadSettings: { section: 'home' },
 
     // pages/LyricsPage
     localLyricFormatOrder: { section: 'lyrics' },
@@ -42,44 +31,29 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     localLibraryWatch: { section: 'localLibrary' },
     localLibraryIgnoreRules: { section: 'localLibrary' },
 
-    // pages/PlaybackPage, pages/LyricsPage, and the listening report on pages/IntegrationPage
+    // pages/PlaybackPage, pages/LyricsPage
     queueSettings: { section: 'playback' },
     transitionSettings: { section: 'playback' },
     replayGainSettings: { section: 'playback' },
     audioOutputSettings: { section: 'playback' },
     lyrics: { section: 'lyrics' },
-    scrobbleSettings: { section: 'integration' },
 
     // pages/hifi/ on pages/PlaybackPage (desktop app only); the mpv output group only while mpv is the engine.
     hifiEngine: { section: 'playback' },
     hifiOutput: { section: 'playback' },
 
-    // pages/GeneralPage, and the pinned commands on pages/InteractionPage
+    // pages/GeneralPage
     languageSettings: { section: 'general' },
     ponderHints: { section: 'general' },
-    pinnedCommands: { section: 'interaction' },
 
     // pages/GeneralPage (start-up and window)
     labWindowAndTools: { section: 'general' },
 
-    // pages/InteractionPage
-    gridActionButton: { section: 'interaction' },
-    gridPaletteHotkey: { section: 'interaction' },
-    customShortcut: { section: 'interaction' },
-    globalShortcuts: { section: 'interaction' },
 
-    // pages/IntegrationPage — the desktop app and the web build draw stage mode with different
-    // rows; it is one destination.
-    discordRichPresence: { section: 'integration' },
-    obsBrowserSource: { section: 'integration' },
-    lyricApi: { section: 'integration' },
-    stageMode: { section: 'integration' },
-    navidrome: { section: 'integration' },
 
-    // pages/StoragePage, and the sync server on pages/IntegrationPage
+    // pages/StoragePage
     cacheDetails: { section: 'storage' },
     mediaCache: { section: 'storage' },
-    r2Sync: { section: 'integration' },
 
     // pages/StoragePage (backup and import)
     importExportTitle: { section: 'storage' },
@@ -95,6 +69,7 @@ export const SETTINGS_ANCHOR_DEFINITIONS = {
     remoteControl: { section: 'remote' },
     remoteLyrics: { section: 'remote' },
     alphaVideoExport: { section: 'remote' },
+
 
     // pages/GraphicsPage; the render GPU row only in the Windows desktop app.
     graphicsPerformance: { section: 'graphics' },

@@ -1,4 +1,4 @@
-import { Boxes, Cable, Contrast, Database, FolderOpen, Gauge, Keyboard, LayoutGrid, Link2, Monitor, MonitorPlay, PictureInPicture2, PlayCircle, SlidersHorizontal, Sparkles, Terminal, TextAlignStart, type LucideIcon } from 'lucide-react';
+import { Boxes, Cable, Contrast, Database, FolderOpen, Gauge, Monitor, MonitorPlay, PictureInPicture2, PlayCircle, SlidersHorizontal, TextAlignStart, type LucideIcon } from 'lucide-react';
 // src/components/modal/settings/navigation/settingsNavModel.ts
 // Single source of truth for the settings categories: their order in the side list, their grouping,
 // icons and names. A category is cut by what the listener is looking at or doing, so each page holds
@@ -7,21 +7,16 @@ import { Boxes, Cable, Contrast, Database, FolderOpen, Gauge, Keyboard, LayoutGr
 export type SettingsSectionId =
     | 'appearance'
     | 'player'
-    | 'home'
     | 'graphics'
     | 'playback'
     | 'lyrics'
     | 'localLibrary'
     | 'sources'
     | 'general'
-    | 'interaction'
-    | 'integration'
-    | 'ai'
     | 'storage'
     | 'desktop'
     | 'remote'
-    | 'mods'
-    | 'developer';
+    | 'mods';
 
 export interface SettingsNavItem {
     id: SettingsSectionId;
@@ -58,7 +53,6 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         sections: [
             { id: 'appearance', icon: Contrast, labelKey: 'options.settingsPageAppearance' },
             { id: 'player', icon: MonitorPlay, labelKey: 'options.settingsPagePlayer' },
-            { id: 'home', icon: LayoutGrid, labelKey: 'options.settingsPageHome' },
             { id: 'graphics', icon: Gauge, labelKey: 'options.settingsPageGraphics' },
         ],
     },
@@ -81,11 +75,6 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         labelKey: 'options.settingsGroupApp',
         sections: [
             { id: 'general', icon: SlidersHorizontal, labelKey: 'options.settingsPageGeneral' },
-            { id: 'interaction', icon: Keyboard, labelKey: 'options.settingsPageInteraction' },
-            { id: 'integration', icon: Link2, labelKey: 'options.settingsPageIntegration' },
-            // 所有 AI 功能共用的接口与密钥：主题生成以及之后用到 AI 的地方都读这一份。
-            // 网页版没有用户侧的密钥（部署自己配），所以只在桌面端出现。
-            { id: 'ai', icon: Sparkles, labelKey: 'options.settingsPageAi', electronOnly: true },
             { id: 'storage', icon: Database, labelKey: 'options.settingsPageStorage' },
             { id: 'desktop', icon: Monitor, labelKey: 'options.settingsPageDesktop', electronOnly: true },
             // The Remote Control window is a desktop-app window; its settings key opens this page.
@@ -98,7 +87,6 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         sections: [
             // The loader only exists in the desktop main process; on web there is nothing to switch on.
             { id: 'mods', icon: Boxes, labelKey: 'options.settingsPageMods', electronOnly: true },
-            { id: 'developer', icon: Terminal, labelKey: 'options.settingsPageDeveloper' },
         ],
     },
 ];
@@ -116,11 +104,10 @@ export const buildSettingsNavGroups = (
             id: group.id,
             label: t(group.labelKey),
             items: group.sections
-                // mods、AI 服务与音源表在安卓壳里也有（同一个 bundle，能力探测决定）：
-                // 安卓用本地音源表与直连密钥，桌面走主进程。
+                // mods 与音源表在安卓壳里也有（同一个 bundle，能力探测决定）：安卓用本地音源表，桌面走主进程。
                 .filter(section => !section.electronOnly
                     || options.isElectron
-                    || ((section.id === 'mods' || section.id === 'ai' || section.id === 'sources') && isAndroid))
+                    || ((section.id === 'mods' || section.id === 'sources') && isAndroid))
                 .map(section => ({
                     id: section.id,
                     icon: section.icon,

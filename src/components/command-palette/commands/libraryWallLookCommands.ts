@@ -1,6 +1,6 @@
 import { Blinds, Captions, CornerUpRight, Droplets, Frame, GalleryVerticalEnd, Grid2x2, Palette, Rows3, SquareDashed } from 'lucide-react';
 import type { CommandPaletteCommand, CommandPaletteContext } from '../types';
-import { createSettingsAnchorCommand, createToggleCommand, defineCommand } from '../commandFactories';
+import { createToggleCommand, defineCommand } from '../commandFactories';
 import {
     libraryWallLookPickerSurface,
     libraryWallSeamDirectionPickerSurface,
@@ -142,13 +142,5 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         ['backdrop blur', 'blur behind wall', 'bravais', '墙后模糊', '背景模糊', '透出模糊'],
         context => context.settings.toggleLibraryWallBackdropBlur(),
         { icon: Droplets, isAvailable: isLibraryWallLookCommandAvailable },
-    ),
-    createSettingsAnchorCommand(
-        'settings-bravais',
-        'Bravais wall settings',
-        'Jump to the settings that only apply to the Bravais wall',
-        ['bravais settings', 'wall settings', 'bravais', 'Bravais 墙面', '墙面分组'],
-        'bravaisSettings',
-        { isAvailable: isLibraryWallLookCommandAvailable },
     ),
 ];

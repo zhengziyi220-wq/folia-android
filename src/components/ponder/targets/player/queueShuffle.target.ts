@@ -119,41 +119,6 @@ const byQueuePanel: PonderSceneScript = {
     ],
 };
 
-/** 第五章：固定命令。设置里放进一个槽位，它就一直在命令窗口底部那一排。 */
-const byPinnedCommand: PonderSceneScript = {
-    id: 'queue-shuffle-pinned',
-    titleKey: 'ponder.scenes.queueShufflePinned',
-    action: {
-        kind: 'openSettings',
-        anchorId: 'pinnedCommands',
-        labelKey: 'ponder.actions.openPinnedCommands',
-    },
-    anchors: {
-        panel: settingsPanel('pinned-commands-settings', 'ponder.anchors.pinnedCommands.panel', { top: 0.24, width: 0.48, height: 0.36 }),
-        slotThird: settingsRegion(P.slotThird, 'ponder.anchors.pinnedCommands.slotThird'),
-        pinnedRow: settingsRegion(P.pinnedRow, 'ponder.anchors.pinnedCommands.pinnedRow'),
-    },
-    steps: [
-        { kind: 'highlight', id: 'markSlot', anchor: 'slotThird', intensity: [0, 0.95], durationMs: 440, keyframe: true },
-        {
-            kind: 'caption', id: 'pinSlot',
-            textKey: 'ponder.captions.queueShuffle.pinSlot',
-            pointTo: { anchor: 'slotThird' }, durationMs: 5600, withPrevious: true,
-        },
-        { kind: 'pause', id: 'readPinSlot', dwellMs: 4800 },
-
-        { kind: 'highlight', id: 'dimSlot', anchor: 'slotThird', intensity: [0.95, 0], durationMs: 360, keyframe: true },
-        { kind: 'surfaceState', id: 'showPalette', anchor: 'panel', state: 'palette-preview', transition: 'fade', durationMs: 520, withPrevious: true },
-        { kind: 'highlight', id: 'markRow', anchor: 'pinnedRow', intensity: [0, 0.95], durationMs: 420 },
-        {
-            kind: 'caption', id: 'pinRow',
-            textKey: 'ponder.captions.queueShuffle.pinRow',
-            pointTo: { anchor: 'pinnedRow' }, durationMs: 5600, withPrevious: true,
-        },
-        { kind: 'pause', id: 'readPinRow' },
-    ],
-};
-
 export default {
     id: 'queue-shuffle',
     titleKey: 'ponder.targets.queueShuffle',
@@ -161,6 +126,6 @@ export default {
     summaryKey: 'ponder.summaries.queue_shuffle',
     // 没有一颗按钮叫「随机」可以悬停：入口是导航页、命令面板，和连点循环按钮时弹出的那条提示。
     hoverSelector: null,
-    relatedTargetIds: ['player-bar', 'panel-queue-tab', 'pinned-commands', 'command-palette'],
-    scenes: [noShuffleMode, byCommand, bySlot, byQueuePanel, byPinnedCommand],
+    relatedTargetIds: ['player-bar', 'panel-queue-tab', 'command-palette'],
+    scenes: [noShuffleMode, byCommand, bySlot, byQueuePanel],
 } satisfies PonderTargetDefinition;
