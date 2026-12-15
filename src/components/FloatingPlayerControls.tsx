@@ -102,7 +102,7 @@ export type SlotContextFromApp = Omit<
 >;
 
 interface FloatingPlayerControlsProps {
-    currentSong: { name: string; } | null;
+    currentSong: { name: string; album?: { coverUrl?: string }; } | null;
     playerState: PlayerState;
     currentTime: MotionValue<number>;
     lyricCurrentTime?: MotionValue<number>;
@@ -942,7 +942,7 @@ const PROGRESS_ROW_CLASS = 'col-span-3 row-start-3 w-full px-2 sm:col-start-2 sm
 
 // 展开视图组件
 interface ExpandedViewProps {
-    currentSong: { name: string; } | null;
+    currentSong: { name: string; album?: { coverUrl?: string }; } | null;
     playerState: PlayerState;
     currentTime: MotionValue<number>;
     lyricCurrentTime?: MotionValue<number>;

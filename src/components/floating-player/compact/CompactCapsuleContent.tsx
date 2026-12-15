@@ -26,7 +26,7 @@ type CompactCapsuleContentProps = {
     expanded: boolean;
     locate: WallLocateAction | null;
     hasCompanion: boolean;
-    currentSong: { name: string; } | null;
+    currentSong: { name: string; album?: { coverUrl?: string }; } | null;
     playerState: PlayerState;
     currentTime: MotionValue<number>;
     duration: number;
@@ -112,8 +112,21 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
         />
     );
 
-    // 墙上左端留一颗定位按钮（定位当前歌）；别处没有。
-    const locateOnly = locate ? <CompactCover locate={locate} /> : null;
+    // 左端封面图（圆形小图）；墙上再叠一颗定位按钮。
+    const coverImg = currentSong?.album?.coverUrl ? (
+        <img
+            src={currentSong.album.coverUrl}
+            alt=""
+            draggable={false}
+            className="h-10 w-10 shrink-0 rounded-full object-cover shadow"
+        />
+    ) : null;
+    const locateOnly = (coverImg || locate) ? (
+        <span className="flex shrink-0 items-center gap-2">
+            {coverImg}
+            {locate ? <CompactCover locate={locate} /> : null}
+        </span>
+    ) : null;
 
     if (!expanded) {
         return (

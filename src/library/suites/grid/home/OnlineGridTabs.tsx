@@ -11,10 +11,10 @@ import { GridViewTabs } from './GridViewTabs';
 // 组里只有一页时不画（没有可切的）。
 
 const ONLINE_TAB_ICONS: Record<LibraryHomeOnlineTab, React.ReactNode> = {
-    playlist: <ListMusic size={13} />,
-    radio: <Radio size={13} />,
-    explore: <Compass size={13} />,
-    albums: <Disc3 size={13} />,
+    playlist: <ListMusic size={16} />,
+    radio: <Radio size={16} />,
+    explore: <Compass size={16} />,
+    albums: <Disc3 size={16} />,
 };
 
 /** 在线组的页 → 小胶囊里的选项；不可用的页禁用，原因在 title。 */
