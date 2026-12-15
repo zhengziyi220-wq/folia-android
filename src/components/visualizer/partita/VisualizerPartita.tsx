@@ -185,7 +185,7 @@ const VisualizerPartita: React.FC<VisualizerPartitaProps> = (props) => {
         >
             <motion.div
                 ref={lyricAreaRef}
-                className="relative z-10 w-full h-[70vh] flex items-center justify-center p-8 pointer-events-none will-change-transform"
+                className="relative z-10 w-full h-[70vh] flex items-center justify-center p-8 pointer-events-none will-change-transform [@media(max-height:500px)_and_(orientation:landscape)]:h-[58vh] [@media(max-height:500px)_and_(orientation:landscape)]:p-4 [@media(max-height:500px)_and_(orientation:landscape)]:mb-20"
                 animate={lyricContainerFloat.animate}
                 transition={lyricContainerFloat.transition}
             >

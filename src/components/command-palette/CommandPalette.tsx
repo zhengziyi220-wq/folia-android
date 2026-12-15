@@ -475,7 +475,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
     }
 
     const headerRow = (
-        <div className={`flex items-center gap-3 px-4 py-3 ${capsuleFrame ? 'border-t' : 'border-b'}`} style={{ borderColor: isDaylight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.10)' }}>
+        <div className={`flex items-center gap-3 px-4 py-3 [@media(max-height:500px)_and_(orientation:landscape)]:py-2 ${capsuleFrame ? 'border-t' : 'border-b'}`} style={{ borderColor: isDaylight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.10)' }}>
             {isExecuting ? (
                 <Loader2 size={18} className="animate-spin opacity-60 text-zinc-400" />
             ) : (
@@ -535,7 +535,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                 no measurement, no content-driven height. commandPaletteSizing.spec.ts guards it. */}
             <div
                 data-testid="command-palette-body"
-                className={`overflow-y-auto p-2 ${capsuleFrame ? '' : 'h-[min(496px,50vh)]'} ${isReversedList ? 'flex flex-col-reverse' : ''}`}
+                className={`overflow-y-auto p-2 ${capsuleFrame ? '' : 'h-[min(496px,50vh)] [@media(max-height:500px)_and_(orientation:landscape)]:h-[min(496px,62vh)]'} ${isReversedList ? 'flex flex-col-reverse' : ''}`}
                 // 胶囊模式另加「胶囊上方放得下」这一条上限，仍由 CSS 解出；匹配列表倒着排，第一名贴着底部的输入框。
                 style={capsuleFrame ? { height: capsuleBodyHeight(capsuleFrame) } : undefined}
                 onTouchStart={() => inputRef.current?.blur()}
@@ -606,7 +606,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                                         void onExecuteMatch(index);
                                     }
                                 }}
-                                className={`flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors ${isActive ? itemActiveBg : itemIdleBg} disabled:opacity-50 disabled:pointer-events-none`}
+                                className={`flex w-full items-center gap-3 rounded-2xl px-3 py-3 [@media(max-height:500px)_and_(orientation:landscape)]:py-2 text-left transition-colors ${isActive ? itemActiveBg : itemIdleBg} disabled:opacity-50 disabled:pointer-events-none`}
                             >
                                 <div
                                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
@@ -727,7 +727,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
             {isOpen && (
                 <motion.div
                     data-folia-keyboard-window="true"
-                    className={`fixed inset-0 z-[150] flex items-start justify-center px-4 pt-[18vh] ${hasClearBackdrop ? '' : 'backdrop-blur-md'}`}
+                    className={`fixed inset-0 z-[150] flex items-start justify-center px-4 pt-[18vh] [@media(max-height:500px)_and_(orientation:landscape)]:pt-[6vh] ${hasClearBackdrop ? '' : 'backdrop-blur-md'}`}
                     style={overlayBackdrop}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}

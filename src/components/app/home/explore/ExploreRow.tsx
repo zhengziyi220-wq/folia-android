@@ -13,6 +13,8 @@ import { BAND, BODY, CAPTION, TILE, fromAfar, useArrivals, useRevealGrowth, type
 // other cover square) and all of one height; and, for a section of a single entry, a band.
 
 const CARD_WIDTH = { wide: 'w-[288px]', square: 'w-[162px]', round: 'w-[162px]' } as const;
+// 矮屏横屏（手机横过来）：卡片按高度收，完整露出一排。
+const CARD_WIDTH_SHORT = { wide: '[@media(max-height:500px)_and_(orientation:landscape)]:w-[213px]', square: '[@media(max-height:500px)_and_(orientation:landscape)]:w-[120px]', round: '[@media(max-height:500px)_and_(orientation:landscape)]:w-[120px]' } as const;
 // How many places a row holds open while further entries are read.
 const GHOST_TILES = 4;
 /** How many degrees a row's picture leans to the pointer at most. */
@@ -21,7 +23,7 @@ const TILT = 6;
 // A place in a row. What stands in it moves inside it: a row comes to rest on the edges of its
 // places, and it would follow one that moved itself.
 const Place: React.FC<{ shape: Face['shape']; children: React.ReactNode }> = ({ shape, children }) => (
-    <div data-explore-place className={`shrink-0 snap-start ${CARD_WIDTH[shape]}`}>{children}</div>
+    <div data-explore-place className={`shrink-0 snap-start ${CARD_WIDTH[shape]} ${CARD_WIDTH_SHORT[shape]}`}>{children}</div>
 );
 
 const Card: React.FC<{ item: OmniExploreItem; arrival: Arrival; onSelect: () => void }> = ({ item, arrival, onSelect }) => {
@@ -50,7 +52,7 @@ const Card: React.FC<{ item: OmniExploreItem; arrival: Arrival; onSelect: () => 
             className="group block w-full text-left outline-none"
         >
             {/* What leans to the pointer and takes the beat: the picture in its frame, and what stands behind and around it. */}
-            <span data-explore-tilt={TILT} data-explore-beat className="relative block h-[162px] group-hover:-translate-y-1">
+            <span data-explore-tilt={TILT} data-explore-beat className="relative block h-[162px] [@media(max-height:500px)_and_(orientation:landscape)]:h-[120px] group-hover:-translate-y-1">
                 {face.kind === 'album' && face.pictureUrl && <Record />}
                 {playing && <BeatRing round={round} />}
                 <span className={`relative block h-full overflow-hidden bg-[var(--ex-tint)] transition-shadow duration-300 ease-out group-hover:shadow-[0_24px_40px_-24px_rgba(0,0,0,0.75)] group-focus-visible:ring-2 group-focus-visible:ring-[color:var(--text-primary)] ${round}`}>
@@ -67,7 +69,7 @@ const Card: React.FC<{ item: OmniExploreItem; arrival: Arrival; onSelect: () => 
                     <Sheen />
                 </span>
             </span>
-            <motion.span variants={CAPTION} custom={arrival} className={`mt-3 block ${isRound ? 'text-center' : 'pr-2'}`}>
+            <motion.span variants={CAPTION} custom={arrival} className={`mt-3 [@media(max-height:500px)_and_(orientation:landscape)]:mt-2 block ${isRound ? 'text-center' : 'pr-2'}`}>
                 <span {...MORPH_TITLE} className="line-clamp-2 text-sm font-medium leading-snug">{face.title}</span>
                 {face.subtitle && <span className="mt-1 block truncate text-xs text-[color:var(--ex-soft)]">{face.subtitle}</span>}
             </motion.span>
@@ -80,7 +82,7 @@ const Card: React.FC<{ item: OmniExploreItem; arrival: Arrival; onSelect: () => 
 const GhostTile: React.FC<{ shape: Face['shape']; arrival: Arrival }> = ({ shape, arrival }) => (
     <Place shape={shape}>
         <motion.span variants={TILE} custom={arrival} transformTemplate={fromAfar} data-explore-ghost className="block">
-            <span className={`block h-[162px] animate-pulse bg-[var(--ex-tint-strong)] ${shape === 'round' ? 'rounded-full' : 'rounded-2xl'}`} />
+            <span className={`block h-[162px] [@media(max-height:500px)_and_(orientation:landscape)]:h-[120px] animate-pulse bg-[var(--ex-tint-strong)] ${shape === 'round' ? 'rounded-full' : 'rounded-2xl'}`} />
             <span className="mt-3 block h-3 w-4/5 animate-pulse rounded-full bg-[var(--ex-tint-strong)]" />
             <span className="mt-2 block h-2.5 w-1/2 animate-pulse rounded-full bg-[var(--ex-tint)]" />
         </motion.span>
@@ -110,7 +112,7 @@ export const RowBody: React.FC<RowBodyProps> = props => {
             animate="here"
             exit="gone"
             onScroll={onScroll}
-            className="-mx-2 flex snap-x scroll-px-2 items-start gap-5 overflow-x-auto px-2 pb-7 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="-mx-2 flex snap-x scroll-px-2 items-start gap-5 [@media(max-height:500px)_and_(orientation:landscape)]:gap-4 overflow-x-auto px-2 pb-7 [@media(max-height:500px)_and_(orientation:landscape)]:pb-4 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             style={{ maskImage: fade, WebkitMaskImage: fade }}
         >
             {items.map((item, index) => <Card key={keys[index]} item={item} arrival={arrivalOf(keys[index])} onSelect={() => onSelect(item)} />)}
@@ -145,7 +147,7 @@ export const SoloBody: React.FC<BodyProps> = ({ items, base, leave, there, turns
             onClick={() => onSelect(only)}
             className={`group flex w-full max-w-3xl items-center gap-5 rounded-3xl bg-[var(--ex-tint)] p-3.5 pr-6 text-left transition-colors duration-300 hover:bg-[var(--ex-tint-strong)] ${FOCUS_RING}`}
         >
-            <span data-explore-beat className={`relative block h-[108px] shrink-0 overflow-hidden bg-[var(--ex-tint)] ${face.shape === 'wide' ? 'w-48 rounded-2xl' : face.shape === 'round' ? 'w-[108px] rounded-full' : 'w-[108px] rounded-2xl'}`}>
+            <span data-explore-beat className={`relative block h-[108px] [@media(max-height:500px)_and_(orientation:landscape)]:h-20 shrink-0 overflow-hidden bg-[var(--ex-tint)] ${face.shape === 'wide' ? 'w-48 [@media(max-height:500px)_and_(orientation:landscape)]:w-36 rounded-2xl' : face.shape === 'round' ? 'w-[108px] [@media(max-height:500px)_and_(orientation:landscape)]:w-20 rounded-full' : 'w-[108px] [@media(max-height:500px)_and_(orientation:landscape)]:w-20 rounded-2xl'}`}>
                 <Uncovered arrival={arrival}><Picture url={face.pictureUrl} size={480} className="h-full w-full" /></Uncovered>
                 {playing ? <Levels className={`bottom-2 right-2 ${LEVELS_CHIP}`} /> : <DurationChip durationMs={face.durationMs} className="bottom-2 right-2" />}
                 <Hairline />

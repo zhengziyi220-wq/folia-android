@@ -40,7 +40,7 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={onSelect}
-                className={`flex h-8 w-full shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 text-left text-[13px] transition-colors ${isActive ? 'bg-[var(--st-fill2)] text-[color:var(--st-t1)]' : 'text-[color:var(--st-t2)] hover:bg-[var(--st-fill)]'}`}
+                className={`flex h-8 [@media(max-height:500px)_and_(orientation:landscape)]:h-7 w-full shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 text-left text-[13px] transition-colors ${isActive ? 'bg-[var(--st-fill2)] text-[color:var(--st-t1)]' : 'text-[color:var(--st-t2)] hover:bg-[var(--st-fill)]'}`}
             >
                 <Icon size={16} className={`shrink-0 ${isActive ? '' : 'opacity-70'}`} />
                 <span className="truncate">{label}</span>
@@ -49,7 +49,7 @@ export const SettingsSideList: React.FC<SettingsSideListProps> = ({
     };
 
     return (
-        <aside className={`flex h-full min-h-0 w-full shrink-0 flex-col bg-[var(--st-side)] px-2.5 pb-2.5 pt-3.5 ${showSearch ? 'border-r border-[var(--st-line)]' : ''}`}>
+        <aside className={`flex h-full min-h-0 w-full shrink-0 flex-col bg-[var(--st-side)] px-2.5 pb-2.5 pt-3.5 [@media(max-height:500px)_and_(orientation:landscape)]:pt-2 ${showSearch ? 'border-r border-[var(--st-line)]' : ''}`}>
             {showSearch && (
                 <SettingsSearchField
                     query={query}

@@ -32,6 +32,12 @@
     --dock-capsule-right: max(12px, calc((100vw - 520px - var(--folium-player-bar-extra, 0px)) / 2));
 }
 
+/* 矮屏横屏（手机横过来）：紧凑胶囊撑满宽度，挂件的右边距随之收到 12。须在上面基础规则之后，
+   同特异性靠级联顺序取胜。 */
+@media (max-height: 500px) and (orientation: landscape) {
+    :root[data-bottom-layout='compact'] { --dock-capsule-right: 12px; }
+}
+
 .dock-companion {
     transition: translate 480ms var(--dock-ease), scale 480ms var(--dock-ease);
 }

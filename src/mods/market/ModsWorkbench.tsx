@@ -464,7 +464,7 @@ export const ModsWorkbench: React.FC<ModsWorkbenchProps> = ({ classes, isDayligh
                         {sidebar}
                         {recentLogs}
                     </div>
-                    <div className={`st-scroll min-h-0 overflow-y-auto ${fill ? 'px-7 py-5' : 'px-5 py-4'}`}>{detail}</div>
+                    <div className={`st-scroll min-h-0 overflow-y-auto ${fill ? 'px-7 py-5' : 'px-5 py-4'} [@media(max-height:500px)_and_(orientation:landscape)]:px-4 [@media(max-height:500px)_and_(orientation:landscape)]:py-3`}>{detail}</div>
                 </div>
             ) : (
                 <div className={fill ? 'st-scroll h-full overflow-y-auto border-t border-[var(--st-line)] p-2' : `rounded-xl border p-2 ${classes.card}`}>

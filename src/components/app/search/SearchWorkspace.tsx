@@ -150,7 +150,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                     initial={{ opacity: 0, y: 28 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 28 }}
-                    className={`search-workspace fixed inset-0 flex flex-col overflow-hidden px-4 py-5 sm:px-8 sm:py-7 ${
+                    className={`search-workspace fixed inset-0 flex flex-col overflow-hidden px-4 py-5 sm:px-8 sm:py-7 [@media(max-height:500px)_and_(orientation:landscape)]:py-3 [@media(max-height:500px)_and_(orientation:landscape)]:pb-[84px] ${
                         hasCollection ? 'z-[5]' : 'z-50'
                     }`}
                     style={{
@@ -169,7 +169,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         sourceIndex={sources.indexOf(searchSourceTab)}
                     />
 
-                    <header className="mx-auto flex w-full max-w-5xl shrink-0 flex-col gap-5">
+                    <header className="mx-auto flex w-full max-w-5xl shrink-0 flex-col gap-5 [@media(max-height:500px)_and_(orientation:landscape)]:gap-2">
                         <div className="flex items-center gap-4">
                             <form
                                 className="search-field flex-1"
@@ -213,7 +213,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                         </div>
                     </header>
 
-                    <div className="search-plane mx-auto mt-3 min-h-0 w-full max-w-5xl flex-1">
+                    <div className="search-plane mx-auto mt-3 [@media(max-height:500px)_and_(orientation:landscape)]:mt-2 min-h-0 w-full max-w-5xl flex-1">
                         {isSearching ? (
                             <div className="flex h-full items-center justify-center">
                                 <div className="search-loader" role="status" aria-label={t('localMusic.searching')}>
@@ -223,7 +223,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                 </div>
                             </div>
                         ) : searchError && resultCount === 0 ? (
-                            <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
+                            <div className="flex h-full flex-col items-center justify-center gap-6 [@media(max-height:500px)_and_(orientation:landscape)]:gap-3 text-center">
                                 <div className="search-void" aria-hidden="true" />
                                 <p className="text-sm font-semibold opacity-70">{t('search.error')}</p>
                                 <button
@@ -235,7 +235,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                 </button>
                             </div>
                         ) : resultCount === 0 ? (
-                            <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
+                            <div className="flex h-full flex-col items-center justify-center gap-6 [@media(max-height:500px)_and_(orientation:landscape)]:gap-3 text-center">
                                 <div className="search-void" aria-hidden="true" />
                                 <p className="text-sm font-semibold opacity-60">{t('home.noResults')}</p>
                             </div>
@@ -260,7 +260,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                 </div>
                                 {/* 靠右放：底部正中是播放进度条，居中会被它压住。滚到底也会自己加载下一页，按钮留作手动的那一下。 */}
                                 {searchError ? (
-                                    <div className="flex shrink-0 items-center justify-end gap-4 py-3 text-sm">
+                                    <div className="flex shrink-0 items-center justify-end gap-4 py-3 [@media(max-height:500px)_and_(orientation:landscape)]:py-1.5 text-sm">
                                         <span className="opacity-60">{t('search.error')}</span>
                                         <button
                                             type="button"
@@ -272,7 +272,7 @@ const SearchWorkspace: React.FC<SearchWorkspaceProps> = ({
                                         </button>
                                     </div>
                                 ) : hasMore && (
-                                    <div className="flex shrink-0 justify-end py-3">
+                                    <div className="flex shrink-0 justify-end py-3 [@media(max-height:500px)_and_(orientation:landscape)]:py-1.5">
                                         <button
                                             type="button"
                                             disabled={isLoadingMore}

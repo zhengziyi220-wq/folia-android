@@ -360,7 +360,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     /** 紧凑档页签菜单里未选中的项（桌面档的胶囊在 Grid3DHomeTabs 里自带同样的配色）。 */
     const navPillInactiveText = isDaylight ? 'text-black/60 hover:text-black' : 'text-white/60 hover:text-white';
 
-    const bottomPadding = currentTrack ? 'pb-28 md:pb-32' : '';
+    const bottomPadding = currentTrack ? 'pb-28 md:pb-32 [@media(max-height:500px)_and_(orientation:landscape)]:pb-[88px]' : '';
 
     const focusActiveSlider = () => {
         requestAnimationFrame(() => {
@@ -425,7 +425,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                     中间这一块是 auto 宽、不参与伸缩：窗口再窄也不压它，先让两边让出位置。
                     横向在窄窗口收窄到 16px；窗口很窄时只收每个页签的左右内边距。 */}
                 <div
-                    className="items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-8 transition-transform duration-300 ease-out grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+                    className="items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-8 [@media(max-height:500px)_and_(orientation:landscape)]:py-2 transition-transform duration-300 ease-out grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
                     style={{ transform: isCompact && isCompactSearchOpen ? 'translateX(-100%)' : 'translateX(0)' }}
                 >
                     {/* Left title and settings */}
@@ -612,7 +612,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         {isCompact ? (
                             <h1
                                 data-testid="home-compact-tab-title"
-                                className="relative max-w-[min(50vw,20rem)] text-2xl font-bold tracking-tight opacity-90"
+                                className="relative max-w-[min(50vw,20rem)] text-2xl [@media(max-height:500px)_and_(orientation:landscape)]:text-xl font-bold tracking-tight opacity-90"
                             >
                                 {/* 换页签时旧名字往上淡出、新名字从下面淡入；mode="wait" 让两者不叠在一起。
                                     initial={false}：首次挂载和进紧凑档那一下直接显示，不播入场。 */}

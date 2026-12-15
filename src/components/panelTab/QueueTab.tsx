@@ -11,6 +11,7 @@ import { getPlaybackSongKey } from '../../utils/appPlaybackGuards';
 import { queueIndexOfKey } from '../../utils/playbackNeighbors';
 import { EmptyState } from './shell/EmptyState';
 import { PanelIconButton } from './shell/PanelIconButton';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 // src/components/panelTab/QueueTab.tsx
 // The panel's queue tab: a line with the number of songs and the queue's own buttons, then the
@@ -143,9 +144,10 @@ const QueueTab: React.FC<QueueTabProps> = ({
     const { t } = useTranslation();
     const currentSongKey = currentSong ? getPlaybackSongKey(currentSong) : null;
     // As tall as its rows up to the most it shows; never under two rows, so in a very low window
-    // the tab scrolls instead.
+    // the tab scrolls instead. 矮屏横屏下限收到一行，面板才放得下。
+    const isShortLandscape = useMediaQuery('(max-height: 500px) and (orientation: landscape)');
     const rowsPx = Math.min(playQueue.length * ROW_PX, LIST_MAX_PX);
-    const listHeight = `clamp(${Math.min(rowsPx, 2 * ROW_PX)}px, calc(var(--pn-tab-room, 100vh) - ${HEAD_PX}px), ${rowsPx}px)`;
+    const listHeight = `clamp(${Math.min(rowsPx, (isShortLandscape ? 1 : 2) * ROW_PX)}px, calc(var(--pn-tab-room, 100vh) - ${HEAD_PX}px), ${rowsPx}px)`;
 
     const listRef = useListRef(null);
     const isInitialMountRef = React.useRef(true);

@@ -90,7 +90,7 @@ export const ModListEntry: React.FC<ModListEntryProps> = ({
                     activate();
                 }
             }}
-            className={`group relative flex cursor-pointer select-none items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors ${
+            className={`group relative flex cursor-pointer select-none items-center gap-3 rounded-lg px-2.5 py-2 [@media(max-height:500px)_and_(orientation:landscape)]:py-1.5 text-left transition-colors ${
                 active ? 'bg-[var(--st-fill2)]' : 'hover:bg-[var(--st-fill)]'
             }`}
         >

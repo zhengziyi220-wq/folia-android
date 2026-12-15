@@ -11,8 +11,11 @@ type SubtitleFontSizes = {
     upcomingFontSize: string;
 };
 
-const clampSize = (min: number, preferred: number, max: number, scale: number): string => (
-    `clamp(${(min * scale).toFixed(3)}rem, ${(preferred * scale).toFixed(3)}vw, ${(max * scale).toFixed(3)}rem)`
+const clampSize = (min: number, preferred: number, max: number, scale: number, preferredVh?: number): string => (
+    // 给了 preferredVh 时 preferred 取 vw/vh 较小者：矮屏横屏时字幕跟高度走。
+    `clamp(${(min * scale).toFixed(3)}rem, ${preferredVh === undefined
+        ? `${(preferred * scale).toFixed(3)}vw`
+        : `min(${(preferred * scale).toFixed(3)}vw, ${(preferredVh * scale).toFixed(3)}vh)`}, ${(max * scale).toFixed(3)}rem)`
 );
 
 /**
@@ -22,7 +25,7 @@ const clampSize = (min: number, preferred: number, max: number, scale: number): 
 export const resolveSubtitleFontSizes = (lyricsFontScale = 1): SubtitleFontSizes => {
     const scale = Number.isFinite(lyricsFontScale) && lyricsFontScale > 0 ? lyricsFontScale : 1;
     return {
-        translationFontSize: clampSize(1.125, 2.6, 1.25, scale),
+        translationFontSize: clampSize(1.125, 2.6, 1.25, scale, 4.5),
         upcomingFontSize: clampSize(0.875, 2, 1, scale),
     };
 };

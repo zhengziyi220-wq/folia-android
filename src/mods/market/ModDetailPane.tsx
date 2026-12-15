@@ -279,7 +279,7 @@ export const ModDetailPane: React.FC<ModDetailPaneProps> = ({ item, narrow, cost
                     ) : (
                         <div className="flex flex-col gap-3">
                             {item.description ? <p className="text-[13px] leading-[21px] text-[color:var(--st-t1)]">{item.description}</p> : null}
-                            {market?.preview ? <img src={market.preview.url} alt="" loading="lazy" className="max-h-[320px] max-w-full self-start rounded-lg" /> : null}
+                            {market?.preview ? <img src={market.preview.url} alt="" loading="lazy" className="max-h-[320px] [@media(max-height:500px)_and_(orientation:landscape)]:max-h-[160px] max-w-full self-start rounded-lg" /> : null}
                             {!item.description && !market?.preview ? <span className="text-[12px] text-[color:var(--st-t3)]">{t('mods.view.noReadme')}</span> : null}
                         </div>
                     )

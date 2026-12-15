@@ -51,11 +51,11 @@ const LeadLine: React.FC<{ item: OmniExploreItem; place: number; hasWideSlot: bo
             aria-current={playing ? 'true' : undefined}
             title={face.title}
             onClick={onSelect}
-            className={`group flex w-full items-center gap-4 rounded-2xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--ex-tint)] ${FOCUS_RING}`}
+            className={`group flex w-full items-center gap-4 [@media(max-height:500px)_and_(orientation:landscape)]:gap-3 rounded-2xl px-2.5 py-2 [@media(max-height:500px)_and_(orientation:landscape)]:py-1 text-left transition-colors hover:bg-[var(--ex-tint)] ${FOCUS_RING}`}
             style={cellOf(place)}
         >
-            <span className={`flex shrink-0 justify-center ${hasWideSlot ? 'w-24' : 'w-[54px]'}`}>
-                <span data-explore-beat className={`relative block h-[54px] overflow-hidden bg-[var(--ex-tint)] ${face.shape === 'wide' ? 'w-24 rounded-xl' : face.shape === 'round' ? 'w-[54px] rounded-full' : 'w-[54px] rounded-xl'}`}>
+            <span className={`flex shrink-0 justify-center ${hasWideSlot ? 'w-24 [@media(max-height:500px)_and_(orientation:landscape)]:w-[72px]' : 'w-[54px] [@media(max-height:500px)_and_(orientation:landscape)]:w-10'}`}>
+                <span data-explore-beat className={`relative block h-[54px] [@media(max-height:500px)_and_(orientation:landscape)]:h-10 overflow-hidden bg-[var(--ex-tint)] ${face.shape === 'wide' ? 'w-24 [@media(max-height:500px)_and_(orientation:landscape)]:w-[72px] rounded-xl' : face.shape === 'round' ? 'w-[54px] [@media(max-height:500px)_and_(orientation:landscape)]:w-10 rounded-full' : 'w-[54px] [@media(max-height:500px)_and_(orientation:landscape)]:w-10 rounded-xl'}`}>
                     <Picture url={face.pictureUrl} size={200} className="h-full w-full" />
                     {item.kind === 'song' && (
                         <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -78,8 +78,8 @@ const LeadLine: React.FC<{ item: OmniExploreItem; place: number; hasWideSlot: bo
 
 // The place of a line that is being read.
 const GhostLine: React.FC<{ place: number; hasWideSlot: boolean; arrival: Arrival }> = ({ place, hasWideSlot, arrival }) => (
-    <motion.span variants={LINE} custom={arrival} data-explore-ghost className="flex items-center gap-4 px-2.5 py-2" style={cellOf(place)}>
-        <span className={`h-[54px] shrink-0 animate-pulse rounded-xl bg-[var(--ex-tint-strong)] ${hasWideSlot ? 'w-24' : 'w-[54px]'}`} />
+    <motion.span variants={LINE} custom={arrival} data-explore-ghost className="flex items-center gap-4 px-2.5 py-2 [@media(max-height:500px)_and_(orientation:landscape)]:py-1" style={cellOf(place)}>
+        <span className={`h-[54px] [@media(max-height:500px)_and_(orientation:landscape)]:h-10 shrink-0 animate-pulse rounded-xl bg-[var(--ex-tint-strong)] ${hasWideSlot ? 'w-24' : 'w-[54px]'}`} />
         <span className="block flex-1">
             <span className="block h-3 w-3/5 animate-pulse rounded-full bg-[var(--ex-tint-strong)]" />
             <span className="mt-2 block h-2.5 w-2/5 animate-pulse rounded-full bg-[var(--ex-tint)]" />
@@ -109,13 +109,13 @@ const LargeEntry: React.FC<{ item: OmniExploreItem; arrival: Arrival; onSelect: 
             aria-current={playing ? 'true' : undefined}
             title={face.title}
             onClick={onSelect}
-            className={`group w-full max-w-[384px] shrink-0 self-start rounded-3xl text-left ${FOCUS_RING}`}
+            className={`group w-full max-w-[384px] [@media(max-height:500px)_and_(orientation:landscape)]:max-w-[256px] shrink-0 self-start rounded-3xl text-left ${FOCUS_RING}`}
         >
             {/* What leans to the pointer and takes the beat, as a row's picture does (ExploreRow.tsx). */}
-            <span data-explore-tilt={LARGE_TILT} data-explore-beat className={`relative block ${face.shape === 'wide' ? 'w-full' : 'w-56'}`}>
+            <span data-explore-tilt={LARGE_TILT} data-explore-beat className={`relative block ${face.shape === 'wide' ? 'w-full' : 'w-56 [@media(max-height:500px)_and_(orientation:landscape)]:w-36'}`}>
                 {face.kind === 'album' && face.pictureUrl && <Record />}
                 {playing && <BeatRing round={face.shape === 'round' ? 'rounded-full' : 'rounded-3xl'} />}
-                <span className={`relative block overflow-hidden bg-[var(--ex-tint)] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.8)] ${face.shape === 'wide' ? 'aspect-video w-full rounded-3xl' : face.shape === 'round' ? 'aspect-square w-56 rounded-full' : 'aspect-square w-56 rounded-3xl'}`}>
+                <span className={`relative block overflow-hidden bg-[var(--ex-tint)] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.8)] ${face.shape === 'wide' ? 'aspect-video w-full rounded-3xl' : face.shape === 'round' ? 'aspect-square w-56 [@media(max-height:500px)_and_(orientation:landscape)]:w-36 rounded-full' : 'aspect-square w-56 [@media(max-height:500px)_and_(orientation:landscape)]:w-36 rounded-3xl'}`}>
                     <Uncovered arrival={arrival}><Picture url={face.pictureUrl} size={640} className="h-full w-full" /></Uncovered>
                     {face.shape !== 'round' && (playing
                         ? <Levels className={`bottom-4 left-4 ${LEVELS_CHIP}`} />
@@ -125,8 +125,8 @@ const LargeEntry: React.FC<{ item: OmniExploreItem; arrival: Arrival; onSelect: 
                     <Sheen />
                 </span>
             </span>
-            <motion.span variants={CAPTION} custom={arrival} className="mt-5 block px-1">
-                <span {...MORPH_TITLE} className="line-clamp-2 text-[30px] font-medium leading-tight tracking-[0.01em]" style={{ fontFamily: EXPLORE_SERIF }}>{face.title}</span>
+            <motion.span variants={CAPTION} custom={arrival} className="mt-5 [@media(max-height:500px)_and_(orientation:landscape)]:mt-2 block px-1">
+                <span {...MORPH_TITLE} className="line-clamp-2 text-[30px] [@media(max-height:500px)_and_(orientation:landscape)]:text-xl font-medium leading-tight tracking-[0.01em]" style={{ fontFamily: EXPLORE_SERIF }}>{face.title}</span>
                 {face.subtitle && <span className="mt-1.5 block truncate text-sm text-[color:var(--ex-soft)]">{face.subtitle}</span>}
             </motion.span>
         </motion.button>
@@ -157,7 +157,7 @@ export const LeadBody: React.FC<RowBodyProps> = props => {
 
     return (
         <motion.div data-explore-body variants={BODY} custom={leave} initial="away" animate="here" exit="gone">
-            <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
+            <div className="flex flex-col gap-8 lg:flex-row lg:gap-12 [@media(max-height:500px)_and_(orientation:landscape)]:flex-row [@media(max-height:500px)_and_(orientation:landscape)]:gap-6">
                 <LargeEntry key={keys[0]} item={first} arrival={largeArrival} onSelect={() => onSelect(first)} />
                 {/* Columns of five. Two are in view where each then has 340px for its lines (a list of 704px), one where not,
                     and they fill the list's width to the pixel: wherever the list rests, at its end too, whole columns are in

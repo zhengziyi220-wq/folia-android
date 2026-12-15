@@ -152,7 +152,7 @@ const SongCredits: React.FC<SongCreditsProps> = ({
         <div key={currentSong?.id ?? ''} className="st-page-in">
             <EditableLine onEdit={onEdit} label={t('panel.localSongEditTitle')} isTitle>
                 <h2
-                    className={`line-clamp-2 text-lg font-semibold leading-[26px]${canCopySongInfo ? ' st-t-fast cursor-pointer transition-opacity hover:opacity-80' : ''}`}
+                    className={`line-clamp-2 text-lg font-semibold leading-[26px] [@media(max-height:500px)_and_(orientation:landscape)]:text-base [@media(max-height:500px)_and_(orientation:landscape)]:leading-5 [@media(max-height:500px)_and_(orientation:landscape)]:line-clamp-1${canCopySongInfo ? ' st-t-fast cursor-pointer transition-opacity hover:opacity-80' : ''}`}
                     onClick={handleSongTitleClick}
                 >
                     {currentSong?.name || t('ui.noTrack')}

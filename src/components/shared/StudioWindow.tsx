@@ -156,7 +156,7 @@ export const StudioWindow: React.FC<StudioWindowProps> = ({
 
     return (
         <div
-            className="fixed inset-0 z-[140] flex items-center justify-center p-3 sm:p-5"
+            className="fixed inset-0 z-[140] flex items-center justify-center p-3 sm:p-5 [@media(max-height:500px)_and_(orientation:landscape)]:p-2"
             // Only a press that began on the dim layer closes: a slider let go outside the window does not.
             onMouseDown={(event) => {
                 pressedOutside.current = event.target === event.currentTarget;
@@ -185,7 +185,7 @@ export const StudioWindow: React.FC<StudioWindowProps> = ({
                 initial={ARRIVE_FROM}
                 animate={{ opacity: 1, y: 0, scale: 1, transition: kitTransition('unfold') }}
                 exit={{ ...LEAVE_TO, transition: kitTransition('move') }}
-                className="st-window relative grid h-[780px] max-h-full w-[1240px] max-w-full grid-rows-[64px_minmax(0,1fr)] overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)]"
+                className="st-window relative grid h-[780px] max-h-full w-[1240px] max-w-full grid-rows-[64px_minmax(0,1fr)] [@media(max-height:500px)_and_(orientation:landscape)]:grid-rows-[48px_minmax(0,1fr)] overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)]"
                 // The window holds focus without a mark of its own.
                 style={{ outline: 'none', ...settingsTokens(isDaylight, theme), ...kitMotionTokens() }}
             >
@@ -201,16 +201,16 @@ export const StudioWindow: React.FC<StudioWindowProps> = ({
                                 <ChevronLeft size={18} />
                             </button>
                         </Tooltip>
-                        <h2 id={titleId} className="ml-1 mr-2 shrink-0 whitespace-nowrap text-xl font-semibold leading-8">{title}</h2>
+                        <h2 id={titleId} className="ml-1 mr-2 shrink-0 whitespace-nowrap text-xl font-semibold leading-8 [@media(max-height:500px)_and_(orientation:landscape)]:text-base [@media(max-height:500px)_and_(orientation:landscape)]:leading-6">{title}</h2>
                         <div className="flex min-w-0 flex-1 items-center gap-2">{slot}</div>
                         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
                     </header>
                     {stage === undefined ? (
                         <div inert={hasOver} className="min-h-0 min-w-0 overflow-hidden">{children}</div>
                     ) : (
-                        <div inert={hasOver} className="st-scroll flex min-h-0 flex-col overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden">
-                            <section className="flex h-[64vh] min-h-[380px] min-w-0 shrink-0 flex-col gap-4 px-4 pb-6 sm:px-6 lg:h-auto lg:min-h-0">{stage}</section>
-                            <aside className="flex min-w-0 shrink-0 flex-col border-t border-[var(--st-line)] lg:min-h-0 lg:border-l lg:border-t-0">
+                        <div inert={hasOver} className="st-scroll flex min-h-0 flex-col overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:overflow-hidden [@media(max-height:500px)_and_(orientation:landscape)]:grid [@media(max-height:500px)_and_(orientation:landscape)]:grid-cols-[minmax(0,1fr)_360px] [@media(max-height:500px)_and_(orientation:landscape)]:overflow-hidden">
+                            <section className="flex h-[64vh] min-h-[380px] min-w-0 shrink-0 flex-col gap-4 px-4 pb-6 sm:px-6 lg:h-auto lg:min-h-0 [@media(max-height:500px)_and_(orientation:landscape)]:h-auto [@media(max-height:500px)_and_(orientation:landscape)]:min-h-0 [@media(max-height:500px)_and_(orientation:landscape)]:pb-3 [@media(max-height:500px)_and_(orientation:landscape)]:px-3">{stage}</section>
+                            <aside className="flex min-w-0 shrink-0 flex-col border-t border-[var(--st-line)] lg:min-h-0 lg:border-l lg:border-t-0 [@media(max-height:500px)_and_(orientation:landscape)]:min-h-0 [@media(max-height:500px)_and_(orientation:landscape)]:border-l [@media(max-height:500px)_and_(orientation:landscape)]:border-t-0">
                                 {children}
                             </aside>
                         </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useTransform, type MotionStyle } from 'framer-motion';
 import type { Theme } from '../../../types';
 import { usePlayerBottomBarBottomPx } from '../../../hooks/usePlayerBottomBarBottomPx';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { usePlayerOverlayObstacle } from '../../../hooks/usePlayerOverlayLayout';
 import { kitTransition } from '../../modal/settings/kit/motion';
 import { panelTokens } from './panelTheme';
@@ -26,6 +27,11 @@ const TOP_MARGIN_PX = 56;
 const PADDING_PX = 12;
 const DOCK_HEIGHT_PX = 36;
 const DOCK_GAP_PX = 12;
+/** 矮屏横屏（手机横过来）：顶部留白、面板内边距和 dock 间距都收到最小，高度留给内容。 */
+const SHORT_LANDSCAPE_QUERY = '(max-height: 500px) and (orientation: landscape)';
+const SHORT_TOP_MARGIN_PX = 12;
+const SHORT_PADDING_PX = 10;
+const SHORT_DOCK_GAP_PX = 8;
 /** Above the open tab: the gap, the hairline, and the gap under it. */
 const BODY_TOP_PX = { gap: 12, line: 1, under: 8 } as const;
 
@@ -60,17 +66,21 @@ type PanelSurfaceProps = Omit<PanelShellProps, 'isOpen' | 'handle'> & {
 
 const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey, theme, isDaylight, header, dock, children, isDocked, layoutRef, onLayoutUpdate }) => {
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
+    const isShortLandscape = useMediaQuery(SHORT_LANDSCAPE_QUERY);
+    const topMarginPx = isShortLandscape ? SHORT_TOP_MARGIN_PX : TOP_MARGIN_PX;
+    const paddingPx = isShortLandscape ? SHORT_PADDING_PX : PADDING_PX;
+    const dockGapPx = isShortLandscape ? SHORT_DOCK_GAP_PX : DOCK_GAP_PX;
     // What is under the surface: the handle, or a small gap. A variable, so the two heights below follow it at once.
     // Docked on the compact capsule the surface always clears the capsule, handle or not.
     const underPx = hasHandle || isDocked ? HANDLE_ROOM_PX : BARE_GAP_PX;
     // Never taller than the window allows, wherever the bottom bar's baseline has been lifted to.
     const maxHeight = useTransform(
         bottomBarBottomPx,
-        bottom => `calc(100dvh - var(--pn-under) - ${bottom + TOP_MARGIN_PX}px)`,
+        bottom => `calc(100dvh - var(--pn-under) - ${bottom + topMarginPx}px)`,
     );
     const headerRoom = useTransform(
         bottomBarBottomPx,
-        bottom => `calc(100dvh - var(--pn-under) - ${bottom + TOP_MARGIN_PX + 2 * PADDING_PX + DOCK_GAP_PX + DOCK_HEIGHT_PX}px)`,
+        bottom => `calc(100dvh - var(--pn-under) - ${bottom + topMarginPx + 2 * paddingPx + dockGapPx + DOCK_HEIGHT_PX}px)`,
     );
     const scrollRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
@@ -100,7 +110,7 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
             exit={{ ...away, transition: kitTransition('move') }}
             data-testid="unified-panel-surface"
             data-still={isStill || undefined}
-            className="st-window pointer-events-auto @container hide-scrollbar flex w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[20px] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] [&[data-still]_*]:transition-none"
+            className="st-window pointer-events-auto @container hide-scrollbar flex w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[20px] bg-[var(--pn-glass)] text-[color:var(--st-t1)] shadow-[var(--pn-shadow)] backdrop-blur-[40px] backdrop-saturate-[1.3] [&[data-still]_*]:transition-none [@media(max-height:500px)_and_(orientation:landscape)]:max-h-[calc(100dvh-92px)]! [@media(max-height:500px)_and_(orientation:landscape)]:p-2.5!"
             style={{
                 ...panelTokens(isDaylight, theme),
                 '--pn-under': `${underPx}px`,
@@ -111,7 +121,7 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
                 // The tab's body shrinks and scrolls first. Only a window too short for the cover
                 // tab's least height makes the surface itself scroll, so the tab row stays in reach.
                 maxHeight,
-                padding: PADDING_PX,
+                padding: paddingPx,
                 marginBottom: underPx,
                 // The centre of the handle, at the surface's right end. Docked on the compact capsule the
                 // 40px handle sits 8px in from the capsule's right edge, its centre 38px under the surface.
@@ -125,17 +135,17 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
             {/* As wide as the surface, so the scrollbar (the kit's, as wide as the padding) lies in the surface's own padding. */}
             <div
                 className="st-t-unfold flex min-h-0 shrink flex-col overflow-hidden transition-[height]"
-                style={{ height: bodyHeight, marginInline: -PADDING_PX }}
+                style={{ height: bodyHeight, marginInline: -paddingPx }}
             >
                 <div
                     className="h-px shrink-0 bg-[var(--st-line)]"
-                    style={{ marginTop: BODY_TOP_PX.gap, marginInline: PADDING_PX }}
+                    style={{ marginTop: BODY_TOP_PX.gap, marginInline: paddingPx }}
                 />
                 {/* The tab scrolls here when the window is short. */}
                 <div
                     ref={scrollRef}
                     className="st-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
-                    style={{ paddingTop: BODY_TOP_PX.under, paddingLeft: PADDING_PX }}
+                    style={{ paddingTop: BODY_TOP_PX.under, paddingLeft: paddingPx }}
                 >
                     <div ref={contentRef} key={tabKey} className="st-page-in">
                         {children}
@@ -143,7 +153,7 @@ const PanelSurface: React.FC<PanelSurfaceProps> = ({ hasHandle, isCover, tabKey,
                 </div>
             </div>
 
-            <div className="shrink-0" style={{ height: DOCK_HEIGHT_PX, marginTop: DOCK_GAP_PX }}>
+            <div className="shrink-0" style={{ height: DOCK_HEIGHT_PX, marginTop: dockGapPx }}>
                 {dock}
             </div>
         </motion.div>

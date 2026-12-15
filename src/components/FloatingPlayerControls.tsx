@@ -693,10 +693,10 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                 className={`absolute left-1/2 z-60 w-full flex justify-center pointer-events-none
                     ${isCompactWide
                         // 紧凑档：两侧各留 12，最宽 520（再加模组的加宽量）；bottomDock.css 里挂件的位置按同一组数算。
-                        ? 'max-w-[min(calc(544px_+_var(--folium-player-bar-extra,0px)),100vw)] px-3'
+                        ? 'max-w-[min(calc(544px_+_var(--folium-player-bar-extra,0px)),100vw)] [@media(max-height:500px)_and_(orientation:landscape)]:max-w-[100vw] px-3'
                         : currentView === 'home'
-                            ? 'max-w-[calc(100vw-120px)] md:max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),calc(100vw-120px))]'
-                            : 'max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),100vw)] px-4'}`}
+                            ? 'max-w-[calc(100vw-120px)] md:max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),calc(100vw-120px))] [@media(max-height:500px)_and_(orientation:landscape)]:max-w-[100vw] [@media(max-height:500px)_and_(orientation:landscape)]:px-3'
+                            : 'max-w-[min(calc(32rem_+_var(--folium-player-bar-extra,0px)),100vw)] px-4 [@media(max-height:500px)_and_(orientation:landscape)]:max-w-[100vw] [@media(max-height:500px)_and_(orientation:landscape)]:px-3'}`}
                 style={{ bottom: bottomBarBottomPx, transform: 'translateX(-50%)' }}
                 onUpdate={invalidateLayout}
             >

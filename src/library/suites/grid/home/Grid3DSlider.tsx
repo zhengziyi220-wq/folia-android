@@ -307,9 +307,17 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         && containerSize.width >= 2000
         && containerSize.height >= (hasFloatingPlayer ? 780 : 720);
 
-    const coverSize = useCompactMetrics
-        ? (isDesktopWidth ? 208 : 192)
-        : (isDesktopWidth ? (isUltraDesktop ? 360 : isLargeDesktop ? 312 : 218) : 224);
+    // 矮屏横屏（手机横屏）：封面随容器高缩放，image 约 144、card 约 120，避免卡片加标题压到底部控制条。
+    const isShortLandscape = containerSize.height > 0 && containerSize.height <= 500
+        && containerSize.width > containerSize.height;
+    const shortLandscapeCoverSize = grid3dCardStyle === 'image'
+        ? Math.max(112, Math.min(144, Math.round(containerSize.height * 0.48)))
+        : Math.max(96, Math.min(120, Math.round(containerSize.height * 0.4)));
+    const coverSize = isShortLandscape
+        ? shortLandscapeCoverSize
+        : useCompactMetrics
+            ? (isDesktopWidth ? 208 : 192)
+            : (isDesktopWidth ? (isUltraDesktop ? 360 : isLargeDesktop ? 312 : 218) : 224);
     const edgePadding = Math.max(0, (containerSize.width - coverSize) / 2);
 
     const safeFocusedIndex = clampFocusedIndex(focusedIndex, items.length);
@@ -768,7 +776,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUpOrLeave}
                 onMouseLeave={handleMouseUpOrLeave}
-                className={`w-full flex items-center overflow-x-auto overflow-y-hidden py-24 custom-scrollbar focus:outline-none ${
+                className={`w-full flex items-center overflow-x-auto overflow-y-hidden py-24 [@media(max-height:500px)_and_(orientation:landscape)]:py-8 custom-scrollbar focus:outline-none ${
                     isInteractive ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
                 }`}
                 style={{ scrollbarWidth: 'none' }}
@@ -891,14 +899,14 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
 
             {!isLoading && focusedItem && (
                 <div
-                    className={`relative shrink-0 text-center z-10 px-8 pointer-events-none ${
+                    className={`relative shrink-0 text-center z-10 px-8 [@media(max-height:500px)_and_(orientation:landscape)]:pt-1 [@media(max-height:500px)_and_(orientation:landscape)]:-mb-2 pointer-events-none ${
                         hasFloatingPlayer ? 'pt-6 md:pt-8 pb-0 -mb-4 md:-mb-6' : 'pt-5 md:pt-6 pb-4'
                     }`}
                 >
-                    <h3 className="font-bold text-2xl truncate max-w-xl mx-auto" style={{ color: 'var(--text-primary)' }}>
+                    <h3 className="font-bold text-2xl [@media(max-height:500px)_and_(orientation:landscape)]:text-base truncate max-w-xl mx-auto" style={{ color: 'var(--text-primary)' }}>
                         {focusedDisplayName}
                     </h3>
-                    <p className="text-xs opacity-50 font-mono mt-1" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="text-xs opacity-50 font-mono mt-1 [@media(max-height:500px)_and_(orientation:landscape)]:hidden" style={{ color: 'var(--text-secondary)' }}>
                         {focusedItem.trackCount !== undefined ? `${focusedItem.trackCount} ${t('playlist.tracks') || 'songs'}` : ''}
                         {focusedSecondaryText ? ` • ${focusedSecondaryText}` : ''}
                     </p>

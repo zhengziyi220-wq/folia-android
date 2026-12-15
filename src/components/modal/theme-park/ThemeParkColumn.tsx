@@ -49,7 +49,7 @@ const ThemeParkColumn: React.FC<ThemeParkColumnProps> = ({ editor, recommendedCo
                     tabChangedRef.current = true;
                     setActiveTab(id as ThemeParkTab);
                 }}
-                className="px-6 pt-2"
+                className="px-6 pt-2 [@media(max-height:500px)_and_(orientation:landscape)]:px-4"
             />
 
             {/* A new pane starts at its top: the key makes the scrolling view anew. */}
@@ -57,7 +57,7 @@ const ThemeParkColumn: React.FC<ThemeParkColumnProps> = ({ editor, recommendedCo
                 key={activeTab}
                 role="tabpanel"
                 aria-label={t(TABS.find(tab => tab.id === activeTab)!.labelKey)}
-                className={`st-scroll min-h-0 flex-1 overflow-y-scroll pb-10 pl-6 pr-3${tabChangedRef.current ? ' st-page-in' : ''}`}
+                className={`st-scroll min-h-0 flex-1 overflow-y-scroll pb-10 pl-6 pr-3 [@media(max-height:500px)_and_(orientation:landscape)]:pb-4 [@media(max-height:500px)_and_(orientation:landscape)]:pl-4${tabChangedRef.current ? ' st-page-in' : ''}`}
             >
                 {activeTab === 'colors' && (
                     <ThemeParkColorPanel editor={editor} recommendedColors={recommendedColors} />

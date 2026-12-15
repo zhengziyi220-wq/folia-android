@@ -59,11 +59,11 @@ const CommandPaletteInlineFrame: React.FC<CommandPaletteInlineFrameProps> = ({
                 {...gridSearchPanelMotion}
                 data-folia-keyboard-window="true"
                 data-testid="command-palette-filter"
-                className="absolute top-24 left-1/2 z-[85] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 pointer-events-auto"
+                className="absolute top-24 [@media(max-height:500px)_and_(orientation:landscape)]:top-14 left-1/2 z-[85] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 pointer-events-auto"
             >
                 <div className="relative rounded-full border shadow-2xl backdrop-blur-2xl theme-glass-panel">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 opacity-40 w-4 h-4" />
-                    {renderInput('w-full rounded-full bg-transparent py-3 pl-11 pr-11 text-sm font-medium outline-none placeholder:text-current placeholder:opacity-40')}
+                    {renderInput('w-full rounded-full bg-transparent py-3 [@media(max-height:500px)_and_(orientation:landscape)]:py-2 pl-11 pr-11 text-sm font-medium outline-none placeholder:text-current placeholder:opacity-40')}
                     <button
                         type="button"
                         onClick={() => {

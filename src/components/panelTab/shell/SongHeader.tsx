@@ -6,6 +6,7 @@ import { getProviderSongMetadata } from '../../../services/onlineMusic/songMetad
 import { getSizedCoverUrl } from '../../../utils/coverUrl';
 import { LikeButton, type SongLike } from './LikeButton';
 import { useMeasuredSize } from './useMeasuredSize';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 
 // src/components/panelTab/shell/SongHeader.tsx
 // The playing song at the top of the panel. On the cover tab it is the large cover with what the
@@ -19,6 +20,8 @@ export const FOLDED_PX = 48;
 const COVER_GAP_PX = 14;
 /** The large cover is never lower than this, however short the window. */
 const MIN_COVER_PX = 96;
+/** 矮屏横屏时封面下限收到 64，免得把标题和操作行挤出面板。 */
+const SHORT_MIN_COVER_PX = 64;
 
 type SongHeaderProps = {
     /** The cover tab is open: the large form. */
@@ -34,13 +37,14 @@ type SongHeaderProps = {
 
 const SongHeader: React.FC<SongHeaderProps> = ({ isBig, currentSong, coverUrl, like, onShowCover, children }) => {
     const { t } = useTranslation();
+    const isShortLandscape = useMediaQuery('(max-height: 500px) and (orientation: landscape)');
     const underRef = useRef<HTMLDivElement>(null);
     const under = useMeasuredSize(underRef);
     const artists = (currentSong ? getProviderSongMetadata(currentSong).artists : []).map(artist => artist.name).join(' / ');
     // The large cover is a square as wide as the panel's inside (100cqw), and lower where the
     // window leaves less: --pn-room is the height PanelShell can give this header.
     const underPx = COVER_GAP_PX + under.height;
-    const coverHeight = `clamp(${MIN_COVER_PX}px, calc(var(--pn-room) - ${underPx}px), 100cqw)`;
+    const coverHeight = `clamp(${isShortLandscape ? SHORT_MIN_COVER_PX : MIN_COVER_PX}px, calc(var(--pn-room) - ${underPx}px), 100cqw)`;
 
     return (
         <header

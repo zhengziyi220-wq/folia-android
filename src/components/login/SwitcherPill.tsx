@@ -110,7 +110,7 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
         <div
             ref={setRootNode}
             data-testid="online-provider-switcher"
-            className="pointer-events-auto absolute bottom-4 right-4 z-[100] md:bottom-6 md:right-6"
+            className="pointer-events-auto absolute bottom-4 right-4 z-[100] md:bottom-6 md:right-6 [@media(max-height:500px)_and_(orientation:landscape)]:bottom-[92px]"
             style={{ ...settingsTokens(isDaylight, theme), ...kitMotionTokens(), '--login-edge': 'var(--st-menu)' } as React.CSSProperties}
         >
             <div className="flex items-center rounded-[26px] bg-[var(--st-menu)] p-0.5 text-[color:var(--st-t1)] shadow-lg md:p-1.5">

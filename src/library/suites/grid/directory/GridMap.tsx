@@ -451,6 +451,7 @@ export const GridMap: React.FC<GridMapProps> = ({
     // Layout values for different container size breakpoints
     const layoutConfig = useMemo(() => {
         const width = containerSize.width;
+        const base = (() => {
         if (width < 768) {
             return {
                 cardWidth: 180,
@@ -484,7 +485,20 @@ export const GridMap: React.FC<GridMapProps> = ({
                 maxDistance: 660,
             };
         }
-    }, [containerSize.width]);
+        })();
+        // 矮屏横屏：整套卡片与间距按约 0.62 缩小，避免卡片占满屏高。
+        const isShortLandscape = containerSize.height > 0 && containerSize.height <= 500
+            && containerSize.width > containerSize.height;
+        if (!isShortLandscape) return base;
+        const scale = 0.62;
+        return {
+            cardWidth: Math.round(base.cardWidth * scale),
+            cardHeight: Math.round(base.cardHeight * scale),
+            spacingX: Math.round(base.spacingX * scale),
+            spacingY: Math.round(base.spacingY * scale),
+            maxDistance: Math.round(base.maxDistance * scale),
+        };
+    }, [containerSize.width, containerSize.height]);
 
     // Dynamically calculate visible clipping radius centered on (0,0) viewport coordinates
     const clipRadius = useMemo(() => {
@@ -1096,7 +1110,7 @@ export const GridMap: React.FC<GridMapProps> = ({
                         animate={{ opacity: 1, x: 0, scale: 1 }}
                         exit={{ opacity: 0, x: -60, scale: 0.95 }}
                         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute left-6 top-24 w-80 rounded-3xl z-[80] flex flex-col p-6 shadow-2xl border backdrop-blur-2xl pointer-events-auto theme-glass-panel"
+                        className="absolute left-6 top-24 [@media(max-height:500px)_and_(orientation:landscape)]:top-14 w-80 [@media(max-height:500px)_and_(orientation:landscape)]:w-64 rounded-3xl z-[80] flex flex-col p-6 [@media(max-height:500px)_and_(orientation:landscape)]:p-4 shadow-2xl border backdrop-blur-2xl pointer-events-auto theme-glass-panel"
                         style={{ bottom: bottomBarPanelBottomPx }}
                     >
                         {batchConfig ? (

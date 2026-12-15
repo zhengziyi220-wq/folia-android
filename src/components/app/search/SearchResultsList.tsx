@@ -66,6 +66,18 @@ const SearchResultsList: React.FC<SearchResultsListProps> = ({
     const commitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     // 入场放完的是哪一组结果：换组的那一次渲染里就不相等，行从第一帧起带着动画。
     const [enteredKey, setEnteredKey] = useState<string | null>(null);
+    // 矮屏横屏行高收一点，一屏多看几行（封面同步缩小见 search.css）。
+    const [isShortLandscape, setIsShortLandscape] = useState(() => (
+        typeof window !== 'undefined'
+        && window.matchMedia('(max-height:500px) and (orientation:landscape)').matches
+    ));
+    useEffect(() => {
+        const media = window.matchMedia('(max-height:500px) and (orientation:landscape)');
+        const update = () => setIsShortLandscape(media.matches);
+        update();
+        media.addEventListener('change', update);
+        return () => media.removeEventListener('change', update);
+    }, []);
     const isCollectionList = Boolean(collections);
     const rowCount = collections ? collections.length : tracks?.length ?? 0;
     const songRowProps = useMemo<SongRowProps>(() => ({
@@ -124,7 +136,7 @@ const SearchResultsList: React.FC<SearchResultsListProps> = ({
                 <List
                     listRef={listRef}
                     rowCount={rowCount}
-                    rowHeight={84}
+                    rowHeight={isShortLandscape ? 68 : 84}
                     rowComponent={CollectionRow as any}
                     rowProps={collectionRowProps}
                     overscanCount={6}
@@ -137,7 +149,7 @@ const SearchResultsList: React.FC<SearchResultsListProps> = ({
                 <List
                     listRef={listRef}
                     rowCount={rowCount}
-                    rowHeight={76}
+                    rowHeight={isShortLandscape ? 60 : 76}
                     rowComponent={SongRow as any}
                     rowProps={songRowProps}
                     overscanCount={6}

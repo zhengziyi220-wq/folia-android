@@ -24,7 +24,8 @@ const TILE_CENTER = { x: 212 + 24 + 100, y: 130 + 100 };
 const LEAD = 24;
 
 const useNarrow = (): boolean => {
-    const query = `(max-width: ${WIDTH + 2 * MARGIN - 1}px)`;
+    // 矮屏横屏（高 ≤500）不算窄：走宽版面侧栏，高度靠 tile/间距收缩（见 LoginTile 等的矮屏类）。
+    const query = `(max-width: ${WIDTH + 2 * MARGIN - 1}px) and (min-height: 501px)`;
     const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
     useEffect(() => {
         const media = window.matchMedia(query);
@@ -157,7 +158,7 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
                 )}
                 overlay={overlay && <div className="absolute inset-0" style={colour}>{overlay(narrow)}</div>}
             >
-                <div style={colour} className={narrow ? 'flex flex-col gap-4' : 'pb-1 pt-[70px]'}>
+                <div style={colour} className={narrow ? 'flex flex-col gap-4' : 'pb-1 pt-[70px] [@media(max-height:500px)_and_(orientation:landscape)]:pt-2'}>
                     {narrow && <div className={`-mx-2 ${fades}`}>{column('row')}</div>}
                     <div className={narrow ? 'flex flex-col items-center gap-4' : 'flex gap-6'}>
                         {tile}

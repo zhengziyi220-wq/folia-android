@@ -72,7 +72,7 @@ export const LoginTile: React.FC<LoginTileProps> = ({
     let picture: React.ReactNode = null;
     if (live && doneLayer && providerId) {
         const source = codeImage
-            ? <img src={codeImage} alt="" draggable={false} className="h-[176px] w-[176px]" />
+            ? <img src={codeImage} alt="" draggable={false} className="h-[176px] w-[176px] [@media(max-height:500px)_and_(orientation:landscape)]:h-[132px] [@media(max-height:500px)_and_(orientation:landscape)]:w-[132px]" />
             : inBrowser ? <BrowserDrawing providerId={providerId} label={label} waiting /> : null;
         picture = doneLayer(source, Boolean(codeImage));
     } else if (scene === 'none') {
@@ -89,7 +89,7 @@ export const LoginTile: React.FC<LoginTileProps> = ({
     } else if (expiredCode) {
         picture = (
             <button type="button" onClick={onRefreshCode} aria-label={refreshLabel} className="relative grid h-full w-full place-items-center">
-                <img src={codeImage} alt="" draggable={false} className="h-[176px] w-[176px] opacity-10" />
+                <img src={codeImage} alt="" draggable={false} className="h-[176px] w-[176px] opacity-10 [@media(max-height:500px)_and_(orientation:landscape)]:h-[132px] [@media(max-height:500px)_and_(orientation:landscape)]:w-[132px]" />
                 {/* 二维码底下的那一块在两种主题里都是白的（码要在白底上才扫得出来），所以它上面的圆钮在两种主题里都是深色的，不跟主题的变量。 */}
                 <span className="st-t-fast absolute grid h-14 w-14 place-items-center rounded-full bg-[#17171a] text-white transition-transform active:scale-95">
                     <RefreshCw size={22} />
@@ -100,7 +100,7 @@ export const LoginTile: React.FC<LoginTileProps> = ({
         const { icon: Glyph, tone } = KIND_GLYPH[failedKind];
         picture = <Disc tone={tone}><Glyph size={34} /></Disc>;
     } else if (scene === 'code' && codeImage) {
-        picture = <img src={codeImage} alt="" draggable={false} className="login-code h-[176px] w-[176px]" />;
+        picture = <img src={codeImage} alt="" draggable={false} className="login-code h-[176px] w-[176px] [@media(max-height:500px)_and_(orientation:landscape)]:h-[132px] [@media(max-height:500px)_and_(orientation:landscape)]:w-[132px]" />;
     } else if (scene === 'browser-ready' || scene === 'browser' || (scene === 'preparing' && inBrowser)) {
         picture = <BrowserDrawing providerId={providerId} label={label} waiting={scene !== 'browser-ready'} />;
     } else if (scene === 'scanned') {
@@ -124,7 +124,7 @@ export const LoginTile: React.FC<LoginTileProps> = ({
     return (
         <div
             ref={tileRef}
-            className={`st-t-move relative h-[200px] w-[200px] shrink-0 overflow-hidden rounded-xl transition-colors ${onWhite ? 'bg-white' : framed ? 'shadow-[inset_0_0_0_1px_var(--st-line2)]' : 'bg-[var(--st-card)] shadow-[0_0_0_1px_var(--st-line)]'}`}
+            className={`st-t-move relative h-[200px] w-[200px] [@media(max-height:500px)_and_(orientation:landscape)]:h-[152px] [@media(max-height:500px)_and_(orientation:landscape)]:w-[152px] shrink-0 overflow-hidden rounded-xl transition-colors ${onWhite ? 'bg-white' : framed ? 'shadow-[inset_0_0_0_1px_var(--st-line2)]' : 'bg-[var(--st-card)] shadow-[0_0_0_1px_var(--st-line)]'}`}
             style={{ '--login-edge': 'var(--st-card)' } as React.CSSProperties}
         >
             <div key={live ? 'done' : `${scene}:${expiredCode}:${codeImage}`} className={`absolute inset-0 grid place-items-center ${scene === 'code' || live ? '' : 'login-pop'}`}>

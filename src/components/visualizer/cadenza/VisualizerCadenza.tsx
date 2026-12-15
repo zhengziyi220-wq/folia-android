@@ -529,7 +529,7 @@ const VisualizerCadenza: React.FC<VisualizerProps> = (props) => {
                 <canvas ref={textCanvasRef} className="absolute inset-0 w-full h-full" />
             </div>
 
-            <div className="relative z-10 w-full h-[70vh] flex items-center justify-center p-8 pointer-events-none">
+            <div className="relative z-10 w-full h-[70vh] flex items-center justify-center p-8 pointer-events-none [@media(max-height:500px)_and_(orientation:landscape)]:h-[58vh] [@media(max-height:500px)_and_(orientation:landscape)]:p-4 [@media(max-height:500px)_and_(orientation:landscape)]:mb-20">
                 <AnimatePresence mode="wait">
                     {showText && !activeLine && (
                         <motion.div

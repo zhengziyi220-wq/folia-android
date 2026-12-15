@@ -29,7 +29,7 @@ const SongActions: React.FC<SongActionsProps> = ({ like, onLocatePlayingSong, on
     const playingFromLabel = playingFrom ? t('ui.playingFrom', { name: playingFrom.name }) : '';
 
     return (
-        <div className="mt-3.5 flex items-center gap-1.5">
+        <div className="mt-3.5 [@media(max-height:500px)_and_(orientation:landscape)]:mt-2 flex items-center gap-1.5">
             <LikeButton like={like} filled />
             {addToPlaylist.isApplicable && (
                 <PanelIconButton

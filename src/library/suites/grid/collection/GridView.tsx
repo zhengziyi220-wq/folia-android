@@ -303,7 +303,6 @@ export const GridView: React.FC<GridViewProps> = ({
     const phoneFitLandscape = typeof document !== 'undefined'
         && document.documentElement.getAttribute('data-folia-phone-fit') === 'true'
         && document.documentElement.getAttribute('data-folia-phone-orientation') === 'landscape';
-    const cardScale = phoneFitLandscape ? 0.78 : 1;
     const minCardOpacity = useGridViewSettingsStore(state => state.gridViewMinCardOpacity);
     // The stand-in: a card at the hero's place that a cover flying to this page lands on. It is
     // there from the first render (the overlay measures it in the commit that mounts the page),
@@ -340,6 +339,11 @@ export const GridView: React.FC<GridViewProps> = ({
         }
         return { width: window.innerWidth, height: window.innerHeight };
     });
+
+    // 矮屏横屏不依赖手机适配开关：容器又宽又矮时按约 0.60 缩小，与手机适配的 0.78 取更小者。
+    const isShortLandscape = containerSize.height > 0 && containerSize.height <= 500
+        && containerSize.width > containerSize.height;
+    const cardScale = Math.min(phoneFitLandscape ? 0.78 : 1, isShortLandscape ? 0.6 : 1);
 
     useEffect(() => {
         const element = containerRef.current;
@@ -1701,18 +1705,18 @@ export const GridView: React.FC<GridViewProps> = ({
                     if (!hasCutInPanel) return;
                     setShowCutInPanel(!showCutInPanel);
                 }}
-                className={`group/grid-title absolute left-1/2 top-5 -translate-x-1/2 z-[70] text-center flex flex-col items-center select-none transition-all px-5 py-2 rounded-2xl backdrop-blur-md ${hasCutInPanel ? 'cursor-pointer hover:scale-[1.01] active:scale-98' : ''}`}
+                className={`group/grid-title absolute left-1/2 top-5 [@media(max-height:500px)_and_(orientation:landscape)]:top-2 -translate-x-1/2 z-[70] text-center flex flex-col items-center select-none transition-all px-5 py-2 [@media(max-height:500px)_and_(orientation:landscape)]:py-1 rounded-2xl backdrop-blur-md ${hasCutInPanel ? 'cursor-pointer hover:scale-[1.01] active:scale-98' : ''}`}
                 style={{
                     backgroundColor: 'color-mix(in srgb, var(--bg-color) 20%, transparent)',
                     color: 'var(--text-primary)',
                 }}
             >
-                <h2 className="text-lg font-bold tracking-tight flex items-center gap-1.5 justify-center">
+                <h2 className="text-lg [@media(max-height:500px)_and_(orientation:landscape)]:text-base font-bold tracking-tight flex items-center gap-1.5 justify-center">
                     {infoCollection?.name || collectionName || title}
                     {hasCutInPanel && <GridPanelToggleIndicator isOpen={showCutInPanel} />}
                 </h2>
                 {(infoCollection?.description || subtitle) && (
-                    <p className="mt-0.5 max-w-[min(40rem,calc(100vw-8rem))] text-xs leading-relaxed opacity-50 line-clamp-2 whitespace-normal break-words">
+                    <p className="mt-0.5 max-w-[min(40rem,calc(100vw-8rem))] text-xs leading-relaxed opacity-50 line-clamp-2 whitespace-normal break-words [@media(max-height:500px)_and_(orientation:landscape)]:hidden">
                         {infoCollection?.description || subtitle}
                     </p>
                 )}
@@ -1872,14 +1876,14 @@ export const GridView: React.FC<GridViewProps> = ({
                             animate={{ opacity: 1, x: 0, scale: 1 }}
                             exit={{ opacity: 0, x: -60, scale: 0.95 }}
                             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                            className="absolute left-6 top-24 w-80 rounded-3xl z-[80] overflow-y-auto overscroll-contain hide-scrollbar flex flex-col p-6 shadow-2xl border backdrop-blur-2xl pointer-events-auto theme-glass-panel"
+                            className="absolute left-6 top-24 [@media(max-height:500px)_and_(orientation:landscape)]:top-14 w-80 [@media(max-height:500px)_and_(orientation:landscape)]:w-64 rounded-3xl z-[80] overflow-y-auto overscroll-contain hide-scrollbar flex flex-col p-6 [@media(max-height:500px)_and_(orientation:landscape)]:p-4 shadow-2xl border backdrop-blur-2xl pointer-events-auto theme-glass-panel"
                             style={{
                                 bottom: bottomBarPanelBottomPx,
                                 boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.2)',
                             }}
                         >
                             {/* Cover Image */}
-                            <div className="w-full aspect-square rounded-2xl overflow-hidden shadow-lg mb-4 bg-zinc-800/20 relative shrink-0">
+                            <div className="w-full aspect-square [@media(max-height:500px)_and_(orientation:landscape)]:aspect-auto [@media(max-height:500px)_and_(orientation:landscape)]:h-28 rounded-2xl overflow-hidden shadow-lg mb-4 [@media(max-height:500px)_and_(orientation:landscape)]:mb-2 bg-zinc-800/20 relative shrink-0">
                                 {infoPanelCoverUrl ? (
                                     <img src={getSizedCoverUrl(toHttps(infoPanelCoverUrl), 512)} alt={infoCollection?.name || title} decoding="async" className="w-full h-full object-cover select-none pointer-events-none" />
                                 ) : (

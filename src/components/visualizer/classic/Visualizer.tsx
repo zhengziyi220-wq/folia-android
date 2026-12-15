@@ -142,7 +142,8 @@ const Visualizer: React.FC<VisualizerProps> = (props) => {
         [displayWords, lyricsFontScale, viewportWidth, viewportHeight, resolvedClassicTuning, theme],
     );
     const lineFontScale = lyricsFontScale * overlapFit;
-    const mainFontSize = `clamp(${(2.25 * lineFontScale).toFixed(3)}rem, ${(6 * lineFontScale).toFixed(3)}vw, ${(4.5 * lineFontScale).toFixed(3)}rem)`;
+    // preferred 取 vw/vh 较小者：矮屏横屏时字号跟高度走，不再只被宽度撑大。
+    const mainFontSize = `clamp(${(2.25 * lineFontScale).toFixed(3)}rem, min(${(6 * lineFontScale).toFixed(3)}vw, ${(11 * lineFontScale).toFixed(3)}vh), ${(4.5 * lineFontScale).toFixed(3)}rem)`;
     const emptyFontSize = `clamp(${(1.5 * lyricsFontScale).toFixed(3)}rem, ${(3.5 * lyricsFontScale).toFixed(3)}vw, ${(2.25 * lyricsFontScale).toFixed(3)}rem)`;
     const { translationFontSize, upcomingFontSize } = resolveSubtitleFontSizes(lyricsFontScale);
 
@@ -181,7 +182,7 @@ const Visualizer: React.FC<VisualizerProps> = (props) => {
         const getPixelFontSize = (fontScale: number, width: number): number => {
             const rem = 16;
             const minPx = 2.25 * fontScale * rem;
-            const valPx = (6 * fontScale * width) / 100;
+            const valPx = Math.min((6 * fontScale * width) / 100, (11 * fontScale * viewportHeight) / 100);
             const maxPx = 4.5 * fontScale * rem;
             return Math.max(minPx, Math.min(valPx, maxPx));
         };
@@ -306,7 +307,7 @@ const Visualizer: React.FC<VisualizerProps> = (props) => {
         }
 
         return { wordConfigs, lineConfig };
-    }, [activeLine, displayWords, resolvedClassicTuning.enableWordRotation, resolvedClassicTuning.useLegacyLayout, resolvedClassicTuning.wordSpacing, resolvedClassicTuning.avoidOverlap, theme, lineFontScale, viewportWidth]);
+    }, [activeLine, displayWords, resolvedClassicTuning.enableWordRotation, resolvedClassicTuning.useLegacyLayout, resolvedClassicTuning.wordSpacing, resolvedClassicTuning.avoidOverlap, theme, lineFontScale, viewportWidth, viewportHeight]);
 
     const layoutVariants = buildGlowWordLayoutVariants(theme.animationIntensity, resolvedClassicTuning.enableWordRotation);
     const bodyVariants = glowWordBodyVariants;
@@ -350,7 +351,7 @@ const Visualizer: React.FC<VisualizerProps> = (props) => {
             {/* Main Container */}
             <motion.div
                 ref={lyricAreaRef}
-                className="relative z-10 w-full h-[70vh] flex items-center justify-center p-8 pointer-events-none will-change-transform"
+                className="relative z-10 w-full h-[70vh] flex items-center justify-center p-8 pointer-events-none will-change-transform [@media(max-height:500px)_and_(orientation:landscape)]:h-[58vh] [@media(max-height:500px)_and_(orientation:landscape)]:p-4 [@media(max-height:500px)_and_(orientation:landscape)]:mb-20"
                 animate={lyricContainerFloat?.animate}
                 transition={lyricContainerFloat?.transition}
             >
@@ -367,7 +368,7 @@ const Visualizer: React.FC<VisualizerProps> = (props) => {
                             exit="leave"
                             // An RTL line (Uyghur, Arabic...) flows its words from the right.
                             dir={resolveLyricTextDirection(activeLine.fullText)}
-                            className={`flex flex-wrap w-full max-w-6xl content-center ${lineConfig.justifyContent} ${lineConfig.alignItems}`}
+                            className={`flex flex-wrap w-full max-w-6xl content-center [@media(max-height:500px)_and_(orientation:landscape)]:min-h-0! ${lineConfig.justifyContent} ${lineConfig.alignItems}`}
                             {...{ [OVERLAP_FIT_LINE_ATTRIBUTE]: activeLine.startTime }}
                             style={{
                                 perspective: `${lineConfig.perspective}px`,

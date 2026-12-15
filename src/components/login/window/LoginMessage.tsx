@@ -107,7 +107,7 @@ export const LoginMessage: React.FC<LoginMessageProps> = ({ sceneKey, headline, 
     const [first, ...rest] = actions;
 
     return (
-        <div className="flex min-h-[200px] min-w-0 flex-1 flex-col">
+        <div className="flex min-h-[200px] [@media(max-height:500px)_and_(orientation:landscape)]:min-h-0 min-w-0 flex-1 flex-col">
             {methods && (
                 <div className="mb-4 self-start">
                     <Segmented

@@ -43,7 +43,7 @@ export const HomeSearchHistory: React.FC<HomeSearchHistoryProps> = ({
         <div
             id="home-search-history"
             data-testid="home-search-history"
-            className={`rounded-2xl border p-3 backdrop-blur-xl ${stretch ? 'w-full' : 'w-72 max-w-[calc(100vw-2rem)]'} ${surface} ${className}`}
+            className={`rounded-2xl border p-3 backdrop-blur-xl [@media(max-height:500px)_and_(orientation:landscape)]:max-h-[calc(100vh-7rem)] [@media(max-height:500px)_and_(orientation:landscape)]:overflow-y-auto ${stretch ? 'w-full' : 'w-72 max-w-[calc(100vw-2rem)]'} ${surface} ${className}`}
         >
             <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-[11px] font-medium uppercase tracking-wide opacity-50">

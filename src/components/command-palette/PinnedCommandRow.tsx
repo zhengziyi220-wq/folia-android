@@ -39,7 +39,7 @@ const PinnedCommandRow: React.FC<PinnedCommandRowProps> = ({
 
     return (
         <div
-            className={`${placement === 'above' ? 'mb-3' : 'mt-4'} grid grid-cols-3 gap-3 px-2 sm:px-5`}
+            className={`${placement === 'above' ? 'mb-3' : 'mt-4'} [@media(max-height:500px)_and_(orientation:landscape)]:mt-2 [@media(max-height:500px)_and_(orientation:landscape)]:mb-2 grid grid-cols-3 gap-3 px-2 sm:px-5`}
             data-testid="command-palette-pinned-row"
         >
             {commands.slice(0, 3).map((command, index) => {
@@ -55,7 +55,7 @@ const PinnedCommandRow: React.FC<PinnedCommandRowProps> = ({
                         type="button"
                         disabled={isExecuting}
                         onClick={() => onExecute(command)}
-                        className={`flex min-w-0 items-center justify-center gap-2 rounded-full border px-3 py-2 text-xs font-medium shadow-2xl transition-[filter] disabled:pointer-events-none disabled:opacity-45 ${surfaceClassName} ${
+                        className={`flex min-w-0 items-center justify-center gap-2 rounded-full border px-3 py-2 [@media(max-height:500px)_and_(orientation:landscape)]:py-1.5 text-xs font-medium shadow-2xl transition-[filter] disabled:pointer-events-none disabled:opacity-45 ${surfaceClassName} ${
                             isDaylight ? 'hover:brightness-95' : 'hover:brightness-125'
                         }`}
                         style={{

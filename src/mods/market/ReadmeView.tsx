@@ -33,7 +33,7 @@ const Inline: React.FC<{ nodes: ReadmeInline[] }> = ({ nodes }) => (
                     </a>
                 );
                 case 'image': return (
-                    <img key={index} src={node.src} alt={node.alt} loading="lazy" referrerPolicy="no-referrer" className="my-1 inline-block max-h-[360px] max-w-full rounded-lg" />
+                    <img key={index} src={node.src} alt={node.alt} loading="lazy" referrerPolicy="no-referrer" className="my-1 inline-block max-h-[360px] [@media(max-height:500px)_and_(orientation:landscape)]:max-h-[180px] max-w-full rounded-lg" />
                 );
                 default: return null;
             }

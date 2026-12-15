@@ -647,3 +647,17 @@
 
 .search-flat-button:hover:not(:disabled) { color: var(--search-paper); background: var(--search-ink); }
 .search-flat-button:disabled { opacity: 0.5; }
+
+/* 矮屏横屏（手机横屏）：页头与行都收一截，给结果列表留高度；状态行整行让位。 */
+@media (max-height: 500px) and (orientation: landscape) {
+    .search-field input { padding: 8px 0; font-size: 18px; }
+    .search-kind-label { font-size: 20px; }
+    .search-source { padding: 3px 0 5px; }
+    .search-meta { display: none; }
+    .search-void { width: 56px; height: 56px; }
+    .search-void::after { left: -12px; width: 80px; }
+    .search-row-cover { width: 40px; height: 40px; }
+    .search-collection-art { width: 48px; height: 48px; }
+    .search-collection-art .search-row-cover { width: 48px; height: 48px; }
+    .search-collection-disc { width: 42px; height: 42px; }
+}
