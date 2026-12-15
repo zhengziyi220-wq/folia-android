@@ -109,13 +109,13 @@ const LargeEntry: React.FC<{ item: OmniExploreItem; arrival: Arrival; onSelect: 
             aria-current={playing ? 'true' : undefined}
             title={face.title}
             onClick={onSelect}
-            className={`group w-full max-w-[384px] [@media(max-height:500px)_and_(orientation:landscape)]:max-w-[256px] shrink-0 self-start rounded-3xl text-left ${FOCUS_RING}`}
+            className={`group w-full lg:max-w-[384px] [@media(max-height:500px)_and_(orientation:landscape)]:max-w-[256px] shrink-0 self-start rounded-3xl text-left ${FOCUS_RING}`}
         >
             {/* What leans to the pointer and takes the beat, as a row's picture does (ExploreRow.tsx). */}
-            <span data-explore-tilt={LARGE_TILT} data-explore-beat className={`relative block ${face.shape === 'wide' ? 'w-full' : 'w-56 [@media(max-height:500px)_and_(orientation:landscape)]:w-36'}`}>
+            <span data-explore-tilt={LARGE_TILT} data-explore-beat className={`relative block ${face.shape === 'wide' ? 'w-full' : 'w-full max-w-[340px] lg:w-56 lg:max-w-none [@media(max-height:500px)_and_(orientation:landscape)]:w-36 [@media(max-height:500px)_and_(orientation:landscape)]:max-w-none'}`}>
                 {face.kind === 'album' && face.pictureUrl && <Record />}
                 {playing && <BeatRing round={face.shape === 'round' ? 'rounded-full' : 'rounded-3xl'} />}
-                <span className={`relative block overflow-hidden bg-[var(--ex-tint)] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.8)] ${face.shape === 'wide' ? 'aspect-video w-full rounded-3xl' : face.shape === 'round' ? 'aspect-square w-56 [@media(max-height:500px)_and_(orientation:landscape)]:w-36 rounded-full' : 'aspect-square w-56 [@media(max-height:500px)_and_(orientation:landscape)]:w-36 rounded-3xl'}`}>
+                <span className={`relative block overflow-hidden bg-[var(--ex-tint)] shadow-[0_30px_60px_-28px_rgba(0,0,0,0.8)] ${face.shape === 'wide' ? 'aspect-video w-full rounded-3xl' : face.shape === 'round' ? 'aspect-square w-full max-w-[340px] lg:w-56 lg:max-w-none [@media(max-height:500px)_and_(orientation:landscape)]:w-36 [@media(max-height:500px)_and_(orientation:landscape)]:max-w-none rounded-full' : 'aspect-square w-full max-w-[340px] lg:w-56 lg:max-w-none [@media(max-height:500px)_and_(orientation:landscape)]:w-36 [@media(max-height:500px)_and_(orientation:landscape)]:max-w-none rounded-3xl'}`}>
                     <Uncovered arrival={arrival}><Picture url={face.pictureUrl} size={640} className="h-full w-full" /></Uncovered>
                     {face.shape !== 'round' && (playing
                         ? <Levels className={`bottom-4 left-4 ${LEVELS_CHIP}`} />
