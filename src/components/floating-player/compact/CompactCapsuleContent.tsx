@@ -47,6 +47,7 @@ type CompactCapsuleContentProps = {
     onCustomizeSecondary: (anchorRect: DOMRect) => void;
     /** 快捷操作那一行：null 是不出，touch 是手指点出来的（44px 一格）。 */
     quick: { touch: boolean; limit: number; } | null;
+    hideProgress?: boolean;
 };
 
 const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
@@ -73,6 +74,7 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
     onCustomizePrimary,
     onCustomizeSecondary,
     quick,
+    hideProgress = false,
 }) => {
     const { t } = useTranslation();
     const isHifiRoute = useIsHifiRoute();
@@ -98,7 +100,7 @@ const CompactCapsuleContent: React.FC<CompactCapsuleContentProps> = ({
         </button>
     );
 
-    const progressBar = (variant: 'line' | 'full', collapsed: boolean) => (
+    const progressBar = (variant: 'line' | 'full', collapsed: boolean) => hideProgress ? null : (
         <ProgressBar
             currentTime={currentTime}
             duration={duration}

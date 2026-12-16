@@ -133,6 +133,8 @@ interface FloatingPlayerControlsProps {
     slotContext: SlotContextFromApp;
     /** 提交定位结果；由 App 写回持久化设置。 */
     onCommitBottomBarOffset: (offsetPx: number) => void;
+    /** 副屏等场景隐藏进度条（只留标题与按钮）。 */
+    hideProgress?: boolean;
 }
 
 /**
@@ -176,6 +178,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
     slotSecondary,
     slotContext,
     onCommitBottomBarOffset,
+    hideProgress = false,
 }) => {
     const { t } = useTranslation();
     // 紧凑档（progress-bar v3）：卡片收进胶囊左端，面板按钮或墙工具按钮挂到右端（它们各自登记成“挂件”）。
@@ -838,6 +841,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                                     onCustomizePrimary={slotCustomization.openPrimaryPicker}
                                     onCustomizeSecondary={slotCustomization.openSecondaryPicker}
                                     quick={compactQuick ?? (compactPhase === 'close' ? closingQuick : null)}
+                                    hideProgress={hideProgress}
                                 />
                             ) : showExpanded ? (
                                 <ExpandedView
@@ -861,6 +865,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                                     slotContext={resolvedSlotContext}
                                     onCustomizePrimary={slotCustomization.openPrimaryPicker}
                                     onCustomizeSecondary={slotCustomization.openSecondaryPicker}
+                                    hideProgress={hideProgress}
                                 />
                             ) : (
                                 <CollapsedView
@@ -871,6 +876,7 @@ const FloatingPlayerControls: React.FC<FloatingPlayerControlsProps> = ({
                                     secondaryColor={secondaryColor}
                                     trackColor={trackColor}
                                     controlsDisabled={controlsDisabled}
+                                    hideProgress={hideProgress}
                                 />
                             )}
                         </motion.div>
@@ -962,6 +968,7 @@ interface ExpandedViewProps {
     slotContext: PlayerControlSlotContext;
     onCustomizePrimary: (anchorRect: DOMRect) => void;
     onCustomizeSecondary: (anchorRect: DOMRect) => void;
+    hideProgress?: boolean;
 }
 
 const ExpandedView: React.FC<ExpandedViewProps> = ({
@@ -985,6 +992,7 @@ const ExpandedView: React.FC<ExpandedViewProps> = ({
     slotContext,
     onCustomizePrimary,
     onCustomizeSecondary,
+    hideProgress = false,
 }) => {
     const isHifiRoute = useIsHifiRoute();
     const progressBar = (
@@ -1078,7 +1086,7 @@ const ExpandedView: React.FC<ExpandedViewProps> = ({
             </div>
 
             {/* Row 2: Current Time, Progress Bar, Duration */}
-            {isHifiRoute ? (
+            {hideProgress ? null : isHifiRoute ? (
                 <HifiProgressRow data-folia-player-bar-progress="true" className={PROGRESS_ROW_CLASS} isDaylight={isDaylight} disabled={controlsDisabled}>
                     {progressBar}
                 </HifiProgressRow>
@@ -1098,6 +1106,7 @@ interface CollapsedViewProps {
     secondaryColor: string;
     trackColor?: string;
     controlsDisabled?: boolean;
+    hideProgress?: boolean;
 }
 
 const CollapsedView: React.FC<CollapsedViewProps> = ({
@@ -1108,7 +1117,9 @@ const CollapsedView: React.FC<CollapsedViewProps> = ({
     secondaryColor,
     trackColor,
     controlsDisabled = false,
+    hideProgress = false,
 }) => {
+    if (hideProgress) return null;
     return (
         <div className="flex items-center w-full justify-center h-8 px-4">
             <ProgressBar

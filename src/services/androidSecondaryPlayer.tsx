@@ -94,15 +94,6 @@ const SecondaryFallbackPlayer: React.FC = () => {
             )}
             <div className="max-w-full truncate text-2xl font-bold">{state?.song?.name ?? 'Folia'}</div>
             <div className="min-h-7 max-w-full truncate text-lg opacity-85">{currentLine}</div>
-            <div className="w-full max-w-md">
-                <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
-                    <div className="h-full rounded-full bg-white" style={{ width: `${progress * 100}%` }} />
-                </div>
-                <div className="mt-2 flex justify-between text-xs opacity-70">
-                    <span>{fmt(position)}</span>
-                    <span>{fmt(state?.durationSec ?? 0)}</span>
-                </div>
-            </div>
             <div className="flex items-center gap-6">
                 <button type="button" onClick={() => postAction('previous')} className="text-3xl" aria-label="previous">⏮</button>
                 <button
@@ -332,6 +323,7 @@ const AndroidSecondaryPlayerInner: React.FC = () => {
                         canInvokeCommandById: () => false,
                     }}
                     onCommitBottomBarOffset={() => undefined}
+                    hideProgress
                     trackNavigation={{
                         currentTrackKey: String(song.id ?? song.name),
                         onPrev: () => postAction('previous'),
