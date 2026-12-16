@@ -153,6 +153,12 @@ export const installSecondaryDisplay = (): void => {
     installed = true;
     applySecondaryDisplay(readStoredSecondaryDisplay());
     try {
+        // 副屏页面（重新）就绪时强制推送含全量歌词的一帧：心跳帧不带歌词，
+        // 副屏晚打开/页面重载后若只靠心跳，歌词区会一直空白。
+        void plugin.addListener('secondaryReady', () => {
+            lastLyricsKey = '';
+            pushState(plugin, true);
+        });
         void plugin.addListener('mediaAction', ({ action, positionMs }) => {
             if (!action) return;
             window.dispatchEvent(new CustomEvent('folia-native-media-action', {
@@ -167,8 +173,12 @@ export const installSecondaryDisplay = (): void => {
     useThemeSettingsStore.subscribe(() => pushState(plugin));
     useVisualizerSettingsStore.subscribe(() => pushState(plugin));
     // 播放中每秒心跳校准副屏位置（副屏本地 tick 推进，心跳只纠偏）。
+    let heartbeatCount = 0;
     window.setInterval(() => {
         if (selectDisplayPlayerState(usePlaybackStore.getState()) === PlayerState.PLAYING) {
+            heartbeatCount += 1;
+            // 兜底：每 10 秒带一次全量歌词，防止 secondaryReady 事件丢失后副屏无歌词。
+            if (heartbeatCount % 10 === 0) lastLyricsKey = '';
             pushState(plugin, true);
         }
     }, 1000);

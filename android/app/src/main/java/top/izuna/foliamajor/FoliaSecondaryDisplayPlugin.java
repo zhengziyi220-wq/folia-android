@@ -168,6 +168,10 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
         }
     }
 
+    void notifySecondaryReady() {
+        notifyListeners("secondaryReady", new JSObject());
+    }
+
     /** 找一块能用的副屏：优先系统标记的 Presentation 类，其次任意非主屏的有效显示。 */
     private Display findSecondaryDisplay() {
         if (displayManager == null) return null;
@@ -355,6 +359,9 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
             public void reportReady() {
                 jsReady = true;
                 if (webView != null) webView.post(SecondaryPresentation.this::hidePlaceholder);
+                // 通知主屏副屏页面已就绪：主屏据此强制推送含全量歌词的一帧，
+                // 否则副屏晚打开只能拿到不带歌词的心跳帧，歌词区空白。
+                plugin.notifySecondaryReady();
             }
 
             @JavascriptInterface
