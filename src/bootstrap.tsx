@@ -32,7 +32,8 @@ import { bootNavidromeServerPreset } from './services/navidromeServerPreset';
 import { isNavidromeEnabled } from './services/navidromeService';
 import { setNavidromeEnabledState } from './stores/useLibraryStore';
 import { installUiZoom } from './services/uiZoomRuntime';
-import { isMainAppSurface, isObsBrowserSourceSurface, isPerfCheckSurface, isRemoteControlSurface, obsSourceKind } from './utils/appSurface';
+import { isMainAppSurface, isObsBrowserSourceSurface, isPerfCheckSurface, isRemoteControlSurface, isSecondaryDisplaySurface, obsSourceKind } from './utils/appSurface';
+import AndroidSecondaryPlayer from './services/androidSecondaryPlayer';
 
 // src/bootstrap.tsx
 // Mounts the React app after index.tsx installs runtime-level browser shims.
@@ -89,7 +90,9 @@ const renderApp = () => root.render(
     <React.StrictMode>
       <ChunkLoadBoundary>
         <AppSplashGate>
-        {isNowPlayingObsSource
+        {isSecondaryDisplaySurface
+          ? <AndroidSecondaryPlayer />
+          : isNowPlayingObsSource
           ? <ObsNowPlayingSourceApp />
           : isPlayerCapObsSource
             ? <ObsPlayerCapSourceApp />
@@ -115,12 +118,13 @@ if (isMainApp) installLibrarySuiteChromeCommands();
 // anything renders (Folium 2.0 plan §8, services/onlineMusic/web/). The desktop gets them from their source mods.
 // 安卓没有模组运行时（音源模组要主进程的 rpc 才跑得起来），带 apiBase 通道的三个平台由 web/androidSources.ts
 // 经原生内置桥注册；桌面/网页版照旧。
-if (isCapacitorAndroid()) registerAndroidSources();
+if (isSecondaryDisplaySurface) { /* 副屏不请求音源，状态由主屏同步 */ }
+else if (isCapacitorAndroid()) registerAndroidSources();
 else if (!isModsBridgeAvailable()) registerWebSources();
 // Then the external web sources the deployer configured (services/onlineMusic/web/externalWebSources.ts): they
 // register once their modules arrive, and the first screen waits for them as long as the desktop's waits for its
 // source mods.
-const externalWebSourcesUp = isModsBridgeAvailable()
+const externalWebSourcesUp = isSecondaryDisplaySurface || isModsBridgeAvailable()
     ? Promise.resolve()
     : startExternalWebSources(FOLIUM_SHARED_LIMITS.source.start.firstScreenMs);
 // The anonymous lyric fallback's policy (services/lyricFallback/policy.ts): main window only, the one with source states.

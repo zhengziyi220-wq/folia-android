@@ -50,6 +50,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FoliaAnalysisModelsPlugin.class);
         registerPlugin(FoliaModsPlugin.class);
         registerPlugin(FoliaNativeStagePlugin.class);
+        registerPlugin(FoliaSecondaryDisplayPlugin.class);
         registerPlugin(FoliaAppleMusicPlugin.class);
         registerPlugin(FoliaYtmPlugin.class);
         registerPlugin(top.izuna.foliamajor.coloros.FoliaColorOsLyricsPlugin.class);

@@ -13,14 +13,21 @@ import {
     readStoredKeepScreenOn,
     writeStoredKeepScreenOn,
 } from '../services/androidKeepScreenOn';
+import {
+    applySecondaryDisplay,
+    readStoredSecondaryDisplay,
+    writeStoredSecondaryDisplay,
+} from '../services/androidSecondaryDisplay';
 
 type AndroidLayoutSettingsState = {
     phoneFitEnabled: boolean;
     phoneFitOrientation: AndroidPhoneFitOrientation;
     keepScreenOnEnabled: boolean;
+    secondaryDisplayEnabled: boolean;
     setPhoneFitEnabled: (enabled: boolean) => void;
     setPhoneFitOrientation: (orientation: AndroidPhoneFitOrientation) => void;
     setKeepScreenOnEnabled: (enabled: boolean) => void;
+    setSecondaryDisplayEnabled: (enabled: boolean) => void;
 };
 
 
@@ -28,6 +35,7 @@ export const useAndroidLayoutSettingsStore = create<AndroidLayoutSettingsState>(
     phoneFitEnabled: readStoredAndroidPhoneFit(),
     phoneFitOrientation: readStoredAndroidPhoneFitOrientation(),
     keepScreenOnEnabled: readStoredKeepScreenOn(),
+    secondaryDisplayEnabled: readStoredSecondaryDisplay(),
     setPhoneFitEnabled: (enabled) => {
         writeStoredAndroidPhoneFit(enabled);
         applyAndroidPhoneFit(enabled, get().phoneFitOrientation);
@@ -45,5 +53,10 @@ export const useAndroidLayoutSettingsStore = create<AndroidLayoutSettingsState>(
         writeStoredKeepScreenOn(enabled);
         applyKeepScreenOn(enabled);
         set({ keepScreenOnEnabled: enabled });
+    },
+    setSecondaryDisplayEnabled: (enabled) => {
+        writeStoredSecondaryDisplay(enabled);
+        applySecondaryDisplay(enabled);
+        set({ secondaryDisplayEnabled: enabled });
     },
 }));

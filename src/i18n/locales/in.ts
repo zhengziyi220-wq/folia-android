@@ -5317,6 +5317,8 @@ export default {
     "orientationPortrait": "Saat ini: potret",
     "keepScreenOn": "Layar tetap menyala",
     "keepScreenOnDesc": "Saat aktif layar tidak otomatis mati, jadi lirik tetap terlihat saat menyalin atau meletakkan ponsel; matikan untuk kembali ke pengaturan mati otomatis sistem.",
+    "secondaryDisplay": "Show player on secondary display",
+    "secondaryDisplayDesc": "When a secondary display (rear screen, external monitor) is connected, show cover, lyrics, progress and playback controls on it while the main screen stays usable. Nothing shows without a secondary display.",
     "phoneFit": "Penyesuaian ponsel",
     "nativeStage": "Panggung pemutar native (eksperimental)",
     "nativeStageDesc": "Gambar latar dan lirik dengan View Android native untuk mengurangi beban WebView",

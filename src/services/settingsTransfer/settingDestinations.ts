@@ -465,6 +465,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'auto_hide_command_palette_button': local('这台安卓设备底部命令面板按钮的自动隐藏'),
     'folia_android_bottom_bar_offset_reset_v1': local('安卓版底部栏偏移的一次性迁移标记'),
     'folia_android_keep_screen_on': local('这台安卓设备是否保持屏幕常亮'),
+    'folia_android_secondary_display': local('这台安卓设备是否在副屏显示播放页'),
     'folia_android_phone_fit': local('这台安卓设备的手机适配布局'),
     'folia_android_phone_fit_orientation': local('这台安卓设备的手机适配横竖屏'),
     // 安卓版平台会话、模组运行态与诊断缓存：都只描述这台设备上的登录、安装和运行情况。

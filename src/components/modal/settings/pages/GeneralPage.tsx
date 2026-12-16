@@ -13,6 +13,7 @@ import { ChinaDrivesRow } from './ChinaDrivesRow';
 import AnalysisModelsGroup from './AnalysisModelsGroup';
 import { useSettingsPage } from './settingsPageContext';
 import { useAppUpdateStore } from '../../../../stores/useAppUpdateStore';
+import { getSecondaryDisplayDiagnostics, type SecondaryDisplayDiagnostics } from '../../../../services/androidSecondaryDisplay';
 
 // src/components/modal/settings/pages/GeneralPage.tsx
 // The 通用 page: the interface language, what the app does when it starts, and the desktop
@@ -30,6 +31,7 @@ const O = {
     androidUpdatePrompt: option(UPDATE, 'appUpdatePromptEnabled', 'appUpdate.promptEnabled'),
     androidAdaptiveDisplay: option(ANDROID_SHELL, 'adaptiveDisplay', 'options.adaptiveDisplay'),
     androidKeepScreenOn: option(ANDROID_SHELL, 'keepScreenOn', 'options.keepScreenOn'),
+    androidSecondaryDisplay: option(ANDROID_SHELL, 'secondaryDisplay', 'options.secondaryDisplay'),
     androidPhoneFit: option(ANDROID_SHELL, 'phoneFit', 'options.phoneFit'),
     androidOrientation: option(ANDROID_SHELL, 'orientationFit', 'options.orientationFit'),
     androidNativeStage: option(ANDROID_SHELL, 'nativeStage', 'options.nativeStage'),
@@ -47,6 +49,8 @@ const GeneralPage: React.FC = () => {
 
     const keepScreenOnEnabled = useAndroidLayoutSettingsStore(state => state.keepScreenOnEnabled);
     const setKeepScreenOnEnabled = useAndroidLayoutSettingsStore(state => state.setKeepScreenOnEnabled);
+    const secondaryDisplayEnabled = useAndroidLayoutSettingsStore(state => state.secondaryDisplayEnabled);
+    const setSecondaryDisplayEnabled = useAndroidLayoutSettingsStore(state => state.setSecondaryDisplayEnabled);
     const phoneFitEnabled = useAndroidLayoutSettingsStore(state => state.phoneFitEnabled);
     const setPhoneFitEnabled = useAndroidLayoutSettingsStore(state => state.setPhoneFitEnabled);
     const phoneFitOrientation = useAndroidLayoutSettingsStore(state => state.phoneFitOrientation);
@@ -66,6 +70,32 @@ const GeneralPage: React.FC = () => {
                 ? t('appUpdate.checkFailed')
                 : t('appUpdate.checkNow');
     const [adaptiveDisplayEnabled, setAdaptiveDisplayEnabled] = React.useState(false);
+    const [secondaryDiag, setSecondaryDiag] = React.useState<SecondaryDisplayDiagnostics | null>(null);
+    React.useEffect(() => {
+        if (!IS_ANDROID_WEBVIEW) return;
+        let alive = true;
+        const read = () => { void getSecondaryDisplayDiagnostics().then(d => { if (alive) setSecondaryDiag(d); }); };
+        read();
+        const timer = window.setInterval(read, 2000);
+        return () => { alive = false; window.clearInterval(timer); };
+    }, [secondaryDisplayEnabled]);
+    const secondaryDiagText = (() => {
+        if (!secondaryDiag) return '副屏诊断：读取中…';
+        const displays = secondaryDiag.displays ?? [];
+        const secondary = displays.filter(d => d.id !== 0 && d.isValid);
+        if (secondaryDiag.lastError) return `副屏诊断：失败 ${secondaryDiag.lastError}`;
+        if (secondary.length === 0) return `副屏诊断：未检测到副屏（共 ${displays.length} 块屏）`;
+        const names = secondary.map(d => `${d.name || '副屏'}#${d.id}`).join('、');
+        if (!secondaryDiag.showing) return `副屏诊断：检测到 ${names}，未显示`;
+        const detail = [
+            secondaryDiag.windowSize ? `窗口 ${secondaryDiag.windowSize}` : '',
+            secondaryDiag.jsReady ? '页面已就绪' : secondaryDiag.pageReady ? '页面已加载、JS 未就绪' : '页面加载中',
+            secondaryDiag.placeholderVisible ? '占位层可见' : '',
+            secondaryDiag.jsError ? `JS错误 ${secondaryDiag.jsError}` : '',
+            secondaryDiag.consoleError ? `控制台错误 ${secondaryDiag.consoleError}` : '',
+        ].filter(Boolean).join('；');
+        return `副屏诊断：已显示 ${names}（${detail}）`;
+    })();
     React.useEffect(() => {
         if (!IS_ANDROID_WEBVIEW) return;
         const plugin = (window as unknown as { Capacitor?: { Plugins?: { FoliaNative?: {
@@ -136,6 +166,9 @@ const GeneralPage: React.FC = () => {
 
                     <Row option={O.androidKeepScreenOn} hint={t('options.keepScreenOnDesc')}>
                         <Toggle checked={keepScreenOnEnabled} onChange={setKeepScreenOnEnabled} />
+                    </Row>
+                    <Row option={O.androidSecondaryDisplay} hint={t('options.secondaryDisplayDesc')} note={secondaryDiagText}>
+                        <Toggle checked={secondaryDisplayEnabled} onChange={setSecondaryDisplayEnabled} />
                     </Row>
                     <Row option={O.androidPhoneFit} hint={t('options.phoneFitDesc')}>
                         <Toggle checked={phoneFitEnabled} onChange={setPhoneFitEnabled} />

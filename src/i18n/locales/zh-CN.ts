@@ -5313,6 +5313,8 @@ export default {
     "adaptiveDisplayDesc": "打开后隐藏系统栏、画面铺满整屏；关闭则跟随系统原生布局。若设备强制按固定比例显示，需要到系统的应用显示比例设置里关闭兼容模式。",
     "keepScreenOn": "屏幕常亮",
     "keepScreenOnDesc": "打开后不再自动息屏，看歌词、抄歌词或放在桌上时屏幕保持点亮。关掉就恢复系统的自动息屏。",
+    "secondaryDisplay": "副屏显示播放页",
+    "secondaryDisplayDesc": "连接背屏、外接显示器等副屏时，在副屏显示封面、歌词、进度和播放控制，主屏照常使用。没有副屏时不显示任何东西。",
     "orientationFit": "横竖屏兼容",
     "orientationFitDesc": "关闭时锁定竖屏兼容，打开后强制切换并锁定横屏兼容；只会在手机适配开启时生效。",
     "orientationLandscape": "当前：横屏兼容",

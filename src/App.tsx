@@ -1967,6 +1967,9 @@ export default function App() {
         });
     }, [theme.accentColor, theme.backgroundColor, theme.primaryColor, theme.secondaryColor]);
 
+    // 副屏进度条的 seek 回主屏执行（播放/切歌走上面那组 media action）。
+    useNativeMediaActions({ seek: seekMainAudio, loop: toggleLoop });
+
     useEffect(() => registerNativeStageActions({
         toggle: togglePlay,
         next: () => { void handleNextTrack(); },

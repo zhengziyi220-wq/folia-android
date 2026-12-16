@@ -17,4 +17,8 @@ export const isRemoteControlSurface = !isObsBrowserSourceSurface && searchParams
 /** The performance check's window (electron/perfCheck.cjs, components/perfCheck/). */
 export const isPerfCheckSurface = !isObsBrowserSourceSurface && !isRemoteControlSurface && searchParams.get('perfCheck') === '1';
 
-export const isMainAppSurface = typeof window !== 'undefined' && !isObsBrowserSourceSurface && !isRemoteControlSurface && !isPerfCheckSurface;
+/** Android 副屏播放页窗口（原生 Presentation 里的第二个 WebView，?foliaSecondary=1）。 */
+export const isSecondaryDisplaySurface = typeof window !== 'undefined'
+    && !isObsBrowserSourceSurface && searchParams.get('foliaSecondary') === '1';
+
+export const isMainAppSurface = typeof window !== 'undefined' && !isObsBrowserSourceSurface && !isRemoteControlSurface && !isPerfCheckSurface && !isSecondaryDisplaySurface;

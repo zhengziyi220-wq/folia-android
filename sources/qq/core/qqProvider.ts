@@ -887,21 +887,24 @@ const getLikedSongCount = async (): Promise<number | null> => (
 );
 
 const getUserAlbums = async (_userId: string, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceCollection>> => {
-    // 这条 route 只读会话账号，没有 uid 参数 —— 与 `/user/playlist` 的 uid 兜底不同。
-    // 分页也是后端做的，不像歌单那样一次全取回来再本地切片。
+    // 专辑栏显示新碟上架（recommend_new_albums，与探索页同一接口），不再是账号收藏专辑：
+    // 收藏通常只有几张，页面太空（用户 2026-12-16 要求）。分页后端做。
     const safeOffset = Math.max(0, offset);
     const safeLimit = Math.min(100, Math.max(1, Math.floor(limit)));
-    const response = await requestQq<any>('user_albums', { offset: safeOffset, limit: safeLimit });
+    const response = await requestQq<any>('recommend_new_albums', { offset: safeOffset, limit: safeLimit });
     const albums = Array.isArray(response?.albums) ? response.albums : [];
-    const items = albums.map((item: unknown) => normalizeQqCollection(item, 'album'));
-    const nextOffset = safeOffset + items.length;
+    const items = albums
+        .map((item: unknown) => normalizeQqCollection(item, 'album'))
+        .filter(album => album.id !== '' && album.name);
+    // 下一批从后端给了几条算起，不从滤掉坏条目后剩几条算：否则下一批会和这一批重叠。
+    const nextOffset = safeOffset + albums.length;
     const total = Number(response?.total);
 
     return {
         items,
-        ...(Number.isFinite(total) && total >= 0 ? { total } : {}),
+        ...(Number.isFinite(total) && total > 0 ? { total } : {}),
         // 空页一律终止翻页：后端说 more 但一条都没给的话，继续翻就是死循环。
-        hasMore: Boolean(response?.more) && items.length > 0,
+        hasMore: Boolean(response?.more) && albums.length > 0,
         nextOffset,
     };
 };

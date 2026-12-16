@@ -5301,6 +5301,8 @@ export default {
     "adaptiveDisplayDesc": "When on, the system bars are hidden and the interface fills the whole screen; when off, the native layout is kept. If the device forces a fixed aspect ratio, turn off its app compatibility mode in the system settings.",
     "keepScreenOn": "Keep screen on",
     "keepScreenOnDesc": "Stops the screen from sleeping while the app is open, so lyrics stay readable on a stand or while you copy them. Turn it off to restore the system auto-sleep.",
+    "secondaryDisplay": "Show player on secondary display",
+    "secondaryDisplayDesc": "When a secondary display (rear screen, external monitor) is connected, show cover, lyrics, progress and playback controls on it while the main screen stays usable. Nothing shows without a secondary display.",
     "orientationFit": "Portrait / landscape fit",
     "orientationFitDesc": "Off locks portrait compatibility; on switches to and locks landscape compatibility. It only applies while Phone layout fit is enabled.",
     "orientationLandscape": "Current: landscape fit",

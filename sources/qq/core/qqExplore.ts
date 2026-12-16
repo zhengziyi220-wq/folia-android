@@ -15,7 +15,8 @@ import { hasUsableQqSession, requestQq } from './qqTransport';
 // QQ 音乐的探索页：个人化的在前，往下相似歌曲和公开的栏交替。
 //  1. 第一页：刷歌模式（`/recommend/radar`，客户端的「雷达」，一页约 10 首，没登录也有，放最上面）、
 //     每日 30 首（要登录）、客户端首页 feed 的几架（`/recommend/feed`，要登录，只有第 1 页，
-//     只有歌曲与歌单；架子每次读取都不同）、推荐歌单（`/recommend/playlists`）、
+//     只有歌曲与歌单；架子每次读取都不同）、我收藏的专辑（`user_albums`，要登录；主页专辑栏
+//     已改新碟上架，收藏入口补在这里）、推荐歌单（`/recommend/playlists`）、
 //     全部榜单的卡片（`/recommend/toplists`，点开读那个榜的歌，见 qqLists.ts）。
 //  2. 后面的几部分，相似歌曲和公开的栏交替：相似歌曲 → 新歌速递与新碟上架 → 相似歌曲 →
 //     榜单的歌（照 QQ 的榜单顺序每次轮 4 个）→ 相似歌曲 → 歌单分类 → 电台。
@@ -76,6 +77,7 @@ const NEW_SONGS_ID = 'qq-new-songs';
 const CHARTS_ID = 'qq-charts';
 const DAILY_SONGS_ID = 'qq-daily-songs';
 const PLAYLISTS_ID = 'qq-recommended-playlists';
+const COLLECTED_ALBUMS_ID = 'qq-collected-albums';
 // 交过什么记在这几个范围下（`handedOut`）：问过的歌、轮过的分类、轮过的电台组。
 const SEEDS = 'seeds';
 const CHART_TURN = 'charts';
@@ -418,6 +420,22 @@ export const createQqExplore = (): FoliumSourceExplore => {
         }).filter(present);
     };
 
+    /** 我收藏的专辑（要登录）；未登录、为空或读不到都不出这一栏，不拖垮整页。 */
+    const collectedAlbumsShelf = async (read: Read): Promise<FoliumSourceExploreSection | null> => {
+        if (!read.signedIn) return null;
+        try {
+            const answer = await orEmpty(requestQq<any>('user_albums', { offset: 0, limit: 50 }), null);
+            const items = listOf(answer?.albums)
+                .map(album => normalizeQqCollection(album, 'album'))
+                .filter(album => album.id !== '' && album.name)
+                .map((collection): FoliumSourceExploreItem => ({ kind: 'collection', collection }));
+            return listShelf(read, COLLECTED_ALBUMS_ID, qqText('explore.collectedAlbums'), items);
+        } catch (error) {
+            console.warn(`[QQ] Explore page: the collected albums could not be read (${errorMessage(error)}); the page goes on without them`);
+            return null;
+        }
+    };
+
     const firstPage = async (listened: FoliumSourceSong[]): Promise<FoliumSourceExplorePage> => {
         // 停用的会话（isQqSessionParked）请求不带，照游客读。
         const signedIn = hasUsableQqSession();
@@ -432,6 +450,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
             pagedShelf(read, RADAR, qqText('explore.radar')),
             dailyOf(read).then(songs => listShelf(read, DAILY_SONGS_ID, qqText('explore.dailySongs'), songs.map(songItem))),
             feedShelvesOf(read),
+            collectedAlbumsShelf(read),
             requestQq<any>('recommend_playlists', { limit: BATCH }).catch(error => (isEmptyAnswer(error) ? null : Promise.reject(error)))
                 .then(answer => listShelf(read, PLAYLISTS_ID, qqText('explore.recommendedPlaylists'), listOf(answer?.playlists)
                     .map(playlist => normalizeQqCollection(playlist))

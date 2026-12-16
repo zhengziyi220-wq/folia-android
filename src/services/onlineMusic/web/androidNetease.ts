@@ -419,17 +419,17 @@ export const createNeteaseAndroidProvider = (): OnlineMusicProvider => ({
                 return null;
             }
         },
-        // 收藏的专辑（桥 /album/sublist，上游 data + count）。未登录上游回 301：
-        // 专辑栏空着而不是报错；其余失败照抛，让页面显示可重试的失败。
+        // 专辑栏显示推荐/新专辑（桥 /album/new，上游 albums + total，免登录），
+        // 不再是账号收藏专辑：收藏通常只有几张，页面太空（用户 2026-12-16 要求）。
         async getUserAlbums(_userId, limit, offset) {
-            const body = await api('/album/sublist', { limit, offset });
-            const items = asList(body.data ?? body.albums).map(normalizeAlbum)
+            const body = await api('/album/new', { limit, offset });
+            const items = asList(body.albums ?? body.data).map(normalizeAlbum)
                 .filter(album => album.id && album.name);
             const code = Number(body.code ?? 200);
-            if (items.length === 0 && code !== 200 && code !== 301) {
-                throw new Error(text(body.message) || `网易云收藏专辑读取失败（${code}）`);
+            if (items.length === 0 && code !== 200) {
+                throw new Error(text(body.message) || `网易云推荐专辑读取失败（${code}）`);
             }
-            const total = Number(body.count ?? 0) || offset + items.length;
+            const total = Number(body.total ?? body.count ?? 0) || offset + items.length;
             return pageOf(items, total, limit, offset);
         },
     },
@@ -522,14 +522,24 @@ export const createNeteaseAndroidProvider = (): OnlineMusicProvider => ({
         getRecommendedCollections: fetchRecommendedCollections,
     },
     explore: {
-        // 四栏并行读、各自失败各自跳过；每日推荐要登录，未登录只跳过这一栏，
+        // 五栏并行读、各自失败各自跳过；每日推荐与收藏专辑要登录，未登录只跳过这两栏，
         // 推荐歌单 / 榜单 / 热门歌单是公开接口照常出。榜单卡片的 id 就是歌单 id，
-        // 点开走 catalog.getPlaylistTracks。刷新即整页重读（refreshReadsAnew）。
+        // 点开走 catalog.getPlaylistTracks；收藏专辑卡片是 album 类型，点开走专辑详情。
+        // 刷新即整页重读（refreshReadsAnew）。
         async getFeed() {
             const sections = await Promise.all([
                 exploreSection('netease-daily-songs', '每日推荐', async () => {
                     if (!await fetchLoginUser().catch(() => null)) return [];
                     return (await fetchDailySongs()).map(song => ({ kind: 'song' as const, song }));
+                }),
+                // 主页专辑栏已改成新专辑（554），收藏专辑的入口补在这里：
+                // 桥 /album/sublist 是账号收藏列表，未登录/为空整栏不出。
+                exploreSection('netease-collected-albums', '我收藏的专辑', async () => {
+                    if (!await fetchLoginUser().catch(() => null)) return [];
+                    const body = await api('/album/sublist', { limit: 24, offset: 0 });
+                    return asList(body.data ?? body.albums).map(normalizeAlbum)
+                        .filter(album => album.id && album.name)
+                        .map(collection => ({ kind: 'collection' as const, collection }));
                 }),
                 exploreSection('netease-recommended-playlists', '推荐歌单', async () => (
                     (await fetchRecommendedCollections(12))
