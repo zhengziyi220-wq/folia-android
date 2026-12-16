@@ -41,6 +41,7 @@ type SecondaryDisplayPlugin = {
     updateState: (options: { stateJson: string }) => Promise<unknown>;
     clearState: () => Promise<unknown>;
     getDiagnostics?: () => Promise<SecondaryDisplayDiagnostics>;
+    requestOverlayPermission?: () => Promise<{ overlayPermission?: boolean }>;
     addListener: (
         eventName: string,
         listener: (event: { action?: string; positionMs?: number }) => void,
@@ -57,6 +58,10 @@ export type SecondaryDisplayDiagnostics = {
     consoleError?: string;
     jsError?: string;
     windowSize?: string;
+    /** 是否已授权悬浮窗（副屏强制最上层的前提）。 */
+    overlayPermission?: boolean;
+    /** 当前副屏窗口是否已以悬浮窗类型显示。 */
+    overlayActive?: boolean;
     lastError?: string;
     displays?: Array<{ id: number; name?: string; category?: string; isValid?: boolean }>;
 };
@@ -65,6 +70,12 @@ export const getSecondaryDisplayDiagnostics = async (): Promise<SecondaryDisplay
     const plugin = getPlugin();
     if (!plugin?.getDiagnostics) return null;
     try { return await plugin.getDiagnostics(); } catch { return null; }
+};
+
+/** 打开系统悬浮窗授权页；授权回来原生侧自动把副屏窗口重建为最上层。 */
+export const requestSecondaryOverlayPermission = async (): Promise<void> => {
+    const plugin = getPlugin();
+    try { await plugin?.requestOverlayPermission?.(); } catch { /* 打开失败不拖垮设置页 */ }
 };
 
 export const readStoredSecondaryDisplay = (): boolean => {

@@ -3,8 +3,12 @@ package top.izuna.foliamajor;
 import android.annotation.SuppressLint;
 import android.app.Presentation;
 import android.content.Context;
+import android.content.Intent;
 import android.hardware.display.DisplayManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.os.Handler;
 import android.os.Looper;
 import android.graphics.Color;
@@ -54,6 +58,8 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
     private DisplayManager.DisplayListener displayListener;
     private SecondaryPresentation presentation;
     private int presentationDisplayId = Display.INVALID_DISPLAY;
+    /** 当前副屏窗口是否以悬浮窗（最上层）类型建的；权限变化时据此重建。 */
+    private boolean presentationOverlay = false;
     private boolean enabled = true;
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** 主屏推的最新状态 JSON；副屏窗口重建（插拔）后照此恢复，页面加载完注入。 */
@@ -132,6 +138,8 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
             result.put("consoleError", presentation != null ? presentation.consoleError : "");
             result.put("jsError", presentation != null ? presentation.jsError : "");
             result.put("windowSize", presentation != null ? presentation.windowSize() : "");
+            result.put("overlayPermission", canDrawOverlays());
+            result.put("overlayActive", presentation != null && presentationOverlay);
             result.put("lastError", presentation != null && !presentation.pageError.isEmpty()
                 ? presentation.pageError : lastError);
             JSONArray displays = new JSONArray();
@@ -152,6 +160,40 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
             result.put("displays", displays);
             call.resolve(result);
         });
+    }
+
+    /** 打开系统悬浮窗授权页（本应用那一页）；授权回来 handleOnResume 会重建副屏窗口。 */
+    @PluginMethod
+    public void requestOverlayPermission(PluginCall call) {
+        try {
+            Intent intent = new Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + getContext().getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+        } catch (Exception error) {
+            // 个别厂商 ROM 没有这个设置页：退到应用详情页，用户也能在那里开悬浮窗。
+            try {
+                Intent fallback = new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getContext().getPackageName()));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(fallback);
+            } catch (Exception ignored) { }
+        }
+        JSObject result = new JSObject();
+        result.put("overlayPermission", canDrawOverlays());
+        call.resolve(result);
+    }
+
+    /** 是否已授权悬浮窗（副屏强制最上层的前提）。 */
+    private boolean canDrawOverlays() {
+        try {
+            return Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                || Settings.canDrawOverlays(getContext());
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     void emitAction(String actionJson) {
@@ -196,14 +238,29 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
             dismissPresentation();
             return;
         }
-        if (presentation != null && presentationDisplayId == display.getDisplayId()) return;
+        boolean overlay = canDrawOverlays();
+        if (presentation != null && presentationDisplayId == display.getDisplayId()
+                && presentationOverlay == overlay) return;
         dismissPresentation();
         try {
-            presentation = new SecondaryPresentation(getActivity(), display, this);
+            presentation = new SecondaryPresentation(getActivity(), display, this, overlay);
             presentationDisplayId = display.getDisplayId();
+            presentationOverlay = overlay;
             presentation.show();
             lastError = "";
         } catch (Exception error) {
+            if (overlay) {
+                // 悬浮窗类型在副屏 display 上被拒（厂商策略等）：回退普通 Presentation，
+                // 至少能显示，不能因为要最上层反而整页没了。
+                try {
+                    presentation = new SecondaryPresentation(getActivity(), display, this, false);
+                    presentationDisplayId = display.getDisplayId();
+                    presentationOverlay = false;
+                    presentation.show();
+                    lastError = "";
+                    return;
+                } catch (Exception ignored) { }
+            }
             // 副屏窗口建不起来（厂商背屏策略等）不能拖垮主屏，记一笔就放弃这一块屏。
             CrashDiagnostics.recordText(
                 getContext(), "secondary-display", "presentation", "show-failed",
@@ -221,11 +278,14 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
             presentation = null;
         }
         presentationDisplayId = Display.INVALID_DISPLAY;
+        presentationOverlay = false;
     }
 
     /** 副屏窗口本体：全屏 WebView 加载 app 的副屏播放页模式。 */
     static class SecondaryPresentation extends Presentation {
         private final FoliaSecondaryDisplayPlugin plugin;
+        /** true=悬浮窗类型强制最上层（已授权时）；false=普通 Presentation。 */
+        private final boolean overlayTopmost;
         private WebView webView;
         private TextView placeholder;
         volatile boolean pageReady = false;
@@ -256,9 +316,11 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
             }
         }
 
-        SecondaryPresentation(Context context, Display display, FoliaSecondaryDisplayPlugin plugin) {
+        SecondaryPresentation(Context context, Display display,
+                              FoliaSecondaryDisplayPlugin plugin, boolean overlayTopmost) {
             super(context, display);
             this.plugin = plugin;
+            this.overlayTopmost = overlayTopmost;
         }
 
         @SuppressLint("SetJavaScriptEnabled")
@@ -271,6 +333,18 @@ public class FoliaSecondaryDisplayPlugin extends Plugin {
                 // 给窗口不透明深色底，避免透明主题下什么都看不见。
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                     | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+                if (overlayTopmost) {
+                    // 强制最上层：悬浮窗窗口类型压在其他应用之上。NOT_FOCUSABLE
+                    // 不抢主屏焦点/输入法，触摸仍可达（副屏按钮照常可点）。
+                    try {
+                        getWindow().setType(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                            ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                            : WindowManager.LayoutParams.TYPE_PHONE);
+                        getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+                    } catch (Exception ignored) {
+                        // 类型设不上就按普通 Presentation 显示，不崩。
+                    }
+                }
                 getWindow().setBackgroundDrawable(
                     new android.graphics.drawable.ColorDrawable(Color.rgb(9, 9, 11)));
                 getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT,

@@ -13,7 +13,7 @@ import { ChinaDrivesRow } from './ChinaDrivesRow';
 import AnalysisModelsGroup from './AnalysisModelsGroup';
 import { useSettingsPage } from './settingsPageContext';
 import { useAppUpdateStore } from '../../../../stores/useAppUpdateStore';
-import { getSecondaryDisplayDiagnostics, type SecondaryDisplayDiagnostics } from '../../../../services/androidSecondaryDisplay';
+import { getSecondaryDisplayDiagnostics, requestSecondaryOverlayPermission, type SecondaryDisplayDiagnostics } from '../../../../services/androidSecondaryDisplay';
 
 // src/components/modal/settings/pages/GeneralPage.tsx
 // The 通用 page: the interface language, what the app does when it starts, and the desktop
@@ -91,6 +91,7 @@ const GeneralPage: React.FC = () => {
             secondaryDiag.windowSize ? `窗口 ${secondaryDiag.windowSize}` : '',
             secondaryDiag.jsReady ? '页面已就绪' : secondaryDiag.pageReady ? '页面已加载、JS 未就绪' : '页面加载中',
             secondaryDiag.placeholderVisible ? '占位层可见' : '',
+            secondaryDiag.overlayActive ? '悬浮窗最上层' : secondaryDiag.overlayPermission ? '已授权悬浮窗' : '未授权悬浮窗，可能被盖住',
             secondaryDiag.jsError ? `JS错误 ${secondaryDiag.jsError}` : '',
             secondaryDiag.consoleError ? `控制台错误 ${secondaryDiag.consoleError}` : '',
         ].filter(Boolean).join('；');
@@ -169,6 +170,21 @@ const GeneralPage: React.FC = () => {
                     </Row>
                     <Row option={O.androidSecondaryDisplay} hint={t('options.secondaryDisplayDesc')} note={secondaryDiagText}>
                         <Toggle checked={secondaryDisplayEnabled} onChange={setSecondaryDisplayEnabled} />
+                    </Row>
+                    <Row
+                        sub
+                        label="副屏强制最上层"
+                        hint={secondaryDiag?.overlayPermission
+                            ? '已授权悬浮窗权限，副屏显示在最上层，不被其他应用盖住。'
+                            : '未授权悬浮窗权限，副屏可能被其他应用盖住。'}
+                    >
+                        {secondaryDiag?.overlayPermission ? (
+                            <span className="text-xs text-[color:var(--st-t2)]">已授权</span>
+                        ) : (
+                            <Button variant="quiet" onClick={() => void requestSecondaryOverlayPermission()}>
+                                点此授权
+                            </Button>
+                        )}
                     </Row>
                     <Row option={O.androidPhoneFit} hint={t('options.phoneFitDesc')}>
                         <Toggle checked={phoneFitEnabled} onChange={setPhoneFitEnabled} />
