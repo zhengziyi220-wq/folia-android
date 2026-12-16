@@ -207,8 +207,11 @@ const AndroidSecondaryPlayerInner: React.FC = () => {
     }, [applyState]);
 
     // 本地推进：播放中按主屏推送位置 + 流逝时间走进度与歌词行，心跳到达时校准。
+    // 本地推进用 rAF 逐帧走：此前 250ms 定时器只有 4fps，逐字歌词和动画明显卡顿。
     useEffect(() => {
-        const timer = window.setInterval(() => {
+        let raf = 0;
+        const tick = () => {
+            raf = window.requestAnimationFrame(tick);
             const state = syncedRef.current;
             if (!state?.playing) return;
             const elapsed = (performance.now() - receivedAtRef.current) / 1000;
@@ -217,16 +220,24 @@ const AndroidSecondaryPlayerInner: React.FC = () => {
             currentTime.set(position);
             lyricCurrentTime.set(lyricPosition);
             const lines = usePlaybackStore.getState().lyrics?.lines ?? [];
+            let lo = 0;
+            let hi = lines.length - 1;
             let index = -1;
-            for (let i = 0; i < lines.length; i += 1) {
-                if (lines[i].startTime <= lyricPosition) index = i;
-                else break;
+            while (lo <= hi) {
+                const mid = (lo + hi) >> 1;
+                if (lines[mid].startTime <= lyricPosition) {
+                    index = mid;
+                    lo = mid + 1;
+                } else {
+                    hi = mid - 1;
+                }
             }
             if (index !== usePlaybackStore.getState().currentLineIndex) {
                 usePlaybackStore.setState({ currentLineIndex: index });
             }
-        }, 250);
-        return () => window.clearInterval(timer);
+        };
+        raf = window.requestAnimationFrame(tick);
+        return () => window.cancelAnimationFrame(raf);
     }, []);
 
     // 必须 useShallow：选择器每次返回新对象时 zustand 快照不缓存，React 会无限重渲染（#301）。
