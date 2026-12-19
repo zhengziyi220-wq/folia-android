@@ -104,10 +104,15 @@ const getPlugin = (): SecondaryDisplayPlugin | null => {
 };
 
 let installed = false;
+let secondaryEnabled = false;
+let secondaryActive = false;
 let lastIdentity = '';
 let lastLyricsKey = '';
 
 const pushState = (plugin: SecondaryDisplayPlugin, force = false) => {
+    // 流畅度：副屏没启用或没真正显示时不序列化/不走桥推送（此前播放中每秒心跳都推）。
+    // 副屏出现时 secondaryReady 会触发全量推送，不会丢状态。
+    if (!secondaryEnabled || !secondaryActive) return;
     const state = usePlaybackStore.getState();
     const song = selectDisplaySong(state);
     const lyrics = selectDisplayLyrics(state);
@@ -147,9 +152,18 @@ const pushState = (plugin: SecondaryDisplayPlugin, force = false) => {
 
 export const applySecondaryDisplay = (enabled: boolean): void => {
     const plugin = getPlugin();
+    secondaryEnabled = enabled;
     if (!plugin) return;
     void plugin.setEnabled({ enabled }).catch(() => undefined);
-    if (enabled) pushState(plugin, true);
+    if (enabled) {
+        // 开关打开时先探一次副屏是否已在显示，是则立即推全量。
+        void getSecondaryDisplayDiagnostics().then(diag => {
+            secondaryActive = Boolean(diag?.showing);
+            if (secondaryActive) { lastLyricsKey = ''; pushState(plugin, true); }
+        });
+    } else {
+        secondaryActive = false;
+    }
 };
 
 /** 启动时装一次：同步开关、订阅播放状态、把副屏按钮动作转回主屏。桌面/网页无插件时空转。 */
@@ -167,6 +181,7 @@ export const installSecondaryDisplay = (): void => {
         // 副屏页面（重新）就绪时强制推送含全量歌词的一帧：心跳帧不带歌词，
         // 副屏晚打开/页面重载后若只靠心跳，歌词区会一直空白。
         void plugin.addListener('secondaryReady', () => {
+            secondaryActive = true;
             lastLyricsKey = '';
             pushState(plugin, true);
         });
@@ -193,5 +208,11 @@ export const installSecondaryDisplay = (): void => {
             pushState(plugin, true);
         }
     }, 1000);
-    pushState(plugin, true);
+    // 每 10 秒探一次副屏是否还在显示：拔掉/关掉模拟屏后停推，重新出现靠 secondaryReady 恢复。
+    window.setInterval(() => {
+        if (!secondaryEnabled || !secondaryActive) return;
+        void getSecondaryDisplayDiagnostics().then(diag => {
+            if (!diag?.showing) secondaryActive = false;
+        });
+    }, 10000);
 };

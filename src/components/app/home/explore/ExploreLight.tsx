@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { RefObject } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { getSizedCoverUrl } from '../../../../utils/coverUrl';
 
 // src/components/app/home/explore/ExploreLight.tsx
 // The page's one light. It lies under the list, is made of the picture of the entry that is
@@ -114,7 +115,7 @@ export const ExploreLight: React.FC<{ list: RefObject<HTMLElement | null> }> = (
                             className="absolute -left-[440px] -top-[330px] block h-[660px] w-[880px]"
                             style={{ maskImage: FALL, WebkitMaskImage: FALL }}
                         >
-                            <img src={picture} alt="" draggable={false} className="h-full w-full object-cover blur-[100px] saturate-150" />
+                            <img src={getSizedCoverUrl(picture, 96)} alt="" draggable={false} decoding="async" className="h-full w-full object-cover blur-[100px] saturate-150" />
                             <span className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: GRAIN }} />
                         </motion.span>
                     )}

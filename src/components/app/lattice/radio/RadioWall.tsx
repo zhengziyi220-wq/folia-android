@@ -130,7 +130,7 @@ export default function RadioWall({
         observer.observe(container);
         return () => observer.disconnect();
     }, []);
-    const pixelRatio = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
+    const pixelRatio = typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1);
 
     const metrics = useMemo(() => (size ? resolveRadioMetrics(size.width, size.height) : null), [size]);
     const nowKey = useMemo(() => tiles.find(tile => tile.kind === 'song' && tile.section === 'now')?.id ?? null, [tiles]);

@@ -50,7 +50,7 @@ const SearchCollectionRow: React.FC<SearchCollectionRowProps> = ({ collection, i
                     {isAlbum ? <span className="search-collection-disc" /> : <span className="search-collection-shadow" />}
                     <span className="search-row-cover flex items-center justify-center">
                         {coverUrl ? (
-                            <img src={coverUrl} alt="" loading="lazy" />
+                            <img src={coverUrl} alt="" loading="lazy" decoding="async" />
                         ) : isAlbum ? (
                             <Disc size={22} className="opacity-30" />
                         ) : (

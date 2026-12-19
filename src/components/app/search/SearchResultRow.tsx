@@ -70,7 +70,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                     aria-label={t('search.playTrack')}
                 >
                     {coverUrl ? (
-                        <img src={coverUrl} alt="" loading="lazy" />
+                        <img src={coverUrl} alt="" loading="lazy" decoding="async" />
                     ) : (
                         <span className="flex h-full w-full items-center justify-center opacity-30">
                             <Disc size={22} />

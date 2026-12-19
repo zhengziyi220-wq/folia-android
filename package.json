@@ -8,7 +8,7 @@
     "email": "chthollyphile@users.noreply.github.com"
   },
   "private": true,
-  "version": "0.8.4-android.566",
+  "version": "0.8.4-android.567",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
